@@ -251,7 +251,7 @@ export function TemplateSheet({ tpl, preset, rooms, staff, services, policies, t
 
                 <div className="grid grid-cols-2 gap-3">
                     <label className={label}>{tx("שעת התחלה")}
-                        <input type="time" value={f.start_time} onChange={e => set({ start_time: e.target.value })} className={`${field} mt-1`} dir="ltr" />
+                        <PickerBox type="time" label={tx("שעת התחלה")} value={f.start_time} onChange={v => set({ start_time: v })} className={`${field} mt-1`} />
                     </label>
                     <label className={label}>{tx("משך (דקות)")}
                         <input type="number" min={5} max={600} value={f.duration_minutes} className={`${field} mt-1 tabular-nums`} dir="ltr"

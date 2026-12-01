@@ -1,4 +1,5 @@
 "use client";
+import PickerBox from "@/components/ui/picker-box";
 import { toast } from "@/lib/toast";
 import { BarChart3, Briefcase, Crown, User, CircleHelp, CalendarClock, CalendarRange, ClipboardList, Inbox, Target, Users, Wallet } from "lucide-react";
 import { useTerms } from "@/lib/useTerms";
@@ -573,8 +574,7 @@ function TeamCenter() {
                                             />
                                             <label htmlFor="work_start" className="block text-xs font-bold text-slate-500 mt-3 mb-1">{tx("שעת התחלה קבועה (לא חובה)")}</label>
                                             <div className="flex items-center gap-2">
-                                                <input id="work_start" type="time" value={workStart} onChange={e => setWorkStart(e.target.value)}
-                                                    className="w-32 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-sky-600" />
+                                                <PickerBox type="time" label={tx("שעת התחלה קבועה (לא חובה)")} value={workStart} onChange={v => setWorkStart(v)} className="w-32 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-sky-600" />
                                                 {workStart && <button type="button" onClick={() => setWorkStart("")} className="text-xs font-semibold text-slate-500 underline">{tx("בלי")}</button>}
                                             </div>
                                             <p className="text-xs text-slate-500 mt-1">{tx("בימים בלי משמרת בסידור: כניסה לפני השעה הזו נספרת מהשעה הזו.")}</p>

@@ -1,5 +1,6 @@
 "use client";
 
+import PickerBox from "@/components/ui/picker-box";
 import { usePlan } from "@/lib/usePlan";
 import { useEffect, useRef, useState } from "react";
 import RequireAuth from "@/components/RequireAuth";
@@ -625,14 +626,7 @@ export default function BroadcastsPage() {
                                 </div>
                                 <div>
                                     <label className="block text-sm font-semibold text-slate-700 mb-1.5">{tx("תאריך ושעת שליחה")}</label>
-                                    <input
-                                        type="datetime-local"
-                                        title={tx("תאריך ושעת שליחה")}
-                                        value={scheduledAt}
-                                        onChange={e => setScheduledAt(e.target.value)}
-                                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-slate-400"
-                                        dir="ltr"
-                                    />
+                                    <PickerBox type="datetime" label={tx("תאריך ושעת שליחה")} value={scheduledAt} onChange={v => setScheduledAt(v)} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-slate-400" />
                                     {blockShabbat && scheduledAt && new Date(scheduledAt).getDay() === 6 && (
                                         <div className="mt-2 flex items-start gap-2 bg-amber-50 border border-amber-300 rounded-xl px-3 py-2.5">
                                             <span className="text-lg leading-none mt-0.5">🕍</span>

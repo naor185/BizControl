@@ -1,4 +1,5 @@
 "use client";
+import PickerBox from "@/components/ui/picker-box";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -195,7 +196,7 @@ function Editor({ draw, onSaved }: { draw: Draw | null; onSaved: (d: Draw) => vo
                 <div className="grid gap-4 sm:grid-cols-2">
                     <div>
                         <label htmlFor="lucky-when" className={LABEL}>{tx("תאריך ושעת ההגרלה")}</label>
-                        <input id="lucky-when" type="datetime-local" value={f.scheduled_at} onChange={e => set("scheduled_at", e.target.value)} className={INPUT} />
+                        <PickerBox type="datetime" label={tx("תאריך ושעת ההגרלה")} value={f.scheduled_at} onChange={v => set("scheduled_at", v)} className={INPUT} />
                     </div>
                     <div>
                         <span className={LABEL}>{tx("תמונת ההגרלה")}</span>

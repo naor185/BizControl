@@ -1,5 +1,6 @@
 "use client";
 
+import PickerBox from "@/components/ui/picker-box";
 import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Copy, Loader2, Plus, Send, Settings2, Trash2, X } from "lucide-react";
 import { apiFetch } from "@/lib/api";
@@ -143,8 +144,8 @@ export default function SchedulePanel() {
                                         ))}
                                     </div>
                                     <div className="grid grid-cols-2 gap-2">
-                                        <label className="text-xs text-slate-500">{tx("התחלה")}<input type="time" value={draft.start} onChange={e => setDraft({ ...draft, start: e.target.value })} className="mt-0.5 w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-sm text-slate-900" /></label>
-                                        <label className="text-xs text-slate-500">{tx("סיום")}<input type="time" value={draft.end} onChange={e => setDraft({ ...draft, end: e.target.value })} className="mt-0.5 w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-sm text-slate-900" /></label>
+                                        <label className="text-xs text-slate-500">{tx("התחלה")}<PickerBox type="time" label={tx("התחלה")} value={draft.start} onChange={v => setDraft({ ...draft, start: v })} className="mt-0.5 w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-sm text-slate-900" /></label>
+                                        <label className="text-xs text-slate-500">{tx("סיום")}<PickerBox type="time" label={tx("סיום")} value={draft.end} onChange={v => setDraft({ ...draft, end: v })} className="mt-0.5 w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-sm text-slate-900" /></label>
                                     </div>
                                     <input value={draft.note} onChange={e => setDraft({ ...draft, note: e.target.value })} maxLength={200} placeholder={tx("הערה (לא חובה)")}
                                         className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-sm" />
@@ -187,8 +188,8 @@ function ScheduleSettings({ week, open, setOpen, onSaved }: { week: Week; open: 
                             <div key={i} className="flex items-center gap-2">
                                 <input value={t.name} onChange={e => setTemplates(templates.map((x, j) => j === i ? { ...x, name: e.target.value } : x))} maxLength={30} aria-label={tx("שם המשמרת")}
                                     className="w-24 rounded-lg border border-slate-200 px-2 py-1.5 text-sm" />
-                                <input type="time" value={t.start} onChange={e => setTemplates(templates.map((x, j) => j === i ? { ...x, start: e.target.value } : x))} aria-label={tx("התחלה")} className="rounded-lg border border-slate-200 px-2 py-1.5 text-sm" />
-                                <input type="time" value={t.end} onChange={e => setTemplates(templates.map((x, j) => j === i ? { ...x, end: e.target.value } : x))} aria-label={tx("סיום")} className="rounded-lg border border-slate-200 px-2 py-1.5 text-sm" />
+                                <PickerBox type="time" label={tx("התחלה")} value={t.start} onChange={v => setTemplates(templates.map((x, j) => j === i ? { ...x, start: v } : x))} className="w-24 rounded-lg border border-slate-200 px-2 py-1.5 text-sm" />
+                                <PickerBox type="time" label={tx("סיום")} value={t.end} onChange={v => setTemplates(templates.map((x, j) => j === i ? { ...x, end: v } : x))} className="w-24 rounded-lg border border-slate-200 px-2 py-1.5 text-sm" />
                                 <button type="button" onClick={() => setTemplates(templates.filter((_, j) => j !== i))} aria-label={tx("הסרה")} className="w-8 h-8 flex items-center justify-center rounded-lg text-rose-500 hover:bg-rose-50"><Trash2 className="w-4 h-4" aria-hidden /></button>
                             </div>
                         ))}
@@ -202,7 +203,7 @@ function ScheduleSettings({ week, open, setOpen, onSaved }: { week: Week; open: 
                             {DAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}
                         </select>
                         {tx("בשעה")}
-                        <input type="time" value={hour} onChange={e => setHour(e.target.value)} aria-label={tx("השעה")} className="rounded-lg border border-slate-200 px-2 py-1.5" />
+                        <PickerBox type="time" label={tx("השעה")} value={hour} onChange={v => setHour(v)} className="w-24 rounded-lg border border-slate-200 px-2 py-1.5" />
                     </div>
                     <button type="button" onClick={save} className="min-h-10 px-4 rounded-xl bg-slate-900 text-white text-sm font-bold">{tx("שמירה")}</button>
                 </div>

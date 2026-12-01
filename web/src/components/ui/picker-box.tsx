@@ -6,15 +6,16 @@ import { cn } from "@/lib/utils";
 import { useLang } from "@/components/LanguageProvider";
 import BottomSheet from "@/components/ui/bottom-sheet";
 
-// A date / time box that looks the same on every phone, its value drawn here.
-// - time: the phone's own time box lies on top of it, invisible, only to open its wheel. An iPhone draws its own time
-//   box at a width of its own, whatever width it's given — two side by side ran onto each other (the owner,
-//   2026-10-11); overflow-hidden keeps the invisible box inside this one.
+// A date / time box that looks the same everywhere, its value drawn here, and its picker the system's own — never the
+// browser's or the phone's (the owner, 2026-12-01: "the hours and the date in the system's look, in the whole system,
+// not one at a time"). Every date, time, date-and-time and month box in the system is one of these.
 // - date: a month of our own opens, in the system's language and direction — the phone's own date picker spoke the
 //   language the app is registered in with Apple (English), whatever the system was set to (the owner, 2026-10-12).
-//   Every date box in the system is one of these.
+// - time: hours and minutes of our own (5-minute steps; a saved odd minute is offered too).
+// - datetime ("2026-12-01T13:00"): a date box and a time box side by side.
+// - month ("2026-12"): the year and its twelve months.
 interface PickerBoxProps {
-    type: "date" | "time";
+    type: "date" | "time" | "datetime" | "month";
     value: string;
     onChange: (value: string) => void;
     label: string;
@@ -27,14 +28,18 @@ interface PickerBoxProps {
     min?: string;
     max?: string;
     disabled?: boolean;
-    /** date: the month offers "ניקוי" to empty the box (default — the phone's own picker had "Reset" too) */
+    /** the picker offers "ניקוי" to empty the box (default: a date yes — the phone's own picker had "Reset" too —, a time no) */
     clearable?: boolean;
 }
 
 const WORDS = {
-    he: { today: "היום", clear: "ניקוי", choose: "בחירת תאריך", prev: "החודש הקודם", next: "החודש הבא", month: "חודש", year: "שנה" },
-    en: { today: "Today", clear: "Clear", choose: "Choose a date", prev: "Previous month", next: "Next month", month: "Month", year: "Year" },
+    he: { today: "היום", clear: "ניקוי", choose: "בחירת תאריך", prev: "החודש הקודם", next: "החודש הבא", month: "חודש", year: "שנה",
+          hour: "שעה", minute: "דקות", done: "אישור", chooseMonth: "בחירת חודש", prevYear: "השנה הקודמת", nextYear: "השנה הבאה" },
+    en: { today: "Today", clear: "Clear", choose: "Choose a date", prev: "Previous month", next: "Next month", month: "Month", year: "Year",
+          hour: "Hour", minute: "Minutes", done: "Done", chooseMonth: "Choose a month", prevYear: "Previous year", nextYear: "Next year" },
 } as const;
+const TIME = /^\d{2}:\d{2}/;
+const MONTH = /^\d{4}-\d{2}$/;
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -47,20 +52,61 @@ function day(v: string): Date {
     return new Date(`${v}T12:00:00`);
 }
 
-export default function PickerBox({ type, value, onChange, label, display, className, style, min, max, disabled, clearable = true }: PickerBoxProps) {
+export default function PickerBox({ type, value, onChange, label, display, className, style, min, max, disabled, clearable: clearableAsked }: PickerBoxProps) {
+    const clearable = clearableAsked ?? type !== "time";
     const { locale } = useLang();
     const [open, setOpen] = useState(false);
     const box = cn("w-full text-center tabular-nums", className);
+    const words = WORDS[locale] ?? WORDS.he;
+    const button = cn(box, "block disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500");
 
-    if (type === "date") {
-        const words = WORDS[locale] ?? WORDS.he;
+    if (type === "datetime") {
+        const [d, t] = (value || "").split("T");
+        const join = (nd: string, nt: string) => onChange(nd ? `${nd}T${(nt || "00:00").slice(0, 5)}` : "");
+        return (
+            <div className="flex gap-2 min-w-0">
+                <div className="flex-[3] min-w-0">
+                    <PickerBox type="date" value={d || ""} onChange={nd => join(nd, t || "")} label={label} className={className} style={style}
+                        min={min?.slice(0, 10)} max={max?.slice(0, 10)} disabled={disabled} clearable={clearable} />
+                </div>
+                <div className="flex-[2] min-w-0">
+                    <PickerBox type="time" value={(t || "").slice(0, 5)} onChange={nt => join(d || new Date().toISOString().slice(0, 10), nt)} label={label}
+                        className={className} style={style} disabled={disabled} clearable={false} />
+                </div>
+            </div>
+        );
+    }
+
+    if (type === "month") {
+        const shown = display ?? (MONTH.test(value)
+            ? new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(day(`${value}-01`))
+            : <span className="opacity-50">{words.chooseMonth}</span>);
+        return (
+            <>
+                <button type="button" onClick={() => setOpen(true)} aria-label={label} disabled={disabled} style={style} className={button}>{shown}</button>
+                {open && <YearSheet value={value} label={label} onPick={m => { onChange(m); setOpen(false); }} onClose={() => setOpen(false)} />}
+            </>
+        );
+    }
+
+    if (type === "time") {
+        return (
+            <>
+                <button type="button" onClick={() => setOpen(true)} aria-label={label} disabled={disabled} style={style} className={button}>
+                    {display ?? (TIME.test(value) ? value.slice(0, 5) : "--:--")}
+                </button>
+                {open && <TimeSheet value={value} label={label} clearable={clearable} onChange={onChange} onClose={() => setOpen(false)} />}
+            </>
+        );
+    }
+
+    {
         const shown = display ?? (ISO.test(value)
             ? new Intl.DateTimeFormat(locale, { day: "2-digit", month: "2-digit", year: "numeric" }).format(day(value))
             : <span className="opacity-50">{words.choose}</span>);
         return (
             <>
-                <button type="button" onClick={() => setOpen(true)} aria-label={label} disabled={disabled} style={style}
-                    className={cn(box, "block disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500")}>
+                <button type="button" onClick={() => setOpen(true)} aria-label={label} disabled={disabled} style={style} className={button}>
                     {shown}
                 </button>
                 {open && (
@@ -70,21 +116,98 @@ export default function PickerBox({ type, value, onChange, label, display, class
             </>
         );
     }
+}
+
+/** Hours and minutes of our own — a tap on an hour sets it, a tap on minutes sets them and closes. */
+function TimeSheet({ value, label, clearable, onChange, onClose }: {
+    value: string; label: string; clearable: boolean; onChange: (v: string) => void; onClose: () => void;
+}) {
+    const { locale } = useLang();
+    const words = WORDS[locale] ?? WORDS.he;
+    const [h0, m0] = TIME.test(value) ? value.slice(0, 5).split(":").map(Number) : [NaN, NaN];
+    const [hour, setHour] = useState<number | null>(Number.isNaN(h0) ? null : h0);
+    const [minute, setMinute] = useState<number | null>(Number.isNaN(m0) ? null : m0);
+    const two = (n: number) => String(n).padStart(2, "0");
+    const minutes = Array.from(new Set([...Array.from({ length: 12 }, (_, i) => i * 5), ...(minute != null ? [minute] : [])])).sort((a, b) => a - b);
+    const put = (h: number, m: number) => onChange(`${two(h)}:${two(m)}`);
+    const cell = (on: boolean) => cn("h-11 rounded-xl text-base font-bold tabular-nums transition-colors",
+        on ? "bg-sky-600 text-white" : "bg-slate-50 text-slate-700 hover:bg-slate-100");
+
     return (
-        <div className="relative overflow-hidden min-w-0">
-            <input
-                type="time"
-                value={value}
-                onChange={e => onChange(e.target.value)}
-                onClick={e => { try { e.currentTarget.showPicker?.(); } catch { /* the tap opens it anyway */ } }}
-                aria-label={label}
-                disabled={disabled}
-                className="peer absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-            />
-            <div className={cn(box, "pointer-events-none peer-focus-visible:ring-2 peer-focus-visible:ring-inset peer-focus-visible:ring-blue-500")} style={style}>
-                {display ?? (value || "--:--")}
+        <BottomSheet open onClose={onClose} title={label} layer="z-[2000]">
+            <div className="select-none">
+                <div dir="ltr" className="text-center text-4xl font-black tabular-nums text-slate-800 mb-4">
+                    {hour != null ? two(hour) : "--"}:{minute != null ? two(minute) : "--"}
+                </div>
+                <div className="text-xs font-bold text-slate-500 mb-1.5">{words.hour}</div>
+                <div dir="ltr" className="grid grid-cols-6 gap-1.5">
+                    {Array.from({ length: 24 }, (_, h) => (
+                        <button key={h} type="button" aria-pressed={hour === h} className={cell(hour === h)}
+                            onClick={() => { setHour(h); put(h, minute ?? 0); if (minute == null) setMinute(0); }}>
+                            {two(h)}
+                        </button>
+                    ))}
+                </div>
+                <div className="text-xs font-bold text-slate-500 mt-4 mb-1.5">{words.minute}</div>
+                <div dir="ltr" className="grid grid-cols-6 gap-1.5">
+                    {minutes.map(m => (
+                        <button key={m} type="button" aria-pressed={minute === m} className={cell(minute === m)}
+                            onClick={() => { setMinute(m); put(hour ?? 9, m); if (hour == null) setHour(9); onClose(); }}>
+                            :{two(m)}
+                        </button>
+                    ))}
+                </div>
+                <div className="mt-4 flex gap-2">
+                    <button type="button" onClick={onClose}
+                        className="flex-1 min-h-11 rounded-xl bg-slate-900 text-white text-sm font-bold hover:bg-slate-800">
+                        {words.done}
+                    </button>
+                    {clearable && value && (
+                        <button type="button" onClick={() => { onChange(""); onClose(); }}
+                            className="flex-1 min-h-11 rounded-xl border border-slate-200 text-sm font-bold text-slate-500 hover:bg-slate-50">
+                            {words.clear}
+                        </button>
+                    )}
+                </div>
             </div>
-        </div>
+        </BottomSheet>
+    );
+}
+
+/** A year and its twelve months ("2026-12"). */
+function YearSheet({ value, label, onPick, onClose }: { value: string; label: string; onPick: (m: string) => void; onClose: () => void }) {
+    const { locale, dir } = useLang();
+    const words = WORDS[locale] ?? WORDS.he;
+    const now = new Date();
+    const [year, setYear] = useState(MONTH.test(value) ? Number(value.slice(0, 4)) : now.getFullYear());
+    const chosen = MONTH.test(value) ? value : "";
+    const Back = dir === "rtl" ? ChevronRight : ChevronLeft;
+    const Forward = dir === "rtl" ? ChevronLeft : ChevronRight;
+    return (
+        <BottomSheet open onClose={onClose} title={label} layer="z-[2000]">
+            <div dir={dir} className="select-none">
+                <div className="flex items-center justify-between mb-3">
+                    <button type="button" onClick={() => setYear(y => y - 1)} aria-label={words.prevYear}
+                        className="w-11 h-11 flex items-center justify-center rounded-xl hover:bg-slate-100 text-slate-600"><Back className="w-5 h-5" aria-hidden /></button>
+                    <div className="text-lg font-black tabular-nums text-slate-800">{year}</div>
+                    <button type="button" onClick={() => setYear(y => y + 1)} aria-label={words.nextYear}
+                        className="w-11 h-11 flex items-center justify-center rounded-xl hover:bg-slate-100 text-slate-600"><Forward className="w-5 h-5" aria-hidden /></button>
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                    {Array.from({ length: 12 }, (_, i) => {
+                        const v = `${year}-${String(i + 1).padStart(2, "0")}`;
+                        const isNow = year === now.getFullYear() && i === now.getMonth();
+                        return (
+                            <button key={v} type="button" onClick={() => onPick(v)} aria-pressed={v === chosen}
+                                className={cn("min-h-11 rounded-xl text-sm font-bold transition-colors",
+                                    v === chosen ? "bg-sky-600 text-white" : isNow ? "text-sky-700 ring-1 ring-inset ring-sky-300 hover:bg-sky-50" : "bg-slate-50 text-slate-700 hover:bg-slate-100")}>
+                                {new Intl.DateTimeFormat(locale, { month: "long" }).format(new Date(year, i, 1))}
+                            </button>
+                        );
+                    })}
+                </div>
+            </div>
+        </BottomSheet>
     );
 }
 
@@ -124,7 +247,7 @@ function MonthSheet({ value, label, min, max, clearable, onPick, onClose }: {
     const select = "min-h-11 rounded-xl border border-slate-200 bg-white px-2 text-base font-bold text-slate-800";
 
     return (
-        <BottomSheet open onClose={onClose} title={label}>
+        <BottomSheet open onClose={onClose} title={label} layer="z-[2000]">
             <div dir={dir} className="select-none">
                 <div className="flex items-center justify-between gap-2 mb-3">
                     <button type="button" onClick={() => go(month.getFullYear(), month.getMonth() - 1)} aria-label={words.prev}

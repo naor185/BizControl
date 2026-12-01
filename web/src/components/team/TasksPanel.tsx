@@ -1,5 +1,6 @@
 "use client";
 
+import PickerBox from "@/components/ui/picker-box";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Check, ClipboardList, Plus, Repeat, Trash2, User, Users } from "lucide-react";
 import { apiFetch } from "@/lib/api";
@@ -177,13 +178,13 @@ export default function TasksPanel() {
                             </select>
                         </label>
                         <label className="block text-xs font-semibold text-slate-600">{tx("תאריך")}
-                            <input type="date" value={date} onChange={e => setDate(e.target.value)} className={`${field} mt-1`} />
+                            <PickerBox type="date" label={tx("תאריך")} value={date} onChange={v => setDate(v)} className={`${field} mt-1`} />
                         </label>
                         <label className="block text-xs font-semibold text-slate-600">{tx("משעה (לא חובה)")}
-                            <input type="time" value={start} onChange={e => setStart(e.target.value)} className={`${field} mt-1`} />
+                            <PickerBox type="time" label={tx("משעה (לא חובה)")} value={start} onChange={v => setStart(v)} clearable className={`${field} mt-1`} />
                         </label>
                         <label className="block text-xs font-semibold text-slate-600">{tx("עד שעה (לא חובה)")}
-                            <input type="time" value={end} onChange={e => setEnd(e.target.value)} className={`${field} mt-1`} />
+                            <PickerBox type="time" label={tx("עד שעה (לא חובה)")} value={end} onChange={v => setEnd(v)} clearable className={`${field} mt-1`} />
                         </label>
                         <label className="block text-xs font-semibold text-slate-600">{tx("חוזרת")}
                             <select value={repeat} onChange={e => setRepeat(e.target.value as typeof repeat)} className={`${field} mt-1`}>

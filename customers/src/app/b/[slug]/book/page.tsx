@@ -1,4 +1,5 @@
 "use client";
+import DateBox from "@/components/DateBox";
 import { useState, useEffect, useRef } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
@@ -194,7 +195,7 @@ export default function BookPage() {
                                 {service.name}{artist ? ` · ${artist.name}` : ""}
                             </div>
                         )}
-                        <input type="date" value={date} onChange={e => setDate(e.target.value)} min={today}
+                        <DateBox label="בחירת תאריך" value={date} onChange={v => setDate(v)} min={today}
                             style={{ width: "100%", background: "rgb(var(--bf-text-rgb) / .07)", border: "1px solid var(--bf-line)", borderRadius: 14, padding: "0.85rem 1rem", color: "var(--bf-text)", fontSize: "1rem", outline: "none", colorScheme: "var(--bf-scheme)" }} />
                         <PrimaryBtn disabled={!date} onClick={() => setStep("time")} label={<>המשך <ChevronLeft size={18} aria-hidden /></>} />
                     </Card>

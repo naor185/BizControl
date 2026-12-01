@@ -1,5 +1,6 @@
 "use client";
 
+import PickerBox from "@/components/ui/picker-box";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowLeftRight, CalendarClock, Check, Lock, Plane, X } from "lucide-react";
 import RequireAuth from "@/components/RequireAuth";
@@ -128,8 +129,8 @@ function TimeOffForm({ onDone }: { onDone: () => void }) {
             </div>
             {/* one under the other on a phone — the iPhone's date field is wider than half the screen */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label className="block min-w-0 text-xs text-slate-500">{tx("מתאריך")}<input type="date" value={from} onChange={e => setFrom(e.target.value)} className="mt-0.5 block w-full min-w-0 appearance-none rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900" /></label>
-                <label className="block min-w-0 text-xs text-slate-500">{tx("עד תאריך")}<input type="date" value={to} min={from} onChange={e => setTo(e.target.value)} className="mt-0.5 block w-full min-w-0 appearance-none rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900" /></label>
+                <label className="block min-w-0 text-xs text-slate-500">{tx("מתאריך")}<PickerBox type="date" label={tx("מתאריך")} value={from} onChange={v => setFrom(v)} className="mt-0.5 block w-full min-w-0 appearance-none rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900" /></label>
+                <label className="block min-w-0 text-xs text-slate-500">{tx("עד תאריך")}<PickerBox type="date" label={tx("עד תאריך")} value={to} onChange={v => setTo(v)} className="mt-0.5 block w-full min-w-0 appearance-none rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900" min={from} /></label>
             </div>
             <input value={note} onChange={e => setNote(e.target.value)} maxLength={300} placeholder={tx("הערה (לא חובה)")} className="w-full rounded-lg border border-slate-200 px-2 py-1.5 text-sm" />
             <button type="button" onClick={send} className="w-full min-h-10 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold">{tx("שליחה לבעל העסק")}</button>

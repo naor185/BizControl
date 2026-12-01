@@ -1096,15 +1096,11 @@ export default function AutomationSettingsPage() {
                                 <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
                                     <div className="flex items-center gap-3">
                                         <span className="text-sm font-semibold text-slate-700">{tx("שעת פתיחה:")}</span>
-                                        <input type="time" value={settings.calendar_start_hour || "08:00"}
-                                            onChange={e => handleChange("calendar_start_hour", e.target.value)}
-                                            className="w-32 text-center bg-white border border-slate-200 rounded-xl px-4 py-2 font-semibold text-lg outline-none focus:ring-2 focus:ring-blue-500" dir="ltr" />
+                                        <PickerBox type="time" label={tx("שעת פתיחה:")} value={settings.calendar_start_hour || "08:00"} onChange={v => handleChange("calendar_start_hour", v)} className="w-32 text-center bg-white border border-slate-200 rounded-xl px-4 py-2 font-semibold text-lg outline-none focus:ring-2 focus:ring-blue-500" />
                                     </div>
                                     <div className="flex items-center gap-3">
                                         <span className="text-sm font-semibold text-slate-700">{tx("שעת סגירה:")}</span>
-                                        <input type="time" value={settings.calendar_end_hour || "23:00"}
-                                            onChange={e => handleChange("calendar_end_hour", e.target.value)}
-                                            className="w-32 text-center bg-white border border-slate-200 rounded-xl px-4 py-2 font-semibold text-lg outline-none focus:ring-2 focus:ring-blue-500" dir="ltr" />
+                                        <PickerBox type="time" label={tx("שעת סגירה:")} value={settings.calendar_end_hour || "23:00"} onChange={v => handleChange("calendar_end_hour", v)} className="w-32 text-center bg-white border border-slate-200 rounded-xl px-4 py-2 font-semibold text-lg outline-none focus:ring-2 focus:ring-blue-500" />
                                     </div>
                                 </div>
                             </div>

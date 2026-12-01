@@ -296,7 +296,7 @@ function ChangeForm({ s, rooms, staff, terms, onBack, onDone }: {
                     <PickerBox type="date" label={tx("תאריך השיעור")} value={f.day} onChange={v => set({ day: v })} className={cn(`${field} mt-1`, "text-start")} />
                 </label>
                 <label className="text-xs font-semibold text-slate-600">{tx("שעה")}
-                    <input type="time" value={f.start_time} onChange={e => set({ start_time: e.target.value })} className={`${field} mt-1`} dir="ltr" />
+                    <PickerBox type="time" label={tx("שעה")} value={f.start_time} onChange={v => set({ start_time: v })} className={`${field} mt-1`} />
                 </label>
                 <label className="text-xs font-semibold text-slate-600">{tx("משך (דקות)")}
                     <input type="number" min={5} max={600} value={f.duration_minutes} onChange={e => set({ duration_minutes: Number(e.target.value) })} className={`${field} mt-1 tabular-nums`} dir="ltr" />

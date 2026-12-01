@@ -33,9 +33,11 @@ interface BottomSheetProps {
     children: React.ReactNode;
     footer?: React.ReactNode;
     className?: string;
+    /** its layer — a picker (picker-box) opens over any window it was opened from, whatever that window's layer */
+    layer?: string;
 }
 
-export default function BottomSheet({ open, onClose, title, children, footer, className }: BottomSheetProps) {
+export default function BottomSheet({ open, onClose, title, children, footer, className, layer = "z-[60]" }: BottomSheetProps) {
     // document.body doesn't exist during SSR/the first client render before
     // hydration — mount-gate the portal target instead of reading it eagerly.
     const [mounted, setMounted] = useState(false);
@@ -58,7 +60,7 @@ export default function BottomSheet({ open, onClose, title, children, footer, cl
 
     return createPortal(
         <div
-            className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm flex items-end justify-center animate-in fade-in duration-200"
+            className={`fixed inset-0 ${layer} bg-black/50 backdrop-blur-sm flex items-end justify-center animate-in fade-in duration-200`}
             onClick={onClose}
         >
             <div

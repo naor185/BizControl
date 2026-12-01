@@ -143,7 +143,7 @@ export default function RoomRentals({ rooms, terms, canOverride }: { rooms: Room
             <section className="space-y-2">
                 <div className="flex items-center gap-3">
                     <h3 className="text-sm font-bold text-slate-800">{tx("החודש לפי שוכר")}</h3>
-                    <input type="month" value={month} onChange={e => setMonth(e.target.value)} className="min-h-10 rounded-lg border border-slate-200 px-2 text-sm" dir="ltr" />
+                    <PickerBox type="month" label={tx("החודש לפי שוכר")} value={month} onChange={v => setMonth(v)} className="w-44 min-h-10 rounded-lg border border-slate-200 px-2 text-sm" />
                 </div>
                 {summary === null ? null : summary.length === 0 ? <p className="text-sm text-slate-500">{tx("אין השכרות בחודש הזה.")}</p> : (
                     <div className="overflow-x-auto bg-white rounded-xl border border-slate-200">
@@ -292,7 +292,7 @@ function RentSheet({ rooms, terms, onClose, onDone }: { rooms: Room[]; terms: Te
                 <RoomPick rooms={rooms} roomId={roomId} setRoomId={setRoomId} />
                 <div className="grid grid-cols-2 gap-3">
                     <label className={label}>{tx("תאריך")}<PickerBox type="date" label={tx("תאריך")} value={day} onChange={v => setDay(v)} className={cn(`${field} mt-1`, "text-start")} /></label>
-                    <label className={label}>{tx("משעה")}<input type="time" value={start} onChange={e => setStart(e.target.value)} className={`${field} mt-1`} dir="ltr" /></label>
+                    <label className={label}>{tx("משעה")}<PickerBox type="time" label={tx("משעה")} value={start} onChange={v => setStart(v)} className={`${field} mt-1`} /></label>
                 </div>
                 <Duration minutes={minutes} setMinutes={setMinutes} />
                 <label className={label}>{tx("הערה")}<input value={note} onChange={e => setNote(e.target.value)} maxLength={300} className={`${field} mt-1`} /></label>
@@ -348,7 +348,7 @@ function SeriesSheet({ rooms, terms, onClose, onDone }: { rooms: Room[]; terms: 
                         ))}
                     </div>
                 </div>
-                <label className={label}>{tx("משעה")}<input type="time" value={start} onChange={e => { setStart(e.target.value); reset(); }} className={`${field} mt-1 w-40`} dir="ltr" /></label>
+                <label className={label}>{tx("משעה")}<PickerBox type="time" label={tx("משעה")} value={start} onChange={v => { setStart(v); reset(); }} className={`${field} mt-1 w-40`} /></label>
                 <Duration minutes={minutes} setMinutes={m => { setMinutes(m); reset(); }} />
                 <div className="grid grid-cols-2 gap-3">
                     <label className={label}>{tx("מתאריך")}<PickerBox type="date" label={tx("מתאריך")} value={from} onChange={v => { setFrom(v); reset(); }} className={cn(`${field} mt-1`, "text-start")} /></label>

@@ -1,5 +1,6 @@
 "use client";
 
+import DateBox from "@/components/DateBox";
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
@@ -655,10 +656,10 @@ function FreezeSheet({ m, primary, busy, onClose, onSend }: {
                 </p>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.6rem", marginBottom: "0.7rem" }}>
                     <label style={{ fontSize: "0.8rem", color: "var(--bf-muted)" }}>מתאריך
-                        <input type="date" value={fromOn} onChange={e => setFromOn(e.target.value)} style={{ ...field, marginTop: 4 }} />
+                        <DateBox label="מתאריך" value={fromOn} onChange={setFromOn} style={{ ...field, marginTop: 4, display: "block" }} />
                     </label>
                     <label style={{ fontSize: "0.8rem", color: "var(--bf-muted)" }}>חוזר/ת בתאריך
-                        <input type="date" value={untilOn} min={fromOn || undefined} onChange={e => setUntilOn(e.target.value)} style={{ ...field, marginTop: 4 }} />
+                        <DateBox label="חוזר/ת בתאריך" value={untilOn} min={fromOn || undefined} onChange={setUntilOn} style={{ ...field, marginTop: 4, display: "block" }} />
                     </label>
                 </div>
                 <label style={{ display: "block", fontSize: "0.8rem", color: "var(--bf-muted)", marginBottom: "1rem" }}>סיבה (לא חובה)

@@ -1,5 +1,6 @@
 "use client";
 
+import PickerBox from "@/components/ui/picker-box";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import RequireAuth from "@/components/RequireAuth";
@@ -267,11 +268,11 @@ export default function GoogleCalendarWizardPage() {
                                     <div className="grid grid-cols-2 gap-6">
                                         <div className="space-y-1.5">
                                             <label className="block text-sm font-semibold text-slate-700">{tx("שעת פתיחה")}</label>
-                                            <input type="time" value={startHour} onChange={e => setStartHour(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500" dir="ltr" />
+                                            <PickerBox type="time" label={tx("שעת פתיחה")} value={startHour} onChange={v => setStartHour(v)} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
                                         </div>
                                         <div className="space-y-1.5">
                                             <label className="block text-sm font-semibold text-slate-700">{tx("שעת סגירה")}</label>
-                                            <input type="time" value={endHour} onChange={e => setEndHour(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500" dir="ltr" />
+                                            <PickerBox type="time" label={tx("שעת סגירה")} value={endHour} onChange={v => setEndHour(v)} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
                                         </div>
                                     </div>
 

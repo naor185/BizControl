@@ -1,4 +1,5 @@
 "use client";
+import PickerBox from "@/components/ui/picker-box";
 import StudioUsage from "@/components/admin/StudioUsage";
 import { CrmSentLog } from "@/components/admin/CrmMessages";
 import { CrmPayments, RecordPayment } from "@/components/admin/CrmBilling";
@@ -505,32 +506,8 @@ export default function StudioDetailPage() {
                             {/* Calendar hours */}
                             <div className="pt-2 border-t border-gray-50">
                                 <label className="block text-xs font-semibold text-gray-500 mb-1.5">{tx("שעות יומן (התחלה — סיום)")}</label>
-                                <div className="flex items-center gap-2">
-                                    <input
-                                        type="time"
-                                        defaultValue={settings.calendar_start_hour}
-                                        id="cal-start"
-                                        className="border border-gray-200 rounded-lg px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-black/10"
-                                    />
-                                    <span className="text-gray-400 text-sm">—</span>
-                                    <input
-                                        type="time"
-                                        defaultValue={settings.calendar_end_hour}
-                                        id="cal-end"
-                                        className="border border-gray-200 rounded-lg px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-black/10"
-                                    />
-                                    <button
-                                        onClick={() => {
-                                            const s = (document.getElementById("cal-start") as HTMLInputElement)?.value;
-                                            const e = (document.getElementById("cal-end") as HTMLInputElement)?.value;
-                                            if (s && e) handleSaveSettings({ calendar_start_hour: s, calendar_end_hour: e });
-                                        }}
-                                        disabled={savingSettings}
-                                        className="px-3 py-1.5 bg-black text-white text-xs font-semibold rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-30"
-                                    >
-                                        {tx("שמור")}
-                                    </button>
-                                </div>
+                                <CalendarHoursEditor start={settings.calendar_start_hour} end={settings.calendar_end_hour} saving={savingSettings}
+                                    onSave={(a, b) => handleSaveSettings({ calendar_start_hour: a, calendar_end_hour: b })} />
                             </div>
                         </div>
                     </div>
@@ -936,6 +913,25 @@ export default function StudioDetailPage() {
                     </div>
                 </div>
             )}
+        </div>
+    );
+}
+
+// The business's calendar hours — the system's own hour picker (the owner, 2026-12-01), saved together.
+function CalendarHoursEditor({ start, end, saving, onSave }: { start?: string | null; end?: string | null; saving: boolean;
+    onSave: (start: string, end: string) => void }) {
+    const [s, setS] = useState(start || "");
+    const [e, setE] = useState(end || "");
+    const box = "w-24 border border-gray-200 rounded-lg px-2 py-1.5 text-sm";
+    return (
+        <div className="flex items-center gap-2">
+            <PickerBox type="time" label={tx("שעת התחלה")} value={s} onChange={setS} className={box} />
+            <span className="text-gray-400 text-sm">—</span>
+            <PickerBox type="time" label={tx("שעת סיום")} value={e} onChange={setE} className={box} />
+            <button onClick={() => { if (s && e) onSave(s, e); }} disabled={saving}
+                className="px-3 py-1.5 bg-black text-white text-xs font-semibold rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-30">
+                {tx("שמור")}
+            </button>
         </div>
     );
 }
