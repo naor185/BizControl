@@ -3413,6 +3413,19 @@ def ensure_schema():
                                       "body": '🖤 NC TATTOO – FINAL DECEMBER 2026\n\nהיי {client_name},\n\nרגע לפני שהשנה מסתיימת, הגיע הזמן שלנו לפרגן לכם בחזרה!\n\nבתור חברי מועדון הלקוחות שלנו, אתם נהנים מהטבות סוף שנה מיוחדות לאורך כל חודש דצמבר:\n\n▪️ 20% הנחה על קעקועים מעל 1,000 ₪.\n▪️ 3 פאצ׳ים ב־650 ₪ בלבד – עד 5×5 ס״מ לכל פאצ׳, בקווי מתאר בלבד.\n▪️ פירסינג שני במתנה – לא כולל דרמל וסרפס.\n\n🎟️ קוד הקופון שלכם: DEC26\n\nומה עם הנקודות שצברתם אצלנו?\n\n💳 יתרת הנקודות שלכם: {points_balance}\n\nהנקודות שלכם שוות כסף אמיתי! אל תשכחו לממש אותן בביקור הבא שלכם בסטודיו, בהתאם לתנאי המועדון.\n\nתודה שאתם חלק מהמשפחה שלנו, על האמון, הפרגון והבחירה בנו בכל פעם מחדש.\n\n📞 לפרטים ולקביעת תורים: 050-8453451\n🌐 www.nctattoo.co.il\n📍 הרצל 100, ראשון לציון\n\nההטבות בתוקף עד 31.12.2026.\n\nNC TATTOO & ART GALLERY\nאמנות. מקצועיות. שירות. חוויה.'}], ensure_ascii=False)
             cur.execute("""UPDATE studio_settings ss SET broadcast_templates = %s FROM studios s
                            WHERE s.id = ss.studio_id AND s.slug = 'naor' AND ss.broadcast_templates IS NULL""", (_december,))
+        if _once("naor_december_2026_regular_v1"):
+            # The owner (2026-12-01): the same December message for the clients who are not in the club — with the
+            # invitation to join — ready as a second broadcast template, after the club's. Added to the saved list
+            # (not replacing it), only if it isn't there.
+            import json as _json
+            _regular = _json.dumps([{"id": "december-2026-regular", "name": "לקוחות רגילים — סוף שנה דצמבר 2026",
+                                     "body": '🖤 NC TATTOO – FINAL DECEMBER 2026\n\nהיי {client_name},\n\nרגע לפני שאנחנו מסיימים את שנת 2026, רצינו להודות לכם על האמון ולפרגן לכם בחזרה עם הטבות מיוחדות לחודש דצמבר!\n\n▪️ 20% הנחה על קעקועים מעל 1,000 ₪.\n▪️ 3 פאצ׳ים ב־650 ₪ בלבד – עד 5×5 ס״מ לכל פאצ׳, בקווי מתאר בלבד.\n▪️ פירסינג שני במתנה – לא כולל דרמל וסרפס.\n\nעדיין לא הצטרפתם למועדון הלקוחות שלנו?\n\nזה בדיוק הזמן להצטרף!\n\n🎁 100 ₪ מתנת הצטרפות למועדון.\n💳 צבירת נקודות על קעקועים.\n💰 כל נקודה שווה שקל למימוש בהתאם לתנאי המועדון.\n🎂 הטבות יום הולדת.\n🖤 הטבות בלעדיות לחברי המועדון לאורך כל השנה.\n\nהצטרפו למשפחת NC TATTOO ותתחילו ליהנות מהטבות כבר מהיום!\n\nלפרטים, להצטרפות למועדון ולקביעת תורים:\n\n📞 050-8453451\n🌐 www.nctattoo.co.il\n📍 הרצל 100, ראשון לציון\n\nהטבות דצמבר בתוקף עד 31.12.2026.\n\nNC TATTOO & ART GALLERY\nאמנות. מקצועיות. שירות. חוויה.'}], ensure_ascii=False)
+            cur.execute("""UPDATE studio_settings ss
+                           SET broadcast_templates = (COALESCE(NULLIF(ss.broadcast_templates, ''), '[]')::jsonb || %s::jsonb)::text
+                           FROM studios s
+                           WHERE s.id = ss.studio_id AND s.slug = 'naor'
+                             AND NOT COALESCE(NULLIF(ss.broadcast_templates, ''), '[]')::jsonb @> '[{"id": "december-2026-regular"}]'::jsonb""",
+                        (_regular,))
         conn.commit()
         cur.close()
         conn.close()
