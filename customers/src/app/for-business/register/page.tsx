@@ -5,12 +5,16 @@ import { API } from "@/lib/api";
 import { setStudioToken, goToBizControl } from "@/lib/handoff";
 import { PartyPopper, Rocket, Zap } from "lucide-react";
 import PasswordInput from "@/components/PasswordInput";
-import { isNativeApp } from "@/lib/platform";
+import CityInput from "@/components/CityInput";
 import { GLASS_CARD, OPTION_STYLE } from "@/lib/look";
 
 // ── The plans ─────────────────────────────────────────────────────────────────
 // Every new business starts with the free month, everything open (owner, 2026-10-10); a plan is chosen when it
-// ends. Names, prices and the month's length come from the plans the superadmin set (GET /api/marketplace/plans).
+// ends. The sign-up only says the month is free — the plans and their prices are shown after it, in BizControl's
+// first steps (owner, 2026-12-01: "first he signs up, then he sees the prices"). The month's name and length come
+// from the plans the superadmin set (GET /api/marketplace/plans).
+// Two steps: the business — everything about it at once (type, city from a list, address, description), so
+// BizControl's first steps don't ask again — then the account.
 type ApiPlan = { key: string; label: string; price_ils: number; days: number; is_trial: boolean };
 
 // The business types come from the one list (GET /api/public/business-types) — BizFind lists every
@@ -38,8 +42,6 @@ function Steps({ current, total }: { current: number; total: number }) {
 // ── Main component ────────────────────────────────────────────────────────────
 
 function RegisterInner() {
-    // inside the app: no plan with a price (Apple: no buying outside the app from it)
-    const [inApp] = useState(() => isNativeApp());
     const [plans, setPlans] = useState<ApiPlan[]>([]);
 
     const [step, setStep] = useState(1);
@@ -48,6 +50,8 @@ function RegisterInner() {
         category: "",
         category_other: "",
         city: "",
+        address: "",
+        description: "",
         owner_name: "",
         email: "",
         password: "",
@@ -66,7 +70,6 @@ function RegisterInner() {
     const freeMonth = plans.find(p => p.is_trial);
     const freeLabel = freeMonth?.label || "חודש ראשון חינם";
     const freeDays = freeMonth?.days || 30;
-    const paidPlans = plans.filter(p => !p.is_trial);
     const set = (k: string, v: string) => setForm(f => ({ ...f, [k]: v }));
 
     const next = () => { setErr(null); setStep(s => s + 1); };
@@ -93,6 +96,8 @@ function RegisterInner() {
                     category: form.category,
                     category_other: form.category === "other" ? form.category_other.trim() : undefined,
                     city: form.city.trim(),
+                    address: form.address.trim() || undefined,
+                    description: form.description.trim() || undefined,
                     owner_name: form.owner_name.trim(),
                     email: form.email.trim(),
                     password: form.password,
@@ -146,62 +151,23 @@ function RegisterInner() {
 
     return (
         <>
-            <Steps current={step} total={3} />
+            <Steps current={step} total={2} />
 
-            {/* Step 1 — the free month */}
+            {/* Step 1 — the business, all of it; the free month on top */}
             {step === 1 && (
                 <div>
-                    <h2 style={{ fontWeight: 900, fontSize: "1.4rem", color: "var(--bf-text)", textAlign: "center", marginBottom: "0.5rem" }}>
-                        {freeLabel}
-                    </h2>
-                    <p style={{ color: "var(--bf-muted)", textAlign: "center", fontSize: "0.88rem", marginBottom: "1.75rem" }}>
-                        כל המערכת פתוחה ל-{freeDays} יום, בלי כרטיס אשראי. בסוף התקופה בוחרים מסלול.
-                    </p>
-
-                    <div style={{ ...GLASS_CARD, borderRadius: 14, border: "1.5px solid var(--bf-text)", padding: "1rem 1.25rem", display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "1.25rem" }}>
+                    <div style={{ ...GLASS_CARD, borderRadius: 14, border: "1.5px solid var(--bf-text)", padding: "0.9rem 1.1rem", display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "1.5rem" }}>
                         <Rocket size={22} aria-hidden />
                         <div style={{ flex: 1 }}>
                             <div style={{ fontWeight: 800, color: "var(--bf-text)" }}>{freeLabel}</div>
-                            <div style={{ fontSize: "0.8rem", color: "var(--bf-muted)" }}>BizFind + BizControl, הכול פתוח</div>
+                            <div style={{ fontSize: "0.8rem", color: "var(--bf-muted)" }}>כל המערכת פתוחה ל-{freeDays} יום, בלי כרטיס אשראי</div>
                         </div>
                         <div style={{ fontWeight: 900, color: "var(--bf-text)", fontSize: "1.1rem" }}>חינם</div>
                     </div>
 
-                    {/* what comes after the month — on the website only */}
-                    {!inApp && paidPlans.length > 0 && (
-                        <div style={{ marginBottom: "1.5rem" }}>
-                            <div style={{ fontSize: "0.8rem", color: "var(--bf-faint)", textAlign: "center", marginBottom: "0.6rem" }}>אחרי החודש החינמי</div>
-                            <div style={{ display: "grid", gap: "0.4rem" }}>
-                                {paidPlans.map(p => (
-                                    <div key={p.key} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", border: "1px solid var(--bf-line)", borderRadius: 12, padding: "0.6rem 1rem", fontSize: "0.88rem" }}>
-                                        <span style={{ fontWeight: 700, color: "var(--bf-text)" }}>{p.label}</span>
-                                        <span style={{ color: "var(--bf-muted)", fontVariantNumeric: "tabular-nums" }}>₪{p.price_ils} לחודש, לפני מע״מ · ללא התחייבות</span>
-                                    </div>
-                                ))}
-                            </div>
-                            <div style={{ display: "flex", justifyContent: "center", gap: "1rem", fontSize: "0.8rem", marginTop: "0.6rem" }}>
-                                <Link href="/for-business/pricing" style={{ color: "var(--bf-muted)" }}>מה כלול בכל מסלול</Link>
-                                <Link href="/billing-terms" style={{ color: "var(--bf-muted)" }}>תקנון ביטולים וחיובים</Link>
-                            </div>
-                        </div>
-                    )}
-
-                    <button onClick={next} style={{
-                        width: "100%", background: "var(--bf-accent)",
-                        color: "var(--bf-on-accent)", border: "none", borderRadius: 14, padding: "0.9rem",
-                        fontWeight: 800, fontSize: "1rem", cursor: "pointer",
-                    }}>
-                        המשיכו ←
-                    </button>
-                </div>
-            )}
-
-            {/* Step 2 — Business details */}
-            {step === 2 && (
-                <div>
                     <h2 style={{ fontWeight: 900, fontSize: "1.4rem", color: "var(--bf-text)", marginBottom: "0.4rem" }}>פרטי העסק</h2>
-                    <p style={{ color: "var(--bf-muted)", fontSize: "0.88rem", marginBottom: "1.75rem" }}>
-                        פרטים אלה יופיעו בפרופיל הציבורי שלכם ב-BizFind
+                    <p style={{ color: "var(--bf-muted)", fontSize: "0.88rem", marginBottom: "1.5rem" }}>
+                        ממלאים פעם אחת — זה מה שיופיע בפרופיל שלכם ב-BizFind
                     </p>
 
                     <div style={{ display: "grid", gap: "1rem" }}>
@@ -228,27 +194,30 @@ function RegisterInner() {
                         </div>
                         <div>
                             <label style={labelStyle}>עיר *</label>
-                            <input style={inputStyle} placeholder="תל אביב, ירושלים, חיפה..." value={form.city} onChange={e => set("city", e.target.value)} maxLength={60} />
+                            <CityInput style={inputStyle} value={form.city} onChange={v => set("city", v)} />
+                        </div>
+                        <div>
+                            <label style={labelStyle}>כתובת</label>
+                            <input style={inputStyle} placeholder="רחוב הרצל 100" value={form.address} onChange={e => set("address", e.target.value)} maxLength={200} />
+                        </div>
+                        <div>
+                            <label style={labelStyle}>תיאור קצר (מוצג בפרופיל)</label>
+                            <textarea style={{ ...inputStyle, minHeight: 84, resize: "vertical", fontFamily: "inherit" }} placeholder="ספרו ללקוחות מה מיוחד אצלכם…" value={form.description} onChange={e => set("description", e.target.value)} maxLength={600} />
                         </div>
                     </div>
 
-                    <div style={{ display: "flex", gap: "0.75rem", marginTop: "1.75rem" }}>
-                        <button onClick={back} style={{ flex: 1, background: "var(--bf-glass)", color: "var(--bf-text)", border: "1px solid var(--bf-line)", borderRadius: 14, padding: "0.85rem", fontWeight: 700, cursor: "pointer" }}>
-                            חזרה
-                        </button>
-                        <button onClick={next} disabled={!canStep2} style={{
-                            flex: 2, background: "var(--bf-accent)",
-                            color: "var(--bf-on-accent)", border: "none", borderRadius: 14, padding: "0.85rem",
-                            fontWeight: 800, fontSize: "1rem", cursor: "pointer", opacity: canStep2 ? 1 : 0.45,
-                        }}>
-                            המשיכו ←
-                        </button>
-                    </div>
+                    <button onClick={next} disabled={!canStep2} style={{
+                        width: "100%", marginTop: "1.75rem", background: "var(--bf-accent)",
+                        color: "var(--bf-on-accent)", border: "none", borderRadius: 14, padding: "0.9rem",
+                        fontWeight: 800, fontSize: "1rem", cursor: "pointer", opacity: canStep2 ? 1 : 0.45,
+                    }}>
+                        המשיכו ←
+                    </button>
                 </div>
             )}
 
-            {/* Step 3 — Account */}
-            {step === 3 && (
+            {/* Step 2 — Account */}
+            {step === 2 && (
                 <div>
                     <h2 style={{ fontWeight: 900, fontSize: "1.4rem", color: "var(--bf-text)", marginBottom: "0.4rem" }}>יצירת חשבון</h2>
                     <p style={{ color: "var(--bf-muted)", fontSize: "0.88rem", marginBottom: "1.75rem" }}>

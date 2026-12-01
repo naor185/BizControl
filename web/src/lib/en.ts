@@ -5402,4 +5402,5 @@ export const EN: Record<string, string> = {
     "יתרת הנקודות של הלקוח במועדון": "The client's club points balance",
     " יוחלף ביתרת הנקודות של כל לקוח/ה במועדון": " is replaced with each client's club points balance",
     "🎟️ קוד קופון שכתוב בהודעה נרשם אצל כל מי שקיבל אותה — בקופה ובתשלום יופיע \"ללקוח יש קופון — להשתמש?\"": "🎟️ A coupon code written in the message is recorded for everyone who got it — the till and the payment screen show \"The client has a coupon — use it?\"",
+    "התחילו להקליד — ראשון, תל אביב, חיפה…": "Start typing \u2014 Rishon, Tel Aviv, Haifa\u2026",
 };

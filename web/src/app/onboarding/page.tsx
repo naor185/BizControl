@@ -3,6 +3,7 @@ import AfterMount from "@/components/AfterMount";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { apiFetch, API_BASE } from "@/lib/api";
+import CityInput from "@/components/CityInput";
 import Link from "next/link";
 import { Rocket, Zap } from "lucide-react";
 import { isNativeApp } from "@/lib/platform";
@@ -83,6 +84,20 @@ function OnboardingPageInner() {
                 setTypes(typesData || []);
                 setMe(meData);
                 setBusinessName(meData.name || "");
+                // what the business already gave when it signed up on BizFind — no asking twice: with its type and
+                // city known, the page opens on the plans; "חזרה" still shows the details to change (2026-12-01)
+                try {
+                    const known = await apiFetch<{ business_name?: string | null; category?: string | null; category_other?: string | null;
+                        city?: string | null; address?: string | null; phone?: string | null; description?: string | null }>("/api/marketplace/studio/onboarding");
+                    if (known.business_name) setBusinessName(known.business_name);
+                    if (known.category) setCategory(known.category);
+                    if (known.category_other) setCategoryOther(known.category_other);
+                    if (known.city) setCity(known.city);
+                    if (known.address) setAddress(known.address);
+                    if (known.phone) setPhone(known.phone);
+                    if (known.description) setDescription(known.description);
+                    if (known.category && known.city) setStep(2);
+                } catch { /* the details step asks */ }
                 setPlans(plansData || []);
                 // Pre-select current plan or trial
                 setSelectedPlan(meData.subscription_plan || "trial");
@@ -190,7 +205,7 @@ function OnboardingPageInner() {
                                 <div className="grid grid-cols-2 gap-3">
                                     <div>
                                         <label className={labelCls}>{tx("עיר *")}</label>
-                                        <input className={inputCls} value={city} onChange={e => setCity(e.target.value)} placeholder={tx("תל אביב")} />
+                                        <CityInput className={inputCls} value={city} onChange={setCity} />
                                     </div>
                                     <div>
                                         <label className={labelCls}>{tx("טלפון")}</label>

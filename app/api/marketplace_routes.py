@@ -98,6 +98,10 @@ class BizFindRegisterIn(BaseModel):
     email: EmailStr
     password: str = Field(min_length=6)
     phone: Optional[str] = None
+    # the rest of the business's details, in the same sign-up (owner, 2026-12-01: "no need to fill it twice") —
+    # BizControl's first-steps page then skips its own details step (GET /studio/onboarding)
+    address: Optional[str] = Field(None, max_length=200)
+    description: Optional[str] = Field(None, max_length=600)
     plan_key: str = "trial"   # kept for older sign-up pages — every new business starts with the free month
 
 
@@ -194,9 +198,10 @@ def bizfind_register(payload: BizFindRegisterIn, db: Session = Depends(get_db)):
     # no separate marketplace_profiles row is created anymore.
     settings = StudioSettings(
         studio_id=studio.id,
-        studio_address=payload.city.strip(),
+        studio_address=(payload.address or "").strip() or payload.city.strip(),
         marketplace_city=payload.city.strip(),
         marketplace_phone=payload.phone.strip() if payload.phone else None,
+        marketplace_description=(payload.description or "").strip() or None,
         marketplace_visible=True,
     )
     db.add(settings)
@@ -482,6 +487,31 @@ def patch_my_studio_profile(
 
     db.commit()
     return {"ok": True}
+
+
+@router.get("/studio/onboarding")
+def my_onboarding_details(ctx: AuthContext = Depends(require_studio_ctx), db: Session = Depends(get_db)):
+    """What BizControl's first-steps page (web /onboarding) already knows about the business — a business that
+    signed up on BizFind gave its type, city, phone, address and description there, so the page goes straight to
+    the plans instead of asking again (owner, 2026-12-01). The address is left empty when it is only the city (an
+    older sign-up wrote the city there)."""
+    from app.models.studio import Studio
+    from app.models.studio_settings import StudioSettings
+    studio = db.get(Studio, ctx.studio_id)
+    settings = db.get(StudioSettings, ctx.studio_id)
+    if not studio:
+        raise HTTPException(404, "Studio not found")
+    city = (settings.marketplace_city if settings else None) or None
+    address = (settings.studio_address if settings else None) or None
+    return {
+        "business_name": studio.name,
+        "category": studio.business_type,
+        "category_other": studio.business_type_note,
+        "city": city,
+        "address": None if address and city and address.strip() == city.strip() else address,
+        "phone": (settings.marketplace_phone if settings else None) or None,
+        "description": (settings.marketplace_description if settings else None) or None,
+    }
 
 
 # ── Smart studio profile for dashboard (authenticated) ────────────────────────
