@@ -229,6 +229,16 @@ def broadcast_recipients_query(studio_id, audience: str) -> Select:
     return q
 
 
+def fill_broadcast(body: str, client) -> str:
+    """A broadcast's personal fields — {client_name} and {points_balance}, the client's club points (2026-12-01). A
+    test to a number that isn't a client gets a stand-in name and 0."""
+    if "{client_name}" in body:
+        body = body.replace("{client_name}", (getattr(client, "full_name", None) if client else None) or "לקוח/ה יקר/ה")
+    if "{points_balance}" in body:
+        body = body.replace("{points_balance}", f"{int(getattr(client, 'loyalty_points', 0) or 0):,}" if client else "0")
+    return body
+
+
 LAPSED_DAYS = 60
 
 

@@ -6,7 +6,7 @@ from typing import Optional
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -184,7 +184,7 @@ def send_test(
     preview_body = payload.body.strip()
 
     client = None
-    if "{client_name}" in preview_body or "{optout_link}" in preview_body:
+    if "{client_name}" in preview_body or "{optout_link}" in preview_body or "{points_balance}" in preview_body:
         # If the test number belongs to a real client, use their real name/
         # link so the test is a true end-to-end check of what recipients see.
         from app.models.client import Client
@@ -192,9 +192,8 @@ def send_test(
             select(Client).where(Client.studio_id == ctx.studio_id, Client.phone == payload.phone.strip())
         )
 
-    if "{client_name}" in preview_body:
-        client_name = (client.full_name if client else None) or "לקוח/ה יקר/ה"
-        preview_body = preview_body.replace("{client_name}", client_name)
+    from app.services.marketing import fill_broadcast
+    preview_body = fill_broadcast(preview_body, client)              # {client_name}, {points_balance}
 
     if "{optout_link}" in preview_body:
         if client:
@@ -222,6 +221,65 @@ def send_test(
         raise HTTPException(502, f"שגיאה בשליחה: {e}")
 
     return {"ok": True, "sent_to": payload.phone.strip()}
+
+
+# ── the business's saved broadcast texts (owner, 2026-12-01: "have it ready in the system") ──
+# studio_settings.broadcast_templates — a JSON list of {id, name, body}; {client_name} and {points_balance} are filled
+# per client when it is sent, a coupon code written in it is offered to them at the till (services/coupons).
+
+MAX_TEMPLATES = 30
+
+
+class TemplateIn(BaseModel):
+    id: Optional[str] = Field(None, max_length=40)
+    name: str = Field(min_length=1, max_length=80)
+    body: str = Field(min_length=1, max_length=4000)
+
+
+def _templates(db: Session, studio_id) -> tuple[list[dict], object]:
+    import json
+    from app.models.studio_settings import StudioSettings
+    settings = db.get(StudioSettings, studio_id)
+    try:
+        saved = json.loads(settings.broadcast_templates or "[]") if settings else []
+    except (TypeError, ValueError):
+        saved = []
+    return [t for t in saved if isinstance(t, dict) and t.get("id") and t.get("body")], settings
+
+
+@router.get("/templates")
+def list_templates(ctx: AuthContext = Depends(require_studio_ctx), db: Session = Depends(get_db)):
+    return {"templates": _templates(db, ctx.studio_id)[0]}
+
+
+@router.post("/templates")
+def save_template(payload: TemplateIn, ctx: AuthContext = Depends(require_studio_ctx), db: Session = Depends(get_db)):
+    """A new text (no id) or a saved one changed (its id)."""
+    import json
+    saved, settings = _templates(db, ctx.studio_id)
+    if settings is None:
+        raise HTTPException(404, "הגדרות העסק לא נמצאו")
+    item = {"id": payload.id or uuid4().hex[:12], "name": payload.name.strip(), "body": payload.body.strip()}
+    if any(t["id"] == item["id"] for t in saved):
+        saved = [item if t["id"] == item["id"] else t for t in saved]
+    elif len(saved) >= MAX_TEMPLATES:
+        raise HTTPException(400, f"אפשר לשמור עד {MAX_TEMPLATES} תבניות — מחקו אחת קודם")
+    else:
+        saved = [item, *saved]
+    settings.broadcast_templates = json.dumps(saved, ensure_ascii=False)
+    db.commit()
+    return {"templates": saved, "saved": item}
+
+
+@router.delete("/templates/{template_id}")
+def delete_template(template_id: str, ctx: AuthContext = Depends(require_studio_ctx), db: Session = Depends(get_db)):
+    import json
+    saved, settings = _templates(db, ctx.studio_id)
+    left = [t for t in saved if t["id"] != template_id]
+    if settings is not None and len(left) != len(saved):
+        settings.broadcast_templates = json.dumps(left, ensure_ascii=False)
+        db.commit()
+    return {"templates": left}
 
 
 def _out(b: Broadcast) -> dict:

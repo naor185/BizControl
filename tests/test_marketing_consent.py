@@ -104,7 +104,7 @@ def test_broadcast_audience_requires_consent_and_no_opt_out():
 
 def test_both_broadcast_paths_use_the_shared_audience():
     """The count shown when scheduling and the actual send must be the same query."""
-    for rel in ("api/broadcast_routes.py", "main.py"):
+    for rel in ("api/broadcast_routes.py", "services/broadcast_send.py"):     # the send moved out of main.py (2026-12-01)
         src = (APP / rel).read_text(encoding="utf-8")
         assert "broadcast_recipients_query(" in src, rel
         assert "whatsapp_opted_out == False" not in src, f"{rel} filters recipients on its own again"

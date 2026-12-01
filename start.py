@@ -2745,6 +2745,26 @@ def ensure_schema():
                        ("coupon_uses", "pos_transaction_id")):
             if _t == "coupons" or _birthday_table:
                 cur.execute(f"CREATE INDEX IF NOT EXISTS ix_{_t}_{_c} ON {_t} ({_c})")
+        # A coupon's lowest price — it works from there up ("20% on tattoos over 1,000 ₪"), the coupons sent to clients
+        # in a broadcast (the till and the payment screen offer them) and the business's own broadcast templates
+        # (owner, 2026-12-01; services/coupons, api/broadcast_routes).
+        cur.execute("ALTER TABLE coupons ADD COLUMN IF NOT EXISTS min_amount_cents INTEGER")
+        cur.execute("ALTER TABLE studio_settings ADD COLUMN IF NOT EXISTS broadcast_templates TEXT")
+        cur.execute("SELECT to_regclass('broadcasts') IS NOT NULL")
+        if cur.fetchone()[0]:
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS coupon_offers (
+                    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                    studio_id UUID NOT NULL REFERENCES studios(id) ON DELETE CASCADE,
+                    coupon_id UUID NOT NULL REFERENCES coupons(id) ON DELETE CASCADE,
+                    client_id UUID NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+                    broadcast_id UUID REFERENCES broadcasts(id) ON DELETE SET NULL,
+                    sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                    CONSTRAINT uq_coupon_offers_coupon_client UNIQUE (coupon_id, client_id)
+                )
+            """)
+            cur.execute("CREATE INDEX IF NOT EXISTS ix_coupon_offers_studio_id ON coupon_offers (studio_id)")
+            cur.execute("CREATE INDEX IF NOT EXISTS ix_coupon_offers_client_id ON coupon_offers (client_id)")
 
         # ── BizFind reviews: who wrote each one, reports and blocks (Apple 1.2 — content people write) ──
         # A review is written by a signed-in customer, who agreed to the review terms once; anyone signed in can
@@ -3381,6 +3401,18 @@ def ensure_schema():
                 FROM studios s WHERE s.id = ss.studio_id AND s.is_platform
             """)
 
+        if _once("naor_december_2026_v1"):
+            # The owner (2026-12-01): the December message to the club, ready in the system as a broadcast template, and
+            # their coupon DEC26 (20%, once per client, until 31.12) working only from 1,000 ₪ — the message says
+            # "20% off tattoos over 1,000 ₪". Read-only check before: DEC26 is the business "naor"'s, 0 uses, no
+            # minimum; 128 club members; no broadcast templates yet.
+            cur.execute("""UPDATE coupons c SET min_amount_cents = 100000 FROM studios s
+                           WHERE s.id = c.studio_id AND s.slug = 'naor' AND c.code = 'DEC26' AND c.min_amount_cents IS NULL""")
+            import json as _json
+            _december = _json.dumps([{"id": "december-2026", "name": "מועדון — סוף שנה דצמבר 2026",
+                                      "body": '🖤 NC TATTOO – FINAL DECEMBER 2026\n\nהיי {client_name},\n\nרגע לפני שהשנה מסתיימת, הגיע הזמן שלנו לפרגן לכם בחזרה!\n\nבתור חברי מועדון הלקוחות שלנו, אתם נהנים מהטבות סוף שנה מיוחדות לאורך כל חודש דצמבר:\n\n▪️ 20% הנחה על קעקועים מעל 1,000 ₪.\n▪️ 3 פאצ׳ים ב־650 ₪ בלבד – עד 5×5 ס״מ לכל פאצ׳, בקווי מתאר בלבד.\n▪️ פירסינג שני במתנה – לא כולל דרמל וסרפס.\n\n🎟️ קוד הקופון שלכם: DEC26\n\nומה עם הנקודות שצברתם אצלנו?\n\n💳 יתרת הנקודות שלכם: {points_balance}\n\nהנקודות שלכם שוות כסף אמיתי! אל תשכחו לממש אותן בביקור הבא שלכם בסטודיו, בהתאם לתנאי המועדון.\n\nתודה שאתם חלק מהמשפחה שלנו, על האמון, הפרגון והבחירה בנו בכל פעם מחדש.\n\n📞 לפרטים ולקביעת תורים: 050-8453451\n🌐 www.nctattoo.co.il\n📍 הרצל 100, ראשון לציון\n\nההטבות בתוקף עד 31.12.2026.\n\nNC TATTOO & ART GALLERY\nאמנות. מקצועיות. שירות. חוויה.'}], ensure_ascii=False)
+            cur.execute("""UPDATE studio_settings ss SET broadcast_templates = %s FROM studios s
+                           WHERE s.id = ss.studio_id AND s.slug = 'naor' AND ss.broadcast_templates IS NULL""", (_december,))
         conn.commit()
         cur.close()
         conn.close()

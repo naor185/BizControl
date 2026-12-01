@@ -101,6 +101,7 @@ def create_payment(db: Session, studio_id: UUID, data) -> Payment:
         from app.services import coupons
         hit = coupons.find(db, studio_id, coupon_code, data.client_id)          # ValueError (Hebrew) when it does not work
         coupon_base = int(coupon_base) if coupon_base is not None else amount_cents
+        coupons.check_minimum(hit, coupon_base)                                  # a coupon with a lowest price (2026-12-01)
         if getattr(data, "coupon_base_cents", None) is None:
             amount_cents = max(0, amount_cents - coupons.discount_of(hit, coupon_base))
 

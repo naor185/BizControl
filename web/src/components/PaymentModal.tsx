@@ -1,13 +1,14 @@
 "use client";
 
 import { usePlan } from "@/lib/usePlan";
+import ClientCouponOffer from "@/components/ClientCouponOffer";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/lib/toast";
 import { useState, useEffect } from "react";
 import { apiFetch, Product, getProducts } from "@/lib/api";
 import { useBackButtonClose } from "@/lib/backButtonStack";
 
-import { tx } from "@/lib/i18n";
+import { tx, intl } from "@/lib/i18n";
 export type PaymentAppointmentInfo = {
     appointment_id: string;
     client_id: string;
@@ -112,12 +113,21 @@ export default function PaymentModal({ isOpen, onClose, onSuccess, appointment }
         setPointsRedeemed(clamped);
     };
 
-    const validateCoupon = async () => {
-        if (!couponCode.trim()) return;
+    const validateCoupon = async (given?: string) => {
+        const code = (given ?? couponCode).trim().toUpperCase();
+        if (!code) return;
+        if (given) setCouponCode(code);                  // picked from "ללקוח יש קופון"
         setCouponLoading(true);
         setCouponError("");
         try {
-            const res = await apiFetch<{ discount_percent: number }>(`/api/coupons/validate?code=${encodeURIComponent(couponCode.trim())}&client_id=${appointment.client_id}`);
+            const res = await apiFetch<{ discount_percent: number; min_amount_cents?: number | null }>(`/api/coupons/validate?code=${encodeURIComponent(code)}&client_id=${appointment.client_id}`);
+            const sum = Math.round(parseFloat(amount || "0") * 100);
+            if (res.min_amount_cents && sum < res.min_amount_cents) {      // a coupon with a lowest price (2026-12-01)
+                setCouponDiscount(0);
+                setCouponValid(false);
+                setCouponError(tx("הקופון חל מ-{0} ₪ ומעלה — הסכום כאן {1} ₪", { 0: (res.min_amount_cents / 100).toLocaleString(intl()), 1: (sum / 100).toLocaleString(intl()) }));
+                return;
+            }
             setCouponDiscount(res.discount_percent);
             setCouponValid(true);
             setCouponError("");
@@ -468,7 +478,7 @@ export default function PaymentModal({ isOpen, onClose, onSuccess, appointment }
                             <div className="flex gap-2" dir="ltr">
                                 <button
                                     type="button"
-                                    onClick={validateCoupon}
+                                    onClick={() => validateCoupon()}
                                     disabled={couponLoading || !couponCode.trim() || couponValid}
                                     className="px-3 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl disabled:opacity-50 shrink-0"
                                 >
@@ -492,6 +502,10 @@ export default function PaymentModal({ isOpen, onClose, onSuccess, appointment }
                             )}
                         </div>
                     </div>
+                    {!couponValid && (
+                        <ClientCouponOffer clientId={appointment.client_id} amountCents={Math.round(parseFloat(amount || "0") * 100)}
+                                           activeCode={couponCode} onUse={code => validateCoupon(code)} />
+                    )}
 
                     {/* Notes */}
                     <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={1}

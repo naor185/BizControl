@@ -17,7 +17,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models.birthday_coupon import BirthdayCoupon
-from app.models.coupon import Coupon, CouponUse
+from app.models.coupon import Coupon, CouponOffer, CouponUse
 from app.models.lucky_draw import LuckyDrawWinner
 from app.services.classes import today_il
 
@@ -40,9 +40,26 @@ class Hit:
     lucky: LuckyDrawWinner | None = None
 
     @property
+    def min_cents(self) -> int | None:
+        """The lowest price it works on (the owner's coupons only) — None: any price."""
+        return self.coupon.min_amount_cents if self.coupon is not None and self.coupon.min_amount_cents else None
+
+    @property
     def label(self) -> str:
         kind = "קופון יום הולדת" if self.birthday else "קוד פרס מהגרלה" if self.lucky else "קופון"
-        return f"{kind} {self.code} — {self.percent}% הנחה"
+        floor = f" (מ-{shekels(self.min_cents)} ₪)" if self.min_cents else ""
+        return f"{kind} {self.code} — {self.percent}% הנחה{floor}"
+
+
+def shekels(cents: int) -> str:
+    return f"{cents / 100:,.0f}" if cents % 100 == 0 else f"{cents / 100:,.2f}"
+
+
+def check_minimum(hit: Hit, before_cents: int) -> None:
+    """A coupon with a lowest price works only from it up ("20% on tattoos over 1,000 ₪", the owner 2026-12-01) —
+    ValueError (Hebrew, for the screen) below it."""
+    if hit.min_cents and int(before_cents) < hit.min_cents:
+        raise ValueError(f"הקופון {hit.code} חל מ-{shekels(hit.min_cents)} ₪ ומעלה — הסכום כאן {shekels(int(before_cents))} ₪")
 
 
 def uses_of(db: Session, coupon: Coupon) -> int:
@@ -124,6 +141,7 @@ def redeem(db: Session, studio_id, hit: Hit, *, before_cents: int, client_id=Non
     from app.models.payment import Payment
     if hit.coupon is not None or hit.lucky is not None:
         hit = find(db, studio_id, hit.code, client_id, lock=True)
+    check_minimum(hit, before_cents)
     discount = discount_of(hit, before_cents)
     use = CouponUse(studio_id=studio_id, coupon_id=hit.coupon.id if hit.coupon else None,
                     birthday_coupon_id=hit.birthday.id if hit.birthday else None,
@@ -210,7 +228,7 @@ def report(db: Session, studio_id) -> dict:
         n, before, disc = stats.get(c.id, (0, 0, 0))
         coupons.append({
             "id": str(c.id), "code": c.code, "discount_percent": c.discount_percent, "category": c.category, "source": c.source,
-            "max_uses": c.max_uses, "once_per_client": c.once_per_client,
+            "max_uses": c.max_uses, "once_per_client": c.once_per_client, "min_amount_cents": c.min_amount_cents,
             "expires_on": c.expires_on.isoformat() if c.expires_on else None, "is_active": c.is_active, "note": c.note,
             "state": state(db, c, n), "uses": n, "left": (max(0, c.max_uses - n) if c.max_uses is not None else None),
             "clicks": c.link_clicks, "paid_cents": before - disc, "discount_cents": disc, "created_at": c.created_at.isoformat(),
@@ -252,3 +270,50 @@ def code_taken(db: Session, studio_id, code: str, *, not_id: uuid.UUID | None = 
         select(BirthdayCoupon.id).where(BirthdayCoupon.studio_id == studio_id, BirthdayCoupon.code == code).limit(1))
         or db.scalar(select(LuckyDrawWinner.id).where(LuckyDrawWinner.studio_id == studio_id,
                                                       LuckyDrawWinner.code == code).limit(1)))
+
+
+# ── the coupons a client has ─────────────────────────────────────────────────
+
+def codes_in(db: Session, studio_id, text: str) -> list[Coupon]:
+    """The business's coupons whose code is written in a text (a broadcast) — as a word of its own, any case."""
+    words = {w.upper() for w in re.findall(r"[A-Za-z0-9][A-Za-z0-9_-]{2,31}", text or "")}
+    if not words:
+        return []
+    return list(db.scalars(select(Coupon).where(Coupon.studio_id == studio_id, Coupon.code.in_(words))).all())
+
+
+def record_offers(db: Session, studio_id, coupons: list[Coupon], client_ids: list, broadcast_id=None) -> None:
+    """The coupons in a broadcast went to these clients — the till offers them when they pay (the caller commits)."""
+    from sqlalchemy.dialects.postgresql import insert
+    rows = [{"studio_id": studio_id, "coupon_id": c.id, "client_id": cid, "broadcast_id": broadcast_id}
+            for c in coupons for cid in client_ids]
+    if rows:
+        db.execute(insert(CouponOffer).values(rows).on_conflict_do_nothing(constraint="uq_coupon_offers_coupon_client"))
+
+
+def for_client(db: Session, studio_id, client_id) -> list[dict]:
+    """What this client can use now — a coupon sent to them in a broadcast, their birthday coupon, a raffle prize's
+    code — for the till and the payment screen ("ללקוח יש קופון … — להשתמש?", the owner 2026-12-01). Only what
+    find() would let them use right now."""
+    codes: list[str] = []
+    codes += db.scalars(select(Coupon.code).join(CouponOffer, CouponOffer.coupon_id == Coupon.id)
+                        .where(CouponOffer.studio_id == studio_id, CouponOffer.client_id == client_id)
+                        .order_by(CouponOffer.sent_at.desc())).all()
+    codes += db.scalars(select(BirthdayCoupon.code).where(BirthdayCoupon.studio_id == studio_id, BirthdayCoupon.client_id == client_id,
+                                                          BirthdayCoupon.status == "active")).all()
+    codes += db.scalars(select(LuckyDrawWinner.code).where(LuckyDrawWinner.studio_id == studio_id, LuckyDrawWinner.client_id == client_id,
+                                                           LuckyDrawWinner.code.is_not(None), LuckyDrawWinner.status != "redeemed")).all()
+    out, seen = [], set()
+    for code in codes:
+        if not code or code in seen:
+            continue
+        seen.add(code)
+        try:
+            hit = find(db, studio_id, code, client_id)
+        except ValueError:
+            continue
+        if hit.percent <= 0:
+            continue
+        out.append({"code": hit.code, "discount_percent": hit.percent, "min_amount_cents": hit.min_cents, "label": hit.label,
+                    "kind": "birthday" if hit.birthday else "lucky" if hit.lucky else "coupon"})
+    return out

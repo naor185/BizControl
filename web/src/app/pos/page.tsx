@@ -10,6 +10,7 @@ import { toast } from "@/lib/toast";
 import AppShell from "@/components/AppShell";
 import RequireAuth from "@/components/RequireAuth";
 import PinModal from "@/components/PinModal";
+import ClientCouponOffer from "@/components/ClientCouponOffer";
 import { Tag, Gift, X } from "lucide-react";
 
 import { tx, intl } from "@/lib/i18n";
@@ -337,12 +338,20 @@ export default function PosPage() {
         finally { setGiftCardLoading(false); }
     };
 
-    const validateCoupon = async () => {
-        if (!couponCode.trim()) return;
+    const validateCoupon = async (given?: string) => {
+        const code = (given ?? couponCode).trim().toUpperCase();
+        if (!code) return;
+        if (given) setCouponCode(code);                  // picked from "ללקוח יש קופון"
         setCouponLoading(true); setCouponError("");
         try {
             const who = client?.id ? `&client_id=${client.id}` : "";
-            const r = await apiFetch<{ discount_percent: number }>(`/api/coupons/validate?code=${encodeURIComponent(couponCode.trim().toUpperCase())}${who}`);
+            const r = await apiFetch<{ discount_percent: number; min_amount_cents?: number | null }>(`/api/coupons/validate?code=${encodeURIComponent(code)}${who}`);
+            const cartSum = cart.reduce((sum, i) => sum + i.unit_price_cents * i.quantity, 0);
+            if (r.min_amount_cents && cartSum < r.min_amount_cents) {      // a coupon with a lowest price (2026-12-01)
+                setCouponDiscount(0);
+                setCouponError(tx("הקופון חל מ-{0} ₪ ומעלה — בעגלה {1} ₪", { 0: (r.min_amount_cents / 100).toLocaleString(intl()), 1: (cartSum / 100).toLocaleString(intl()) }));
+                return;
+            }
             setCouponDiscount(r.discount_percent);
             toast.success(tx("קופון תקין — {0}% הנחה", { 0: r.discount_percent }));
         } catch (e: unknown) { setCouponError((e as { message?: string })?.message || tx("קוד לא תקין")); setCouponDiscount(0); }
@@ -638,7 +647,7 @@ export default function PosPage() {
                             placeholder={tx("קוד קופון...")}
                             className={`flex-1 min-w-0 min-h-11 border rounded-xl px-3 text-base font-mono focus:outline-none focus:ring-1 ${couponDiscount > 0 ? "border-emerald-400 bg-emerald-50" : couponError ? "border-rose-400" : "border-slate-200"}`}
                             onKeyDown={e => e.key === "Enter" && validateCoupon()} />
-                        <button type="button" onClick={validateCoupon} disabled={!couponCode.trim() || couponLoading}
+                        <button type="button" onClick={() => validateCoupon()} disabled={!couponCode.trim() || couponLoading}
                             className="shrink-0 bg-slate-800 text-white px-4 min-h-11 rounded-xl text-sm font-bold disabled:opacity-40">
                             {couponLoading ? "..." : tx("אמת")}
                         </button>
@@ -648,6 +657,9 @@ export default function PosPage() {
                     <div className={`text-xs -mt-1 ${couponDiscount > 0 ? "text-emerald-600" : "text-rose-500"}`}>
                         {couponDiscount > 0 ? tx("✓ קופון {0}% הופעל", { 0: couponDiscount }) : couponError}
                     </div>
+                )}
+                {couponDiscount === 0 && (
+                    <ClientCouponOffer clientId={client?.id} amountCents={subtotal} activeCode={couponCode} onUse={code => validateCoupon(code)} />
                 )}
 
                 {/* Gift card redemption */}

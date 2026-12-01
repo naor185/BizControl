@@ -18,6 +18,7 @@ type State = "active" | "stopped" | "expired" | "used_up";
 interface CouponRow {
     id: string; code: string; discount_percent: number; category: string | null; source: string | null;
     max_uses: number | null; once_per_client: boolean; expires_on: string | null; is_active: boolean; note: string | null;
+    min_amount_cents?: number | null;
     state: State; uses: number; left: number | null; clicks: number; paid_cents: number; discount_cents: number;
 }
 interface GroupRow { name: string; coupons: number; uses: number; paid_cents: number; discount_cents: number; clicks: number }
@@ -111,6 +112,7 @@ export default function CouponsPanel() {
                                         <div className="flex gap-1.5 flex-wrap mt-2 text-xs">
                                             {c.category && <span className="inline-flex items-center gap-1 bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full"><Tag className="w-3 h-3" aria-hidden />{c.category}</span>}
                                             {c.source && <span className="bg-sky-50 text-sky-700 px-2 py-0.5 rounded-full">{tx("מקור: ")}{c.source}</span>}
+                                            {!!c.min_amount_cents && <span className="bg-amber-50 text-amber-800 px-2 py-0.5 rounded-full">{tx("מ-{0} ₪ ומעלה", { 0: (c.min_amount_cents / 100).toLocaleString(intl()) })}</span>}
                                             {c.once_per_client && <span className="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">{tx("פעם אחת ללקוח")}</span>}
                                             {c.expires_on && <span className="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">{tx("עד ")}{new Date(c.expires_on).toLocaleDateString(intl())}</span>}
                                         </div>
@@ -231,6 +233,8 @@ function CouponSheet({ coupon, categories, onClose, onSaved }: { coupon: CouponR
     const [maxUses, setMaxUses] = useState<number | null>(coupon?.max_uses ?? null);
     const [once, setOnce] = useState(coupon?.once_per_client || false);
     const [expires, setExpires] = useState(coupon?.expires_on || "");
+    // the lowest price it works on, in ₪ — empty: any price (the owner, 2026-12-01: "20% on tattoos over 1,000 ₪")
+    const [minShekels, setMinShekels] = useState(coupon?.min_amount_cents ? String(coupon.min_amount_cents / 100) : "");
     const [note, setNote] = useState(coupon?.note || "");
     const [busy, setBusy] = useState(false);
 
@@ -238,7 +242,8 @@ function CouponSheet({ coupon, categories, onClose, onSaved }: { coupon: CouponR
         setBusy(true);
         try {
             const body = { discount_percent: percent, category: category || null, source: source || null, max_uses: maxUses,
-                           once_per_client: once, expires_on: expires || null, note: note || null };
+                           once_per_client: once, expires_on: expires || null, note: note || null,
+                           min_amount_cents: Number(minShekels) > 0 ? Math.round(Number(minShekels) * 100) : null };
             if (coupon) await apiFetch(`/api/coupons/${coupon.id}`, { method: "PATCH", body: JSON.stringify(body) });
             else await apiFetch("/api/coupons", { method: "POST", body: JSON.stringify({ ...body, code }) });
             toast.success(coupon ? tx("הקופון עודכן") : tx("הקופון {0} נוצר", { 0: code }));
@@ -295,6 +300,16 @@ function CouponSheet({ coupon, categories, onClose, onSaved }: { coupon: CouponR
                     <label className={label}>{tx("מקור — איפה הקופון מופץ")}</label>
                     <div className="flex flex-wrap gap-1.5 mb-2">{SOURCES.map(s => <button key={s} type="button" onClick={() => setSource(source === s ? "" : s)} className={chip(source === s)}>{s}</button>)}</div>
                     <input value={source} onChange={e => setSource(e.target.value)} maxLength={60} className={input} placeholder={tx("או כתבו משלכם — למשל שם המשפיען/ית")} />
+                </div>
+
+                <div>
+                    <label className={label}>{tx("סכום מינימום — הקופון חל רק מהסכום הזה ומעלה")}</label>
+                    <div className="flex items-center gap-2">
+                        <input type="number" min={0} step={1} inputMode="decimal" value={minShekels} onChange={e => setMinShekels(e.target.value)}
+                            className="w-32 border border-slate-200 rounded-xl px-3 py-2 text-sm tabular-nums" placeholder={tx("ללא")} />
+                        <span className="text-sm text-slate-500">₪</span>
+                    </div>
+                    <p className="text-xs text-slate-400 mt-1">{tx("ריק — חל על כל סכום. בקופה ובתשלום, מתחת לסכום הקוד לא יתקבל.")}</p>
                 </div>
 
                 <div>

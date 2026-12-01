@@ -54,6 +54,7 @@ class StudioSettings(Base):
     cancel_email_template: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     birthday_wa_template: Mapped[str | None] = mapped_column(Text, nullable=True)
+    broadcast_templates: Mapped[str | None] = mapped_column(Text, nullable=True)   # [{id, name, body}] — the business's saved broadcast texts
     birthday_email_template: Mapped[str | None] = mapped_column(Text, nullable=True)
     birthday_benefit_percent: Mapped[int] = mapped_column(Integer, nullable=False, default=10, server_default="10")
     birthday_automation_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default="true")

@@ -22,7 +22,7 @@ from app.models.booking_request import BookingRequest
 from app.models.pos_transaction import PosTransaction, PosTransactionItem
 from app.models.payment_request import PaymentRequest
 from app.models.birthday_coupon import BirthdayCoupon
-from app.models.coupon import Coupon, CouponUse
+from app.models.coupon import Coupon, CouponOffer, CouponUse
 from app.models.user_pin_settings import UserPinSettings
 from app.models.pin_attempt_log import PinAttemptLog
 from app.models.financial_obligation import FinancialObligation

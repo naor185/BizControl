@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import RequireAuth from "@/components/RequireAuth";
 import AppShell from "@/components/AppShell";
 import { apiFetch, API_BASE } from "@/lib/api";
+import { toast } from "@/lib/toast";
+import { Save, Trash2 } from "lucide-react";
 
 import { tx, intl } from "@/lib/i18n";
 type Broadcast = {
@@ -48,6 +50,8 @@ const STATUS_LABELS: Record<string, { label: string; color: string }> = {
 };
 
 // Templates that are relevant for broadcast use
+interface SavedText { id: string; name: string; body: string }
+
 const BROADCAST_TEMPLATES = [
     { key: "non_member_wa_template", label: tx("הזמנה למועדון לקוחות"), icon: "🌟", desc: tx("שלח ללקוחות שאינם חברים") },
     { key: "welcome_wa_template", label: tx("ברוך הבא / עדכון כללי"), icon: "👋", desc: tx("הודעת ברוכים הבאים או כללית") },
@@ -90,6 +94,8 @@ export default function BroadcastsPage() {
     const [uploading, setUploading] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
+    // the business's own saved texts (the owner, 2026-12-01: "have it ready in the system") — api/broadcast_routes
+    const [savedTexts, setSavedTexts] = useState<SavedText[]>([]);
 
     const load = async () => {
         try {
@@ -97,6 +103,30 @@ export default function BroadcastsPage() {
             setBroadcasts(data);
         } catch { /* silent */ }
         finally { setLoading(false); }
+        apiFetch<{ templates: SavedText[] }>("/api/broadcasts/templates")
+            .then(r => setSavedTexts(r.templates || [])).catch(() => {});
+    };
+
+    const saveAsTemplate = async () => {
+        if (!body.trim()) return;
+        const name = window.prompt(tx("שם לתבנית (למשל: מבצע דצמבר)"), title || "");
+        if (!name || !name.trim()) return;
+        try {
+            const r = await apiFetch<{ templates: SavedText[] }>("/api/broadcasts/templates",
+                { method: "POST", body: JSON.stringify({ name: name.trim().slice(0, 80), body }) });
+            setSavedTexts(r.templates);
+            toast.success(tx("התבנית נשמרה — היא מחכה ב\"בחר מטמפלט\""));
+        } catch (e) {
+            toast.error(e instanceof Error ? e.message : tx("השמירה נכשלה"));
+        }
+    };
+
+    const deleteSavedText = async (id: string, name: string) => {
+        if (!confirm(tx("למחוק את התבנית \"{0}\"?", { 0: name }))) return;
+        try {
+            const r = await apiFetch<{ templates: SavedText[] }>(`/api/broadcasts/templates/${id}`, { method: "DELETE" });
+            setSavedTexts(r.templates);
+        } catch { toast.error(tx("המחיקה נכשלה")); }
     };
 
     // from ויקי's suggestion ("לשלוח להם הודעה"): the form open, to the audience she meant (services/viki)
@@ -356,6 +386,28 @@ export default function BroadcastsPage() {
                                 {showTemplates && (
                                     <div className="mb-3 bg-blue-50 border border-blue-100 rounded-xl p-3 space-y-2">
                                         <div className="text-xs font-bold text-blue-700 mb-1">{tx("בחר טמפלט — לחץ להחלפה או להוספה בסוף")}</div>
+                                        {savedTexts.map(t => (
+                                            <div key={t.id} className="bg-white rounded-xl border border-blue-200 p-3">
+                                                <div className="flex items-center justify-between gap-2 mb-1.5">
+                                                    <span className="text-sm font-semibold text-slate-700 min-w-0 truncate">{t.name}</span>
+                                                    <div className="flex gap-1.5 shrink-0">
+                                                        <button type="button" onClick={() => deleteSavedText(t.id, t.name)} aria-label={tx("מחיקת התבנית")}
+                                                            className="text-xs px-2 py-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50">
+                                                            <Trash2 className="w-3.5 h-3.5" aria-hidden />
+                                                        </button>
+                                                        <button type="button" onClick={() => appendTemplate(t.body)}
+                                                            className="text-xs px-2.5 py-1 rounded-lg border border-blue-200 text-blue-700 hover:bg-blue-50 font-medium">
+                                                            {tx("+ הוסף")}
+                                                        </button>
+                                                        <button type="button" onClick={() => { applyTemplate(t.body); if (!title) setTitle(t.name); }}
+                                                            className="text-xs px-2.5 py-1 rounded-lg bg-blue-600 text-white hover:bg-blue-700 font-medium">
+                                                            {tx("החלף")}
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <div className="text-xs text-slate-500 bg-slate-50 rounded-lg px-3 py-2 whitespace-pre-wrap line-clamp-3">{t.body}</div>
+                                            </div>
+                                        ))}
                                         {BROADCAST_TEMPLATES.map(t => {
                                             const tmplBody = (autoSettings as any)[t.key] as string | null | undefined;
                                             if (!tmplBody) return null;
@@ -380,7 +432,7 @@ export default function BroadcastsPage() {
                                                 </div>
                                             );
                                         })}
-                                        {BROADCAST_TEMPLATES.every(t => !(autoSettings as any)[t.key]) && (
+                                        {savedTexts.length === 0 && BROADCAST_TEMPLATES.every(t => !(autoSettings as any)[t.key]) && (
                                             <div className="text-xs text-blue-500 text-center py-2">
                                                 {tx("לא הוגדרו טמפלטים — הגדר אותם בעמוד")} <a href="/message-templates" className="underline font-semibold">{tx("תבניות הודעות")}</a>
                                             </div>
@@ -396,7 +448,13 @@ export default function BroadcastsPage() {
                                     onChange={e => setBody(e.target.value)}
                                     className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-slate-400 resize-none"
                                 />
-                                <div className="text-xs text-slate-400 text-end mt-0.5">{body.length}{tx(" תווים")}</div>
+                                <div className="flex items-center justify-between mt-0.5">
+                                    <button type="button" onClick={saveAsTemplate} disabled={!body.trim()}
+                                        className="text-xs font-semibold text-blue-600 hover:text-blue-800 disabled:opacity-40 inline-flex items-center gap-1">
+                                        <Save className="w-3.5 h-3.5" aria-hidden /> {tx("שמור כתבנית")}
+                                    </button>
+                                    <span className="text-xs text-slate-400">{body.length}{tx(" תווים")}</span>
+                                </div>
 
                                 {/* Quick insert toolbar */}
                                 <div className="flex flex-wrap gap-1.5 mt-2">
@@ -406,6 +464,14 @@ export default function BroadcastsPage() {
                                         className="text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 font-mono">
                                         {"{client_name}"}
                                     </button>
+                                    {plan.has("customer_club") && (
+                                        <button type="button"
+                                            onClick={() => insertAtCursor("{points_balance}")}
+                                            title={tx("יתרת הנקודות של הלקוח במועדון")}
+                                            className="text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 font-mono">
+                                            {"{points_balance}"}
+                                        </button>
+                                    )}
                                     {clubJoinLink && plan.has("customer_club") && (
                                         <button type="button"
                                             onClick={() => insertAtCursor(tx("🌟 הצטרף למועדון הלקוחות שלנו:\n{0}", { 0: clubJoinLink }))}
@@ -451,6 +517,8 @@ export default function BroadcastsPage() {
                                 {/* Personalization hint */}
                                 <div className="mt-2 text-xs text-slate-400 bg-slate-50 rounded-lg px-3 py-2 border border-slate-100 space-y-1">
                                     <div>💡 <span className="font-mono text-slate-500">{"{client_name}"}</span>{tx(" יוחלף אוטומטית בשם כל לקוח/ה בעת השליחה")}</div>
+                                    <div>💳 <span className="font-mono text-slate-500">{"{points_balance}"}</span>{tx(" יוחלף ביתרת הנקודות של כל לקוח/ה במועדון")}</div>
+                                    <div>{tx("🎟️ קוד קופון שכתוב בהודעה נרשם אצל כל מי שקיבל אותה — בקופה ובתשלום יופיע \"ללקוח יש קופון — להשתמש?\"")}</div>
                                     <div>{tx("🔗 שורת \"להסרה מרשימת התפוצה: [קישור]\" מתווספת אוטומטית בסוף כל הודעה — אפשר להשתמש ב-")}<span className="font-mono text-slate-500">{"{optout_link}"}</span>{tx(" כדי לקבוע איפה היא תופיע בטקסט במקום זה")}</div>
                                 </div>
                             </div>

@@ -228,62 +228,13 @@ def start_scheduler():
     scheduler.add_job(tick_expire_coupons, "cron", hour=1, minute=0, id="expire_coupons_tick", replace_existing=True)
 
     def tick_broadcasts():
-        """Process scheduled broadcasts — create MessageJob per recipient."""
-        from datetime import datetime as _dt, timezone as _tz
-        from sqlalchemy import select as _sel, update as _upd
-        from app.models.broadcast import Broadcast
-        from app.models.message_job import MessageJob
-        from app.models.studio_settings import StudioSettings
-        from app.services.marketing import unsubscribe_link
-        _log = logging.getLogger("bizcontrol.broadcasts")
+        """Process scheduled broadcasts — a MessageJob per recipient (services/broadcast_send)."""
+        from app.services.broadcast_send import send_due
         db = SessionLocal()
         try:
-            now = _dt.now(_tz.utc)
-            due = db.scalars(
-                _sel(Broadcast).where(
-                    Broadcast.status == "scheduled",
-                    Broadcast.scheduled_at <= now,
-                )
-            ).all()
-            for b in due:
-                b.status = "processing"
-                db.commit()
-                # Only clients who may receive marketing (app/services/marketing.py); the dispatcher
-                # re-checks each message at send time.
-                from app.services.marketing import broadcast_recipients_query
-                clients = db.scalars(broadcast_recipients_query(b.studio_id, b.audience)).all()
-                for client in clients:
-                    client_name = getattr(client, "name", None) or getattr(client, "full_name", None) or ""
-                    personalized_body = b.body.replace("{client_name}", client_name) if "{client_name}" in b.body else b.body
-
-                    # Opt-out link — a personal link per recipient so a broadcast
-                    # never goes out without a way to unsubscribe. If the studio
-                    # placed {optout_link} in the text, fill it in there; otherwise
-                    # append a default footer.
-                    optout_link = unsubscribe_link(db, b.studio_id, client.id)
-                    if "{optout_link}" in personalized_body:
-                        personalized_body = personalized_body.replace("{optout_link}", f"להסרה מרשימת התפוצה: {optout_link}")
-                    else:
-                        personalized_body = f"{personalized_body}\n\nלהסרה מרשימת התפוצה: {optout_link}"
-
-                    db.add(MessageJob(
-                        studio_id=b.studio_id,
-                        client_id=client.id,
-                        channel="whatsapp",
-                        to_phone=client.phone,
-                        body=personalized_body,
-                        media_url=b.media_url or None,
-                        scheduled_at=now,
-                        status="pending",
-                        reminder_type="broadcast",
-                        dedup_key=f"bc:{b.id}:{client.id}",      # who it went to — its results (services/viki_learning)
-                    ))
-                b.status = "sent"
-                b.sent_count = len(clients)
-                db.commit()
-                _log.info("Broadcast %s sent to %d recipients", b.id, len(clients))
+            send_due(db)
         except Exception:
-            _log.exception("broadcasts sweep failed")
+            logging.getLogger("bizcontrol.broadcasts").exception("broadcasts sweep failed")
         finally:
             db.close()
 

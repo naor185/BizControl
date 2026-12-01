@@ -43,6 +43,7 @@ class CouponValidateResponse(BaseModel):
     code: str = ""
     expires_at: str | None = None
     client_name: str | None = None
+    min_amount_cents: int | None = None          # works from this price up (the owner's coupons)
     message: str = ""
 
 
@@ -60,7 +61,7 @@ def _checked(db: Session, studio_id, code: str, client_id) -> CouponValidateResp
     else:
         expires = hit.coupon.expires_on.isoformat() if hit.coupon.expires_on else None
     return CouponValidateResponse(valid=True, discount_percent=hit.percent, code=hit.code, expires_at=expires,
-                                  client_name=client_name, message=f"{hit.label} — תקין")
+                                  client_name=client_name, min_amount_cents=hit.min_cents, message=f"{hit.label} — תקין")
 
 
 @router.get("/validate", response_model=CouponValidateResponse)
@@ -83,6 +84,16 @@ def validate_coupon_endpoint(payload: CouponValidateRequest, ctx: AuthContext = 
         return CouponValidateResponse(valid=False, message=str(e))
 
 
+@router.get("/for-client/{client_id}")
+def coupons_for_client(client_id: UUID, ctx: AuthContext = Depends(require_studio_ctx), db: Session = Depends(get_db)):
+    """The till and the payment screen, when a client is picked: the coupons they can use now — one sent to them in a
+    broadcast, their birthday coupon, a raffle prize's code (services/coupons.for_client)."""
+    c = db.get(Client, client_id)
+    if c is None or c.studio_id != ctx.studio_id:
+        raise HTTPException(404, "הלקוח לא נמצא")
+    return {"coupons": svc.for_client(db, ctx.studio_id, client_id)}
+
+
 # ── the owner's coupons ───────────────────────────────────────────────────────
 
 class CouponIn(BaseModel):
@@ -93,6 +104,7 @@ class CouponIn(BaseModel):
     max_uses: Optional[int] = Field(None, ge=1, le=1_000_000)
     once_per_client: bool = False
     expires_on: Optional[date] = None
+    min_amount_cents: Optional[int] = Field(None, ge=0, le=100_000_000)
     note: Optional[str] = Field(None, max_length=300)
 
 
@@ -103,6 +115,7 @@ class CouponPatch(BaseModel):
     max_uses: Optional[int] = Field(None, ge=1, le=1_000_000)
     once_per_client: Optional[bool] = None
     expires_on: Optional[date] = None
+    min_amount_cents: Optional[int] = Field(None, ge=0, le=100_000_000)
     note: Optional[str] = Field(None, max_length=300)
     is_active: Optional[bool] = None
 
@@ -135,7 +148,8 @@ def create_coupon(body: CouponIn, ctx: AuthContext = MANAGE, db: Session = Depen
         raise HTTPException(409, f"כבר יש קופון בקוד {code}")
     c = Coupon(studio_id=ctx.studio_id, code=code, discount_percent=body.discount_percent, category=_text(body.category),
                source=_text(body.source), max_uses=body.max_uses, once_per_client=body.once_per_client,
-               expires_on=body.expires_on, note=_text(body.note), created_by=ctx.user_id)
+               expires_on=body.expires_on, min_amount_cents=body.min_amount_cents or None, note=_text(body.note),
+               created_by=ctx.user_id)
     db.add(c)
     db.commit()
     return {"id": str(c.id), "code": c.code}
@@ -157,6 +171,8 @@ def update_coupon(coupon_id: UUID, body: CouponPatch, ctx: AuthContext = MANAGE,
     for key in ("max_uses", "expires_on"):
         if key in sent:
             setattr(c, key, sent[key])
+    if "min_amount_cents" in sent:                       # null or 0 — any price
+        c.min_amount_cents = sent["min_amount_cents"] or None
     db.commit()
     return {"id": str(c.id), "state": svc.state(db, c)}
 
@@ -194,4 +210,5 @@ def open_coupon_link(slug: str, code: str, body: ClickIn, db: Session = Depends(
         c.link_clicks = (c.link_clicks or 0) + 1
         db.commit()
     return {"code": c.code, "discount_percent": c.discount_percent,
-            "expires_on": c.expires_on.isoformat() if c.expires_on else None, "once_per_client": c.once_per_client}
+            "expires_on": c.expires_on.isoformat() if c.expires_on else None, "once_per_client": c.once_per_client,
+            "min_amount_cents": c.min_amount_cents}
