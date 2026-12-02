@@ -71,3 +71,18 @@ def test_the_business_keeps_its_broadcast_texts(client, db_session):
     texts = client.get("/api/broadcasts/templates", headers=h).json()["templates"]
     assert [(t["name"], t["body"]) for t in texts] == [("דצמבר 2026", "היי {client_name}!")]
     assert client.delete(f"/api/broadcasts/templates/{saved['id']}", headers=h).json() == {"templates": []}
+
+
+def test_a_broadcast_goes_out_slowly_never_in_a_burst(client, db_session):
+    """WhatsApp restricted a number after 150 messages in two minutes (2026-12-02) — each next one 12 to 25 s later."""
+    h, s = _business(client, db_session, slug="cpn-pace")
+    for n in range(1, 6):
+        c = _client(db_session, s, n)
+        c.marketing_consent = True
+    db_session.add(Broadcast(studio_id=s.id, title="קצב", audience="all", status="scheduled", body="היי {client_name}",
+                             scheduled_at=datetime.now(timezone.utc) - timedelta(minutes=1)))
+    db_session.commit()
+    send_due(db_session)
+    times = sorted(j.scheduled_at for j in db_session.scalars(select(MessageJob)).all())
+    gaps = [(b - a).total_seconds() for a, b in zip(times, times[1:])]
+    assert len(times) == 5 and all(12 <= g <= 25 for g in gaps), gaps
