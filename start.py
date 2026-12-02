@@ -3426,6 +3426,24 @@ def ensure_schema():
                            WHERE s.id = ss.studio_id AND s.slug = 'naor'
                              AND NOT COALESCE(NULLIF(ss.broadcast_templates, ''), '[]')::jsonb @> '[{"id": "december-2026-regular"}]'::jsonb""",
                         (_regular,))
+        if _once("naor_resend_after_whatsapp_block_v1"):
+            # The owner (2026-12-02, "תשלח"): WhatsApp restricted the business's number after the December broadcasts and
+            # it was logged out ("notAuthorized") from 1.12 to 2.12 16:13. Only that time's failed messages go again — none
+            # from months ago — and none for an appointment that already began. Read-only check before: 6 messages (3
+            # appointment confirmations, a reminder for 3.12, a birthday, a club welcome). One every 20 seconds.
+            cur.execute("""
+                WITH picked AS (
+                    SELECT j.id, row_number() OVER (ORDER BY j.created_at) AS n
+                    FROM message_jobs j JOIN studios s ON s.id = j.studio_id
+                    LEFT JOIN appointments a ON a.id = j.appointment_id
+                    WHERE s.slug = 'naor' AND j.status = 'failed' AND j.created_at >= '2026-12-01 12:00:00+00'
+                      AND j.last_error LIKE %s
+                      AND (j.appointment_id IS NULL OR a.starts_at > NOW())
+                )
+                UPDATE message_jobs j SET status = 'pending', attempts = 0, last_error = NULL,
+                       scheduled_at = NOW() + picked.n * INTERVAL '20 seconds'
+                FROM picked WHERE picked.id = j.id
+            """, ("%notAuthorized%",))
         conn.commit()
         cur.close()
         conn.close()
