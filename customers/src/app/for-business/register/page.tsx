@@ -3,7 +3,7 @@ import { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { API } from "@/lib/api";
 import { setStudioToken, goToBizControl } from "@/lib/handoff";
-import { PartyPopper, Rocket, Zap } from "lucide-react";
+import { PartyPopper, Rocket, Search, Zap } from "lucide-react";
 import PasswordInput from "@/components/PasswordInput";
 import CityInput from "@/components/CityInput";
 import { GLASS_CARD, OPTION_STYLE } from "@/lib/look";
@@ -166,9 +166,16 @@ function RegisterInner() {
                     </div>
 
                     <h2 style={{ fontWeight: 900, fontSize: "1.4rem", color: "var(--bf-text)", marginBottom: "0.4rem" }}>פרטי העסק</h2>
-                    <p style={{ color: "var(--bf-muted)", fontSize: "0.88rem", marginBottom: "1.5rem" }}>
-                        ממלאים פעם אחת — זה מה שיופיע בפרופיל שלכם ב-BizFind
+                    <p style={{ color: "var(--bf-muted)", fontSize: "0.88rem", marginBottom: "0.75rem" }}>
+                        ממלאים פעם אחת — הפרטים נכנסים למערכת BizControl וגם לפרופיל של העסק ב-BizFind
                     </p>
+                    {/* people signing up to BizControl don't know what BizFind is (the owner, 2026-12-03) */}
+                    <div style={{ background: "rgb(var(--bf-text-rgb) / .05)", border: "1px solid rgb(var(--bf-text-rgb) / .1)", borderRadius: 12, padding: "0.75rem 0.9rem", marginBottom: "1.5rem", display: "flex", gap: "0.6rem", alignItems: "flex-start" }}>
+                        <Search size={18} aria-hidden style={{ flexShrink: 0, marginTop: 2, color: "var(--bf-text)" }} />
+                        <div style={{ fontSize: "0.82rem", color: "var(--bf-text)", lineHeight: 1.55 }}>
+                            <strong>מה זה BizFind?</strong> אתר חיפוש העסקים של BizControl. לקוחות מחפשים בו עסק לפי תחום ועיר, ומגיעים לפרופיל של העסק שלכם.
+                        </div>
+                    </div>
 
                     <div style={{ display: "grid", gap: "1rem" }}>
                         <div>
@@ -198,7 +205,7 @@ function RegisterInner() {
                         </div>
                         <div>
                             <label style={labelStyle}>כתובת</label>
-                            <input style={inputStyle} placeholder="רחוב הרצל 100" value={form.address} onChange={e => set("address", e.target.value)} maxLength={200} />
+                            <input style={inputStyle} placeholder="רחוב הגפן 12" value={form.address} onChange={e => set("address", e.target.value)} maxLength={200} />
                         </div>
                         <div>
                             <label style={labelStyle}>תיאור קצר (מוצג בפרופיל)</label>

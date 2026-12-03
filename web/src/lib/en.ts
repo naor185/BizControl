@@ -1873,7 +1873,7 @@ export const EN: Record<string, string> = {
     "כתובת שהלקוח יראה ויוכל להשיב אליה": "An address the client sees and can reply to",
     "חתימת עסק (אופציונלי)": "Business signature (optional)",
     "תופיע בתחתית כל מייל שנשלח מהעסק שלך": "Shows at the bottom of every email sent by your business",
-    "בברכה,\nנועם כהן\n\nטלפון: 050-0000000\nכתובת: הרצל 100 ראשון לציון": "Best regards,\nNoam Cohen\n\nPhone: 050-0000000\nAddress: 100 Herzl St, Rishon LeZion",
+    "בברכה,\nנועם כהן\n\nטלפון: 050-0000000\nכתובת: רחוב הגפן 12, חיפה": "Best regards,\nNoam Cohen\n\nPhone: 050-0000000\nAddress: 12 HaGefen St, Haifa",
     "בקרת שליחת מיילים": "Email sending control",
     "בחר אילו הודעות המערכת תשלח ללקוחות שלך במייל": "Choose which messages the system sends your clients by email",
     "כשנקבע תור חדש": "When a new appointment is booked",

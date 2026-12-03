@@ -9,14 +9,14 @@ def test_the_sign_up_keeps_the_whole_business_and_the_first_steps_read_it(client
     r = client.post("/api/marketplace/auth/register", json={
         "business_name": "לבנדר פירסינג", "category": "piercing", "city": "ראשון לציון", "owner_name": "נועה כהן",
         "email": "lavender@example.com", "password": "secret123", "phone": "050-1234567",
-        "address": "הרצל 100", "description": "פירסינג עדין בסטודיו נקי"})
+        "address": "הגפן 12", "description": "פירסינג עדין בסטודיו נקי"})
     assert r.status_code in (200, 201), r.text
     SENT.clear()
     h = {"Authorization": f"Bearer {r.json()['access_token']}"}
 
     known = client.get("/api/marketplace/studio/onboarding", headers=h).json()
     assert (known["business_name"], known["city"], known["address"], known["phone"], known["description"]) == \
-        ("לבנדר פירסינג", "ראשון לציון", "הרצל 100", "050-1234567", "פירסינג עדין בסטודיו נקי")
+        ("לבנדר פירסינג", "ראשון לציון", "הגפן 12", "050-1234567", "פירסינג עדין בסטודיו נקי")
     assert known["category"]
 
 

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, Calendar, CalendarClock, ShoppingCart, LayoutDashboard, Users, UsersRound, Building2, Mail, Eye, X, Nfc, Target, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ArrowRight, Calendar, CalendarClock, ShoppingCart, LayoutDashboard, Users, UsersRound, Building2, Mail, Eye, X, Nfc, Target, LogOut, type LucideIcon } from "lucide-react";
 import { apiFetch, clearToken, getCurrentUserRole, getToken, setToken } from "@/lib/api";
 import { WORKER_PERMS_EVENT, rememberWorkerPerms, workerPerms, type WorkerPerm } from "@/lib/workerPerms";
 import ClockWidget from "./ClockWidget";
@@ -442,6 +442,19 @@ export default function AppShell({
                                 >
                                     {t("logout")}
                                 </button>
+                                {/* a worker on a phone has no side menu and no "ניהול עסק" sheet (where the owner's
+                                    sign-out is) — the sign-out is here, on their main screen (the owner, 2026-12-03) */}
+                                {isWorker && (
+                                    <button
+                                        type="button"
+                                        onClick={logout}
+                                        aria-label={t("logout")}
+                                        title={t("logout")}
+                                        className="md:hidden flex items-center justify-center w-8 h-8 rounded-full border border-slate-200 text-slate-600 hover:text-red-600 hover:border-red-200 hover:bg-red-50 transition-colors"
+                                    >
+                                        <LogOut className="w-4 h-4" aria-hidden />
+                                    </button>
+                                )}
                             </div>
                         </div>
                     </header>
