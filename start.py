@@ -134,6 +134,10 @@ def ensure_schema():
             "ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified BOOLEAN NOT NULL DEFAULT true",
             "ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verify_token TEXT",
             "ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verify_sent_at TIMESTAMPTZ",
+            # the code in the verification e-mail, and the lock for businesses that sign up from 2026-12-03 (services/email_verify)
+            "ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verify_code_hash VARCHAR(64)",
+            "ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verify_attempts INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verify_required BOOLEAN NOT NULL DEFAULT false",
             # a worker's fixed start hour — without a published shift, an early clock-in counts from it (nfc_clock.paid_from)
             "ALTER TABLE users ADD COLUMN IF NOT EXISTS work_start VARCHAR(5)",
             "ALTER TABLE tasks ADD COLUMN IF NOT EXISTS recurrence_days_of_week VARCHAR(20)",
@@ -286,6 +290,8 @@ def ensure_schema():
         cur.execute("ALTER TABLE services ADD COLUMN IF NOT EXISTS deposit_amount_cents INTEGER NOT NULL DEFAULT 0")
         cur.execute("ALTER TABLE services ADD COLUMN IF NOT EXISTS send_aftercare BOOLEAN NOT NULL DEFAULT false")
         cur.execute("ALTER TABLE services ADD COLUMN IF NOT EXISTS aftercare_message TEXT")
+        # a length that changes from client to client — clients see "משך משתנה" (the owner, 2026-12-03)
+        cur.execute("ALTER TABLE services ADD COLUMN IF NOT EXISTS duration_varies BOOLEAN NOT NULL DEFAULT false")
         cur.execute("""
             CREATE TABLE IF NOT EXISTS service_staff (
                 service_id UUID NOT NULL REFERENCES services(id) ON DELETE CASCADE,

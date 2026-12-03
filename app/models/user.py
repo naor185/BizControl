@@ -8,6 +8,7 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    Integer,
     String,
     Text,
     UniqueConstraint,
@@ -75,6 +76,11 @@ class User(Base):
     email_verified: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="true", default=True)
     email_verify_token: Mapped[str | None] = mapped_column(Text, nullable=True)
     email_verify_sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # the 6-digit code in the same e-mail, typed in the app (services/email_verify) — kept hashed, with the wrong tries
+    email_verify_code_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    email_verify_attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+    # a business that signed up from 2026-12-03 on can't work until it's verified; the ones from before aren't asked
+    email_verify_required: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="false")
 
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
 

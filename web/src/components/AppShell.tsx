@@ -14,6 +14,7 @@ import ToastContainer from "./ToastContainer";
 import GlobalToast from "./GlobalToast";
 import PullToRefresh from "./PullToRefresh";
 import QuickWhatsAppModal from "./QuickWhatsAppModal";
+import VerifyEmailGate from "./VerifyEmailGate";
 import { useLang } from "./LanguageProvider";
 import { LOCALES } from "@/lib/i18n";
 import { Languages } from "lucide-react";
@@ -30,6 +31,7 @@ type Me = {
     email?: string | null;
     display_name?: string | null;
     email_verified?: boolean;
+    must_verify_email?: boolean;       // a business that signed up from 2026-12-03 on, not verified yet
 };
 
 // worker: a worker's item only; perm: a worker sees it when the owner opened it to them (lib/workerPerms, 2026-10-27);
@@ -179,6 +181,18 @@ export default function AppShell({
     const avatarLetter = (me?.display_name || me?.email || "?")[0].toUpperCase();
     const showVerifyBar = me?.email_verified === false && !verifyHidden;
     const topBars = (showVerifyBar ? 1 : 0) + (isImpersonating ? 1 : 0) + (clockInNeeded ? 1 : 0);
+
+    // a new business works only once its e-mail is verified — nothing but the code screen until then (the owner,
+    // 2026-12-03); the platform's team looking in as the business isn't stopped
+    if (me?.must_verify_email && !isImpersonating) {
+        return (
+            <VerifyEmailGate
+                email={me.email}
+                onVerified={() => setMe(m => m && { ...m, email_verified: true, must_verify_email: false })}
+                onLogout={logout}
+            />
+        );
+    }
 
     return (
         <TourProvider>

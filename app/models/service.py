@@ -20,6 +20,9 @@ class Service(Base):
     name: Mapped[str] = mapped_column(String(128), nullable=False)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     duration_minutes: Mapped[int] = mapped_column(Integer, nullable=False, default=60)
+    # the length changes from client to client (the owner, 2026-12-03) — clients see "משך משתנה"; an online booking
+    # still keeps duration_minutes in the calendar
+    duration_varies: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="false")
     price_cents: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     color: Mapped[str] = mapped_column(String(16), nullable=False, default="#7c3aed")
     category: Mapped[str | None] = mapped_column(String(64), nullable=True)

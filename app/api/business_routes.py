@@ -340,8 +340,7 @@ def complete_claim(business_id: str, payload: CompleteClaimIn, db: Session = Dep
     )
     db.add(settings)
 
-    import secrets
-    verify_token = secrets.token_urlsafe(32)
+    from app.services import email_verify
     owner = User(
         id=uuid.uuid4(),
         studio_id=studio.id,
@@ -352,9 +351,9 @@ def complete_claim(business_id: str, payload: CompleteClaimIn, db: Session = Dep
         phone=biz.phone,
         is_active=True,
         email_verified=False,
-        email_verify_token=verify_token,
-        email_verify_sent_at=datetime.now(timezone.utc),
+        email_verify_required=True,         # closed until verified (services/email_verify)
     )
+    verify_token, verify_code = email_verify.issue(owner)
     db.add(owner)
     db.flush()
 
@@ -377,14 +376,13 @@ def complete_claim(business_id: str, payload: CompleteClaimIn, db: Session = Dep
     db.commit()
 
     try:
-        from app.core.sites import BIZFIND_URL
         from app.services.email_center import send_email
         from app.utils.email_templates import verify_email_html, new_business_admin_email_html
 
-        verify_link = f"{BIZFIND_URL}/verify-email?token={verify_token}"
+        verify_link = email_verify.link(verify_token)
         send_email(
             db, to_email=email, subject="אימות כתובת המייל — BizControl",
-            html_content=verify_email_html(payload.owner_name.strip(), verify_link),
+            html_content=verify_email_html(payload.owner_name.strip(), verify_link, verify_code),
             from_name="BizControl", studio_id=str(studio.id),
             template_key="verify_email", email_type="system",
         )

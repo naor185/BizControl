@@ -206,8 +206,7 @@ def bizfind_register(payload: BizFindRegisterIn, db: Session = Depends(get_db)):
     )
     db.add(settings)
 
-    import secrets
-    verify_token = secrets.token_urlsafe(32)
+    from app.services import email_verify
     owner = User(
         id=uuid.uuid4(),
         studio_id=studio.id,
@@ -217,11 +216,12 @@ def bizfind_register(payload: BizFindRegisterIn, db: Session = Depends(get_db)):
         display_name=payload.owner_name.strip(),
         phone=payload.phone.strip() if payload.phone else None,
         is_active=True,
-        # Self-signup owners start unverified — a verification email is sent below.
+        # Self-signup owners start unverified — a verification email (a link and a code) is sent below, and the
+        # app is closed to them until it's verified (services/email_verify)
         email_verified=False,
-        email_verify_token=verify_token,
-        email_verify_sent_at=datetime.now(timezone.utc),
+        email_verify_required=True,
     )
+    verify_token, verify_code = email_verify.issue(owner)
     db.add(owner)
     db.flush()
 
@@ -248,11 +248,10 @@ def bizfind_register(payload: BizFindRegisterIn, db: Session = Depends(get_db)):
 
     # Post-registration emails (best-effort — never fail the registration if email
     # sending has a hiccup; the studio + owner are already committed above).
-    from app.core.sites import BIZFIND_URL
     from app.services.email_center import send_email
     from app.utils.email_templates import verify_email_html, new_business_admin_email_html
 
-    verify_link = f"{BIZFIND_URL}/verify-email?token={verify_token}"
+    verify_link = email_verify.link(verify_token)
     try:
         # send_email() never raises on a normal send failure (missing API key,
         # provider rejection, etc.) — it swallows that internally and returns
@@ -265,7 +264,7 @@ def bizfind_register(payload: BizFindRegisterIn, db: Session = Depends(get_db)):
             db,
             to_email=email,
             subject="אימות כתובת המייל — BizControl",
-            html_content=verify_email_html(payload.owner_name.strip(), verify_link),
+            html_content=verify_email_html(payload.owner_name.strip(), verify_link, verify_code),
             from_name="BizControl",
             studio_id=str(studio.id),
             template_key="verify_email",
@@ -323,7 +322,6 @@ class VerifyEmailIn(BaseModel):
 def verify_email(payload: VerifyEmailIn, db: Session = Depends(get_db)):
     """Public — confirm a business owner's email from the link in the
     verification email. Token lives in users.email_verify_token; valid 7 days."""
-    from datetime import datetime, timezone, timedelta
     from app.models.user import User
 
     token = (payload.token or "").strip()
@@ -336,15 +334,11 @@ def verify_email(payload: VerifyEmailIn, db: Session = Depends(get_db)):
         # second click on the link still shows success rather than an error.
         raise HTTPException(status_code=400, detail="קישור האימות אינו תקף או שכבר נעשה בו שימוש")
 
-    if user.email_verify_sent_at:
-        sent = user.email_verify_sent_at
-        if sent.tzinfo is None:
-            sent = sent.replace(tzinfo=timezone.utc)
-        if datetime.now(timezone.utc) - sent > timedelta(days=7):
-            raise HTTPException(status_code=400, detail="קישור האימות פג תוקף — יש לבקש שליחה חוזרת")
+    from app.services import email_verify
+    if email_verify.expired(user):
+        raise HTTPException(status_code=400, detail="קישור האימות פג תוקף — יש לבקש שליחה חוזרת")
 
-    user.email_verified = True
-    user.email_verify_token = None
+    email_verify.mark_verified(user)
     db.commit()
     return {"ok": True, "email": user.email}
 
@@ -584,6 +578,7 @@ def get_my_studio_profile(ctx: AuthContext = Depends(require_studio_ctx), db: Se
         "services": [
             {
                 "id": str(s.id), "name": s.name, "duration_minutes": s.duration_minutes,
+                "duration_varies": bool(s.duration_varies),
                 "price_ils": s.price_cents / 100, "color": s.color,
                 "description": s.description, "is_bookable_online": s.is_bookable_online,
             }
@@ -928,6 +923,7 @@ def get_studio_profile(slug: str, db: Session = Depends(get_db), authorization: 
         "services": [
             {
                 "id": str(s.id), "name": s.name, "duration_minutes": s.duration_minutes,
+                "duration_varies": bool(s.duration_varies),
                 "price_ils": s.price_cents / 100, "color": s.color,
                 "description": s.description, "is_bookable_online": s.is_bookable_online,
             }

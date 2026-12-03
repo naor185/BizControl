@@ -11,11 +11,11 @@
 // it — once each, a step's opening before what to do on its screen; the speaker button turns her off or on.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { ChevronDown, ChevronLeft, PlayCircle, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronDown, ChevronLeft, PlayCircle, Volume2, VolumeX, X } from "lucide-react";
 import { apiFetch, getCurrentUserRole } from "@/lib/api";
 import { toast } from "@/lib/toast";
 import { OWNER_START, TOURS, posterOf, type TourDef, type TourMove, type TourStep } from "@/lib/tours";
-import { alreadySaid, forgetSaid, hasVoice, saveVoiceOn, saveVoiceSpeed, say, sayAgain, SPEEDS, stopVoice, voiceOn, voiceSpeed } from "@/lib/vikiVoice";
+import { alreadySaid, forgetSaid, forgetStep, hasVoice, saveVoiceOn, saveVoiceSpeed, say, sayAgain, SPEEDS, stopVoice, voiceOn, voiceSpeed } from "@/lib/vikiVoice";
 import VideoModal from "./VideoModal";
 import VikiAvatar from "./VikiAvatar";
 
@@ -80,6 +80,7 @@ export default function TourProvider({ children }: { children: React.ReactNode }
     const [voice, setVoice] = useState(voiceOn);
     const [speed, setSpeed] = useState(voiceSpeed);
     const [blocked, setBlocked] = useState(false);            // the browser held the sound back until a tap
+    const [peekAt, setPeekAt] = useState<string | null>(null); // a big form under her — opened to read anyway
 
     const setMinimized = (v: boolean) => { setMinimizedState(v); try { localStorage.setItem(MIN_KEY, v ? "1" : "0"); } catch { /* fine */ } };
     const save = useCallback((tourId: string, patch: Partial<TourState>) => {
@@ -110,7 +111,9 @@ export default function TourProvider({ children }: { children: React.ReactNode }
     const skipped = state?.skipped ?? [];
     const steps = tour ? stepsOf(tour) : [];
     const pending = tour ? steps.filter(s => !isDone(tour, s) && !skipped.includes(s.id)) : [];
-    const current = (focus ? pending.find(s => s.id === focus) : undefined) ?? pending[0] ?? null;
+    // the step chosen (also one done before — gone back to with "חזרה", the owner 2026-12-03), else the first left
+    const current = (focus ? steps.find(s => s.id === focus) : undefined) ?? pending[0] ?? null;
+    const behind = !!tour && !!current && (isDone(tour, current) || skipped.includes(current.id));
     const onStepPage = !!current && pathname === pathOf(current.href);
     const next = tour?.next ? mine.find(t => t.id === tour.next && tours?.[t.id]?.state !== "done") : undefined;
     const offerNext = next && left(next).length > 0 ? next : undefined;
@@ -245,7 +248,10 @@ export default function TourProvider({ children }: { children: React.ReactNode }
         if (tour) save(tour.id, { state: "dismissed" });
         toast.info(tx("אפשר לקרוא לי שוב בכל רגע — לחצו על התמונה שלי למעלה"));
     };
-    const skip = (step: TourStep) => { if (!tour) return; setFocus(null); save(tour.id, { skipped: [...skipped, step.id] }); };
+    const skip = (step: TourStep) => { if (!tour) return; setFocus(null); save(tour.id, { skipped: [...skipped.filter(id => id !== step.id), step.id] }); };
+    // back a step — she says it again from its beginning; and forward again, to the first step that's left
+    const back = (step: TourStep) => { forgetStep(step.id); go(step); };
+    const forward = () => { setFocus(null); if (pending[0]) go(pending[0]); };
     const seen = (step: TourStep) => {                       // a step that only shows something — on to the next
         if (!tour) return;
         skip(step);
@@ -268,8 +274,11 @@ export default function TourProvider({ children }: { children: React.ReactNode }
         : finished ? `${tour.id}:${offerNext ? "next" : "finish"}`
         : current ? (onStepPage && shown ? `${current.id}:${shown.move.target}` : current.id)
         : null;
+    // the guide is mounted again on every screen — while it loads there is nothing to say yet, and that isn't a reason
+    // to stop the sentence she started on the screen before (it cut her mid-word, the owner 2026-12-03)
+    const loading = owner && (!tours || !checks);
     useEffect(() => {
-        if (!voiceKey) { stopVoice(); return; }
+        if (!voiceKey) { if (!loading) stopVoice(); return; }
         if (!voice || alreadySaid(voiceKey)) return;
         // once the bubble settles — a step just done is "finished" for a moment before its praise shows
         const t = setTimeout(() => {
@@ -281,7 +290,7 @@ export default function TourProvider({ children }: { children: React.ReactNode }
         }, 400);
         return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [voiceKey, voice]);
+    }, [voiceKey, voice, loading]);
     const toggleVoice = () => {
         if (voice && !blocked) {
             setVoice(false);
@@ -363,17 +372,40 @@ export default function TourProvider({ children }: { children: React.ReactNode }
                 </button>
             )}
         </>;
+        const before = index > 0 ? steps[index - 1] : null;
+        const backButton = before && (
+            <button type="button" onClick={() => back(before)} aria-label={tx("חזרה לשלב הקודם")} title={tx("חזרה לשלב הקודם")}
+                className="min-h-11 px-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition inline-flex items-center gap-1">
+                <ArrowRight className="w-4 h-4 ltr:-scale-x-100" aria-hidden /> {tx("חזרה")}
+            </button>
+        );
+        // a step gone back to — on from it to the step that's left
+        const onwards = behind && pending.length > 0 && (
+            <button type="button" className={`${secondary} ms-auto inline-flex items-center gap-1`} onClick={forward}>
+                {tx("לשלב הבא")} <ArrowLeft className="w-4 h-4 ltr:-scale-x-100" aria-hidden />
+            </button>
+        );
         buttons = current.manual ? <>
+            {backButton}
             {onStepPage
                 ? <button type="button" className={primary} onClick={() => seen(current)}>{tx("הבנתי")}</button>
                 : <button type="button" className={primary} onClick={() => go(current)}>{tx("קחו אותי לשם")}</button>}
+            {onwards}
         </> : <>
+            {backButton}
             {!say && <button type="button" className={primary} onClick={() => go(current)}>{current.later ? tx("הראו לי איפה") : tx("קחו אותי לשם")}</button>}
-            <button type="button" className={say ? `${secondary} ms-auto` : secondary} onClick={() => skip(current)}>
-                {current.later ? tx("אעשה את זה בפעם הבאה") : tx("דילוג על השלב")}
-            </button>
+            {onwards || (
+                <button type="button" className={say ? `${secondary} ms-auto` : secondary} onClick={() => skip(current)}>
+                    {current.later ? tx("אעשה את זה בפעם הבאה") : tx("דילוג על השלב")}
+                </button>
+            )}
         </>;
     }
+
+    // a big form under the guide (a new service, a new client…) — she waits as her picture, still talking, so the form
+    // can be filled; a tap on her shows what she says (the owner, 2026-12-03: "ויקי מסתירה את האיזור")
+    const covering = !!shown && shown.rect.height > window.innerHeight * 0.45;
+    const tucked = covering && peekAt !== shown!.move.target && !praise && !intro && !picking;
 
     const r = shown?.rect;
     return (
@@ -384,8 +416,9 @@ export default function TourProvider({ children }: { children: React.ReactNode }
                     style={{ top: r.top - 6, left: r.left - 6, width: r.width + 12, height: r.height + 12,
                              boxShadow: "0 0 0 3px #38bdf8, 0 0 0 9999px rgba(15, 23, 42, 0.38)" }} />
             )}
-            {showGuide && tour && minimized && (
-                <button type="button" data-viki-guide onClick={() => setMinimized(false)} aria-label={tx("ויקי — המשך ההדרכה")}
+            {showGuide && tour && (minimized || tucked) && (
+                <button type="button" data-viki-guide aria-label={tx("ויקי — המשך ההדרכה")}
+                    onClick={() => (minimized ? setMinimized(false) : setPeekAt(shown?.move.target ?? null))}
                     className="fixed z-[1100] right-4 bottom-[calc(140px+env(safe-area-inset-bottom,0px))] md:right-auto md:left-6 md:bottom-6 w-14 h-14 rounded-full shadow-xl ring-2 ring-white flex items-center justify-center">
                     <VikiAvatar size={56} />
                     <span className="absolute -top-1 -end-1 min-w-6 h-6 px-1 rounded-full bg-white text-sky-700 text-[11px] font-black flex items-center justify-center border border-sky-200">
@@ -393,7 +426,7 @@ export default function TourProvider({ children }: { children: React.ReactNode }
                     </span>
                 </button>
             )}
-            {showGuide && !minimized && body && (
+            {showGuide && !minimized && !tucked && body && (
                 <div role="dialog" aria-label={tx("ויקי")} data-viki-guide
                     className={`fixed z-[1100] inset-x-3 md:inset-x-auto md:end-6 md:w-[380px] bg-white rounded-3xl shadow-2xl border border-slate-200 p-4 ${
                         panelOnTop || barBelow ? "top-[calc(12px+env(safe-area-inset-top,0px))] md:top-6" : "bottom-[calc(76px+env(safe-area-inset-bottom,0px))] md:bottom-6"}`}>
@@ -429,7 +462,7 @@ export default function TourProvider({ children }: { children: React.ReactNode }
                             </button>
                         )}
                         {tour && !picking && (
-                            <button type="button" onClick={() => setMinimized(true)} aria-label={tx("הקטנת המדריך")} className="w-9 h-9 flex items-center justify-center rounded-full text-slate-400 hover:bg-slate-100">
+                            <button type="button" onClick={() => (covering && peekAt ? setPeekAt(null) : setMinimized(true))} aria-label={tx("הקטנת המדריך")} className="w-9 h-9 flex items-center justify-center rounded-full text-slate-400 hover:bg-slate-100">
                                 <ChevronDown className="w-5 h-5" aria-hidden />
                             </button>
                         )}

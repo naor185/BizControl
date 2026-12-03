@@ -649,6 +649,8 @@ def me(current_user: User = Depends(get_current_user), db: Session = Depends(get
         "studio_name": studio.name if studio else None,
         "totp_enabled": bool(current_user.totp_secret),
         "email_verified": bool(current_user.email_verified),
+        # a business that signed up from 2026-12-03 on: nothing but the code screen until it's verified (services/email_verify)
+        "must_verify_email": bool(current_user.email_verify_required and not current_user.email_verified),
         # what this user may do (core/permissions.MANAGER_PERMISSIONS) — the screens hide what the server refuses
         "permissions": {k: may_do(db, current_user.studio_id, current_user.role, k) for k in MANAGER_PERMISSIONS},
         # a worker's — what the owner switched on for them (core/permissions.WORKER_PERMISSIONS); the menu and the
@@ -704,7 +706,7 @@ def update_my_phone(payload: UpdateMyPhoneIn, current_user: User = Depends(get_c
 def resend_verification(request: Request, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     """Re-send the email-verification link to the logged-in user. No-op (still
     returns ok) if already verified, so the UI can call it safely."""
-    import secrets
+    from app.services import email_verify
     from app.services.email_center import send_email
     from app.utils.email_templates import verify_email_html
 
@@ -719,13 +721,10 @@ def resend_verification(request: Request, current_user: User = Depends(get_curre
     # what actually stops it from being silently burned by an email
     # security scanner before the person ever opens the message — that
     # protection doesn't depend on reusing tokens.
-    token = secrets.token_urlsafe(32)
-    current_user.email_verify_token = token
-    current_user.email_verify_sent_at = datetime.now(timezone.utc)
+    token, code = email_verify.issue(current_user)        # a new code too — the old one stops working
     db.commit()
 
-    from app.core.sites import BIZFIND_URL
-    verify_link = f"{BIZFIND_URL}/verify-email?token={token}"
+    verify_link = email_verify.link(token)
     try:
         # A different subject than the original signup email — Gmail (and
         # most mail clients) group messages into one conversation primarily
@@ -737,7 +736,7 @@ def resend_verification(request: Request, current_user: User = Depends(get_curre
             db,
             to_email=current_user.email,
             subject="תזכורת: אימות כתובת המייל — BizControl",
-            html_content=verify_email_html(current_user.display_name or current_user.email, verify_link),
+            html_content=verify_email_html(current_user.display_name or current_user.email, verify_link, code),
             from_name="BizControl",
             studio_id=str(current_user.studio_id),
             template_key="verify_email",
@@ -750,6 +749,26 @@ def resend_verification(request: Request, current_user: User = Depends(get_curre
         raise HTTPException(status_code=502, detail="שליחת מייל האימות נכשלה, נסה שוב מאוחר יותר")
 
     return {"ok": True}
+
+
+class VerifyCodeIn(BaseModel):
+    code: str = Field(max_length=20)
+
+
+@router.post("/verify-code")
+@limiter.limit("10/minute")
+def verify_code(request: Request, payload: VerifyCodeIn, current_user: User = Depends(get_current_user),
+                db: Session = Depends(get_db)):
+    """The 6-digit code from the verification e-mail, typed in the app (the owner, 2026-12-03: a phone's mail app
+    didn't open the link). 5 wrong tries and the code stops working — "resend" mints a new one."""
+    from app.services import email_verify
+    try:
+        email_verify.check_code(current_user, payload.code)
+    except ValueError as e:
+        db.commit()                                  # the wrong try is counted
+        raise HTTPException(status_code=400, detail=str(e))
+    db.commit()
+    return {"ok": True, "email_verified": True}
 
 
 @router.get("/studio-info")

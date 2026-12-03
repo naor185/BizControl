@@ -73,10 +73,14 @@ export const voiceOn = (): boolean => { try { return localStorage.getItem(KEY) !
 export const saveVoiceOn = (on: boolean): void => { try { localStorage.setItem(KEY, on ? "1" : "0"); } catch { /* fine */ } };
 
 // One voice for the whole app: the guide is mounted again on every screen, and she shouldn't repeat herself or talk
-// over herself.
+// over herself. A clip counts as said once it was heard to the end — one cut short is said again (the owner,
+// 2026-12-03: moving to the next step she lost words and started in the middle).
 const said = new Set<string>();
 let playing: HTMLAudioElement | null = null;
+let playingKey: string | null = null;
+let queue: { k: string; src: string }[] = [];
 let last: string[] = [];
+const headOf = (key: string): string => key.split(":")[0];
 
 // How fast she talks — x1, x1.5 or x2, like a voice message (the owner, 2026-11-23); kept on this device. A change
 // applies at once, to the sentence she is saying too.
@@ -90,28 +94,52 @@ export const saveVoiceSpeed = (v: number): void => {
     if (playing) playing.playbackRate = v;
 };
 
-export const alreadySaid = (key: string): boolean => said.has(key);
+/** Said already — or being said, or waiting its turn right now. */
+export const alreadySaid = (key: string): boolean => said.has(key) || playingKey === key || queue.some(c => c.k === key);
 export const forgetSaid = (): void => said.clear();
-export const stopVoice = (): void => { playing?.pause(); };
+/** A step gone back to — she says it again from its beginning. */
+export const forgetStep = (stepId: string): void => { [...said].forEach(k => { if (headOf(k) === stepId) said.delete(k); }); };
+export const stopVoice = (): void => {
+    queue = [];
+    playing?.pause();
+    playing = null;
+    playingKey = null;
+};
+
+const talking = (): boolean => !!playing && !playing.paused && !playing.ended;
+
+function playNext(held: (yes: boolean) => void): void {
+    const clip = queue.shift();
+    if (!clip) { playing = null; playingKey = null; return; }
+    const a = new Audio(clip.src);
+    a.preload = "auto";
+    a.defaultPlaybackRate = a.playbackRate = voiceSpeed();
+    playing = a;
+    playingKey = clip.k;
+    a.onended = () => {
+        if (playing !== a) return;
+        if (!queue.some(c => c.k === clip.k)) said.add(clip.k);      // heard to its end (all its clips)
+        playNext(held);
+    };
+    a.play().then(() => held(false)).catch(() => held(true));
+}
 
 /** Says the clips one after the other (what isn't recorded is skipped); `held` — the browser held the sound back
- *  until a tap. */
+ *  until a tap. Still talking about the same step — she ends her sentence and goes on to these; another step — she
+ *  stops and starts it from its beginning. */
 export function say(keys: string[], held: (yes: boolean) => void): void {
     if (!hebrew()) return;
-    last = keys.filter(k => VOICE[k]);
-    const queue = last.flatMap(k => clipsOf(k).map(src => ({ k, src })));
-    playing?.pause();
-    const next = () => {
-        const clip = queue.shift();
-        if (!clip) return;
-        said.add(clip.k);
-        const a = new Audio(clip.src);
-        a.defaultPlaybackRate = a.playbackRate = voiceSpeed();
-        playing = a;
-        a.onended = next;
-        a.play().then(() => held(false)).catch(() => held(true));
-    };
-    next();
+    const want = keys.filter(k => VOICE[k]);
+    if (!want.length) return;
+    last = want;
+    const clips = want.flatMap(k => clipsOf(k).map(src => ({ k, src })));
+    if (talking() && playingKey && headOf(playingKey) === headOf(want[0])) {
+        queue = [...queue.filter(c => !want.includes(c.k)), ...clips.filter(c => c.k !== playingKey)];
+        return;
+    }
+    stopVoice();
+    queue = clips;
+    playNext(held);
 }
 
 /** What she said last, again — after the browser held it back. */

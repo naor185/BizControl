@@ -192,7 +192,13 @@ def invite_user_email_html(name: str, studio_name: str, role_he: str, set_pw_lin
     return _email_base(f"הוזמנת ל-{studio_name}! 🎉", body)
 
 
-def verify_email_html(name: str, verify_link: str) -> str:
+def verify_email_html(name: str, verify_link: str, code: str | None = None) -> str:
+    # the code too — typed in BizControl when the phone's mail app doesn't open the link (the owner, 2026-12-03)
+    code_html = f"""
+      <p style="font-size:14px;color:#475569;text-align:center;margin:24px 0 8px;">או הקלידו ב-BizControl את הקוד:</p>
+      <div style="text-align:center;margin:0 0 8px;">
+        <span dir="ltr" style="display:inline-block;font-family:'Courier New',monospace;font-size:32px;font-weight:bold;letter-spacing:8px;color:#0f172a;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:12px;padding:12px 22px;">{code}</span>
+      </div>""" if code else ""
     body = f"""
       <p style="color:#475569;font-size:15px;margin:0 0 20px;">שלום <strong>{name}</strong>,</p>
       <p style="color:#475569;font-size:15px;margin:0 0 24px;">
@@ -205,9 +211,9 @@ def verify_email_html(name: str, verify_link: str) -> str:
           ✅ אמת את כתובת המייל
         </a>
       </div>
-
+{code_html}
       <p style="font-size:13px;color:#64748b;text-align:center;margin:16px 0;">
-        הקישור תקף ל-7 ימים.
+        {"הקישור והקוד תקפים ל-7 ימים." if code else "הקישור תקף ל-7 ימים."}
       </p>
       <p style="font-size:12px;color:#94a3b8;text-align:center;margin:0;">
         אם לא נרשמת ל-BizControl — ניתן להתעלם מהודעה זו.

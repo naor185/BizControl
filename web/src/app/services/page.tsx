@@ -17,6 +17,7 @@ interface Service {
     name: string;
     description?: string;
     duration_minutes: number;
+    duration_varies?: boolean;          // a length that changes from client to client (the owner, 2026-12-03)
     price_cents: number;
     price_ils: number;
     color: string;
@@ -50,14 +51,15 @@ const INPUT = "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 te
 type Flag = "is_active" | "is_bookable_online" | "requires_consultation";
 
 function ServiceModal({
-    service, staff, onClose, onSaved,
-}: { service?: Service; staff: StaffMember[]; onClose: () => void; onSaved: () => void }) {
+    service, staff, categories, onClose, onSaved,
+}: { service?: Service; staff: StaffMember[]; categories: string[]; onClose: () => void; onSaved: () => void }) {
     const terms = useTerms();   // the example comes from the business's field, not "קעקוע קטן"
     const isEdit = !!service;
     const [form, setForm] = useState({
         name: service?.name || "",
         description: service?.description || "",
         duration_minutes: service?.duration_minutes || 60,
+        duration_varies: service?.duration_varies ?? false,
         price_cents: service?.price_cents || 0,
         color: service?.color || "#7c3aed",
         category: service?.category || "",
@@ -134,7 +136,14 @@ function ServiceModal({
 
                     <div>
                         <label className={LABEL}>{tx("משך זמן")}</label>
-                        <select value={form.duration_minutes} onChange={e => set("duration_minutes", Number(e.target.value))} className={INPUT}>
+                        {/* "משתנה" — each appointment its own length (the owner, 2026-12-03): clients see "משך משתנה", and an
+                            online booking still keeps the length chosen before it (the calendar's own appointments take
+                            the time picked there anyway) */}
+                        <select value={form.duration_varies ? "varies" : form.duration_minutes} className={INPUT}
+                            onChange={e => e.target.value === "varies"
+                                ? set("duration_varies", true)
+                                : setForm(f => ({ ...f, duration_varies: false, duration_minutes: Number(e.target.value) }))}>
+                            <option value="varies">{tx("משתנה")}</option>
                             {DURATION_OPTIONS.map(d => <option key={d} value={d}>{durLabel(d)}</option>)}
                         </select>
                     </div>
@@ -150,11 +159,17 @@ function ServiceModal({
                     </div>
                     <p className="col-span-2 -mt-2 text-xs text-slate-500">
                         {tx("המחיר משתנה מלקוח ללקוח? השאירו ריק — הלקוחות לא יראו מחיר, ואת הסכום רושמים בתשלום.")}
+                        {form.duration_varies && <> {tx("משך משתנה: הלקוחות יראו \"משך משתנה\", ובקביעת תור אונליין נשמרים ביומן {0}. ביומן עצמו קובעים את הזמן בכל תור.", { 0: durLabel(form.duration_minutes) })}</>}
                     </p>
 
                     <div>
-                        <label className={LABEL}>{tx("קטגוריה")}</label>
-                        <input value={form.category} onChange={e => set("category", e.target.value)} className={INPUT} placeholder={tx("לדוגמה: צבע")} />
+                        <label className={LABEL}>{tx("קטגוריה ")}<span className="font-normal text-slate-400">{tx("— לא חובה")}</span></label>
+                        {/* a heading in the services list — services with the same one are listed together (the owner
+                            asked what "לדוגמה: צבע" means, 2026-12-03) */}
+                        <input value={form.category} onChange={e => set("category", e.target.value)} className={INPUT}
+                            list="service-categories" placeholder={tx("שם של קבוצה")} />
+                        <datalist id="service-categories">{categories.map(c => <option key={c} value={c} />)}</datalist>
+                        <p className="mt-1 text-xs text-slate-500">{tx("כותרת ברשימת השירותים — שירותים עם אותה קטגוריה מופיעים יחד.")}</p>
                     </div>
 
                     <div>
@@ -353,7 +368,7 @@ export default function ServicesPage() {
                                                 {!svc.is_active && <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-xs text-slate-500">{tx("כבוי")}</span>}
                                             </div>
                                             <div className="mt-2 flex items-center gap-4 text-sm text-slate-600">
-                                                <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5" aria-hidden /> {durLabel(svc.duration_minutes)}</span>
+                                                <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5" aria-hidden /> {svc.duration_varies ? tx("משך משתנה") : durLabel(svc.duration_minutes)}</span>
                                                 <span className="font-semibold">{svc.price_cents > 0 ? `₪${fmt(svc.price_ils)}` : tx("מחיר משתנה")}</span>
                                             </div>
                                             {svc.description && <p className="mt-2 text-xs text-slate-500">{svc.description}</p>}
@@ -384,6 +399,7 @@ export default function ServicesPage() {
                         <ServiceModal
                             service={modal === "new" ? undefined : modal}
                             staff={staff}
+                            categories={[...new Set(services.map(s => s.category).filter((c): c is string => !!c))]}
                             onClose={() => setModal(null)}
                             onSaved={load}
                         />

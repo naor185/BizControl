@@ -10,7 +10,7 @@ import AuthModal from "@/components/AuthModal";
 import { couponNote } from "@/lib/coupon";
 import { GLASS_BTN, GLASS_CARD, PRIMARY_BTN } from "@/lib/look";
 
-interface Service { id: string; name: string; duration_minutes: number; price_ils: number; color: string; is_bookable_online: boolean; }
+interface Service { id: string; name: string; duration_minutes: number; duration_varies?: boolean; price_ils: number; color: string; is_bookable_online: boolean; }
 interface Artist { id: string; name: string; }
 
 type Step = "service" | "artist" | "date" | "time" | "details";
@@ -167,7 +167,7 @@ export default function BookPage() {
                                 <div style={{ borderRight: `3px solid ${s.color}`, paddingRight: "0.75rem" }}>
                                     <div style={{ fontWeight: 700 }}>{s.name}</div>
                                     <div style={{ color: "var(--bf-muted)", fontSize: "0.78rem" }}>
-                                        {s.duration_minutes < 60 ? `${s.duration_minutes} דק׳` : `${s.duration_minutes / 60} שע׳`}
+                                        {s.duration_varies ? "משך משתנה" : s.duration_minutes < 60 ? `${s.duration_minutes} דק׳` : `${s.duration_minutes / 60} שע׳`}
                                         {s.price_ils > 0 ? ` · ₪${s.price_ils}` : ""}
                                     </div>
                                 </div>

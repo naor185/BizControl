@@ -253,6 +253,8 @@ LINES: dict[str, str] = {
     "הוזמנת להצטרף לסטודיו": "You've been invited to join",
     "הסטודיו": "The business",
     "הקישור תקף ל-7 ימים.": "The link is valid for 7 days.",
+    "הקישור והקוד תקפים ל-7 ימים.": "The link and the code are valid for 7 days.",
+    "או הקלידו ב-BizControl את הקוד:": "Or type this code in BizControl:",
     "הקישור תקף ל-72 שעות.": "The link is valid for 72 hours.",
     "הקישור תקף ל-72 שעות. לאחר מכן ניתן לבקש קישור חדש דרך \"שכחתי סיסמה\".": "The link is valid for 72 hours. After that you can ask for a new one with \"Forgot password\".",
     "חבר/ה חדש/ה הצטרפ/ה למועדון הלקוחות של": "A new member joined the client club of",

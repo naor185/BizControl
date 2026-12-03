@@ -23,7 +23,7 @@ interface Profile {
     portfolio_link?: string; review_link_google?: string;
     self_booking_enabled: boolean;
     has_classes?: boolean;          // clients book the business's group classes here (with their membership)
-    services: { id: string; name: string; duration_minutes: number; price_ils: number; color: string; description?: string; is_bookable_online: boolean }[];
+    services: { id: string; name: string; duration_minutes: number; duration_varies?: boolean; price_ils: number; color: string; description?: string; is_bookable_online: boolean }[];
     artists: { id: string; name: string }[];
     reviews: { id: string; client_name: string; rating: number; comment?: string; created_at: string; mine?: boolean }[];
     viewer?: { terms_accepted: boolean; barred: boolean } | null;     // the signed-in customer, for the review form
@@ -571,7 +571,7 @@ export default function BusinessPage() {
                                     {s.is_bookable_online && <span style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem", marginTop: "0.4rem", fontSize: "0.7rem", fontWeight: 700, color: "var(--bf-text)", background: "var(--bf-glass-strong)", border: "1px solid var(--bf-line)", borderRadius: 8, padding: "0.15rem 0.5rem" }}><Check size={12} aria-hidden /> ניתן להזמנה</span>}
                                 </div>
                                 <div style={{ textAlign: "left", flexShrink: 0 }}>
-                                    {s.duration_minutes > 0 && <div style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem", color: "var(--bf-faint)", fontSize: "0.78rem", marginBottom: "0.2rem" }}><Clock size={12} aria-hidden /> {dur(s.duration_minutes)}</div>}
+                                    {s.duration_minutes > 0 && <div style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem", color: "var(--bf-faint)", fontSize: "0.78rem", marginBottom: "0.2rem" }}><Clock size={12} aria-hidden /> {s.duration_varies ? "משך משתנה" : dur(s.duration_minutes)}</div>}
                                     {s.price_ils > 0 && <div style={{ color: "var(--bf-text)", fontWeight: 800, fontSize: "1.08rem", fontVariantNumeric: "tabular-nums" }}>₪{s.price_ils}</div>}
                                 </div>
                             </div>

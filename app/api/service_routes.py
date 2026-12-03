@@ -21,6 +21,7 @@ class ServiceCreate(BaseModel):
     name: str = Field(..., max_length=128)
     description: Optional[str] = None
     duration_minutes: int = Field(60, ge=5, le=480)
+    duration_varies: bool = False
     price_cents: int = Field(0, ge=0)
     color: str = Field("#7c3aed", max_length=16)
     category: Optional[str] = Field(None, max_length=64)
@@ -39,6 +40,7 @@ class ServiceUpdate(BaseModel):
     name: Optional[str] = Field(None, max_length=128)
     description: Optional[str] = None
     duration_minutes: Optional[int] = Field(None, ge=5, le=480)
+    duration_varies: Optional[bool] = None
     price_cents: Optional[int] = Field(None, ge=0)
     color: Optional[str] = Field(None, max_length=16)
     category: Optional[str] = Field(None, max_length=64)
@@ -59,6 +61,7 @@ class ServiceResponse(BaseModel):
     name: str
     description: Optional[str]
     duration_minutes: int
+    duration_varies: bool = False
     price_cents: int
     price_ils: float
     color: str
@@ -84,6 +87,7 @@ def _to_response(s: Service) -> dict:
         "name": s.name,
         "description": s.description,
         "duration_minutes": s.duration_minutes,
+        "duration_varies": bool(s.duration_varies),
         "price_cents": s.price_cents,
         "price_ils": s.price_cents / 100,
         "color": s.color,
@@ -142,6 +146,7 @@ def create_service(
         name=payload.name,
         description=payload.description,
         duration_minutes=payload.duration_minutes,
+        duration_varies=payload.duration_varies,
         price_cents=payload.price_cents,
         color=payload.color,
         category=payload.category,

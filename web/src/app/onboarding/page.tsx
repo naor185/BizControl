@@ -33,7 +33,7 @@ function Progress({ step, total }: { step: number; total: number }) {
         <div className="flex gap-1.5 justify-center mb-8">
             {Array.from({ length: total }, (_, i) => (
                 <div key={i} className={`h-1.5 rounded-full transition-all duration-300 ${
-                    i < step ? "bg-violet-600 w-8" : i === step - 1 ? "bg-violet-600 w-8" : "bg-slate-200 w-4"
+                    i < step ? "bg-[var(--primary)] w-8" : "bg-slate-200 w-4"
                 }`} />
             ))}
         </div>
@@ -143,26 +143,25 @@ function OnboardingPageInner() {
         return diff > 0 ? diff : 0;
     })();
 
-    const inputCls = "w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 bg-white";
+    const inputCls = "w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary-200)] bg-white";
     const labelCls = "block text-sm font-semibold text-slate-600 mb-1.5";
 
     if (!me) {
         return (
             <div className="min-h-screen flex items-center justify-center">
-                <div className="w-10 h-10 rounded-full border-4 border-slate-200 border-t-violet-600 animate-spin" />
+                <div className="w-10 h-10 rounded-full border-4 border-slate-200 border-t-[var(--primary)] animate-spin" />
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-violet-50 via-white to-indigo-50 flex items-center justify-center p-4">
+        <div className="min-h-screen bg-[var(--background)] flex items-center justify-center p-4">
             <div className="w-full max-w-lg">
 
                 {/* Logo */}
                 <div className="text-center mb-8">
-                    <Link href="/" className="inline-flex items-center gap-2 text-slate-800 no-underline">
-                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center text-white font-black text-lg">B</div>
-                        <span className="font-black text-xl">BizControl</span>
+                    <Link href="/" className="inline-block no-underline">
+                        <img src="/logo.png" alt="BizControl" className="h-16 w-auto mx-auto" />
                     </Link>
                     {trialDaysLeft !== null && (
                         <div className="mt-2 inline-flex items-center gap-1.5 bg-amber-100 text-amber-700 text-xs font-bold px-3 py-1 rounded-full">
@@ -230,7 +229,7 @@ function OnboardingPageInner() {
                             <button
                                 onClick={next}
                                 disabled={!businessName.trim() || !city.trim() || saving}
-                                className="mt-6 w-full bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-black py-3.5 rounded-2xl text-base disabled:opacity-40 transition-opacity shadow-lg shadow-violet-200"
+                                className="mt-6 w-full bg-[var(--primary)] hover:bg-[var(--primary-600)] transition-colors text-white font-black py-3.5 rounded-2xl text-base disabled:opacity-40 shadow-lg"
                             >
                                 {saving ? tx("שומר...") : tx("המשיכו ←")}
                             </button>
@@ -257,14 +256,14 @@ function OnboardingPageInner() {
                                             onClick={() => setSelectedPlan(plan.key)}
                                             className={`w-full rounded-2xl p-4 text-start border-2 transition-all ${
                                                 sel
-                                                    ? isBizControl ? "border-violet-600 bg-violet-50" : "border-sky-500 bg-sky-50"
+                                                    ? "border-[var(--primary)] bg-[var(--primary-50)]"
                                                     : "border-slate-100 bg-white hover:border-slate-200"
                                             }`}
                                         >
                                             <div className="flex items-start gap-3">
                                                 {plan.is_trial
                                                     ? <Rocket className="w-5 h-5 mt-0.5 text-amber-500 shrink-0" aria-hidden />
-                                                    : <Zap className="w-5 h-5 mt-0.5 text-violet-500 shrink-0" aria-hidden />}
+                                                    : <Zap className="w-5 h-5 mt-0.5 text-[var(--primary)] shrink-0" aria-hidden />}
                                                 <div className="flex-1">
                                                     <div className="flex items-center justify-between">
                                                         <span className="font-bold text-slate-800 text-sm">
@@ -275,7 +274,7 @@ function OnboardingPageInner() {
                                                                 </span>
                                                             )}
                                                         </span>
-                                                        <span className={`font-black text-sm ${isBizControl ? "text-violet-600" : "text-sky-600"}`}>
+                                                        <span className="font-black text-sm text-[var(--primary)]">
                                                             {plan.is_trial ? tx("חינם") : tx("₪{0}/חודש", { 0: plan.price_ils })}
                                                         </span>
                                                     </div>
@@ -286,14 +285,14 @@ function OnboardingPageInner() {
                                                         <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-0.5">
                                                             {plan.features.filter(f => f.enabled).slice(0, 6).map(f => (
                                                                 <div key={f.key} className="text-xs text-slate-500 flex items-center gap-1">
-                                                                    <span className={isBizControl ? "text-violet-400" : "text-sky-400"}>✓</span>
+                                                                    <span className="text-[var(--primary)]">✓</span>
                                                                     {tx(f.label)}{f.limit ? tx(" (עד {0})", { 0: f.limit }) : ""}
                                                                 </div>
                                                             ))}
                                                         </div>
                                                     )}
                                                 </div>
-                                                {sel && <span className={isBizControl ? "text-violet-600 font-bold" : "text-sky-500 font-bold"}>✓</span>}
+                                                {sel && <span className="text-[var(--primary)] font-bold">✓</span>}
                                             </div>
                                         </button>
                                     );
@@ -309,7 +308,7 @@ function OnboardingPageInner() {
                                 <button onClick={() => setStep(1)} className="flex-1 py-3 rounded-2xl border border-slate-200 text-slate-500 font-semibold text-sm hover:bg-slate-50">
                                     {tx("חזרה")}
                                 </button>
-                                <button onClick={() => setStep(3)} className="flex-2 flex-[2] bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-black py-3 rounded-2xl text-sm shadow-lg shadow-violet-200">
+                                <button onClick={() => setStep(3)} className="flex-[2] bg-[var(--primary)] hover:bg-[var(--primary-600)] transition-colors text-white font-black py-3 rounded-2xl text-sm shadow-lg">
                                     {tx("המשיכו ←")}
                                 </button>
                             </div>
@@ -334,7 +333,7 @@ function OnboardingPageInner() {
                                     { icon: "💳", title: tx("תשלומים"), desc: tx("קבלות ודוחות"), href: "/payments" },
                                     { icon: "🔔", title: tx("אוטומציות"), desc: tx("WhatsApp + תזכורות"), href: "/automation" },
                                 ].map(item => (
-                                    <Link key={item.href} href={item.href} className="bg-slate-50 hover:bg-violet-50 border border-slate-100 hover:border-violet-200 rounded-2xl p-3.5 no-underline transition-colors block">
+                                    <Link key={item.href} href={item.href} className="bg-slate-50 hover:bg-[var(--primary-50)] border border-slate-100 hover:border-[var(--primary-200)] rounded-2xl p-3.5 no-underline transition-colors block">
                                         <div className="text-2xl mb-1">{item.icon}</div>
                                         <div className="font-bold text-slate-800 text-sm">{item.title}</div>
                                         <div className="text-xs text-slate-400">{item.desc}</div>
@@ -345,7 +344,7 @@ function OnboardingPageInner() {
                             <button
                                 onClick={finish}
                                 disabled={saving}
-                                className="w-full bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-black py-4 rounded-2xl text-base shadow-lg shadow-violet-200 disabled:opacity-40"
+                                className="w-full bg-[var(--primary)] hover:bg-[var(--primary-600)] transition-colors text-white font-black py-4 rounded-2xl text-base shadow-lg disabled:opacity-40"
                             >
                                 {saving ? tx("שומר...") : tx("הגדר את החנות שלי ←")}
                             </button>

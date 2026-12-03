@@ -709,3 +709,7 @@ for _k in ("{} — רק לבעלים או למנהל", "{} לא נמצא", "{} �
         PATTERNS[_k] = PATTERNS.pop(_k)
 _PATTERNS_RX = [(re.compile("^" + re.escape(he).replace(re.escape("{}"), "(.+?)") + "$", re.S), en)
                 for he, en in PATTERNS.items()]
+EN.update({   # the code in the verification e-mail (services/email_verify)
+    "אין קוד פעיל — בקשו קוד חדש": "There's no active code — ask for a new one",
+    "הקוד פג תוקף — בקשו קוד חדש": "The code has expired — ask for a new one",
+})
