@@ -567,6 +567,29 @@ def payme_set(studio_id: uuid.UUID, payload: PaymeKeyIn, admin: User = Depends(r
     return payme.status(db, studio_id)
 
 
+class PaymePublicKeyIn(BaseModel):
+    public_key: str
+
+
+@router.post("/studios/{studio_id}/payme/public-key")
+def payme_public_key(studio_id: uuid.UUID, payload: PaymePublicKeyIn, admin: User = Depends(require_superadmin),
+                     db: Session = Depends(get_db)):
+    """The card fields' key (PayMe: "שדות מתארחים אישורי JSAPI" → מפתח API) — with the MPL, the payment pages take
+    cards (services/card_pay)."""
+    from app.services import payme
+    studio = db.get(Studio, studio_id)
+    if not studio:
+        raise HTTPException(404, "Studio not found")
+    key = "".join(payload.public_key.split())
+    if not payme.valid_public_key(key):
+        raise HTTPException(400, "זה לא נראה כמו מפתח ה-API של השדות המתארחים — 36 תווים עם מקפים, מהחלק \"שדות מתארחים אישורי JSAPI\"")
+    if not payme.status(db, studio_id)["connected"]:
+        raise HTTPException(400, "קודם שומרים את מפתח הסוחר (MPL)")
+    _audit(db, admin, "payme_public_key_saved", studio)
+    payme.save_public_key(db, studio_id, key, admin.id)
+    return payme.status(db, studio_id)
+
+
 @router.delete("/studios/{studio_id}/payme")
 def payme_remove(studio_id: uuid.UUID, admin: User = Depends(require_superadmin), db: Session = Depends(get_db)):
     from app.services import payme

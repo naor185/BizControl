@@ -11,6 +11,7 @@ import { imgUrl } from "@/lib/api";
 import { toast } from "@/lib/toast";
 import AfterMount from "@/components/AfterMount";
 import { tx, speakBusiness, langHeader } from "@/lib/i18n";
+import CardPay, { type CardSetup } from "@/components/pay/CardPay";
 
 const API = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
 
@@ -21,6 +22,7 @@ type View = {
     discount_cents: number; amount_cents: number;
     bit_link: string | null; paybox_link: string | null; bank_name: string | null; bank_branch: string | null; bank_account: string | null;
     reported: boolean; has_proof: boolean; locale?: string;
+    installments?: number; card?: CardSetup | null;      // paying by card (PayMe behind our page) — services/card_pay
 };
 
 const ils = (c: number) => `₪${(c / 100).toLocaleString("he-IL", { maximumFractionDigits: 2 })}`;
@@ -37,6 +39,8 @@ function PaymentRequest() {
     const [proof, setProof] = useState<File | null>(null);
     const [notes, setNotes] = useState("");
     const [busy, setBusy] = useState(false);
+    // back from the bank's check (3D Secure): ?card=<the charge> — CardPay checks it with the server
+    const [returning] = useState(() => (typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("card")));
 
     useEffect(() => {
         fetch(url).then(r => (r.ok ? r.json() : Promise.reject(r.status)))
@@ -114,6 +118,16 @@ function PaymentRequest() {
                         </div>
 
                         <div className="space-y-3 pt-2">
+                            {view.card && (
+                                <>
+                                    <CardPay kind="request" id={id} card={view.card} amountCents={view.amount_cents}
+                                        label={view.title || view.business_name} returning={returning}
+                                        onPaid={() => setView({ ...view, status: "paid", card: null })} />
+                                    {(view.bit_link || view.paybox_link || view.bank_name || view.bank_account) && (
+                                        <p className="pt-3 text-sm font-bold text-slate-400">{tx("או בדרכים אחרות")}</p>
+                                    )}
+                                </>
+                            )}
                             {view.bit_link && (
                                 <a href={view.bit_link} target="_blank" rel="noopener noreferrer"
                                     className="flex items-center justify-center gap-3 w-full bg-[#005aff] text-white py-4 rounded-2xl font-black text-lg shadow-lg shadow-blue-500/30">

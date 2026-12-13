@@ -8,6 +8,7 @@ import { usePlatformTheme } from "@/lib/usePlatformTheme";
 
 import { tx, intl, speakBusiness, langHeader } from "@/lib/i18n";
 import AfterMount from "@/components/AfterMount";
+import CardPay, { type CardSetup } from "@/components/pay/CardPay";
 const API = process.env.NEXT_PUBLIC_API_URL || "https://api.biz-control.com";
 
 interface PublicPaymentInfo {
@@ -28,6 +29,7 @@ interface PublicPaymentInfo {
     payment_verified: boolean;   // the business approved the deposit
     has_proof: boolean;          // a picture of the payment is attached
     locale?: string;             // the business's language — the page speaks it
+    card?: CardSetup | null;     // paying by card (PayMe behind our page) — app/services/card_pay.py
 }
 
 // The picture of the payment (a Bit screenshot…) — sent to the business with "שילמתי": most businesses send their
@@ -82,6 +84,8 @@ function PaymentPage() {
     const [done, setDone] = useState(false);
     const [notes, setNotes] = useState("");
     const [proof, setProof] = useState<File | null>(null);
+    // back from the bank's check (3D Secure): ?card=<the charge> — CardPay checks it with the server
+    const [returning] = useState(() => (typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("card")));
 
     useEffect(() => {
         fetch(`${API}/api/public/payment/${apptId}`)
@@ -225,6 +229,16 @@ function PaymentPage() {
                             </div>
 
                             <div className="space-y-3 pt-6">
+                                {info.card && (
+                                    <>
+                                        <CardPay kind="deposit" id={apptId} card={info.card} amountCents={info.deposit_amount_cents}
+                                            label={`${tx("מקדמה")} — ${info.appointment_title}`} returning={returning}
+                                            onPaid={() => setInfo({ ...info, payment_verified: true, card: null })} />
+                                        {(info.bit_link || info.paybox_link || info.bank_name || info.bank_account) && (
+                                            <p className="pt-3 text-sm font-bold text-slate-400">{tx("או בדרכים אחרות")}</p>
+                                        )}
+                                    </>
+                                )}
                                 {info.bit_link && (
                                     <a
                                         href={info.bit_link}

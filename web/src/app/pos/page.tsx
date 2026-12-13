@@ -14,6 +14,7 @@ import ClientCouponOffer from "@/components/ClientCouponOffer";
 import { Tag, Gift, X } from "lucide-react";
 
 import { tx, intl } from "@/lib/i18n";
+import InstallmentsPicker from "@/components/pay/InstallmentsPicker";
 type Product = { id: string; name: string; price: number; category: string | null; stock_quantity: number; image_url: string | null; };
 type CartItem = { key: string; product_id: string | null; description: string; quantity: number; unit_price_cents: number; };
 type ClientResult = { id: string; full_name: string; name?: string; phone: string | null; is_club_member?: boolean; loyalty_points?: number; };
@@ -372,6 +373,7 @@ export default function PosPage() {
     // PayBox / a bank transfer and "שילמתי"; the business approves it on לוח בקרה and the sale is recorded then, with
     // its receipt and who sold the items. Not with club points, a gift card or a coupon — those are taken here.
     const [sendingLink, setSendingLink] = useState(false);
+    const [installments, setInstallments] = useState(1);        // card payments for the link (PayMe) — the business's
     const linkBlocked = pointsDiscount > 0 || !!giftCardInfo || couponDiscount > 0;
     const sendPayLink = async (performer: string | null) => {
         if (!client?.phone || cart.length === 0) return;
@@ -384,11 +386,12 @@ export default function PosPage() {
                     items: cart.map(i => ({ product_id: i.product_id, description: i.description, quantity: i.quantity, unit_price_cents: i.unit_price_cents })),
                     discount_cents: discountCents,
                     performer_id: performer,
+                    installments,
                 }),
             });
             toast.success(tx("הקישור לתשלום נשלח ל-{0} בוואטסאפ — כשישלם, יופיע לאישור בלוח הבקרה", { 0: client.full_name }));
             setCart([]); setCalcDisplay("0"); setItemDesc(""); setClient(null); setClientSearch(""); setDiscountUnlocked(false);
-            setDiscountPct(0);
+            setDiscountPct(0); setInstallments(1);
         } catch (e) {
             toast.error((e as Error)?.message || tx("השליחה נכשלה"));
         } finally {
@@ -762,6 +765,9 @@ export default function PosPage() {
                     className="w-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold py-3 rounded-2xl text-sm transition-all shadow-md active:scale-95">
                     {loading ? tx("מעבד...") : tx("💳 גבה ₪{0}", { 0: (total/100).toFixed(2) })}
                 </button>
+                {client?.phone && cart.length > 0 && !linkBlocked && (
+                    <InstallmentsPicker value={installments} onChange={setInstallments} amountCents={total} />
+                )}
                 {client?.phone && cart.length > 0 && (
                     <button type="button" onClick={() => startSale("link")} disabled={sendingLink || linkBlocked}
                         title={linkBlocked ? tx("קישור לתשלום — בלי נקודות, גיפט קארד או קופון") : undefined}

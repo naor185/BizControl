@@ -65,6 +65,7 @@ SERVICE_TYPES = frozenset({
     "new_lead", "manual",
     "deposit_reported",      # a client says they paid the deposit (services/deposit_report)
     "payment_request_reported",   # a client says they paid through a payment link (services/payment_requests)
+    "card_payment",               # a client paid by card through PayMe — told to the business (services/card_pay)
     "task_assigned", "task_overdue", "task_done",   # a worker's task (services/team_tasks)
     "schedule_published",                           # a worker's shifts for the week (services/schedule)
     "swap_request", "swap_answer", "request_decided", "late_nudge",   # a worker's requests — swaps, time off (services/staff_requests)

@@ -724,6 +724,36 @@ EN.update({   # the PayMe clearing key on the superadmin's business page (servic
 })
 EN.update({"לעסק יש מסמך מס אחד (קבלה / חשבונית), ולכן אי אפשר למחוק אותו — מסמכי מס נשמרים. אפשר להשהות אותו במקום.":
            "The business has a tax document (receipt / invoice), so it can't be deleted — tax documents are kept. You can suspend it instead."})
+EN.update({   # card payments on the payment pages (services/card_pay, payment_requests, superadmin PayMe card)
+    "זה לא נראה כמו מפתח ה-API של השדות המתארחים — 36 תווים עם מקפים, מהחלק \"שדות מתארחים אישורי JSAPI\"":
+        "That doesn't look like the Hosted Fields API key — 36 characters with dashes, from \"Hosted Fields JSAPI credentials\"",
+    "קודם שומרים את מפתח הסוחר (MPL)": "Save the seller key (MPL) first",
+    "מספר תשלומים לא תקין": "Invalid number of payments",
+    "חלוקה לתשלומים אפשרית רק בתשלום באשראי, מ-₪5 — והאשראי לא מחובר לעסק":
+        "Splitting into payments works only by card, from ₪5 — and cards aren't connected for this business",
+    "סוג תשלום לא מוכר": "Unknown payment kind",
+    "התשלום כבר התקבל": "The payment was already received",
+    "הקישור כבר שולם או בוטל": "This link was already paid or canceled",
+    "אי אפשר לשלם באשראי בעסק הזה": "This business can't take cards",
+    "תשלום באשראי אפשרי מ-₪5": "Card payments start at ₪5",
+    "פרטי הכרטיס חסרים — נסו שוב": "The card details are missing — try again",
+    "התשלום לא נמצא": "Payment not found",
+    "חברת האשראי סירבה לחיוב — נסו כרטיס אחר": "The card company refused the charge — try another card",
+    "הכרטיס חסום — נסו כרטיס אחר": "The card is blocked — try another card",
+    "תוקף הכרטיס פג": "The card has expired",
+    "מספר הכרטיס שגוי": "Wrong card number",
+    "הגעתם למסגרת האשראי — נסו כרטיס אחר": "The credit limit was reached — try another card",
+    "צריך להזין את ה-CVV ואת תעודת הזהות של בעל הכרטיס": "Enter the CVV and the cardholder's ID number",
+    "ה-CVV או תעודת הזהות שגויים": "The CVV or the ID number is wrong",
+    "ה-CVV שגוי": "Wrong CVV",
+    "תוקף הכרטיס שגוי": "Wrong expiry date",
+    "האימות מול הבנק לא הושלם — נסו שוב": "The bank's check wasn't completed — try again",
+    "התשלום כבר נשלח לפני רגע — חכו דקה לפני שמנסים שוב": "The payment was sent a moment ago — wait a minute before trying again",
+    "אי אפשר לחלק את הסכום הזה לתשלומים — פנו לעסק": "This sum can't be split into payments — contact the business",
+    "אי אפשר לשלם בכרטיס הזה — נסו כרטיס אחר או פנו לעסק": "This card can't be used — try another card or contact the business",
+    "התשלום לא עבר — נסו שוב או כרטיס אחר": "The payment didn't go through — try again or use another card",
+    "לא הצלחנו להגיע לחברת האשראי — נסו שוב בעוד רגע": "We couldn't reach the card company — try again in a moment",
+})
 PATTERNS.update({"PayMe לא אישר את המפתח — {}": "PayMe didn't accept the key — {0}"})
 _PATTERNS_RX.append((re.compile("^" + re.escape("לעסק יש {} מסמכי מס (קבלות / חשבוניות), ולכן אי אפשר למחוק אותו — מסמכי מס נשמרים. אפשר להשהות אותו במקום.").replace(re.escape("{}"), "(.+?)") + "$", re.S),
                      "The business has {0} tax documents (receipts / invoices), so it can't be deleted — tax documents are kept. You can suspend it instead."))

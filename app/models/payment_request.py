@@ -27,6 +27,8 @@ class PaymentRequest(Base):
     items: Mapped[list] = mapped_column(JSONB, nullable=False, default=list, server_default="[]")
     discount_cents: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
     amount_cents: Mapped[int] = mapped_column(Integer, nullable=False)
+    # card payments the business set for it (PayMe; 1 = one payment) — the client doesn't choose (the owner, 2026-12-13)
+    installments: Mapped[int] = mapped_column(Integer, nullable=False, default=1, server_default="1")
     performer_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     created_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 

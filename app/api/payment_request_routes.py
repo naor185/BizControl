@@ -39,6 +39,7 @@ class RequestIn(BaseModel):
     discount_cents: int = 0
     amount_cents: Optional[int] = None
     performer_id: Optional[UUID] = None
+    installments: int = 1          # card payments (PayMe) — set by the business
 
 
 class ApproveIn(BaseModel):
@@ -70,8 +71,16 @@ def send(body: RequestIn, ctx: AuthContext = Depends(require_studio_ctx), db: Se
                 raise HTTPException(403, "אפשר רק תורים ביומן שלך")
     req = svc.create(db, ctx.studio_id, ctx.user_id, client_id=body.client_id, appointment_id=body.appointment_id,
                      items=[i.model_dump() for i in body.items], discount_cents=body.discount_cents,
-                     amount_cents=body.amount_cents, performer_id=body.performer_id)
+                     amount_cents=body.amount_cents, performer_id=body.performer_id, installments=body.installments)
     return {"id": str(req.id), "amount_cents": req.amount_cents, "link": svc.link(req)}
+
+
+@router.get("/card")
+def card(ctx: AuthContext = Depends(require_studio_ctx), db: Session = Depends(get_db)):
+    """Whether the business takes cards on its links (PayMe connected) — the send window offers payments then."""
+    from app.services import payme
+    return {"card": payme.card_setup(db, ctx.studio_id) is not None, "max_installments": payme.MAX_INSTALLMENTS,
+            "min_cents": payme.MIN_CENTS}
 
 
 @router.get("")

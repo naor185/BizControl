@@ -11,6 +11,7 @@ Stage 1 (the owner, 2026-12-13: "I take the API from them and put it in our syst
 Charging — the pay links opening PayMe's page, PayMe's callback approving the payment — is the next stage."""
 from __future__ import annotations
 
+import re
 import uuid
 
 import httpx
@@ -68,13 +69,14 @@ def status(db: Session, studio_id: uuid.UUID) -> dict:
     """What the superadmin sees — never the key itself: connected or not, which account kind, its last 4 characters."""
     row = _row(db, studio_id)
     if not row:
-        return {"connected": False, "env": None, "tail": None, "saved_at": None}
+        return {"connected": False, "env": None, "tail": None, "saved_at": None, "public_key": False}
     key = credential_service.get_credential(db, studio_id, PLATFORM, KEY) or ""
     return {
         "connected": bool(key),
         "env": row.notes if row.notes in BASES else "live",
         "tail": key[-4:] if len(key) >= 8 else None,
         "saved_at": row.injected_at.isoformat() if row.injected_at else None,
+        "public_key": bool(credential_service.get_credential(db, studio_id, PLATFORM, PUBLIC_KEY)),   # card fields
     }
 
 
@@ -83,4 +85,94 @@ def save(db: Session, studio_id: uuid.UUID, seller_payme_id: str, env: str, by: 
 
 
 def remove(db: Session, studio_id: uuid.UUID) -> bool:
+    credential_service.delete_credential(db, studio_id, PLATFORM, PUBLIC_KEY)
     return credential_service.delete_credential(db, studio_id, PLATFORM, KEY)
+
+
+# ── the card fields on our own payment page (PayMe Hosted Fields, the owner 2026-12-13: "the page in our design, our
+# logo — PayMe behind it") ────────────────────────────────────────────────────────────────────────────────────────────
+# The fields' key: the business's PayMe dashboard, ניהול → API ואינטגרציה → "שדות מתארחים אישורי JSAPI" → מפתח API.
+# It's public by design (it runs in the client's browser) — kept with the MPL all the same, and shown only to the page
+# of a business that has both.
+PUBLIC_KEY = "public_key"
+_UUID_LIKE = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
+MIN_CENTS = 500             # PayMe's smallest sale (₪5)
+MAX_INSTALLMENTS = 12
+
+
+def valid_public_key(key: str) -> bool:
+    return bool(_UUID_LIKE.match(key))
+
+
+def save_public_key(db: Session, studio_id: uuid.UUID, key: str, by: uuid.UUID | None) -> None:
+    credential_service.set_credential(db, studio_id, PLATFORM, PUBLIC_KEY, key, injected_by=by)
+
+
+def _mpl(db: Session, studio_id) -> tuple[str, str] | None:
+    """(the MPL, the account kind) — server side only."""
+    row = _row(db, studio_id)
+    key = credential_service.get_credential(db, studio_id, PLATFORM, KEY) if row else None
+    if not key:
+        return None
+    return key, (row.notes if row.notes in BASES else "live")
+
+
+def card_setup(db: Session, studio_id) -> dict | None:
+    """What the payment page needs to show the card fields — None when the business can't take cards yet."""
+    mpl = _mpl(db, studio_id)
+    public = credential_service.get_credential(db, studio_id, PLATFORM, PUBLIC_KEY) if mpl else None
+    if not mpl or not public:
+        return None
+    return {"public_key": public, "test_mode": mpl[1] == "sandbox"}
+
+
+class PaymeError(Exception):
+    """PayMe answered with an error (status_code 1) — code and details, as PayMe gave them."""
+    def __init__(self, code: str, details: str):
+        super().__init__(f"{code}: {details}")
+        self.code, self.details = code, details
+
+
+def _call(db: Session, studio_id, path: str, body: dict) -> dict:
+    """A call with the business's MPL. Network trouble raises httpx.HTTPError — the outcome is then unknown."""
+    mpl = _mpl(db, studio_id)
+    if not mpl:
+        raise PaymeError("no-key", "PayMe not connected")
+    _code, data = _post(mpl[1], path, {"seller_payme_id": mpl[0], **body} if path != "pay-sale" else body)
+    return data
+
+
+def generate_sale(db: Session, studio_id, *, price_cents: int, product: str, transaction_id: str, installments: int,
+                  callback_url: str, return_url: str, language: str) -> dict:
+    """A sale waiting for a card (no card yet) — pay_sale charges it. The installments are fixed here: the client
+    doesn't choose (more than 1: ILS cards only)."""
+    body = {"sale_price": int(price_cents), "currency": "ILS", "product_name": product[:500],
+            "transaction_id": transaction_id[:50], "sale_callback_url": callback_url, "sale_return_url": return_url,
+            "language": "en" if language == "en" else "he"}
+    if installments > 1:
+        body["installments"] = int(installments)
+    data = _call(db, studio_id, "generate-sale", body)
+    if str(data.get("status_code")) != "0" or not data.get("payme_sale_id"):
+        raise PaymeError(str(data.get("status_error_code") or ""), str(data.get("status_error_details") or ""))
+    return data
+
+
+def pay_sale(db: Session, studio_id, *, payme_sale_id: str, buyer_key: str, meta_data_jwt: str | None,
+             language: str) -> dict:
+    """Charges the sale with the card the client typed (its one-time token). PayMe's answer as is: status_code 0 paid,
+    1 declined, 5 the bank asks the client to confirm (redirect_url)."""
+    body = {"payme_sale_id": payme_sale_id, "buyer_key": buyer_key, "language": "en" if language == "en" else "he"}
+    if meta_data_jwt:
+        body["meta_data_jwt"] = meta_data_jwt          # the browser's details — lets the bank run 3D Secure
+    return _call(db, studio_id, "pay-sale", body)
+
+
+def get_sale(db: Session, studio_id, payme_sale_id: str) -> dict | None:
+    """The sale as PayMe has it now — the only word trusted that it's paid (a callback to a direct seller is unsigned)."""
+    data = _call(db, studio_id, "get-sales", {"sale_payme_id": payme_sale_id,
+                                               "sale_status": ["initial", "completed", "failed", "authorized",
+                                                               "refunded", "partial-refund", "chargeback"]})
+    if str(data.get("status_code")) != "0":
+        raise PaymeError(str(data.get("status_error_code") or ""), str(data.get("status_error_details") or ""))
+    items = data.get("items") or []
+    return items[0] if items else None

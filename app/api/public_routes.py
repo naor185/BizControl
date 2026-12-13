@@ -85,6 +85,7 @@ class PublicPaymentInfo(BaseModel):
     payment_verified: bool = False    # the business approved the deposit
     has_proof: bool = False           # a picture of the payment is attached
     locale: str = "he"
+    card: dict | None = None          # the card fields (PayMe) — services/card_pay.page_setup; None: no cards
 
 class PaymentConfirmRequest(BaseModel):
     notes: str | None = None
@@ -386,7 +387,18 @@ def get_public_payment_info(appointment_id: PyUUID, db: Session = Depends(get_db
         payment_verified=appt.payment_verified_at is not None,
         has_proof=bool(appt.payment_proof_url),
         locale=settings.default_locale or "he",
+        card=_card_setup(db, "deposit", appt.id) if not appt.payment_verified_at else None,
     )
+
+
+def _card_setup(db: Session, kind: str, target_id):
+    """The card fields for a payment page — never breaks the page (no cards then, the other ways stay)."""
+    try:
+        from app.services.card_pay import page_setup
+        return page_setup(db, kind, target_id)
+    except Exception:
+        log.exception("card setup failed for %s %s", kind, target_id)
+        return None
 
 
 @router.post("/payment/{appointment_id}/proof", dependencies=[rate_limit("10/minute;60/hour")])

@@ -12,7 +12,8 @@ import { tx, intl } from "@/lib/i18n";
 // pasted here, checked against PayMe, kept encrypted, and never shown again (only its last 4 characters).
 // Stage 1: keeping and checking the key. Charging through it comes next.
 
-type Payme = { connected: boolean; env: "live" | "sandbox" | null; tail: string | null; saved_at: string | null };
+type Payme = { connected: boolean; env: "live" | "sandbox" | null; tail: string | null; saved_at: string | null;
+                public_key: boolean };      // the card fields' key — with it the payment pages take cards
 
 export default function PaymeAdmin({ studioId }: { studioId: string }) {
     const [payme, setPayme] = useState<Payme | null>(null);
@@ -21,6 +22,8 @@ export default function PaymeAdmin({ studioId }: { studioId: string }) {
     const [key, setKey] = useState("");
     const [busy, setBusy] = useState(false);
     const [problem, setProblem] = useState<string | null>(null);
+    const [publicKey, setPublicKey] = useState("");
+    const [editingPublic, setEditingPublic] = useState(false);
 
     useEffect(() => {
         apiFetch<Payme>(`/api/admin/studios/${studioId}/payme`).then(setPayme).catch(() => setPayme(null));
@@ -37,6 +40,23 @@ export default function PaymeAdmin({ studioId }: { studioId: string }) {
             setKey("");
             setEditing(false);
             toast.success(tx("המפתח נבדק מול PayMe ונשמר"));
+        } catch (e) {
+            setProblem((e as Error)?.message || tx("שגיאה"));
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const savePublic = async () => {
+        setBusy(true);
+        setProblem(null);
+        try {
+            setPayme(await apiFetch<Payme>(`/api/admin/studios/${studioId}/payme/public-key`, {
+                method: "POST", body: JSON.stringify({ public_key: publicKey }),
+            }));
+            setPublicKey("");
+            setEditingPublic(false);
+            toast.success(tx("מפתח השדות המתארחים נשמר — דפי התשלום מקבלים עכשיו אשראי"));
         } catch (e) {
             setProblem((e as Error)?.message || tx("שגיאה"));
         } finally {
@@ -92,6 +112,38 @@ export default function PaymeAdmin({ studioId }: { studioId: string }) {
                     </div>
                 )}
 
+                {payme.connected && !editing && (
+                    <div className="rounded-xl border border-gray-100 bg-gray-50 p-3 space-y-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-xs font-semibold text-gray-600 flex-1">{tx("מפתח השדות המתארחים (לתשלום באשראי בדף שלנו)")}</span>
+                            {payme.public_key
+                                ? <span className="text-xs text-emerald-700 font-semibold">{tx("שמור — דפי התשלום מקבלים אשראי")}</span>
+                                : <span className="text-xs text-amber-700 font-semibold">{tx("חסר — עוד אין תשלום באשראי")}</span>}
+                            {payme.public_key && !editingPublic && (
+                                <button type="button" onClick={() => setEditingPublic(true)} className="text-xs font-semibold text-gray-500 underline">{tx("החלפה")}</button>
+                            )}
+                        </div>
+                        {(!payme.public_key || editingPublic) && (
+                            <>
+                                <p className="text-[11px] text-gray-500 leading-relaxed">
+                                    {tx("ב-PayMe: ניהול ← API ואינטגרציה ← \"שדות מתארחים אישורי JSAPI\" ← מפתח API (לא ה-MPL).")}
+                                </p>
+                                <div className="flex gap-2">
+                                    <input value={publicKey} onChange={e => { setPublicKey(e.target.value); setProblem(null); }}
+                                        placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" dir="ltr" autoComplete="off"
+                                        aria-label={tx("מפתח השדות המתארחים")}
+                                        className="flex-1 min-w-0 border border-gray-200 rounded-xl px-3 py-2 text-sm font-mono bg-white focus:outline-none focus:ring-2 focus:ring-black/10" />
+                                    <button type="button" onClick={savePublic} disabled={busy || !publicKey.trim()}
+                                        className="min-h-10 px-4 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 disabled:opacity-40">
+                                        {tx("שמירה")}
+                                    </button>
+                                </div>
+                                {problem && <p role="alert" className="rounded-lg bg-red-50 border border-red-100 px-3 py-2 text-xs text-red-700">{problem}</p>}
+                            </>
+                        )}
+                    </div>
+                )}
+
                 {showForm && (
                     <div className="space-y-3">
                         <p className="text-xs text-gray-600 leading-relaxed">
@@ -132,7 +184,7 @@ export default function PaymeAdmin({ studioId }: { studioId: string }) {
 
                 <p className="flex items-start gap-1.5 text-[11px] text-gray-400 leading-relaxed">
                     <Info className="w-3.5 h-3.5 shrink-0 mt-px" aria-hidden />
-                    {tx("המפתח נשמר מוצפן ולא מוצג שוב. בשלב הזה הוא רק נשמר ונבדק — עוד לא גובים דרכו.")}
+                    {tx("המפתחות נשמרים מוצפנים ולא מוצגים שוב. עם שני המפתחות, דפי התשלום (מקדמה וקישור לתשלום) מציגים תשלום באשראי.")}
                 </p>
             </div>
         </div>

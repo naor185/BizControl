@@ -46,9 +46,10 @@ def _ils(cents: int) -> str:
 
 
 def create(db: Session, studio_id, user_id, *, client_id, appointment_id=None, items=None, discount_cents: int = 0,
-           amount_cents: int | None = None, performer_id=None) -> PaymentRequest:
+           amount_cents: int | None = None, performer_id=None, installments: int = 1) -> PaymentRequest:
     """The request, and the WhatsApp to the client with its link. From an appointment: amount_cents (what is left);
-    from the till: the items (and the discount) make the amount."""
+    from the till: the items (and the discount) make the amount. installments: the card payments the business set
+    (PayMe — the client doesn't choose; the owner, 2026-12-13)."""
     client = db.get(Client, client_id) if client_id else None
     if not client or client.studio_id != studio_id:
         raise HTTPException(404, "הלקוח לא נמצא")
@@ -83,10 +84,18 @@ def create(db: Session, studio_id, user_id, *, client_id, appointment_id=None, i
         p = db.get(User, performer_id)
         if not p or p.studio_id != studio_id or not p.is_active:
             raise HTTPException(400, "איש הצוות לא נמצא")
+    from app.services import payme
+    card = payme.card_setup(db, studio_id) is not None and total >= payme.MIN_CENTS
+    installments = int(installments or 1)
+    if installments < 1 or installments > payme.MAX_INSTALLMENTS:
+        raise HTTPException(400, "מספר תשלומים לא תקין")
+    if installments > 1 and not card:
+        raise HTTPException(400, "חלוקה לתשלומים אפשרית רק בתשלום באשראי, מ-₪5 — והאשראי לא מחובר לעסק")
 
     req = PaymentRequest(studio_id=studio_id, client_id=client.id, appointment_id=appt.id if appt else None,
                          items=clean, discount_cents=max(0, int(discount_cents or 0)) if not appt else 0,
-                         amount_cents=total, performer_id=performer_id or None, created_by=user_id, status="waiting")
+                         amount_cents=total, installments=installments, performer_id=performer_id or None,
+                         created_by=user_id, status="waiting")
     db.add(req)
     db.flush()
 
@@ -96,6 +105,8 @@ def create(db: Session, studio_id, user_id, *, client_id, appointment_id=None, i
     what = (appt.title if appt and appt.title else None) or (clean[0]["description"] if len(clean) == 1 else None)
     body = (f"היי {first} 👋\n"
             + (f"לתשלום ב{studio.name if studio else 'עסק'}: {_ils(total)}" + (f" · {what}" if what else "")) + "\n"
+            + (f"אפשר לשלם באשראי ב-{installments} תשלומים\n" if installments > 1
+               else "אפשר לשלם גם באשראי\n" if card else "")
             + f"{link(req)}")
     db.add(MessageJob(studio_id=studio_id, client_id=client.id, appointment_id=appt.id if appt else None,
                       channel="whatsapp", to_phone=client.phone, body=body, reminder_type="payment_request",
@@ -138,7 +149,18 @@ def public_view(db: Session, req: PaymentRequest) -> dict:
         "reported": req.reported_at is not None,
         "has_proof": bool(req.proof_url),
         "locale": studio_locale(db, req.studio_id),
+        "installments": req.installments or 1,
+        "card": _card_setup(db, req) if req.status in OPEN else None,      # PayMe's card fields (services/card_pay)
     }
+
+
+def _card_setup(db: Session, req: PaymentRequest):
+    try:
+        from app.services.card_pay import page_setup
+        return page_setup(db, "request", req.id)
+    except Exception:
+        log.exception("card setup failed for request %s", req.id)
+        return None
 
 
 def _open(req: PaymentRequest) -> None:
@@ -250,7 +272,7 @@ def open_list(db: Session, studio_id) -> list[dict]:
         client = db.get(Client, r.client_id) if r.client_id else None
         appt = db.get(Appointment, r.appointment_id) if r.appointment_id else None
         out.append({
-            "id": str(r.id), "status": r.status, "amount_cents": r.amount_cents,
+            "id": str(r.id), "status": r.status, "amount_cents": r.amount_cents, "installments": r.installments or 1,
             "client_name": client.full_name if client else None, "client_id": str(r.client_id) if r.client_id else None,
             "what": (appt.title if appt else None) or ", ".join(i["description"] for i in (r.items or []))[:120],
             "from": "appointment" if r.appointment_id else "till",

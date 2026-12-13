@@ -21,6 +21,7 @@ from app.models.audit_log import AuditLog
 from app.models.booking_request import BookingRequest
 from app.models.pos_transaction import PosTransaction, PosTransactionItem
 from app.models.payment_request import PaymentRequest
+from app.models.card_charge import CardCharge
 from app.models.birthday_coupon import BirthdayCoupon
 from app.models.coupon import Coupon, CouponOffer, CouponUse
 from app.models.user_pin_settings import UserPinSettings

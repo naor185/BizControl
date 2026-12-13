@@ -1254,6 +1254,29 @@ def ensure_schema():
             )
         """)
         cur.execute("CREATE INDEX IF NOT EXISTS ix_payment_requests_studio ON payment_requests (studio_id, status)")
+        # the number of card payments the business set for a link (services/payme; the owner, 2026-12-13: "I send the
+        # client a request with the payments split — the client doesn't choose")
+        cur.execute("ALTER TABLE payment_requests ADD COLUMN IF NOT EXISTS installments INTEGER NOT NULL DEFAULT 1")
+        # every card payment through PayMe — a deposit or a link to pay (models/card_charge, services/card_pay)
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS card_charges (
+                id UUID PRIMARY KEY,
+                studio_id UUID NOT NULL REFERENCES studios(id) ON DELETE CASCADE,
+                kind VARCHAR(10) NOT NULL CONSTRAINT ck_card_charges_kind CHECK (kind IN ('deposit','request')),
+                target_id UUID NOT NULL,
+                amount_cents INTEGER NOT NULL,
+                installments INTEGER NOT NULL DEFAULT 1,
+                payme_sale_id VARCHAR(80),
+                status VARCHAR(10) NOT NULL DEFAULT 'started'
+                    CONSTRAINT ck_card_charges_status CHECK (status IN ('started','challenge','paid','failed')),
+                error TEXT,
+                card_mask VARCHAR(32),
+                created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                paid_at TIMESTAMPTZ
+            )
+        """)
+        cur.execute("CREATE INDEX IF NOT EXISTS ix_card_charges_target ON card_charges (target_id)")
+        cur.execute("CREATE INDEX IF NOT EXISTS ix_card_charges_sale ON card_charges (payme_sale_id)")
         # who sold the items (an earring, a cream) — chosen at the till when the sale has items (the owner, 2026-10-24)
         cur.execute("ALTER TABLE pos_transactions ADD COLUMN IF NOT EXISTS performer_id UUID REFERENCES users(id) ON DELETE SET NULL")
         # the payment / till sale a club-points line came from — a credit note takes back exactly its points
