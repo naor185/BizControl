@@ -1,5 +1,5 @@
 "use client";
-import BirthDateBox from "@/components/ui/birth-date-box";
+import NewClientForm from "@/components/NewClientForm";
 import PlanLock from "@/components/PlanLock";
 import { toast } from "@/lib/toast";
 import { useEffect, useState, useMemo, Suspense } from "react";
@@ -104,14 +104,6 @@ function PageInner() {
     const [birthdayMonth, setBirthdayMonth] = useState<number | "all">("all");
     const [search, setSearch] = useState("");
     const [deletingClientId, setDeletingClientId] = useState<string | null>(null);
-    const [newName, setNewName] = useState("");
-    const [newPhone, setNewPhone] = useState("");
-    const [newEmail, setNewEmail] = useState("");
-    const [newBirthDate, setNewBirthDate] = useState("");
-    const [newNotes, setNewNotes] = useState("");
-    const [isClubMember, setIsClubMember] = useState(false);
-    const [isSaving, setIsSaving] = useState(false);
-    const [createError, setCreateError] = useState<string | null>(null);
 
     // ── Club state ──
     const [clubStats, setClubStats] = useState<ClubStats | null>(null);
@@ -201,38 +193,6 @@ function PageInner() {
         } catch (e: unknown) {
             toast.error((e as Error)?.message || tx("שגיאה במחיקת לקוח"));
         }
-    };
-
-    const handleCreateClient = async () => {
-        setCreateError(null);
-        if (!newName.trim() || !newPhone.trim()) { setCreateError(tx("יש להזין שם וטלפון")); return; }
-        if (newBirthDate) {
-            const year = parseInt(newBirthDate.split("-")[0]);
-            if (year < 1900 || year > new Date().getFullYear()) { setCreateError(tx("תאריך לידה לא תקין — בדוק את השנה")); return; }
-        }
-        try {
-            setIsSaving(true);
-            const result = await apiFetch<{ id: string; is_club_member: boolean }>("/api/clients", {
-                method: "POST",
-                body: JSON.stringify({
-                    full_name: newName.trim(), phone: newPhone.trim(),
-                    email: newEmail.trim() || null, birth_date: newBirthDate || null,
-                    notes: newNotes.trim() || null, is_club_member: isClubMember,
-                }),
-            });
-            setIsModalOpen(false);
-            setNewName(""); setNewPhone(""); setNewEmail("");
-            setNewBirthDate(""); setNewNotes(""); setIsClubMember(false);
-            setCreateError(null);
-            loadClients();
-            if (isClubMember && result?.is_club_member) {
-                toast.success(tx("הלקוח שודרג לחבר מועדון ✅"));
-            } else {
-                toast.success(tx("לקוח נוסף בהצלחה ✅"));
-            }
-        } catch (e: unknown) {
-            setCreateError((e as Error)?.message || tx("שגיאה ביצירת לקוח"));
-        } finally { setIsSaving(false); }
     };
 
     const visible = useMemo(() => items
@@ -785,46 +745,10 @@ function PageInner() {
                                 <h3 className="text-base font-bold text-slate-800">{tx("לקוח חדש")}</h3>
                                 <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600 w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 transition">✕</button>
                             </div>
-                            <div className="p-5 space-y-3.5 max-h-[70dvh] overflow-y-auto">
-                                {[
-                                    { label: tx("שם מלא *"), val: newName, set: setNewName, type: "text" },
-                                    { label: tx("טלפון *"), val: newPhone, set: setNewPhone, type: "tel" },
-                                    { label: tx("אימייל"), val: newEmail, set: setNewEmail, type: "email" },
-                                ].map(f => (
-                                    <div key={f.label}>
-                                        <label className="block text-xs font-semibold text-slate-600 mb-1.5">{f.label}</label>
-                                        <input value={f.val} onChange={e => f.set(e.target.value)} type={f.type}
-                                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-black/10 transition" />
-                                    </div>
-                                ))}
-                                <div>
-                                    <label className="block text-xs font-semibold text-slate-600 mb-1.5">{tx("תאריך לידה")}</label>
-                                    <BirthDateBox label={tx("תאריך לידה")} value={newBirthDate} onChange={v => setNewBirthDate(v)} className="bg-slate-50 border border-slate-200 rounded-xl px-2 py-2.5 text-sm outline-none focus:ring-2 focus:ring-black/10 transition text-start" />
-                                </div>
-                                <div>
-                                    <label className="block text-xs font-semibold text-slate-600 mb-1.5">{tx("הערות")}</label>
-                                    <textarea value={newNotes} onChange={e => setNewNotes(e.target.value)} rows={2}
-                                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-black/10 transition resize-none" />
-                                </div>
-                                <label className="flex items-center gap-3 cursor-pointer p-3 bg-amber-50 rounded-xl border border-amber-100">
-                                    <input type="checkbox" checked={isClubMember} onChange={e => setIsClubMember(e.target.checked)} className="w-4 h-4 rounded accent-black" />
-                                    <div>
-                                        <div className="text-sm font-bold text-amber-800">{tx("חבר מועדון 👑")}</div>
-                                        <div className="text-xs text-amber-600">{tx("מקבל הטבות ונקודות")}</div>
-                                    </div>
-                                </label>
-                            </div>
-                            {createError && (
-                                <div className="mx-5 mb-0 mt-0 px-4 py-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700 font-medium text-start">
-                                    {createError}
-                                </div>
-                            )}
-                            <div className="px-5 py-4 border-t border-slate-100 flex gap-3">
-                                <button onClick={() => { setIsModalOpen(false); setCreateError(null); }} className="flex-1 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">{tx("ביטול")}</button>
-                                <button onClick={handleCreateClient} disabled={isSaving}
-                                    className="flex-1 py-2.5 text-sm font-semibold text-white bg-black hover:bg-slate-800 rounded-xl transition disabled:opacity-50">
-                                    {isSaving ? tx("שומר...") : tx("שמור")}
-                                </button>
+                            <div className="p-5 max-h-[80dvh] overflow-y-auto">
+                                {/* one form for every place a client is added (components/NewClientForm) */}
+                                <NewClientForm phoneRequired onCancel={() => setIsModalOpen(false)}
+                                    onCreated={() => { setIsModalOpen(false); loadClients(); }} />
                             </div>
                         </div>
                     </div>

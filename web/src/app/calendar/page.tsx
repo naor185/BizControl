@@ -1,5 +1,6 @@
 "use client";
 
+import NewClientForm from "@/components/NewClientForm";
 import { Switch } from "@/components/ui/switch";
 import { Suspense, useEffect, useState, useMemo, useRef, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -405,11 +406,6 @@ function Calendar() {
 
     // New client mini-form state
     const [showNewClientForm, setShowNewClientForm] = useState(false);
-    const [newClientName, setNewClientName] = useState("");
-    const [newClientPhone, setNewClientPhone] = useState("");
-    const [newClientClub, setNewClientClub] = useState(false);
-    const [newClientLoading, setNewClientLoading] = useState(false);
-    const [newClientErr, setNewClientErr] = useState<string | null>(null);
 
     // Restore scroll position to whatever time the appointment modal was
     // showing when it closes, instead of resetting to the top of the day —
@@ -666,35 +662,6 @@ function Calendar() {
         return "";
     }
 
-    async function handleCreateNewClient() {
-        if (!newClientName.trim()) { setNewClientErr(tx("שם חובה")); return; }
-        setNewClientErr(null);
-        setNewClientLoading(true);
-        try {
-            const created = await apiFetch<Client>("/api/clients", {
-                method: "POST",
-                body: JSON.stringify({
-                    full_name: newClientName.trim(),
-                    phone: newClientPhone.trim() || null,
-                    is_club_member: newClientClub,
-                }),
-            });
-            setClients(prev => [created, ...prev]);
-            setClientId(created.id);
-            setClientSearch(created.full_name);
-            setIsWalkIn(false);
-            setShowNewClientForm(false);
-            setNewClientName(""); setNewClientPhone(""); setNewClientClub(false);
-        } catch (e: any) {
-            const msg = String(e?.message || "");
-            setNewClientErr(msg.includes("כבר קיים") || msg.includes("already") || msg.includes("duplicate")
-                ? tx("לקוח עם מספר טלפון זה כבר קיים במערכת")
-                : msg || tx("שגיאה ביצירת לקוח"));
-        } finally {
-            setNewClientLoading(false);
-        }
-    }
-
     // a business with one person on its team — they're the one; "איש צוות" left empty failed the save (2026-10-15)
     // a worker sets appointments in their own calendar — always theirs (the server makes sure too); otherwise the one
     // performer when there's only one
@@ -715,7 +682,6 @@ function Calendar() {
         setClientId(""); setClientSearch(""); setIsWalkIn(false);
         setArtistId(soleArtist); setStatus("scheduled"); setNotes(""); setPickedServiceIds([]);
         setShowNewClientForm(false);
-        setNewClientName(""); setNewClientPhone(""); setNewClientClub(false); setNewClientErr(null);
         setIsModalOpen(true);
     };
 
@@ -760,7 +726,6 @@ function Calendar() {
         setApptInvoiceId(null);
         setApptInvoiceData(null);
         setShowNewClientForm(false);
-        setNewClientName(""); setNewClientPhone(""); setNewClientClub(false); setNewClientErr(null);
         setIsModalOpen(true);
         // Load existing invoice for this appointment (avoid duplicate creation)
         apiFetch<{ items: any[]; total: number }>(`/api/invoices?appointment_id=${app.id}&limit=1`)
@@ -2136,7 +2101,7 @@ function Calendar() {
                                     <div className="flex gap-2 mb-2">
                                         <button
                                             type="button"
-                                            onClick={() => { setShowNewClientForm(v => { if (v) { setNewClientName(""); setNewClientPhone(""); setNewClientClub(false); } return !v; }); setNewClientErr(null); }}
+                                            onClick={() => setShowNewClientForm(v => !v)}
                                             className={`flex-1 py-2 px-3 rounded-xl text-sm font-bold border-2 transition-all ${showNewClientForm ? "bg-blue-600 border-blue-600 text-white" : "bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100"}`}
                                         >
                                             {tx("+ צור לקוח חדש")}
@@ -2161,35 +2126,16 @@ function Calendar() {
 
                                     {/* New client mini-form */}
                                     {showNewClientForm && (
-                                        <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 mb-2 space-y-2">
-                                            <input
-                                                type="text"
-                                                placeholder={tx("שם מלא *")}
-                                                value={newClientName}
-                                                onChange={e => setNewClientName(e.target.value)}
-                                                className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-400"
-                                            />
-                                            <input
-                                                type="tel"
-                                                placeholder={tx("מספר טלפון")}
-                                                value={newClientPhone}
-                                                onChange={e => setNewClientPhone(e.target.value)}
-                                                className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-400"
-                                                dir="ltr"
-                                            />
-                                            <label className="flex items-center gap-2 text-sm text-blue-800 cursor-pointer">
-                                                <input type="checkbox" checked={newClientClub} onChange={e => setNewClientClub(e.target.checked)} className="accent-blue-600" />
-                                                {tx("הוסף למועדון לקוחות")}
-                                            </label>
-                                            {newClientErr && <p className="text-xs text-red-600">{newClientErr}</p>}
-                                            <button
-                                                type="button"
-                                                onClick={handleCreateNewClient}
-                                                disabled={newClientLoading}
-                                                className="w-full py-2 rounded-lg bg-blue-600 text-white text-sm font-bold hover:bg-blue-700 disabled:opacity-50 transition-colors"
-                                            >
-                                                {newClientLoading ? tx("יוצר...") : tx("צור לקוח")}
-                                            </button>
+                                        <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 mb-2">
+                                            {/* one form for every place a client is added (components/NewClientForm) */}
+                                            <NewClientForm onCancel={() => setShowNewClientForm(false)} onCreated={created => {
+                                                const c = created as unknown as Client;
+                                                setClients(prev => [c, ...prev]);
+                                                setClientId(c.id);
+                                                setClientSearch(c.full_name);
+                                                setIsWalkIn(false);
+                                                setShowNewClientForm(false);
+                                            }} />
                                         </div>
                                     )}
 
@@ -2787,7 +2733,6 @@ function Calendar() {
                         setClientId(""); setClientSearch(""); setIsWalkIn(false);
                         setArtistId(soleArtist); setStatus("scheduled"); setNotes("");
                         setShowNewClientForm(false);
-                        setNewClientName(""); setNewClientPhone(""); setNewClientClub(false); setNewClientErr(null);
                         setIsModalOpen(true);
                     }}
                 >

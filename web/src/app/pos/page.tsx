@@ -15,6 +15,7 @@ import { Tag, Gift, X } from "lucide-react";
 
 import { tx, intl } from "@/lib/i18n";
 import InstallmentsPicker from "@/components/pay/InstallmentsPicker";
+import NewClientForm from "@/components/NewClientForm";
 type Product = { id: string; name: string; price: number; category: string | null; stock_quantity: number; image_url: string | null; };
 type CartItem = { key: string; product_id: string | null; description: string; quantity: number; unit_price_cents: number; };
 type ClientResult = { id: string; full_name: string; name?: string; phone: string | null; is_club_member?: boolean; loyalty_points?: number; };
@@ -226,9 +227,6 @@ export default function PosPage() {
     const [couponLoading, setCouponLoading] = useState(false);
     const [couponError, setCouponError] = useState("");
     const [showAddClient, setShowAddClient] = useState(false);
-    const [newClientName, setNewClientName] = useState("");
-    const [newClientPhone, setNewClientPhone] = useState("");
-    const [addingClient, setAddingClient] = useState(false);
     const [pointsRedeemed, setPointsRedeemed] = useState(0);
     const [usePoints, setUsePoints] = useState(false);
     const [giftCardCode, setGiftCardCode] = useState("");
@@ -453,17 +451,6 @@ export default function PosPage() {
             setMobileTab("pad");
         } catch (err) { toast.error(err instanceof Error ? err.message : tx("שגיאה בתשלום")); }
         finally { setLoading(false); }
-    };
-
-    const handleAddClient = async () => {
-        if (!newClientName.trim()) return;
-        setAddingClient(true);
-        try {
-            const c = await apiFetch<ClientResult>("/api/clients/", { method: "POST", body: JSON.stringify({ name: newClientName.trim(), phone: newClientPhone.trim() || null }) });
-            setClient(c); setShowAddClient(false); setNewClientName(""); setNewClientPhone("");
-            toast.success(tx("לקוח נוסף"));
-        } catch { toast.error(tx("שגיאה")); }
-        finally { setAddingClient(false); }
     };
 
     // ── Left Panel (Calculator + Products) ────────────────────────────────────
@@ -842,24 +829,11 @@ export default function PosPage() {
             onBack={() => { setReceipt(null); if (window.history.length > 1) router.back(); else router.push("/dashboard"); }} />}
         {showAddClient && (
             <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4" onClick={() => setShowAddClient(false)}>
-                <div className="bg-white rounded-2xl shadow-2xl w-full max-w-xs p-5" onClick={e => e.stopPropagation()}>
+                <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-5 max-h-[90dvh] overflow-y-auto" onClick={e => e.stopPropagation()}>
                     <div className="text-sm font-bold text-slate-800 mb-3">{tx("הוסף לקוח חדש")}</div>
-                    <div className="space-y-2">
-                        <input value={newClientName} onChange={e => setNewClientName(e.target.value)} placeholder={tx("שם מלא *")} autoFocus
-                            className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
-                            onKeyDown={e => e.key === "Enter" && handleAddClient()} />
-                        <input value={newClientPhone} onChange={e => setNewClientPhone(e.target.value)} placeholder={tx("טלפון")} type="tel"
-                            className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
-                            onKeyDown={e => e.key === "Enter" && handleAddClient()} />
-                    </div>
-                    <div className="flex gap-2 mt-3">
-                        <button type="button" onClick={handleAddClient} disabled={!newClientName.trim() || addingClient}
-                            className="flex-1 bg-emerald-600 text-white font-bold py-2 rounded-xl text-sm disabled:opacity-50">
-                            {addingClient ? "..." : tx("הוסף")}
-                        </button>
-                        <button type="button" onClick={() => setShowAddClient(false)}
-                            className="px-4 border border-slate-200 rounded-xl text-sm text-slate-600">{tx("ביטול")}</button>
-                    </div>
+                    {/* one form for every place a client is added (components/NewClientForm) — e-mail, birthday and the club too */}
+                    <NewClientForm onCancel={() => setShowAddClient(false)}
+                        onCreated={c => { setClient({ ...c, name: c.full_name }); setShowAddClient(false); }} />
                 </div>
             </div>
         )}
