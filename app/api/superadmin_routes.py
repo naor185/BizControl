@@ -700,6 +700,14 @@ def delete_studio(studio_id: uuid.UUID, admin: User = Depends(require_superadmin
     studio = db.get(Studio, studio_id)
     if not studio or studio.is_platform:
         raise HTTPException(status_code=404, detail="Studio not found")
+    # tax documents are kept (invoices.studio_id is ON DELETE RESTRICT) — said in words, not a crash the browser shows
+    # as "no connection to the server" (the owner, 2026-12-13, deleting a business with 2 receipts)
+    docs = db.scalar(text("SELECT count(*) FROM invoices WHERE studio_id = :sid"), {"sid": str(studio_id)}) or 0
+    if docs:
+        raise HTTPException(status_code=409, detail=(
+            "לעסק יש מסמך מס אחד (קבלה / חשבונית), ולכן אי אפשר למחוק אותו — מסמכי מס נשמרים. אפשר להשהות אותו במקום."
+            if docs == 1 else
+            f"לעסק יש {docs} מסמכי מס (קבלות / חשבוניות), ולכן אי אפשר למחוק אותו — מסמכי מס נשמרים. אפשר להשהות אותו במקום."))
     _audit(db, admin, "delete_studio", studio, {"slug": studio.slug})
     from app.services.account_deletion import purge_studio
     purge_studio(db, studio)

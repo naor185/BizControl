@@ -722,6 +722,10 @@ EN.update({   # the PayMe clearing key on the superadmin's business page (servic
     "הדביקו את המפתח מ-PayMe": "Paste the key from PayMe",
     "זה לא נראה כמו מפתח של PayMe — העתיקו רק את המפתח": "That doesn't look like a PayMe key — copy only the key",
 })
+EN.update({"לעסק יש מסמך מס אחד (קבלה / חשבונית), ולכן אי אפשר למחוק אותו — מסמכי מס נשמרים. אפשר להשהות אותו במקום.":
+           "The business has a tax document (receipt / invoice), so it can't be deleted — tax documents are kept. You can suspend it instead."})
 PATTERNS.update({"PayMe לא אישר את המפתח — {}": "PayMe didn't accept the key — {0}"})
+_PATTERNS_RX.append((re.compile("^" + re.escape("לעסק יש {} מסמכי מס (קבלות / חשבוניות), ולכן אי אפשר למחוק אותו — מסמכי מס נשמרים. אפשר להשהות אותו במקום.").replace(re.escape("{}"), "(.+?)") + "$", re.S),
+                     "The business has {0} tax documents (receipts / invoices), so it can't be deleted — tax documents are kept. You can suspend it instead."))
 _PATTERNS_RX.append((re.compile("^" + re.escape("PayMe לא אישר את המפתח — {}").replace(re.escape("{}"), "(.+?)") + "$", re.S),
                      "PayMe didn't accept the key — {0}"))
