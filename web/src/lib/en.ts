@@ -5466,6 +5466,7 @@ export const EN: Record<string, string> = {
     "מספר כרטיס": "Card number",
     "תעודת זהות של בעל הכרטיס": "Cardholder's ID number",
     "תעודת זהות": "ID number",
+    "קופון / גיפט קארד": "Coupon / gift card",
     // ── one form for a new client (components/NewClientForm) ──
     "הלקוח נוסף כחבר מועדון ✅": "The client was added as a club member ✅",
     "חבר מועדון": "Club member",

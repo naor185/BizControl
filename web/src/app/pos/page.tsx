@@ -371,6 +371,8 @@ export default function PosPage() {
     // PayBox / a bank transfer and "שילמתי"; the business approves it on לוח בקרה and the sale is recorded then, with
     // its receipt and who sold the items. Not with club points, a gift card or a coupon — those are taken here.
     const [sendingLink, setSendingLink] = useState(false);
+    const [showCodes, setShowCodes] = useState(false);          // the coupon / gift card fields, open on demand
+    const codesOpen = showCodes || !!couponCode || !!giftCardCode;
     const [installments, setInstallments] = useState(1);        // card payments for the link (PayMe) — the business's
     const linkBlocked = pointsDiscount > 0 || !!giftCardInfo || couponDiscount > 0;
     const sendPayLink = async (performer: string | null) => {
@@ -469,69 +471,75 @@ export default function PosPage() {
                     className="w-full border border-slate-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
                     onKeyDown={e => e.key === "Enter" && handleAddItem()} />
             </div>
-            {services.length > 0 && (
-                <div data-tour="pos-services" className="flex md:flex-wrap gap-1.5 px-4 md:px-3 pt-2 overflow-x-auto md:overflow-visible shrink-0" role="group" aria-label={tx("טיפולים מוכנים")}>
-                    {services.map(svc => {
-                        const on = pickedNames.includes(svc.name);
-                        return (
-                            <button key={svc.id} type="button" onClick={() => toggleService(svc.name)} aria-pressed={on}
-                                className={`shrink-0 min-h-9 px-3 rounded-full text-sm font-semibold border transition-colors ${on ? "bg-emerald-600 text-white border-emerald-600" : "bg-white text-slate-700 border-slate-200 hover:border-emerald-300 hover:bg-emerald-50"}`}>
-                                {svc.name}
-                            </button>
-                        );
-                    })}
-                </div>
-            )}
-            {/* Numpad */}
-            {/* the keys: big enough for a thumb, not huge (the owner, 2026-10-12) */}
-            <div data-tour="pos-pad" className="grid grid-cols-3 gap-2 px-4 md:px-3 pt-2 shrink-0">
+            {/* Numpad — compact, with "add to cart" right under it: on a short screen the services above the pad pushed
+                the button off the screen (the owner, 2026-12-13: "the add button falls off; the numbers are big") */}
+            <div data-tour="pos-pad" className="grid grid-cols-3 gap-1.5 px-4 md:px-3 pt-2 shrink-0">
                 {[["7","8","9"],["4","5","6"],["1","2","3"],[".", "0","⌫"]].flat().map(k => (
                     <button key={k} type="button" onClick={() => handleNumKey(k)}
-                        className={`h-12 md:h-14 rounded-xl font-bold text-xl transition-all active:scale-95 ${k === "⌫" ? "bg-rose-50 text-rose-500 border border-rose-200 hover:bg-rose-100" : "bg-slate-50 border border-slate-200 text-slate-800 hover:bg-emerald-50 hover:border-emerald-300"}`}>
+                        className={`h-11 rounded-xl font-bold text-lg transition-all active:scale-95 ${k === "⌫" ? "bg-rose-50 text-rose-500 border border-rose-200 hover:bg-rose-100" : "bg-slate-50 border border-slate-200 text-slate-800 hover:bg-emerald-50 hover:border-emerald-300"}`}>
                         {k}
                     </button>
                 ))}
             </div>
             {/* Add button */}
-            <div className="px-4 md:px-2 pt-2 shrink-0">
+            <div className="px-4 md:px-3 pt-2 pb-2 shrink-0 border-b border-slate-100">
                 <button type="button" data-tour="pos-add" onClick={handleAddItem} disabled={calcDisplay === "0" || parseFloat(calcDisplay) <= 0}
-                    className="w-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white font-bold py-2.5 rounded-xl text-sm transition-all active:scale-95 shadow-sm">
+                    className="w-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white font-bold min-h-11 rounded-xl text-sm transition-all active:scale-95 shadow-sm">
                     {tx("+ הוסף לעגלה")}
                 </button>
             </div>
-            {/* Category filter */}
-            <div className="flex gap-1 px-4 md:px-2 pt-2 overflow-x-auto shrink-0">
-                {[null, ...categories].map(cat => (
-                    <button key={cat ?? "all"} type="button" onClick={() => setCategoryFilter(cat)}
-                        className={`shrink-0 px-2 py-1 rounded-lg text-xs font-medium transition-colors ${categoryFilter === cat ? "bg-slate-800 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>
-                        {cat ?? tx("הכל")}
-                    </button>
-                ))}
-            </div>
-            {/* Products */}
-            <div className="flex-1 min-h-0 overflow-y-auto px-4 py-2 md:p-2">
-                {filteredProducts.length === 0 ? (
-                    <div className="text-center text-slate-300 mt-6 text-xs">
-                        <div className="text-2xl mb-1">📦</div>{tx("אין מוצרים")}
-                        <a href="/products" className="block text-blue-400 hover:underline mt-1">{tx("הוסף מוצרים")}</a>
-                    </div>
-                ) : (
-                    <div className="grid grid-cols-2 gap-1.5">
-                        {filteredProducts.map(p => (
-                            <button key={p.id} type="button" onClick={() => addProduct(p)} disabled={p.stock_quantity === 0}
-                                className={`bg-white rounded-xl border p-2 text-start transition-all active:scale-95 ${p.stock_quantity === 0 ? "opacity-40 cursor-not-allowed border-slate-100" : "border-slate-200 hover:border-emerald-400 hover:shadow-sm"}`}>
-                                {p.image_url
-                                    ? <img src={p.image_url} alt={p.name} className="w-full h-10 object-cover rounded-lg mb-1" />
-                                    : <div className="w-full h-10 bg-slate-100 rounded-lg mb-1 flex items-center justify-center text-base">📦</div>}
-                                <div className="font-semibold text-slate-800 text-xs truncate leading-tight">{p.name}</div>
-                                <div className="text-emerald-700 font-bold text-xs">₪{Number(p.price).toFixed(2)}</div>
-                                <div className={`text-[9px] ${p.stock_quantity <= 3 ? "text-rose-500" : "text-slate-400"}`}>
-                                    {p.stock_quantity === 0 ? tx("אזל") : tx("{0} במלאי", { 0: p.stock_quantity })}
-                                </div>
-                            </button>
-                        ))}
+            {/* everything to pick from — the services, the categories, the products — scrolls together */}
+            <div className="flex-1 min-h-0 overflow-y-auto">
+                {services.length > 0 && (
+                    <div data-tour="pos-services" className="px-4 md:px-3 pt-2">
+                        <div className="text-[11px] font-bold text-slate-400 mb-1.5">{tx("טיפולים")}</div>
+                        <div className="flex flex-wrap gap-1.5" role="group" aria-label={tx("טיפולים מוכנים")}>
+                            {services.map(svc => {
+                                const on = pickedNames.includes(svc.name);
+                                return (
+                                    <button key={svc.id} type="button" onClick={() => toggleService(svc.name)} aria-pressed={on}
+                                        className={`min-h-9 px-3 rounded-full text-sm font-semibold border transition-colors ${on ? "bg-emerald-600 text-white border-emerald-600" : "bg-white text-slate-700 border-slate-200 hover:border-emerald-300 hover:bg-emerald-50"}`}>
+                                        {svc.name}
+                                    </button>
+                                );
+                            })}
+                        </div>
                     </div>
                 )}
+                {/* Category filter */}
+                <div className="flex gap-1 px-4 md:px-3 pt-3 overflow-x-auto">
+                    {[null, ...categories].map(cat => (
+                        <button key={cat ?? "all"} type="button" onClick={() => setCategoryFilter(cat)}
+                            className={`shrink-0 px-2 py-1 rounded-lg text-xs font-medium transition-colors ${categoryFilter === cat ? "bg-slate-800 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>
+                            {cat ?? tx("הכל")}
+                        </button>
+                    ))}
+                </div>
+                {/* Products */}
+                <div className="px-4 py-2 md:p-3">
+                    {filteredProducts.length === 0 ? (
+                        <div className="text-center text-slate-300 mt-4 text-xs">
+                            <div className="text-2xl mb-1">📦</div>{tx("אין מוצרים")}
+                            <a href="/products" className="block text-blue-400 hover:underline mt-1">{tx("הוסף מוצרים")}</a>
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-2 gap-1.5">
+                            {filteredProducts.map(p => (
+                                <button key={p.id} type="button" onClick={() => addProduct(p)} disabled={p.stock_quantity === 0}
+                                    className={`bg-white rounded-xl border p-2 text-start transition-all active:scale-95 ${p.stock_quantity === 0 ? "opacity-40 cursor-not-allowed border-slate-100" : "border-slate-200 hover:border-emerald-400 hover:shadow-sm"}`}>
+                                    {p.image_url
+                                        ? <img src={p.image_url} alt={p.name} className="w-full h-10 object-cover rounded-lg mb-1" />
+                                        : <div className="w-full h-10 bg-slate-100 rounded-lg mb-1 flex items-center justify-center text-base">📦</div>}
+                                    <div className="font-semibold text-slate-800 text-xs truncate leading-tight">{p.name}</div>
+                                    <div className="text-emerald-700 font-bold text-xs">₪{Number(p.price).toFixed(2)}</div>
+                                    <div className={`text-[9px] ${p.stock_quantity <= 3 ? "text-rose-500" : "text-slate-400"}`}>
+                                        {p.stock_quantity === 0 ? tx("אזל") : tx("{0} במלאי", { 0: p.stock_quantity })}
+                                    </div>
+                                </button>
+                            ))}
+                        </div>
+                    )}
+                </div>
             </div>
         </div>
     );
@@ -602,8 +610,8 @@ export default function PosPage() {
                 ))}
             </div>
 
-            {/* Bottom: totals + payment + checkout — compact, no scroll */}
-            <div className="bg-white border-t border-slate-100 px-3 py-2 space-y-2 shrink-0">
+            {/* Bottom: totals + payment + checkout — scrolls on a short screen instead of being cut off */}
+            <div className="bg-white border-t border-slate-100 px-3 py-2 space-y-2 shrink-0 max-h-[70%] overflow-y-auto">
                 {/* Discount + Coupon — same row */}
                 <div className="flex gap-2 items-center">
                     {/* Discount toggle */}
@@ -631,8 +639,15 @@ export default function PosPage() {
                             </div>
                         )}
                     </div>
+                    {/* a coupon or a gift card — folded until asked for (the owner, 2026-12-13: "the till is complicated") */}
+                    {!codesOpen && (
+                        <button type="button" onClick={() => setShowCodes(true)}
+                            className="flex items-center gap-1.5 text-sm font-bold px-3 min-h-11 rounded-xl border bg-slate-50 border-slate-200 text-slate-600">
+                            <Gift className="w-4 h-4" aria-hidden /> {tx("קופון / גיפט קארד")}
+                        </button>
+                    )}
                     {/* Coupon */}
-                    <div className="flex-1 flex gap-1 items-center">
+                    {codesOpen && <div className="flex-1 flex gap-1 items-center">
                         <input value={couponCode} onChange={e => { setCouponCode(e.target.value.toUpperCase()); setCouponDiscount(0); setCouponError(""); }}
                             placeholder={tx("קוד קופון...")}
                             className={`flex-1 min-w-0 min-h-11 border rounded-xl px-3 text-base font-mono focus:outline-none focus:ring-1 ${couponDiscount > 0 ? "border-emerald-400 bg-emerald-50" : couponError ? "border-rose-400" : "border-slate-200"}`}
@@ -641,7 +656,7 @@ export default function PosPage() {
                             className="shrink-0 bg-slate-800 text-white px-4 min-h-11 rounded-xl text-sm font-bold disabled:opacity-40">
                             {couponLoading ? "..." : tx("אמת")}
                         </button>
-                    </div>
+                    </div>}
                 </div>
                 {(couponError || couponDiscount > 0) && (
                     <div className={`text-xs -mt-1 ${couponDiscount > 0 ? "text-emerald-600" : "text-rose-500"}`}>
@@ -653,7 +668,7 @@ export default function PosPage() {
                 )}
 
                 {/* Gift card redemption */}
-                <div className="flex-1 flex gap-2 items-center">
+                {codesOpen && <div className="flex-1 flex gap-2 items-center">
                     <Gift className="w-5 h-5 shrink-0 text-violet-600" aria-hidden />
                     <input value={giftCardCode}
                         onChange={e => { setGiftCardCode(e.target.value.toUpperCase()); setGiftCardInfo(null); setGiftCardDiscount(0); setGiftCardError(""); }}
@@ -664,7 +679,7 @@ export default function PosPage() {
                         className="shrink-0 bg-violet-700 text-white px-4 min-h-11 rounded-xl text-sm font-bold disabled:opacity-40">
                         {giftCardLoading ? "..." : tx("אמת")}
                     </button>
-                </div>
+                </div>}
                 {(giftCardError || giftCardInfo) && (
                     <div className={`text-xs -mt-1 ${giftCardInfo ? "text-violet-600" : "text-rose-500"}`}>
                         {giftCardInfo
