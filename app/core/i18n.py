@@ -758,6 +758,7 @@ EN.update({   # card payments on the payment pages (services/card_pay, payment_r
     "התשלום בביט בוטל": "The Bit payment was canceled",
     "עבר הזמן לתשלום בביט — נסו שוב": "The time for the Bit payment ran out — try again",
     "בביט אפשר לשלם רק בתשלום אחד": "Bit takes one payment only",
+    "יותר מ-3 תשלומים — רק בעל העסק או מנהל": "More than 3 payments — only the owner or a manager",
     "סוג בקשה לא מוכר": "Unknown request kind",
 })
 PATTERNS.update({"PayMe לא אישר את המפתח — {}": "PayMe didn't accept the key — {0}"})

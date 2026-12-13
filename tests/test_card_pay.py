@@ -278,3 +278,24 @@ def test_a_charge_on_the_tills_screen(client, db_session, fake):
     # a business without cards can't charge at the till
     h2, _ = _business(client, db_session, "card-till-none", keys=False)
     assert client.post("/api/payment-requests", headers=h2, json={"channel": "till", "items": cart}).status_code == 400
+
+
+def test_up_to_three_payments_more_only_for_the_owner_or_a_manager(client, db_session, fake):
+    """The owner, 2026-12-13: "limit the payments to three, and only a manager can raise them if he wants"."""
+    from tests.test_worker_permissions import _set, _worker
+    h, s = _business(client, db_session, "card-max")
+    cart = [{"description": "קעקוע", "quantity": 1, "unit_price_cents": 120000}]
+    w_id, w = _worker(client, h, "w@card-max.com")
+    _set(client, h, w_id, pos=True)
+    m_id, m = _worker(client, h, "m@card-max.com", role="admin")
+
+    assert client.get("/api/payment-requests/card", headers=w).json()["max_installments"] == 3
+    assert client.get("/api/payment-requests/card", headers=m).json()["max_installments"] == 12
+    assert client.get("/api/payment-requests/card", headers=h).json()["max_installments"] == 12
+
+    till = lambda hh, n: client.post("/api/payment-requests", headers=hh, json={"channel": "till", "installments": n, "items": cart})
+    assert till(w, 3).status_code == 201
+    over = till(w, 4)
+    assert over.status_code == 403 and "רק בעל העסק או מנהל" in over.json()["detail"]
+    assert till(m, 6).status_code == 201 and till(h, 12).status_code == 201
+    assert till(h, 13).status_code == 400

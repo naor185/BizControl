@@ -47,7 +47,7 @@ def _ils(cents: int) -> str:
 
 def create(db: Session, studio_id, user_id, *, client_id, appointment_id=None, items=None, discount_cents: int = 0,
            amount_cents: int | None = None, performer_id=None, installments: int = 1, channel: str = "link",
-           send_receipt: bool = True) -> PaymentRequest:
+           send_receipt: bool = True, role: str | None = "owner") -> PaymentRequest:
     """The request, and the WhatsApp to the client with its link. From an appointment: amount_cents (what is left);
     from the till: the items (and the discount) make the amount. installments: the card payments the business set
     (PayMe — the client doesn't choose; the owner, 2026-12-13). channel "till": the card / Bit payment is taken on the
@@ -98,6 +98,8 @@ def create(db: Session, studio_id, user_id, *, client_id, appointment_id=None, i
     installments = int(installments or 1)
     if installments < 1 or installments > payme.MAX_INSTALLMENTS:
         raise HTTPException(400, "מספר תשלומים לא תקין")
+    if installments > payme.max_installments(role):
+        raise HTTPException(403, f"יותר מ-{payme.TEAM_MAX_INSTALLMENTS} תשלומים — רק בעל העסק או מנהל")
     if installments > 1 and not card:
         raise HTTPException(400, "חלוקה לתשלומים אפשרית רק בתשלום באשראי, מ-₪5 — והאשראי לא מחובר לעסק")
     if till and not card:

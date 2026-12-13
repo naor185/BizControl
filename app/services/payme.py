@@ -100,6 +100,14 @@ PUBLIC_KEY = "public_key"
 _UUID_LIKE = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
 MIN_CENTS = 500             # PayMe's smallest sale (₪5)
 MAX_INSTALLMENTS = 12
+# up to 3 payments for everyone; more (to 12) only the owner or a manager chooses (the owner, 2026-12-13: "limit the
+# payments to three, and only a manager can raise them if he wants")
+TEAM_MAX_INSTALLMENTS = 3
+MANAGERS = ("owner", "admin", "superadmin")
+
+
+def max_installments(role: str | None) -> int:
+    return MAX_INSTALLMENTS if role in MANAGERS else TEAM_MAX_INSTALLMENTS
 
 
 def valid_public_key(key: str) -> bool:

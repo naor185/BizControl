@@ -74,7 +74,7 @@ def send(body: RequestIn, ctx: AuthContext = Depends(require_studio_ctx), db: Se
     req = svc.create(db, ctx.studio_id, ctx.user_id, client_id=body.client_id, appointment_id=body.appointment_id,
                      items=[i.model_dump() for i in body.items], discount_cents=body.discount_cents,
                      amount_cents=body.amount_cents, performer_id=body.performer_id, installments=body.installments,
-                     channel=body.channel, send_receipt=body.send_receipt)
+                     channel=body.channel, send_receipt=body.send_receipt, role=ctx.role)
     return {"id": str(req.id), "amount_cents": req.amount_cents, "link": svc.link(req)}
 
 
@@ -107,7 +107,9 @@ def card(ctx: AuthContext = Depends(require_studio_ctx), db: Session = Depends(g
     """Whether the business takes cards on its links (PayMe connected) — the send window offers payments then."""
     from app.services import payme
     setup = payme.card_setup(db, ctx.studio_id)
-    return {"card": setup is not None, "bit": bool(setup and setup["bit"]), "max_installments": payme.MAX_INSTALLMENTS,
+    # up to 3 payments; 4–12 for the owner and the managers only
+    return {"card": setup is not None, "bit": bool(setup and setup["bit"]),
+            "max_installments": payme.max_installments(ctx.role), "team_max": payme.TEAM_MAX_INSTALLMENTS,
             "min_cents": payme.MIN_CENTS, "setup": setup}
 
 
