@@ -930,7 +930,7 @@ export default function PosPage() {
                         </button>
                     </div>
                     <CardPay embedded kind="request" id={tillCharge.id} amountCents={tillCharge.amount}
-                        card={{ ...payme.setup, installments: tillCharge.installments, payer: { full_name: client?.full_name || client?.name || "" } }}
+                        card={{ ...payme.setup, installments: tillCharge.installments, payer: { full_name: client?.full_name || client?.name || "", phone: client?.phone || "" } }}
                         label={cart[0]?.description || tx("קופה")} onPaid={tillPaid} />
                 </div>
             </div>

@@ -13,7 +13,8 @@ import { tx, langHeader, currentLocale } from "@/lib/i18n";
 const API = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
 const SDK = "https://cdn.payme.io/hf/v1/hostedfields.js";
 
-export type CardSetup = { public_key: string; test_mode: boolean; installments: number; payer: { full_name: string };
+export type CardSetup = { public_key: string; test_mode: boolean; installments: number;
+                          payer: { full_name: string; phone?: string; email?: string };     // from the client card
                           bit?: boolean };      // PayMe's Bit is on for the business (one payment only)
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -55,9 +56,14 @@ export default function CardPay({ kind, id, card, amountCents, label, returning,
     const [round, setRound] = useState(0);                 // a new set of card boxes (a token is used once)
     const [error, setError] = useState<string | null>(null);
     const [name, setName] = useState(card.payer.full_name || "");
+    // the client's phone and e-mail come from the client card (the owner, 2026-12-13: "the phone is saved — why type it
+    // again; no e-mail in the payment"). PayMe insists on an e-mail: without one on the card, a stand-in is sent (PayMe
+    // sends it nothing). The phone is asked only when the card has none.
+    const savedPhone = (card.payer.phone || "").replace(/[^\d+]/g, "");
+    const askPhone = savedPhone.replace("+", "").length < 9;
     const [phone, setPhone] = useState("");
-    const [email, setEmail] = useState("");
     const [socialId, setSocialId] = useState("");
+    const [needId, setNeedId] = useState(false);           // shown only when the card asked for the holder's ID
     const instance = useRef<any>(null);
     const uid = `pm${useId().replace(/[^a-zA-Z0-9]/g, "")}`;          // the boxes' containers (a CSS id)
     const lang = currentLocale() === "en" ? "en" : "he";
@@ -120,17 +126,17 @@ export default function CardPay({ kind, id, card, amountCents, label, returning,
     const pay = async () => {
         setError(null);
         const [first, ...rest] = name.trim().split(/\s+/);
-        const digits = phone.replace(/[^\d+]/g, "");
-        if (!first || rest.length === 0) return setError(tx("נא למלא שם פרטי ושם משפחה"));
+        const digits = askPhone ? phone.replace(/[^\d+]/g, "") : savedPhone;
+        if (!first) return setError(tx("נא למלא את שם בעל הכרטיס"));
         if (digits.replace("+", "").length < 9) return setError(tx("מספר הטלפון לא תקין"));
-        if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setError(tx("כתובת האימייל לא תקינה"));
+        const email = (card.payer.email || "").trim() || `c${digits.replace("+", "")}@noemail.biz-control.com`;
         const inst = instance.current;
         if (!inst) return;
         setPhase("paying");
         let token: string;
         try {
             const res = await inst.tokenize({
-                payerFirstName: first, payerLastName: rest.join(" "), payerEmail: email.trim(), payerPhone: digits,
+                payerFirstName: first, payerLastName: rest.join(" ") || first, payerEmail: email, payerPhone: digits,
                 ...(socialId.trim() ? { payerSocialId: socialId.trim() } : {}),
                 total: { label: label.slice(0, 120) || tx("תשלום"), amount: { currency: "ILS", value: (amountCents / 100).toFixed(2) } },
             });
@@ -158,7 +164,10 @@ export default function CardPay({ kind, id, card, amountCents, label, returning,
                 (window.top ?? window).location.href = d.url;
                 return;
             }
-            if (d.status === "failed") return again(d.message || tx("התשלום לא עבר — נסו שוב או כרטיס אחר"));
+            if (d.status === "failed") {
+                if (d.code === "21007" || d.code === "21008") setNeedId(true);      // this card wants the holder's ID
+                return again(d.message || tx("התשלום לא עבר — נסו שוב או כרטיס אחר"));
+            }
             setPhase("checking");                          // sent — the answer is on its way
             return watch(d.charge);
         } catch {
@@ -215,16 +224,12 @@ export default function CardPay({ kind, id, card, amountCents, label, returning,
                     <span className="text-sm font-bold text-slate-700">{tx("שם בעל הכרטיס")}</span>
                     <input className={input} value={name} onChange={e => setName(e.target.value)} autoComplete="cc-name" />
                 </label>
-                <div className="grid grid-cols-2 gap-3">
+                {askPhone && (
                     <label className="grid gap-1.5">
                         <span className="text-sm font-bold text-slate-700">{tx("טלפון")}</span>
                         <input className={input} value={phone} onChange={e => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" dir="ltr" />
                     </label>
-                    <label className="grid gap-1.5">
-                        <span className="text-sm font-bold text-slate-700">{tx("אימייל")}</span>
-                        <input className={input} value={email} onChange={e => setEmail(e.target.value)} inputMode="email" autoComplete="email" dir="ltr" />
-                    </label>
-                </div>
+                )}
 
                 {/* PayMe's secure boxes — a new set after every try */}
                 <div key={round} className="grid gap-3">
@@ -244,10 +249,12 @@ export default function CardPay({ kind, id, card, amountCents, label, returning,
                     </div>
                 </div>
 
-                <label className="grid gap-1.5">
-                    <span className="text-sm font-bold text-slate-700">{tx("תעודת זהות")} <span className="font-medium text-slate-400">{tx("(אם הכרטיס מבקש)")}</span></span>
-                    <input className={input} value={socialId} onChange={e => setSocialId(e.target.value.replace(/\D/g, "").slice(0, 9))} inputMode="numeric" dir="ltr" />
-                </label>
+                {needId && (
+                    <label className="grid gap-1.5">
+                        <span className="text-sm font-bold text-slate-700">{tx("תעודת זהות של בעל הכרטיס")}</span>
+                        <input className={input} value={socialId} onChange={e => setSocialId(e.target.value.replace(/\D/g, "").slice(0, 9))} inputMode="numeric" dir="ltr" autoFocus />
+                    </label>
+                )}
             </div>
 
             {error && <p role="alert" className="rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-sm font-semibold text-rose-700">{error}</p>}

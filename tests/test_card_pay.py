@@ -91,7 +91,7 @@ def test_a_deposit_paid_by_card_is_approved_after_payme_confirms(client, db_sess
 
     page = client.get(f"/api/public/payment/{a.id}").json()
     assert page["card"] == {"public_key": PUBLIC, "test_mode": False, "installments": 1, "bit": False,
-                            "payer": {"full_name": "לקוחה 1"}}                       # no phone, no e-mail on the page
+                            "payer": {"full_name": "לקוחה 1", "phone": "0500000001", "email": ""}}   # not typed again
     r = client.post("/api/public/card/pay", json={"kind": "deposit", "id": str(a.id), "token": "BUYER-1", "meta": "h"})
     assert r.json()["status"] == "paid", r.text
 
@@ -147,7 +147,7 @@ def test_a_declined_card_records_nothing_and_another_card_can_pay(client, db_ses
     a = _deposit(db_session, s)
     fake.next_pay = "decline"
     r = client.post("/api/public/card/pay", json={"kind": "deposit", "id": str(a.id), "token": "BUYER-1"}).json()
-    assert r == {**r, "status": "failed", "message": "חברת האשראי סירבה לחיוב — נסו כרטיס אחר"}
+    assert r == {**r, "status": "failed", "message": "חברת האשראי סירבה לחיוב — נסו כרטיס אחר", "code": "20004"}
     en = client.get(f"/api/public/card/{r['charge']}", headers={"X-Lang": "en"}).json()
     assert en["message"] == "The card company refused the charge — try another card"
     assert _payments(db_session, a.id) == []
@@ -180,7 +180,8 @@ def test_a_link_to_pay_keeps_the_installments_the_business_set(client, db_sessio
     job = db_session.scalar(select(MessageJob).where(MessageJob.reminder_type == "payment_request"))
     assert "ב-3 תשלומים" in job.body
     page = client.get(f"/api/public/payment-request/{rid}").json()
-    assert page["card"]["installments"] == 3 and page["installments"] == 3 and "phone" not in str(page)
+    assert page["card"]["installments"] == 3 and page["installments"] == 3
+    assert page["card"]["payer"]["phone"] == "0521112233"          # the client's own, for PayMe — not typed again
 
     assert client.post("/api/public/card/pay", json={"kind": "request", "id": rid, "token": "BUYER-1"}).json()["status"] == "paid"
     gen = next(b for p, b in fake.calls if p == "generate-sale")

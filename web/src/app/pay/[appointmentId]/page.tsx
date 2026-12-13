@@ -234,12 +234,14 @@ function PaymentPage() {
                                         <CardPay kind="deposit" id={apptId} card={info.card} amountCents={info.deposit_amount_cents}
                                             label={`${tx("מקדמה")} — ${info.appointment_title}`} returning={returning}
                                             onPaid={() => setInfo({ ...info, payment_verified: true, card: null })} />
-                                        {(info.bit_link || info.paybox_link || info.bank_name || info.bank_account) && (
+                                        {((info.bit_link && !info.card.bit) || info.paybox_link || info.bank_name || info.bank_account) && (
                                             <p className="pt-3 text-sm font-bold text-slate-400">{tx("או בדרכים אחרות")}</p>
                                         )}
                                     </>
                                 )}
-                                {info.bit_link && (
+                                {/* the business's own Bit link — not when Bit goes through PayMe (the owner, 2026-12-13: "why does Bit
+                                    take me to my own Bit and not to PayMe's") */}
+                                {info.bit_link && !info.card?.bit && (
                                     <a
                                         href={info.bit_link}
                                         target="_blank"

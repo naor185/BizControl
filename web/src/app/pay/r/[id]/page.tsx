@@ -123,12 +123,13 @@ function PaymentRequest() {
                                     <CardPay kind="request" id={id} card={view.card} amountCents={view.amount_cents}
                                         label={view.title || view.business_name} returning={returning}
                                         onPaid={() => setView({ ...view, status: "paid", card: null })} />
-                                    {(view.bit_link || view.paybox_link || view.bank_name || view.bank_account) && (
+                                    {((view.bit_link && !view.card.bit) || view.paybox_link || view.bank_name || view.bank_account) && (
                                         <p className="pt-3 text-sm font-bold text-slate-400">{tx("או בדרכים אחרות")}</p>
                                     )}
                                 </>
                             )}
-                            {view.bit_link && (
+                            {/* the business's own Bit link — not when Bit goes through PayMe */}
+                            {view.bit_link && !view.card?.bit && (
                                 <a href={view.bit_link} target="_blank" rel="noopener noreferrer"
                                     className="flex items-center justify-center gap-3 w-full bg-[#005aff] text-white py-4 rounded-2xl font-black text-lg shadow-lg shadow-blue-500/30">
                                     {tx("תשלום מהיר ב-Bit")}

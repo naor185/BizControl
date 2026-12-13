@@ -108,13 +108,17 @@ def _target(db: Session, kind: str, target_id) -> _Target:
 
 def page_setup(db: Session, kind: str, target_id) -> dict | None:
     """The card fields' part of a payment page — None when the business can't take cards (or the sum is under ₪5).
-    The client's name fills the form; the phone and the e-mail PayMe asks for the client types — the page shows nothing
-    of the client beyond the name (anyone holding the link sees it)."""
+    PayMe asks for the payer's name, phone and e-mail: the client's own, from the client card — the owner, 2026-12-13:
+    "the client's phone is saved, why type it again; no e-mail in the payment". Not shown on the page; the link is the
+    client's own (sent to their WhatsApp, an unguessable address)."""
     t = _target(db, kind, target_id)
     setup = payme.card_setup(db, t.studio_id)
     if not setup or t.amount_cents < payme.MIN_CENTS:
         return None
-    return {**setup, "installments": t.installments, "payer": {"full_name": (t.client.full_name or "") if t.client else ""}}
+    c = t.client
+    return {**setup, "installments": t.installments,
+            "payer": {"full_name": (c.full_name or "") if c else "", "phone": (c.phone or "") if c else "",
+                      "email": (c.email or "") if c else ""}}
 
 
 # ── the charge ───────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -215,7 +219,8 @@ def _failed(db: Session, charge: CardCharge, code: str, details: str) -> dict:
     charge.status, charge.error = "failed", f"{code}: {details}"[:500]
     db.commit()
     log.info("[card] charge %s failed: %s", charge.id, code)
-    return {"status": "failed", "message": friendly(code, details), "charge": str(charge.id)}
+    # code: the page asks for the cardholder's ID only when the card wanted it (21007 / 21008)
+    return {"status": "failed", "message": friendly(code, details), "charge": str(charge.id), "code": code}
 
 
 def settle(db: Session, charge: CardCharge) -> str:

@@ -5467,6 +5467,7 @@ export const EN: Record<string, string> = {
     "תעודת זהות של בעל הכרטיס": "Cardholder's ID number",
     "תעודת זהות": "ID number",
     "קופון / גיפט קארד": "Coupon / gift card",
+    "נא למלא את שם בעל הכרטיס": "Please enter the cardholder's name",
     // ── Bit and charging at the till through PayMe (components/pay/CardPay, pos, admin/PaymeAdmin) ──
     "תשלום באשראי או בביט": "Pay by card or Bit",
     "סרקו את הברקוד באפליקציית ביט בטלפון": "Scan the QR code with the Bit app on your phone",
