@@ -5422,5 +5422,23 @@ export const EN: Record<string, string> = {
     "נקבע על ידי {0} · {1}": "Set by {0} · {1}",
     "אושר מבקשה אונליין על ידי {0} · {1}": "Approved from an online request by {0} · {1}",
     "ללקוח כבר יש תור קרוב:": "This client already has an upcoming appointment:",
+    // ── the PayMe clearing key on the superadmin's business page (components/admin/PaymeAdmin) ──
+    "המפתח נבדק מול PayMe ונשמר": "The key was checked with PayMe and saved",
+    "לנתק את PayMe מהעסק הזה? המפתח יימחק מהמערכת.": "Disconnect PayMe from this business? The key will be deleted from the system.",
+    "PayMe נותק — המפתח נמחק": "PayMe disconnected — the key was deleted",
+    "חשבון ניסיון": "Test account",
+    "חשבון אמיתי": "Real account",
+    "סליקת אשראי — PayMe": "Card clearing — PayMe",
+    "המפתח השמור מסתיים ב-": "The saved key ends in ",
+    "נשמר ב-{0}": "saved {0}",
+    "החלפת מפתח": "Replace key",
+    "את המפתח (MPL) מעתיקים מהחשבון של העסק ב-PayMe: ניהול ← API ואינטגרציה. אם הדף הזה לא מופיע שם — מתקינים בחנות האפליקציות של PayMe את \"שירות API\".":
+        "Copy the key (MPL) from the business's PayMe account: Admin → API & Integration. If that page isn't there, install \"API service\" from PayMe's app store.",
+    "סוג החשבון ב-PayMe": "PayMe account kind",
+    "הדביקו כאן את ה-MPL מ-PayMe": "Paste the MPL from PayMe here",
+    "המפתח מ-PayMe (MPL)": "The key from PayMe (MPL)",
+    "בודק מול PayMe…": "Checking with PayMe…",
+    "בדיקה ושמירה": "Check and save",
+    "המפתח נשמר מוצפן ולא מוצג שוב. בשלב הזה הוא רק נשמר ונבדק — עוד לא גובים דרכו.": "The key is kept encrypted and never shown again. For now it's only saved and checked — nothing is charged through it yet.",
     "לפני {0} דקות כבר נקבע ל{1} תור ל-{2}. לקבוע עוד תור?\n\nאם רצית לתקן או להזיז את התור הקיים — לחצו ביטול ופתחו אותו.": "{0} minutes ago an appointment was already set for {1} on {2}. Set another one?\n\nIf you meant to fix or move that appointment — tap Cancel and open it.",
 };

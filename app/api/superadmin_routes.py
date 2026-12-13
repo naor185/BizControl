@@ -531,6 +531,54 @@ def nfc_clock_new_code(studio_id: uuid.UUID, admin: User = Depends(require_super
     return _nfc_clock_out(db, studio_id, settings)
 
 
+class PaymeKeyIn(BaseModel):
+    seller_payme_id: str
+    env: str = "live"
+
+
+@router.get("/studios/{studio_id}/payme")
+def payme_get(studio_id: uuid.UUID, admin: User = Depends(require_superadmin), db: Session = Depends(get_db)):
+    """The business's PayMe clearing key (services/payme) — saved or not, the account kind, its last 4 characters."""
+    from app.services import payme
+    if not db.get(Studio, studio_id):
+        raise HTTPException(404, "Studio not found")
+    return payme.status(db, studio_id)
+
+
+@router.post("/studios/{studio_id}/payme")
+def payme_set(studio_id: uuid.UUID, payload: PaymeKeyIn, admin: User = Depends(require_superadmin), db: Session = Depends(get_db)):
+    """The key from the business's PayMe dashboard — checked against PayMe first, then kept encrypted."""
+    from app.services import payme
+    studio = db.get(Studio, studio_id)
+    if not studio:
+        raise HTTPException(404, "Studio not found")
+    key = "".join(payload.seller_payme_id.split())       # a copied key can carry spaces or a line break
+    if payload.env not in payme.BASES:
+        raise HTTPException(400, "סוג חשבון לא מוכר")
+    if not key:
+        raise HTTPException(400, "הדביקו את המפתח מ-PayMe")
+    if len(key) > 200:
+        raise HTTPException(400, "זה לא נראה כמו מפתח של PayMe — העתיקו רק את המפתח")
+    problem = payme.check_key(key, payload.env)
+    if problem:
+        raise HTTPException(400, problem)
+    _audit(db, admin, "payme_key_saved", studio, {"env": payload.env})     # never the key itself
+    payme.save(db, studio_id, key, payload.env, admin.id)
+    return payme.status(db, studio_id)
+
+
+@router.delete("/studios/{studio_id}/payme")
+def payme_remove(studio_id: uuid.UUID, admin: User = Depends(require_superadmin), db: Session = Depends(get_db)):
+    from app.services import payme
+    studio = db.get(Studio, studio_id)
+    if not studio:
+        raise HTTPException(404, "Studio not found")
+    if payme.remove(db, studio_id):
+        _audit(db, admin, "payme_key_removed", studio)
+        db.commit()
+    return payme.status(db, studio_id)
+
+
 @router.get("/studios/{studio_id}/users")
 def list_studio_users(studio_id: uuid.UUID, admin: User = Depends(require_superadmin), db: Session = Depends(get_db)):
     studio = db.get(Studio, studio_id)

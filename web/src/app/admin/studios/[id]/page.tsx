@@ -5,6 +5,7 @@ import { CrmSentLog } from "@/components/admin/CrmMessages";
 import { CrmPayments, RecordPayment } from "@/components/admin/CrmBilling";
 import { Switch } from "@/components/ui/switch";
 import NfcClockAdmin from "@/components/admin/NfcClockAdmin";
+import PaymeAdmin from "@/components/admin/PaymeAdmin";
 import { toast } from "@/lib/toast";
 
 import { useEffect, useState, useCallback } from "react";
@@ -587,6 +588,9 @@ export default function StudioDetailPage() {
                         </div>
                     </div>
                 )}
+
+                {/* PayMe card clearing — the key from the business's PayMe account */}
+                <PaymeAdmin studioId={studioId} />
 
                 {/* Nav Management */}
                 <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">

@@ -714,3 +714,14 @@ EN.update({   # the code in the verification e-mail (services/email_verify)
     "הקוד פג תוקף — בקשו קוד חדש": "The code has expired — ask for a new one",
 })
 EN.update({"ללקוח הזה כבר נקבע תור בדיוק באותו מועד — התור לא נקבע פעמיים": "This client already has an appointment at exactly this time — it wasn't set twice"})   # crud/appointment
+EN.update({   # the PayMe clearing key on the superadmin's business page (services/payme)
+    "PayMe לא מכיר את המפתח הזה — בדקו שהעתקתם את כולו, ושבחרתם נכון חשבון אמיתי או חשבון ניסיון":
+        "PayMe doesn't know this key — check you copied all of it, and chose the right account: real or test",
+    "לא הצלחנו להגיע ל-PayMe — נסו שוב בעוד רגע": "We couldn't reach PayMe — try again in a moment",
+    "סוג חשבון לא מוכר": "Unknown account kind",
+    "הדביקו את המפתח מ-PayMe": "Paste the key from PayMe",
+    "זה לא נראה כמו מפתח של PayMe — העתיקו רק את המפתח": "That doesn't look like a PayMe key — copy only the key",
+})
+PATTERNS.update({"PayMe לא אישר את המפתח — {}": "PayMe didn't accept the key — {0}"})
+_PATTERNS_RX.append((re.compile("^" + re.escape("PayMe לא אישר את המפתח — {}").replace(re.escape("{}"), "(.+?)") + "$", re.S),
+                     "PayMe didn't accept the key — {0}"))
