@@ -695,20 +695,35 @@ def reset_user_password(user_id: uuid.UUID, admin: User = Depends(require_supera
 
 # ── Delete Studio ─────────────────────────────────────────────────────────────
 
+def _tax_documents(db: Session, studio_id) -> int:
+    return db.scalar(text("SELECT count(*) FROM invoices WHERE studio_id = :sid"), {"sid": str(studio_id)}) or 0
+
+
+@router.get("/studios/{studio_id}/tax-documents")
+def studio_tax_documents(studio_id: uuid.UUID, admin: User = Depends(require_superadmin), db: Session = Depends(get_db)):
+    """How many tax documents the business has — the delete window asks about them before deleting."""
+    return {"count": _tax_documents(db, studio_id)}
+
+
 @router.delete("/studios/{studio_id}")
-def delete_studio(studio_id: uuid.UUID, admin: User = Depends(require_superadmin), db: Session = Depends(get_db)):
+def delete_studio(studio_id: uuid.UUID, with_documents: bool = False,
+                  admin: User = Depends(require_superadmin), db: Session = Depends(get_db)):
     studio = db.get(Studio, studio_id)
     if not studio or studio.is_platform:
         raise HTTPException(status_code=404, detail="Studio not found")
-    # tax documents are kept (invoices.studio_id is ON DELETE RESTRICT) — said in words, not a crash the browser shows
-    # as "no connection to the server" (the owner, 2026-12-13, deleting a business with 2 receipts)
-    docs = db.scalar(text("SELECT count(*) FROM invoices WHERE studio_id = :sid"), {"sid": str(studio_id)}) or 0
-    if docs:
+    # Tax documents are kept (invoices.studio_id is ON DELETE RESTRICT): without with_documents it's said in words,
+    # not a crash the browser shows as "no connection to the server". The owner, 2026-12-13: "I want to delete them
+    # for good" — trial businesses with trial receipts; with_documents (a tick in the delete window that names how
+    # many) erases the documents too.
+    docs = _tax_documents(db, studio_id)
+    if docs and not with_documents:
         raise HTTPException(status_code=409, detail=(
             "לעסק יש מסמך מס אחד (קבלה / חשבונית), ולכן אי אפשר למחוק אותו — מסמכי מס נשמרים. אפשר להשהות אותו במקום."
             if docs == 1 else
             f"לעסק יש {docs} מסמכי מס (קבלות / חשבוניות), ולכן אי אפשר למחוק אותו — מסמכי מס נשמרים. אפשר להשהות אותו במקום."))
-    _audit(db, admin, "delete_studio", studio, {"slug": studio.slug})
+    _audit(db, admin, "delete_studio", studio, {"slug": studio.slug, "tax_documents_deleted": docs})
+    if docs:
+        db.execute(text("DELETE FROM invoices WHERE studio_id = :sid"), {"sid": str(studio_id)})   # their lines cascade
     from app.services.account_deletion import purge_studio
     purge_studio(db, studio)
     db.commit()

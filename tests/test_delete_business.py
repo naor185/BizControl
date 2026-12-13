@@ -23,3 +23,28 @@ def test_a_business_with_tax_documents_is_not_deleted_and_says_why(client, db_se
 
     assert client.delete(f"/api/admin/studios/{gone}", headers=sa).json() == {"status": "deleted"}
     assert db_session.scalar(text("SELECT count(*) FROM studios WHERE id = :s"), {"s": gone}) == 0
+
+
+def test_ticking_the_documents_deletes_the_business_with_them(client, db_session):
+    """The owner, 2026-12-13: "I want to delete them for good" — trial businesses with trial receipts. The delete window
+    shows how many documents there are; with the tick (with_documents) they go with the business."""
+    from sqlalchemy import text
+    from app.models.audit_log import AuditLog
+    from sqlalchemy import select
+    sa = _superadmin(client, db_session)
+    owner = register_and_login(client, "del-trial", "owner@del-trial.com")
+    sid = _studio_id(client, owner)
+    db_session.execute(text("""INSERT INTO invoices (studio_id, doc_type, doc_number, business_name, business_type, total_cents)
+                               VALUES (:s, 'receipt', 1000, 'Studio del-trial', 'exempt', 10000)"""), {"s": sid})
+    db_session.commit()
+
+    assert client.get(f"/api/admin/studios/{sid}/tax-documents", headers=sa).json() == {"count": 1}
+    assert client.get(f"/api/admin/studios/{sid}/tax-documents", headers=owner).status_code == 403
+    assert client.delete(f"/api/admin/studios/{sid}", headers=sa).status_code == 409          # no tick — kept
+
+    r = client.delete(f"/api/admin/studios/{sid}?with_documents=true", headers=sa)
+    assert r.json() == {"status": "deleted"}, r.text
+    assert db_session.scalar(text("SELECT count(*) FROM studios WHERE id = :s"), {"s": sid}) == 0
+    assert db_session.scalar(text("SELECT count(*) FROM invoices WHERE studio_id = :s"), {"s": sid}) == 0
+    log = db_session.scalar(select(AuditLog).where(AuditLog.action == "delete_studio"))
+    assert log.details == {"slug": "del-trial", "tax_documents_deleted": 1}

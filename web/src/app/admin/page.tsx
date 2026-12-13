@@ -131,6 +131,8 @@ export default function AdminPage() {
     const [deleteModal, setDeleteModal] = useState<Studio | null>(null);
     const [deleting, setDeleting] = useState(false);
     const [deleteErr, setDeleteErr] = useState<string | null>(null);
+    const [deleteDocs, setDeleteDocs] = useState<number | null>(null);      // the business's tax documents (null: counting)
+    const [deleteDocsOk, setDeleteDocsOk] = useState(false);               // ticked: erase them too
     const [extendDays, setExtendDays] = useState(14);
     const [extending, setExtending] = useState(false);
     const [tab, setTab] = useState<Tab>("studios");
@@ -658,7 +660,12 @@ export default function AdminPage() {
 
     const handleDelete = (studio: Studio) => {
         setDeleteErr(null);
+        setDeleteDocs(null);
+        setDeleteDocsOk(false);
         setDeleteModal(studio);
+        // tax documents are kept unless the superadmin ticks to erase them too (superadmin_routes.delete_studio)
+        apiFetch<{ count: number }>(`/api/admin/studios/${studio.id}/tax-documents`)
+            .then(r => setDeleteDocs(r.count)).catch(() => setDeleteDocs(0));
     };
 
     const confirmDelete = async () => {
@@ -666,7 +673,7 @@ export default function AdminPage() {
         setDeleting(true);
         setDeleteErr(null);
         try {
-            await apiFetch(`/api/admin/studios/${deleteModal.id}`, { method: "DELETE" });
+            await apiFetch(`/api/admin/studios/${deleteModal.id}${deleteDocs && deleteDocsOk ? "?with_documents=true" : ""}`, { method: "DELETE" });
             setDeleteModal(null);
             await load();
         } catch (e: any) {
@@ -1983,13 +1990,25 @@ export default function AdminPage() {
                         <p className="text-sm text-slate-300 mb-5 leading-relaxed">
                             {tx("פעולה זו")} <strong className="text-red-400">{tx("בלתי הפיכה")}</strong> {tx("— כל הנתונים, הלקוחות, התורים וההיסטוריה של הסטודיו יימחקו לצמיתות.")}
                         </p>
+                        {!!deleteDocs && (
+                            <div className="mb-4 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 space-y-2">
+                                <p className="text-sm text-amber-200 leading-relaxed">
+                                    {tx("לעסק יש {0} מסמכי מס (קבלות / חשבוניות). מסמכי מס של עסק אמיתי חייבים להישמר לפי החוק — מחקו אותם רק אם זה עסק ניסיון.", { 0: deleteDocs })}
+                                </p>
+                                <label className="flex items-start gap-2 text-sm font-semibold text-white cursor-pointer">
+                                    <input type="checkbox" checked={deleteDocsOk} onChange={e => setDeleteDocsOk(e.target.checked)}
+                                        className="mt-0.5 w-4 h-4 accent-red-500 shrink-0" />
+                                    {tx("למחוק גם את {0} מסמכי המס, לצמיתות", { 0: deleteDocs })}
+                                </label>
+                            </div>
+                        )}
                         {deleteErr && (
                             <div className="text-sm text-red-300 bg-red-900/30 border border-red-500/20 rounded-xl px-3 py-2 mb-4">{deleteErr}</div>
                         )}
                         <div className="flex gap-3">
                             <button
                                 onClick={confirmDelete}
-                                disabled={deleting}
+                                disabled={deleting || deleteDocs === null || (!!deleteDocs && !deleteDocsOk)}
                                 className="flex-1 bg-red-600 hover:bg-red-500 text-white font-bold py-2.5 rounded-xl transition-colors disabled:opacity-50"
                             >
                                 {deleting ? tx("מוחק...") : tx("כן, מחק לצמיתות")}

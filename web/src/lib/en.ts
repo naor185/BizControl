@@ -5439,6 +5439,10 @@ export const EN: Record<string, string> = {
     "המפתח מ-PayMe (MPL)": "The key from PayMe (MPL)",
     "בודק מול PayMe…": "Checking with PayMe…",
     "בדיקה ושמירה": "Check and save",
+    // ── deleting a business with tax documents (admin/page.tsx) ──
+    "לעסק יש {0} מסמכי מס (קבלות / חשבוניות). מסמכי מס של עסק אמיתי חייבים להישמר לפי החוק — מחקו אותם רק אם זה עסק ניסיון.":
+        "The business has {0} tax documents (receipts / invoices). A real business's tax documents must be kept by law — delete them only if this is a trial business.",
+    "למחוק גם את {0} מסמכי המס, לצמיתות": "Also delete the {0} tax documents, for good",
     "המפתח נשמר מוצפן ולא מוצג שוב. בשלב הזה הוא רק נשמר ונבדק — עוד לא גובים דרכו.": "The key is kept encrypted and never shown again. For now it's only saved and checked — nothing is charged through it yet.",
     "לפני {0} דקות כבר נקבע ל{1} תור ל-{2}. לקבוע עוד תור?\n\nאם רצית לתקן או להזיז את התור הקיים — לחצו ביטול ופתחו אותו.": "{0} minutes ago an appointment was already set for {1} on {2}. Set another one?\n\nIf you meant to fix or move that appointment — tap Cancel and open it.",
 };
