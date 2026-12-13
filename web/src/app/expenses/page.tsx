@@ -1,7 +1,7 @@
 "use client";
 import PickerBox from "@/components/ui/picker-box";
 import { toast } from "@/lib/toast";
-import { toLocalDateStr } from "@/lib/format";
+import { toLocalDateStr, whatsappNumber } from "@/lib/format";
 import dynamic from "next/dynamic";
 
 const DocumentScanner = dynamic(() => import("@/components/DocumentScanner"), { ssr: false });
@@ -787,7 +787,7 @@ function ExpenseViewerModal({ expense, onClose, onUpdated }: { expense: Expense;
             imgUrl ? tx("\nתמונת קבלה:\n{0}", { 0: imgUrl }) : "",
         ].filter(Boolean).join("\n");
         const url = phone
-            ? `https://wa.me/972${phone.replace(/^0/, "")}?text=${encodeURIComponent(text)}`
+            ? `https://wa.me/${whatsappNumber(phone)}?text=${encodeURIComponent(text)}`
             : `https://wa.me/?text=${encodeURIComponent(text)}`;
         window.open(url, "_blank");
     };

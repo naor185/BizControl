@@ -3258,6 +3258,9 @@ def ensure_schema():
         cur.execute("CREATE INDEX IF NOT EXISTS ix_viki_summaries_studio_id ON viki_summaries (studio_id)")
         # the picture of the deposit's payment the client attaches on the payment page (2026-10-15)
         cur.execute("ALTER TABLE appointments ADD COLUMN IF NOT EXISTS payment_proof_url TEXT")
+        # who set the appointment, and where (the owner, 2026-12-13: "מי קבע את התור הזה") — earlier ones don't know
+        cur.execute("ALTER TABLE appointments ADD COLUMN IF NOT EXISTS created_by_id UUID")
+        cur.execute("ALTER TABLE appointments ADD COLUMN IF NOT EXISTS created_via VARCHAR(16)")
         cur.execute("ALTER TABLE health_declarations DROP COLUMN IF EXISTS ask_id_number")
         cur.execute("ALTER TABLE health_declarations DROP COLUMN IF EXISTS id_number")
 

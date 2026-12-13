@@ -1,4 +1,5 @@
 "use client";
+import { whatsappNumber } from "@/lib/format";
 import { toast } from "@/lib/toast";
 
 import { useEffect, useState, useCallback, useMemo } from "react";
@@ -500,7 +501,7 @@ export default function LeadsContent({ heightClass = "h-[560px]" }: { heightClas
                 {/* Contact buttons */}
                 <div className="bg-white border-t border-slate-100 px-3 py-2 flex gap-2">
                     {lead.phone && (
-                        <a href={`https://wa.me/972${lead.phone.replace(/^0/, "")}`} target="_blank" rel="noreferrer"
+                        <a href={`https://wa.me/${whatsappNumber(lead.phone)}`} target="_blank" rel="noreferrer"
                             className="flex-1 flex items-center justify-center gap-1.5 py-2 bg-emerald-50 text-emerald-700 text-xs font-bold rounded-xl hover:bg-emerald-100 transition-colors">
                             💬 WhatsApp
                         </a>

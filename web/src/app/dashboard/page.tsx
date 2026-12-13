@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 // לוח בקרה — the one home screen (the owner, 2026-10-15: "דשבורד" and לוח בקרה became one). Top to bottom: the
 // calendar — today, this week, this month (appointments and how full) — then what waits for approval, ויקי's
@@ -280,7 +281,8 @@ export default function Page() {
                                     {pendingPayments.map(p => (
                                         <div key={p.appointment_id} className="px-5 py-3 flex items-center gap-4 bg-white/60">
                                             <div className="flex-1 min-w-0">
-                                                <div className="font-semibold text-slate-800">{p.client_name}</div>
+                                                {/* the name opens the appointment itself in the calendar (the owner, 2026-12-13) */}
+                                                <Link href={`/calendar?appt=${p.appointment_id}`} className="font-semibold text-slate-800 underline-offset-2 hover:underline hover:text-sky-700">{p.client_name}</Link>
                                                 <div className="text-xs text-slate-500">{p.client_phone} · {new Date(p.starts_at).toLocaleDateString(intl())}</div>
                                             </div>
                                             <div className="text-start shrink-0">
@@ -374,7 +376,8 @@ export default function Page() {
                                 {pendingDeposits.map(d => (
                                     <div key={d.appointment_id} className="px-5 py-4 flex items-center gap-3 flex-wrap">
                                         <div className="flex-1 min-w-0">
-                                            <div className="font-semibold text-slate-800">{d.client_name}</div>
+                                            {/* the name opens the appointment itself in the calendar — no searching (the owner, 2026-12-13) */}
+                                            <Link href={`/calendar?appt=${d.appointment_id}`} className="inline-block min-h-6 font-semibold text-slate-800 underline-offset-2 hover:underline hover:text-sky-700">{d.client_name}</Link>
                                             <div className="text-xs text-slate-500">
                                                 {d.title} · {d.starts_at ? new Date(d.starts_at).toLocaleDateString(intl()) + " " + new Date(d.starts_at).toLocaleTimeString(intl(), { hour: "2-digit", minute: "2-digit" }) : "—"}
                                             </div>

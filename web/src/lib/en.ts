@@ -5419,4 +5419,8 @@ export const EN: Record<string, string> = {
     "שם של קבוצה": "A group's name",
     "כותרת ברשימת השירותים — שירותים עם אותה קטגוריה מופיעים יחד.": "A heading in the services list — services with the same category are listed together.",
     "משך משתנה: הלקוחות יראו \"משך משתנה\", ובקביעת תור אונליין נשמרים ביומן {0}. ביומן עצמו קובעים את הזמן בכל תור.": "Length varies: clients see \"Length varies\", and an online booking keeps {0} in the calendar. In the calendar itself you set the time of each appointment.",
+    "נקבע על ידי {0} · {1}": "Set by {0} · {1}",
+    "אושר מבקשה אונליין על ידי {0} · {1}": "Approved from an online request by {0} · {1}",
+    "ללקוח כבר יש תור קרוב:": "This client already has an upcoming appointment:",
+    "לפני {0} דקות כבר נקבע ל{1} תור ל-{2}. לקבוע עוד תור?\n\nאם רצית לתקן או להזיז את התור הקיים — לחצו ביטול ופתחו אותו.": "{0} minutes ago an appointment was already set for {1} on {2}. Set another one?\n\nIf you meant to fix or move that appointment — tap Cancel and open it.",
 };

@@ -713,3 +713,4 @@ EN.update({   # the code in the verification e-mail (services/email_verify)
     "אין קוד פעיל — בקשו קוד חדש": "There's no active code — ask for a new one",
     "הקוד פג תוקף — בקשו קוד חדש": "The code has expired — ask for a new one",
 })
+EN.update({"ללקוח הזה כבר נקבע תור בדיוק באותו מועד — התור לא נקבע פעמיים": "This client already has an appointment at exactly this time — it wasn't set twice"})   # crud/appointment

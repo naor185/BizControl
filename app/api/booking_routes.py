@@ -217,12 +217,24 @@ def create_booking(slug: str, payload: BookingRequest, db: Session = Depends(get
             or calendar_blocks.conflict(db, studio.id, payload.artist_id, starts, ends)):   # or a locked time
         raise HTTPException(409, "זמן זה כבר תפוס. אנא בחר זמן אחר.")
 
-    artist_id = _uuid.UUID(payload.artist_id) if payload.artist_id else None
+    # the artist must be this business's own (a public request names any id); none chosen — the owner's calendar,
+    # since an appointment always has one
+    artist = None
+    if payload.artist_id:
+        try:
+            artist = db.get(User, _uuid.UUID(payload.artist_id))
+        except ValueError:
+            artist = None
+    if artist is None or artist.studio_id != studio.id or not artist.is_active:
+        artist = db.scalar(select(User).where(User.studio_id == studio.id, User.role == "owner", User.is_active == True))  # noqa
+    if artist is None:
+        raise HTTPException(409, "אין בעסק איש צוות לקביעת התור")
+    artist_id = artist.id
+    # client_name / client_phone / color aren't an appointment's — they made every booking here fail (found
+    # 2026-12-13); the name and phone are the client's (above), the colour is the service's
     appt = Appointment(
         studio_id=studio.id,
         client_id=client.id,
-        client_name=payload.client_name,
-        client_phone=payload.client_phone,
         service_id=service.id,
         title=service.name,
         starts_at=starts,
@@ -230,9 +242,9 @@ def create_booking(slug: str, payload: BookingRequest, db: Session = Depends(get
         status="scheduled",
         notes=payload.notes or f"קביעה אונליין",
         artist_id=artist_id,
-        color=service.color,
         total_price_cents=service.price_cents,
         deposit_amount_cents=service.deposit_amount_cents if service.requires_deposit else 0,
+        created_via="online",                       # the client, on the booking page
     )
     db.add(appt)
     db.flush()

@@ -55,6 +55,8 @@ def _appt_to_out_dict(db: Session, appt: Appointment, client: Client, artist: Us
         if svc:
             service_name = svc.name
 
+    creator = db.get(User, appt.created_by_id) if appt.created_by_id else None
+
     return {
         "id": appt.id,
         "studio_id": appt.studio_id,
@@ -81,11 +83,22 @@ def _appt_to_out_dict(db: Session, appt: Appointment, client: Client, artist: Us
         "payment_sent_at": appt.payment_sent_at,
         "payment_verified_at": appt.payment_verified_at,
         "payment_proof_url": appt.payment_proof_url,
+        "created_by_name": (creator.display_name or creator.email) if creator else None,
+        "created_via": appt.created_via,
     }
 
-def create_appointment(db: Session, studio_id: UUID, data) -> dict:
+def create_appointment(db: Session, studio_id: UUID, data, created_by: UUID | None = None) -> dict:
     if data.ends_at <= data.starts_at:
         raise ValueError("ends_at must be after starts_at")
+
+    # the same client at the very same hour again — a second tap, never two appointments (and two messages to the
+    # client) (the owner, 2026-12-13)
+    twice = db.scalar(select(Appointment.id).where(
+        Appointment.studio_id == studio_id, Appointment.client_id == data.client_id,
+        Appointment.status == "scheduled", Appointment.starts_at == data.starts_at,
+    ))
+    if twice:
+        raise ValueError("ללקוח הזה כבר נקבע תור בדיוק באותו מועד — התור לא נקבע פעמיים")
 
     if _has_overlap(db, studio_id, data.artist_id, data.starts_at, data.ends_at):
         pass  # Allow overlapping appointments
@@ -118,6 +131,8 @@ def create_appointment(db: Session, studio_id: UUID, data) -> dict:
         total_price_cents=price,
         deposit_amount_cents=data.deposit_amount_cents or 0,
         service_id=service_id,
+        created_by_id=created_by,
+        created_via="calendar",
     )
     db.add(obj)
     db.commit()

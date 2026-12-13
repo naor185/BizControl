@@ -1,4 +1,5 @@
 "use client";
+import { whatsappNumber } from "@/lib/format";
 import PickerBox from "@/components/ui/picker-box";
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
@@ -512,10 +513,9 @@ function InvoiceRow({ inv, onView, onPdf, onDelete, isLoading }: { inv: Invoice;
         e.stopPropagation();
         const receiptUrl = `${window.location.origin}/receipt/${inv.id}`;
         const text = tx("🧾 {0} #{1}\nסכום: ₪{2}\nלצפייה בקבלה:\n{3}", { 0: inv.doc_type_label, 1: inv.doc_number, 2: Math.abs(inv.total_ils).toFixed(2), 3: receiptUrl });
-        const raw = (inv.client_phone || "").replace(/\D/g, "");
-        const phone = raw.replace(/^0/, "");
+        const phone = inv.client_phone ? whatsappNumber(inv.client_phone) : "";   // 050… and +972… alike (lib/format)
         const url = phone
-            ? `https://wa.me/972${phone}?text=${encodeURIComponent(text)}`
+            ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
             : `https://wa.me/?text=${encodeURIComponent(text)}`;
         window.open(url, "_blank");
     };
@@ -607,9 +607,9 @@ function InvoiceDetailModal({ invoice, onClose, onDownload, getPdfUrl, onCredit,
             new Date(invoice.issued_at).toLocaleDateString(intl()),
             tx("\nלצפייה בקבלה:\n{0}", { 0: receiptUrl }),
         ].filter(Boolean).join("\n");
-        const phone = invoice.client_phone?.replace(/\D/g, "");
+        const phone = invoice.client_phone ? whatsappNumber(invoice.client_phone) : "";
         const url = phone
-            ? `https://wa.me/972${phone.replace(/^0/, "")}?text=${encodeURIComponent(waText)}`
+            ? `https://wa.me/${phone}?text=${encodeURIComponent(waText)}`
             : `https://wa.me/?text=${encodeURIComponent(waText)}`;
         window.open(url, "_blank");
     };

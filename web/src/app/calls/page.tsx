@@ -1,4 +1,5 @@
 "use client";
+import { whatsappNumber } from "@/lib/format";
 import { toast } from "@/lib/toast";
 
 import { useEffect, useState, useCallback } from "react";
@@ -62,7 +63,7 @@ function fmtTime(iso: string) {
 }
 
 function waLink(phone: string) {
-    return `https://wa.me/972${phone.replace(/\D/g, "").replace(/^0/, "")}`;
+    return `https://wa.me/${whatsappNumber(phone)}`;
 }
 
 export default function CallsPage() {

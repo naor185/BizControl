@@ -181,6 +181,8 @@ def approve_request(
         notes=req.service_note or "",
         total_price_cents=req_service.price_cents if req_service else 0,
         deposit_amount_cents=(req_service.deposit_amount_cents if req_service and req_service.requires_deposit else 0),
+        created_by_id=current_user.id,          # who approved the online request (the owner, 2026-12-13)
+        created_via="request",
     )
     db.add(appt)
     db.flush()

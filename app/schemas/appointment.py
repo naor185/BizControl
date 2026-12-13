@@ -55,5 +55,8 @@ class AppointmentOut(BaseModel):
     google_event_id: str | None = None
     service_id: UUID | None = None
     service_name: str | None = None
+    # who set it (crud/appointment): their name, and where — calendar | request; None on appointments from before
+    created_by_name: str | None = None
+    created_via: str | None = None
 
     model_config = {"from_attributes": True}

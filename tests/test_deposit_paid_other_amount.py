@@ -39,4 +39,6 @@ def test_as_asked_nothing_changes(client, db_session):
     assert client.post(f"/api/appointments/{appt_id}/verify-payment", headers=h, params={"send_receipt": False}).status_code == 200
     [paid] = db_session.scalars(select(Payment).where(Payment.appointment_id == appt_id)).all()
     assert paid.amount_cents == 20000
-    assert client.get("/api/activity", headers=h).json()["items"] == []
+    # nothing about the deposit — the only line is setting the appointment (logged since 2026-12-13)
+    texts = [i.get("text") or "" for i in client.get("/api/activity", headers=h).json()["items"]]
+    assert len(texts) == 1 and texts[0].startswith("קביעת תור") and "מקדמה" not in texts[0]

@@ -8,7 +8,7 @@ import RequireAuth from "@/components/RequireAuth";
 import { apiFetch, getCurrentUserId, getCurrentUserRole, imgUrl } from "@/lib/api";
 import { may } from "@/lib/workerPerms";
 import VikiWorkerCard from "@/components/viki/VikiWorkerCard";
-import { toLocalDateStr } from "@/lib/format";
+import { toLocalDateStr, whatsappNumber } from "@/lib/format";
 import PaymentModal from "@/components/PaymentModal";
 import DepositConfirmModal, { type DepositToConfirm } from "@/components/DepositConfirmModal";
 import { statusMeta } from "@/lib/appointment-status";
@@ -109,6 +109,9 @@ type Appointment = {
     payment_sent_at?: string | null;       // the client tapped "שילמתי" on the payment page
     payment_verified_at?: string | null;   // the business approved the deposit
     payment_proof_url?: string | null;     // the picture of the payment the client attached
+    created_at?: string;
+    created_by_name?: string | null;       // who set it (the owner, 2026-12-13) — none on appointments from before
+    created_via?: string | null;           // calendar | request (an online request approved)
 };
 
 type TaskInstance = {
@@ -992,6 +995,23 @@ function Calendar() {
     };
 
     // one save at a time — a second tap while it's being saved would set the appointment twice
+    // the client's next appointments, in a new appointment's form — so the same appointment isn't set twice by
+    // mistake, and two messages sent to the client (the owner, 2026-12-13)
+    const [clientUpcoming, setClientUpcoming] = useState<Appointment[]>([]);
+    useEffect(() => {
+        if (!isModalOpen || selectedEventId || !clientId) { setClientUpcoming([]); return; }
+        const now = new Date(), until = new Date(now.getTime() + 730 * 864e5);
+        apiFetch<Appointment[]>(`/api/appointments?client_id=${clientId}&start=${encodeURIComponent(now.toISOString())}&end=${encodeURIComponent(until.toISOString())}`)
+            .then(list => setClientUpcoming(list.filter(a => a.status === "scheduled")))
+            .catch(() => setClientUpcoming([]));
+    }, [isModalOpen, selectedEventId, clientId]);
+    const openUpcoming = (a: Appointment) => {
+        setIsModalOpen(false);
+        setViewSheetAppt({ ...a, isWalkIn: false, isExternalGoogle: false });
+        setTimeout(() => calendarRef.current?.getApi().gotoDate(a.starts_at), 300);
+    };
+    const whenText = (iso: string) => new Date(iso).toLocaleString(intl(), { weekday: "short", day: "numeric", month: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" });
+
     const [savingAppt, setSavingAppt] = useState(false);
     const saveOnce = async () => {
         if (savingAppt) return;
@@ -1015,6 +1035,15 @@ function Calendar() {
             });
             return;
         }
+
+        // another appointment for this client was set minutes ago — most likely the same one again (12.12: the same
+        // client twice, 4 minutes apart, a month apart)
+        const recent = !selectedEventId && clientUpcoming.find(a => a.created_at && Date.now() - new Date(a.created_at).getTime() < 30 * 60 * 1000);
+        if (recent && !confirm(tx("לפני {0} דקות כבר נקבע ל{1} תור ל-{2}. לקבוע עוד תור?\n\nאם רצית לתקן או להזיז את התור הקיים — לחצו ביטול ופתחו אותו.", {
+            0: Math.max(1, Math.round((Date.now() - new Date(recent.created_at!).getTime()) / 60000)),
+            1: recent.client_name || tx("הלקוח"),
+            2: whenText(recent.starts_at),
+        }))) return;
 
         try {
             const body: Record<string, unknown> = {
@@ -1831,6 +1860,15 @@ function Calendar() {
                                 <div className="flex items-center gap-2">🕒 {timeStr(app.starts_at)}–{timeStr(app.ends_at)}</div>
                                 {app.title && <div className="flex items-center gap-2">💈 {app.title}</div>}
                                 {app.artist_name && <div className="flex items-center gap-2">👤 {app.artist_name}</div>}
+                                {/* who set it, and when (the owner, 2026-12-13: "מי קבע את התור הזה") */}
+                                {app.created_by_name && app.created_at && (
+                                    <div className="text-xs text-slate-500">
+                                        {tx(app.created_via === "request" ? "אושר מבקשה אונליין על ידי {0} · {1}" : "נקבע על ידי {0} · {1}", {
+                                            0: app.created_by_name,
+                                            1: new Date(app.created_at).toLocaleString(intl(), { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }),
+                                        })}
+                                    </div>
+                                )}
                                 <div className="flex items-center gap-2">
                                     <span style={{ color: meta.color }}>{meta.icon}</span>
                                     <span>{meta.label}</span>
@@ -1882,7 +1920,7 @@ function Calendar() {
                                     {tx("📞 התקשר")}
                                 </a>
                                 <a
-                                    href={client?.phone ? `https://wa.me/${client.phone.replace(/\D/g, "")}` : undefined}
+                                    href={client?.phone ? `https://wa.me/${whatsappNumber(client.phone)}` : undefined}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className={`min-h-11 flex items-center justify-center gap-1.5 rounded-xl text-sm font-bold border ${client?.phone ? "bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100" : "bg-slate-50 border-slate-100 text-slate-300 pointer-events-none"}`}
@@ -2053,7 +2091,7 @@ function Calendar() {
                                             if (!selectedClient?.phone) return null;
                                             return (
                                                 <a
-                                                    href={`https://wa.me/${selectedClient.phone.replace(/\D/g, "")}`}
+                                                    href={`https://wa.me/${whatsappNumber(selectedClient.phone)}`}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
                                                     title={tx("שלח וואטסאפ ללקוח")}
@@ -2078,6 +2116,19 @@ function Calendar() {
                                             ) : (
                                                 <div className="px-4 py-3 text-sm text-slate-500 text-center">{tx("לא נמצאו לקוחות")}</div>
                                             )}
+                                        </div>
+                                    )}
+
+                                    {/* the client's next appointments — open one instead of setting it again */}
+                                    {!selectedEventId && clientUpcoming.length > 0 && (
+                                        <div className="mb-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                                            <div className="font-bold">{tx("ללקוח כבר יש תור קרוב:")}</div>
+                                            {clientUpcoming.slice(0, 3).map(a => (
+                                                <button key={a.id} type="button" onClick={() => openUpcoming(a)}
+                                                    className="block w-full text-start min-h-9 underline underline-offset-2 hover:text-amber-700">
+                                                    {whenText(a.starts_at)} · {a.title}{a.artist_name ? ` · ${a.artist_name}` : ""}
+                                                </button>
+                                            ))}
                                         </div>
                                     )}
 

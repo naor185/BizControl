@@ -35,8 +35,13 @@ def create(payload: AppointmentCreate, ctx: AuthContext = Depends(require_studio
         payload = payload.model_copy(update={"artist_id": ctx.user_id})
     _not_on_a_lock(db, ctx.studio_id, payload.artist_id, payload.starts_at, payload.ends_at, getattr(payload, "status", None))
     try:
-        created = create_appointment(db, ctx.studio_id, payload)
-        
+        created = create_appointment(db, ctx.studio_id, payload, created_by=ctx.user_id)
+        # who set it — in the business's activity log too (the owner, 2026-12-13: "מי קבע את התור הזה")
+        from app.services.activity_log import record
+        new_appt = get_appointment(db, ctx.studio_id, created["id"])
+        if new_appt:
+            record(db, ctx, "clients", f"קביעת תור{_whose(db, new_appt)}")
+
         # Sync to Google Calendar
         settings = db.query(StudioSettings).filter(StudioSettings.studio_id == ctx.studio_id).first()
         if settings and settings.google_calendar_refresh_token and settings.google_calendar_client_id and settings.google_calendar_client_secret:
