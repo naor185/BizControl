@@ -69,7 +69,7 @@ def status(db: Session, studio_id: uuid.UUID) -> dict:
     """What the superadmin sees — never the key itself: connected or not, which account kind, its last 4 characters."""
     row = _row(db, studio_id)
     if not row:
-        return {"connected": False, "env": None, "tail": None, "saved_at": None, "public_key": False}
+        return {"connected": False, "env": None, "tail": None, "saved_at": None, "public_key": False, "bit": False}
     key = credential_service.get_credential(db, studio_id, PLATFORM, KEY) or ""
     return {
         "connected": bool(key),
@@ -77,6 +77,7 @@ def status(db: Session, studio_id: uuid.UUID) -> dict:
         "tail": key[-4:] if len(key) >= 8 else None,
         "saved_at": row.injected_at.isoformat() if row.injected_at else None,
         "public_key": bool(credential_service.get_credential(db, studio_id, PLATFORM, PUBLIC_KEY)),   # card fields
+        "bit": bit_on(db, studio_id),
     }
 
 
@@ -86,6 +87,7 @@ def save(db: Session, studio_id: uuid.UUID, seller_payme_id: str, env: str, by: 
 
 def remove(db: Session, studio_id: uuid.UUID) -> bool:
     credential_service.delete_credential(db, studio_id, PLATFORM, PUBLIC_KEY)
+    credential_service.delete_credential(db, studio_id, PLATFORM, BIT)
     return credential_service.delete_credential(db, studio_id, PLATFORM, KEY)
 
 
@@ -118,12 +120,30 @@ def _mpl(db: Session, studio_id) -> tuple[str, str] | None:
 
 
 def card_setup(db: Session, studio_id) -> dict | None:
-    """What the payment page needs to show the card fields — None when the business can't take cards yet."""
+    """What the payment page needs to show the card fields — None when the business can't take cards yet.
+    bit: PayMe's Bit is on for the business (the superadmin's switch — PayMe turns Bit on in its own app store)."""
     mpl = _mpl(db, studio_id)
     public = credential_service.get_credential(db, studio_id, PLATFORM, PUBLIC_KEY) if mpl else None
     if not mpl or not public:
         return None
-    return {"public_key": public, "test_mode": mpl[1] == "sandbox"}
+    return {"public_key": public, "test_mode": mpl[1] == "sandbox", "bit": bit_on(db, studio_id)}
+
+
+# Bit through PayMe (the owner, 2026-12-13: "PayMe can take Bit with a QR — I want it"): a sale with
+# sale_payment_method "bit" — PayMe's page shows a QR on a computer (the till) and opens the Bit app on a phone. One
+# payment only, shekels only. PayMe's account needs the Bit service (its app store) — else error 720.
+BIT = "bit"
+
+
+def bit_on(db: Session, studio_id) -> bool:
+    return credential_service.get_credential(db, studio_id, PLATFORM, BIT) == "on"
+
+
+def set_bit(db: Session, studio_id, on: bool, by: uuid.UUID | None) -> None:
+    if on:
+        credential_service.set_credential(db, studio_id, PLATFORM, BIT, "on", injected_by=by)
+    else:
+        credential_service.delete_credential(db, studio_id, PLATFORM, BIT)
 
 
 class PaymeError(Exception):
@@ -143,13 +163,17 @@ def _call(db: Session, studio_id, path: str, body: dict) -> dict:
 
 
 def generate_sale(db: Session, studio_id, *, price_cents: int, product: str, transaction_id: str, installments: int,
-                  callback_url: str, return_url: str, language: str) -> dict:
+                  callback_url: str, return_url: str | None, language: str, payment_method: str | None = None) -> dict:
     """A sale waiting for a card (no card yet) — pay_sale charges it. The installments are fixed here: the client
-    doesn't choose (more than 1: ILS cards only)."""
+    doesn't choose (more than 1: ILS cards only). payment_method "bit": PayMe's Bit page (sale_url) instead."""
     body = {"sale_price": int(price_cents), "currency": "ILS", "product_name": product[:500],
-            "transaction_id": transaction_id[:50], "sale_callback_url": callback_url, "sale_return_url": return_url,
+            "transaction_id": transaction_id[:50], "sale_callback_url": callback_url,
             "language": "en" if language == "en" else "he"}
-    if installments > 1:
+    if return_url:
+        body["sale_return_url"] = return_url
+    if payment_method:
+        body["sale_payment_method"] = payment_method
+    if installments > 1 and payment_method != "bit":
         body["installments"] = int(installments)
     data = _call(db, studio_id, "generate-sale", body)
     if str(data.get("status_code")) != "0" or not data.get("payme_sale_id"):

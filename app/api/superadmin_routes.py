@@ -590,6 +590,26 @@ def payme_public_key(studio_id: uuid.UUID, payload: PaymePublicKeyIn, admin: Use
     return payme.status(db, studio_id)
 
 
+class PaymeBitIn(BaseModel):
+    on: bool
+
+
+@router.post("/studios/{studio_id}/payme/bit")
+def payme_bit(studio_id: uuid.UUID, payload: PaymeBitIn, admin: User = Depends(require_superadmin),
+              db: Session = Depends(get_db)):
+    """Bit through PayMe for the business — on once PayMe turned Bit on in the business's PayMe account."""
+    from app.services import payme
+    studio = db.get(Studio, studio_id)
+    if not studio:
+        raise HTTPException(404, "Studio not found")
+    if payload.on and not payme.status(db, studio_id)["connected"]:
+        raise HTTPException(400, "קודם שומרים את מפתח הסוחר (MPL)")
+    payme.set_bit(db, studio_id, payload.on, admin.id)
+    _audit(db, admin, "payme_bit_on" if payload.on else "payme_bit_off", studio)
+    db.commit()
+    return payme.status(db, studio_id)
+
+
 @router.delete("/studios/{studio_id}/payme")
 def payme_remove(studio_id: uuid.UUID, admin: User = Depends(require_superadmin), db: Session = Depends(get_db)):
     from app.services import payme

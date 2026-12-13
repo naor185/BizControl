@@ -753,6 +753,12 @@ EN.update({   # card payments on the payment pages (services/card_pay, payment_r
     "אי אפשר לשלם בכרטיס הזה — נסו כרטיס אחר או פנו לעסק": "This card can't be used — try another card or contact the business",
     "התשלום לא עבר — נסו שוב או כרטיס אחר": "The payment didn't go through — try again or use another card",
     "לא הצלחנו להגיע לחברת האשראי — נסו שוב בעוד רגע": "We couldn't reach the card company — try again in a moment",
+    "ביט לא מופעל בחשבון ה-PayMe של העסק": "Bit isn't turned on in the business's PayMe account",
+    "התשלום בביט נדחה": "The Bit payment was declined",
+    "התשלום בביט בוטל": "The Bit payment was canceled",
+    "עבר הזמן לתשלום בביט — נסו שוב": "The time for the Bit payment ran out — try again",
+    "בביט אפשר לשלם רק בתשלום אחד": "Bit takes one payment only",
+    "סוג בקשה לא מוכר": "Unknown request kind",
 })
 PATTERNS.update({"PayMe לא אישר את המפתח — {}": "PayMe didn't accept the key — {0}"})
 _PATTERNS_RX.append((re.compile("^" + re.escape("לעסק יש {} מסמכי מס (קבלות / חשבוניות), ולכן אי אפשר למחוק אותו — מסמכי מס נשמרים. אפשר להשהות אותו במקום.").replace(re.escape("{}"), "(.+?)") + "$", re.S),

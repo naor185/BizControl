@@ -34,7 +34,8 @@ class FakePayMe:
             sid = f"SALE{len(self.sales) + 1:04d}-TEST"
             self.sales[sid] = {"sale_status": "initial", "sale_price": body["sale_price"], "sale_currency": "ILS",
                                "transaction_id": body["transaction_id"], "installments": body.get("installments", 1)}
-            return 200, {"status_code": 0, "payme_sale_id": sid, "sale_url": None}
+            url = f"https://live.payme.io/sale/generate/{sid}" if body.get("sale_payment_method") == "bit" else None
+            return 200, {"status_code": 0, "payme_sale_id": sid, "sale_url": url}
         if path == "pay-sale":
             sale = self.sales[body["payme_sale_id"]]
             if self.next_pay == "challenge":
@@ -89,7 +90,7 @@ def test_a_deposit_paid_by_card_is_approved_after_payme_confirms(client, db_sess
     a = _deposit(db_session, s)
 
     page = client.get(f"/api/public/payment/{a.id}").json()
-    assert page["card"] == {"public_key": PUBLIC, "test_mode": False, "installments": 1,
+    assert page["card"] == {"public_key": PUBLIC, "test_mode": False, "installments": 1, "bit": False,
                             "payer": {"full_name": "לקוחה 1"}}                       # no phone, no e-mail on the page
     r = client.post("/api/public/card/pay", json={"kind": "deposit", "id": str(a.id), "token": "BUYER-1", "meta": "h"})
     assert r.json()["status"] == "paid", r.text
@@ -220,3 +221,59 @@ def test_the_superadmin_saves_the_card_fields_key(client, db_session, fake):
     out = client.post(url, headers=sa, json={"public_key": f" {PUBLIC}\n"}).json()
     assert out["public_key"] is True and PUBLIC not in str(out)
     assert db_session.scalar(select(func.count()).select_from(CardCharge)) == 0
+
+
+def test_bit_through_payme_once_turned_on(client, db_session, fake):
+    h, s = _business(client, db_session, "card-bit")
+    a = _deposit(db_session, s)
+    assert client.get(f"/api/public/payment/{a.id}").json()["card"]["bit"] is False
+    off = client.post("/api/public/card/bit", json={"kind": "deposit", "id": str(a.id)})
+    assert off.status_code == 400 and "ביט לא מופעל" in off.json()["detail"]
+
+    payme.set_bit(db_session, s.id, True, None)
+    assert client.get(f"/api/public/payment/{a.id}").json()["card"]["bit"] is True
+    r = client.post("/api/public/card/bit", json={"kind": "deposit", "id": str(a.id)}).json()
+    assert r["status"] == "bit" and r["url"].startswith("https://live.payme.io/sale/generate/")
+    gen = next(b for p, b in fake.calls if p == "generate-sale")
+    assert gen["sale_payment_method"] == "bit" and "installments" not in gen
+    charge = db_session.scalar(select(CardCharge).where(CardCharge.target_id == a.id))
+    assert gen["sale_return_url"].endswith(f"?card={charge.id}") and charge.method == "bit"
+
+    fake.sales[charge.payme_sale_id]["sale_status"] = "completed"          # paid in the Bit app
+    client.post("/api/public/card/callback", data={"notify_type": "sale-complete", "transaction_id": str(charge.id),
+                                                   "payme_sale_id": charge.payme_sale_id})
+    [p] = _payments(db_session, a.id)
+    assert (p.method, p.amount_cents) == ("bit", 20000)
+
+
+def test_a_charge_on_the_tills_screen(client, db_session, fake):
+    """The till takes the card (or Bit) on its own screen: no WhatsApp, no client needed, not among the waiting links;
+    once paid the sale is in the till with the business's installments and receipt switch."""
+    h, s = _business(client, db_session, "card-till")
+    cart = [{"description": "עגיל", "quantity": 1, "unit_price_cents": 30000}]
+    r = client.post("/api/payment-requests", headers=h, json={"channel": "till", "installments": 3, "send_receipt": False,
+                                                              "items": cart})
+    assert r.status_code == 201, r.text
+    rid = r.json()["id"]
+    assert db_session.scalar(select(MessageJob).where(MessageJob.reminder_type == "payment_request")) is None
+    assert client.get("/api/payment-requests", headers=h).json() == []                 # not a waiting link
+    assert client.get(f"/api/payment-requests/{rid}/till", headers=h).json()["status"] == "waiting"
+
+    assert client.post("/api/public/card/pay", json={"kind": "request", "id": rid, "token": "BUYER-1"}).json()["status"] == "paid"
+    gen = next(b for p, b in fake.calls if p == "generate-sale")
+    assert (gen["sale_price"], gen["installments"]) == (30000, 3)
+    done = client.get(f"/api/payment-requests/{rid}/till", headers=h).json()
+    assert done["status"] == "paid" and done["pos_transaction_id"]
+    txn = client.get(f"/api/pos/history/{done['pos_transaction_id']}", headers=h).json()
+    assert (txn["total_cents"], txn["method"]) == (30000, "credit_card")
+    assert db_session.scalar(select(MessageJob).where(MessageJob.reminder_type == "card_payment")) is None   # no push
+
+    # the window closed without paying — dropped; a paid one stays paid
+    other = client.post("/api/payment-requests", headers=h, json={"channel": "till", "items": cart}).json()["id"]
+    assert client.post(f"/api/payment-requests/{other}/till-cancel", headers=h).json()["status"] == "canceled"
+    assert client.post("/api/public/card/pay", json={"kind": "request", "id": other, "token": "B"}).status_code == 409
+    assert client.post(f"/api/payment-requests/{rid}/till-cancel", headers=h).json()["status"] == "paid"
+
+    # a business without cards can't charge at the till
+    h2, _ = _business(client, db_session, "card-till-none", keys=False)
+    assert client.post("/api/payment-requests", headers=h2, json={"channel": "till", "items": cart}).status_code == 400

@@ -5,6 +5,7 @@ import { CreditCard, KeyRound, Trash2, Info } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { toast } from "@/lib/toast";
 import PasswordInput from "@/components/PasswordInput";
+import { Switch } from "@/components/ui/switch";
 
 import { tx, intl } from "@/lib/i18n";
 // The superadmin's card for a business's PayMe clearing key (app/services/payme.py). The owner, 2026-12-13: "I take
@@ -13,7 +14,8 @@ import { tx, intl } from "@/lib/i18n";
 // Stage 1: keeping and checking the key. Charging through it comes next.
 
 type Payme = { connected: boolean; env: "live" | "sandbox" | null; tail: string | null; saved_at: string | null;
-                public_key: boolean };      // the card fields' key — with it the payment pages take cards
+                public_key: boolean;        // the card fields' key — with it the payment pages take cards
+                bit: boolean };             // PayMe's Bit (a QR on the till, the Bit app on a phone)
 
 export default function PaymeAdmin({ studioId }: { studioId: string }) {
     const [payme, setPayme] = useState<Payme | null>(null);
@@ -59,6 +61,18 @@ export default function PaymeAdmin({ studioId }: { studioId: string }) {
             toast.success(tx("מפתח השדות המתארחים נשמר — דפי התשלום מקבלים עכשיו אשראי"));
         } catch (e) {
             setProblem((e as Error)?.message || tx("שגיאה"));
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const toggleBit = async (on: boolean) => {
+        setBusy(true);
+        try {
+            setPayme(await apiFetch<Payme>(`/api/admin/studios/${studioId}/payme/bit`, { method: "POST", body: JSON.stringify({ on }) }));
+            toast.success(on ? tx("ביט דרך PayMe הופעל") : tx("ביט דרך PayMe כובה"));
+        } catch (e) {
+            toast.error((e as Error)?.message || tx("שגיאה"));
         } finally {
             setBusy(false);
         }
@@ -141,6 +155,16 @@ export default function PaymeAdmin({ studioId }: { studioId: string }) {
                                 {problem && <p role="alert" className="rounded-lg bg-red-50 border border-red-100 px-3 py-2 text-xs text-red-700">{problem}</p>}
                             </>
                         )}
+                    </div>
+                )}
+
+                {payme.connected && !editing && (
+                    <div className="flex items-center gap-3 rounded-xl border border-gray-100 bg-gray-50 p-3">
+                        <span className="flex-1">
+                            <span id={`payme-bit-${studioId}`} className="block text-xs font-semibold text-gray-600">{tx("ביט דרך PayMe (ברקוד בקופה, אפליקציה בטלפון)")}</span>
+                            <span className="block text-[11px] text-gray-500">{tx("להדליק רק אחרי ש-Bit הותקן בחנות האפליקציות של PayMe")}</span>
+                        </span>
+                        <Switch checked={payme.bit} disabled={busy} labelledBy={`payme-bit-${studioId}`} onChange={toggleBit} />
                     </div>
                 )}
 

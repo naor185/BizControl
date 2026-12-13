@@ -40,6 +40,19 @@ def _said(out: dict, lang: str) -> dict:
     return out
 
 
+class BitIn(BaseModel):
+    kind: Literal["deposit", "request"]
+    id: UUID
+    come_back: bool = True         # False on the till: PayMe's page sits in a frame there, nothing to come back to
+
+
+@router.post("/bit", dependencies=[rate_limit("6/minute;30/hour")])
+def bit(body: BitIn, request: Request, db: Session = Depends(get_db)):
+    """Bit through PayMe — PayMe's page: a QR on a computer, the Bit app on a phone."""
+    lang = lang_of(request.headers.get("X-Lang"))
+    return _said(card_pay.start_bit(db, body.kind, body.id, lang, body.come_back), lang)
+
+
 @router.post("/callback", dependencies=[rate_limit("120/minute")])      # PayMe's own pace is far below
 async def payme_callback(request: Request, db: Session = Depends(get_db)):
     form = dict(await request.form())

@@ -58,6 +58,10 @@ _FRIENDLY = {
     "358": "אי אפשר לחלק את הסכום הזה לתשלומים — פנו לעסק",
     "312": "אי אפשר לחלק את הסכום הזה לתשלומים — פנו לעסק",
     "420": "אי אפשר לשלם בכרטיס הזה — נסו כרטיס אחר או פנו לעסק",
+    "720": "ביט לא מופעל בחשבון ה-PayMe של העסק",
+    "23001": "התשלום בביט נדחה",
+    "23002": "התשלום בביט בוטל",
+    "23003": "עבר הזמן לתשלום בביט — נסו שוב",
 }
 FAILED = "התשלום לא עבר — נסו שוב או כרטיס אחר"
 UNREACHABLE = "לא הצלחנו להגיע לחברת האשראי — נסו שוב בעוד רגע"
@@ -115,9 +119,7 @@ def page_setup(db: Session, kind: str, target_id) -> dict | None:
 
 # ── the charge ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
-def start(db: Session, kind: str, target_id, token: str, meta_data_jwt: str | None, language: str = "he") -> dict:
-    """The client tapped "pay" with a card token. Returns {status: paid | redirect (url) | failed (message) | pending,
-    charge}."""
+def _open_target(db: Session, kind: str, target_id) -> _Target:
     t = _target(db, kind, target_id)
     if t.done:
         raise HTTPException(409, "התשלום כבר התקבל" if kind == "deposit" else "הקישור כבר שולם או בוטל")
@@ -125,6 +127,13 @@ def start(db: Session, kind: str, target_id, token: str, meta_data_jwt: str | No
         raise HTTPException(400, "אי אפשר לשלם באשראי בעסק הזה")
     if t.amount_cents < payme.MIN_CENTS:
         raise HTTPException(400, "תשלום באשראי אפשרי מ-₪5")
+    return t
+
+
+def start(db: Session, kind: str, target_id, token: str, meta_data_jwt: str | None, language: str = "he") -> dict:
+    """The client tapped "pay" with a card token. Returns {status: paid | redirect (url) | failed (message) | pending,
+    charge}."""
+    t = _open_target(db, kind, target_id)
     token = (token or "").strip()
     if not token or len(token) > 120:
         raise HTTPException(400, "פרטי הכרטיס חסרים — נסו שוב")
@@ -167,6 +176,39 @@ def start(db: Session, kind: str, target_id, token: str, meta_data_jwt: str | No
         charge.card_mask = str(res.get("buyer_card_mask") or "")[:32] or None
         db.commit()
     return {"status": settle(db, charge), "charge": str(charge.id)}
+
+
+def start_bit(db: Session, kind: str, target_id, language: str = "he", come_back: bool = True) -> dict:
+    """Bit through PayMe: a sale with PayMe's Bit page — a QR to scan on a computer (the till), the Bit app on a phone.
+    Returns {status: "bit", url, charge} — the page shows the url and waits (settle, as with a card). come_back: PayMe
+    sends the client back to our payment page when done (not when the page is in a frame on the till)."""
+    t = _open_target(db, kind, target_id)
+    if not payme.bit_on(db, t.studio_id):
+        raise HTTPException(400, "ביט לא מופעל בחשבון ה-PayMe של העסק")
+    if t.installments > 1:
+        raise HTTPException(400, "בביט אפשר לשלם רק בתשלום אחד")
+    charge = CardCharge(id=uuid.uuid4(), studio_id=t.studio_id, kind=kind, target_id=target_id,
+                        amount_cents=t.amount_cents, installments=1, status="started", method="bit")
+    db.add(charge)
+    db.commit()
+    from app.crud.automation import _site
+    studio = db.get(Studio, t.studio_id)
+    try:
+        sale = payme.generate_sale(
+            db, t.studio_id, price_cents=t.amount_cents, product=f"{studio.name if studio else ''} — {t.what}",
+            transaction_id=str(charge.id), installments=1, callback_url=f"{_api_base()}/api/public/card/callback",
+            return_url=f"{_site().rstrip('/')}{t.page}?card={charge.id}" if come_back else None,
+            language=language, payment_method="bit")
+    except payme.PaymeError as e:
+        return _failed(db, charge, e.code, e.details)
+    except httpx.HTTPError:
+        _failed(db, charge, "unreachable", UNREACHABLE)
+        raise HTTPException(503, UNREACHABLE)
+    if not sale.get("sale_url"):
+        return _failed(db, charge, "no-url", "PayMe returned no Bit page")
+    charge.payme_sale_id = str(sale["payme_sale_id"])
+    db.commit()
+    return {"status": "bit", "url": str(sale["sale_url"]), "charge": str(charge.id)}
 
 
 def _failed(db: Session, charge: CardCharge, code: str, details: str) -> dict:
@@ -231,6 +273,7 @@ def _apply(db: Session, charge: CardCharge) -> None:
     (approved by hand meanwhile, canceled…), the business is told to look."""
     ils = f"₪{charge.amount_cents / 100:g}"
     parts = f" · {charge.installments} תשלומים" if charge.installments > 1 else ""
+    method = "bit" if charge.method == "bit" else "credit_card"
     try:
         ctx = _owner_ctx(db, charge.studio_id)
         if charge.kind == "deposit":
@@ -238,20 +281,21 @@ def _apply(db: Session, charge: CardCharge) -> None:
             if appt is None or appt.payment_verified_at is not None:
                 raise RuntimeError("the deposit was already approved or the appointment is gone")
             from app.api.appointment_routes import verify_sent_payment
-            verify_sent_payment(appointment_id=appt.id, method="credit_card", send_receipt=True,
+            verify_sent_payment(appointment_id=appt.id, method=method, send_receipt=True,
                                 amount_cents=charge.amount_cents, ctx=ctx, db=db)
             client = db.get(Client, appt.client_id) if appt.client_id else None
-            _tell_business(db, charge, "מקדמה שולמה באשראי", f"{client.full_name if client else 'לקוח'} — {ils}",
-                           f"/calendar?appt={appt.id}")
+            _tell_business(db, charge, "מקדמה שולמה בביט" if method == "bit" else "מקדמה שולמה באשראי",
+                           f"{client.full_name if client else 'לקוח'} — {ils}", f"/calendar?appt={appt.id}")
         else:
             req = db.get(PaymentRequest, charge.target_id)
             if req is None:
                 raise RuntimeError("the request is gone")
             from app.services import payment_requests
-            payment_requests.approve(db, ctx, req, "credit_card", True)
-            client = db.get(Client, req.client_id) if req.client_id else None
-            _tell_business(db, charge, "תשלום באשראי התקבל", f"{client.full_name if client else 'לקוח'} — {ils}{parts}",
-                           "/dashboard")
+            payment_requests.approve(db, ctx, req, method, bool(req.send_receipt))
+            if req.channel != "till":              # at the till the business is looking at it
+                client = db.get(Client, req.client_id) if req.client_id else None
+                _tell_business(db, charge, "תשלום בביט התקבל" if method == "bit" else "תשלום באשראי התקבל",
+                               f"{client.full_name if client else 'לקוח'} — {ils}{parts}", "/dashboard")
     except Exception as e:
         db.rollback()
         log.exception("[card] charge %s paid at PayMe but not recorded", charge.id)

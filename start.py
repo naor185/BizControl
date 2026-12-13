@@ -1277,6 +1277,12 @@ def ensure_schema():
         """)
         cur.execute("CREATE INDEX IF NOT EXISTS ix_card_charges_target ON card_charges (target_id)")
         cur.execute("CREATE INDEX IF NOT EXISTS ix_card_charges_sale ON card_charges (payme_sale_id)")
+        # card or Bit (PayMe's Bit — a QR on the till, the Bit app on a phone; the owner, 2026-12-13)
+        cur.execute("ALTER TABLE card_charges ADD COLUMN IF NOT EXISTS method VARCHAR(10) NOT NULL DEFAULT 'card'")
+        # a charge made at the till on the business's own screen (no WhatsApp, not in the waiting links) — and whether
+        # the receipt goes to the client (the till's switch)
+        cur.execute("ALTER TABLE payment_requests ADD COLUMN IF NOT EXISTS channel VARCHAR(10) NOT NULL DEFAULT 'link'")
+        cur.execute("ALTER TABLE payment_requests ADD COLUMN IF NOT EXISTS send_receipt BOOLEAN NOT NULL DEFAULT true")
         # who sold the items (an earring, a cream) — chosen at the till when the sale has items (the owner, 2026-10-24)
         cur.execute("ALTER TABLE pos_transactions ADD COLUMN IF NOT EXISTS performer_id UUID REFERENCES users(id) ON DELETE SET NULL")
         # the payment / till sale a club-points line came from — a credit note takes back exactly its points

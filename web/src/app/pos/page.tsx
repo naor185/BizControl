@@ -16,6 +16,7 @@ import { Tag, Gift, X } from "lucide-react";
 import { tx, intl } from "@/lib/i18n";
 import InstallmentsPicker from "@/components/pay/InstallmentsPicker";
 import NewClientForm from "@/components/NewClientForm";
+import CardPay, { type CardSetup } from "@/components/pay/CardPay";
 type Product = { id: string; name: string; price: number; category: string | null; stock_quantity: number; image_url: string | null; };
 type CartItem = { key: string; product_id: string | null; description: string; quantity: number; unit_price_cents: number; };
 type ClientResult = { id: string; full_name: string; name?: string; phone: string | null; is_club_member?: boolean; loyalty_points?: number; };
@@ -198,7 +199,7 @@ export default function PosPage() {
     // appointment is the appointment's artist's.
     const [team, setTeam] = useState<{ id: string; display_name: string | null; email: string }[]>([]);
     const [performerId, setPerformerId] = useState<string>("");
-    const [askWho, setAskWho] = useState<null | "charge" | "link">(null);
+    const [askWho, setAskWho] = useState<null | "charge" | "link" | "card">(null);
     const [client, setClient] = useState<ClientResult | null>(null);
     const [clientSearch, setClientSearch] = useState("");
     const [clientResults, setClientResults] = useState<ClientResult[]>([]);
@@ -399,18 +400,74 @@ export default function PosPage() {
         }
     };
 
+    // Card and Bit through PayMe on the till's own screen (the owner, 2026-12-13: "the installments in the credit itself;
+    // Bit through PayMe with a QR instead of the Bit button"). The sale is made a till charge (payment_requests,
+    // channel "till" — no WhatsApp) and recorded with its receipt once PayMe confirms (services/card_pay).
+    type Payme = { card: boolean; bit: boolean; min_cents: number; setup: Omit<CardSetup, "installments" | "payer"> | null };
+    const [payme, setPayme] = useState<Payme | null>(null);
+    useEffect(() => { apiFetch<Payme>("/api/payment-requests/card").then(setPayme).catch(() => setPayme(null)); }, []);
+    const [tillCharge, setTillCharge] = useState<{ id: string; amount: number; installments: number } | null>(null);
+    const cardAtTill = method === "credit" && !!payme?.card && total >= (payme?.min_cents ?? 500);
+
+    const openTillCharge = async (performer: string | null) => {
+        setLoading(true);
+        try {
+            const r = await apiFetch<{ id: string; amount_cents: number }>("/api/payment-requests", {
+                method: "POST",
+                body: JSON.stringify({
+                    channel: "till", client_id: client?.id || null, performer_id: performer, installments,
+                    items: cart.map(i => ({ product_id: i.product_id, description: i.description, quantity: i.quantity, unit_price_cents: i.unit_price_cents })),
+                    discount_cents: discountCents, send_receipt: client?.phone ? sendReceipt : false,
+                }),
+            });
+            setTillCharge({ id: r.id, amount: r.amount_cents, installments });
+        } catch (e) {
+            toast.error((e as Error)?.message || tx("שגיאה בתשלום"));
+        } finally {
+            setLoading(false);
+        }
+    };
+    const closeTillCharge = async () => {
+        if (!tillCharge || !confirm(tx("לבטל את החיוב? אם הלקוח כבר אישר את התשלום — אל תבטלו."))) return;
+        const id = tillCharge.id;
+        setTillCharge(null);
+        try { await apiFetch(`/api/payment-requests/${id}/till-cancel`, { method: "POST" }); } catch { /* it stays unpaid */ }
+    };
+    const tillPaid = async () => {
+        const id = tillCharge?.id;
+        setTillCharge(null);
+        if (!id) return;
+        try {
+            const st = await apiFetch<{ status: string; pos_transaction_id: string | null }>(`/api/payment-requests/${id}/till`);
+            if (st.pos_transaction_id) setReceipt(await apiFetch<TransactionOut>(`/api/pos/history/${st.pos_transaction_id}`));
+            else toast.success(tx("התשלום התקבל"));
+        } catch {
+            toast.success(tx("התשלום התקבל"));
+        }
+        resetSale();
+    };
+
     // A team of one — it's theirs, nothing to ask
-    const startSale = (then: "charge" | "link") => {
+    const startSale = (then: "charge" | "link" | "card") => {
         if (cart.length === 0) { toast.error(tx("העגלה ריקה")); return; }
         if (team.length > 1) { setAskWho(then); return; }
         const only = team[0]?.id || getCurrentUserId() || null;
-        if (then === "link") sendPayLink(only); else handleCheckout(only);
+        if (then === "link") sendPayLink(only); else if (then === "card") openTillCharge(only); else handleCheckout(only);
     };
     const pickWho = (id: string) => {
         const then = askWho;
         setAskWho(null);
         setPerformerId(id);                 // offered first next time
-        if (then === "link") sendPayLink(id); else handleCheckout(id);
+        if (then === "link") sendPayLink(id); else if (then === "card") openTillCharge(id); else handleCheckout(id);
+    };
+
+    const resetSale = () => {
+        setCart([]); setCalcDisplay("0"); setItemDesc(""); setClient(null); setClientSearch(""); setDiscountUnlocked(false);
+        setDiscountPct(0); setCouponCode(""); setCouponDiscount(0); setCouponError("");
+        setUsePoints(false); setPointsRedeemed(0);
+        setGiftCardCode(""); setGiftCardInfo(null); setGiftCardDiscount(0); setGiftCardError("");
+        setInstallments(1); setShowCodes(false);
+        setMobileTab("pad");
     };
 
     const handleCheckout = async (performer: string | null) => {
@@ -446,11 +503,7 @@ export default function PosPage() {
                     });
                 } catch { /* silent — sale already processed */ }
             }
-            setCart([]); setCalcDisplay("0"); setItemDesc(""); setClient(null); setClientSearch(""); setDiscountUnlocked(false);
-            setDiscountPct(0); setCouponCode(""); setCouponDiscount(0); setCouponError("");
-            setUsePoints(false); setPointsRedeemed(0);
-            setGiftCardCode(""); setGiftCardInfo(null); setGiftCardDiscount(0); setGiftCardError("");
-            setMobileTab("pad");
+            resetSale();
         } catch (err) { toast.error(err instanceof Error ? err.message : tx("שגיאה בתשלום")); }
         finally { setLoading(false); }
     };
@@ -742,9 +795,9 @@ export default function PosPage() {
                     </div>
                 </div>
 
-                {/* Payment methods — big buttons */}
-                <div className="grid grid-cols-5 gap-1.5">
-                    {PAYMENT_METHODS.map(pm => (
+                {/* Payment methods — big buttons. With PayMe's Bit on, Bit is inside "אשראי" (a QR), not a button of its own */}
+                <div className={`grid gap-1.5 ${payme?.bit ? "grid-cols-4" : "grid-cols-5"}`}>
+                    {PAYMENT_METHODS.filter(pm => !(pm.key === "bit" && payme?.bit)).map(pm => (
                         <button key={pm.key} type="button" onClick={() => setMethod(pm.key)}
                             className={`rounded-2xl py-3 text-center transition-all border-2 active:scale-95 ${method === pm.key ? "bg-emerald-600 text-white border-emerald-600 shadow-md" : "bg-white text-slate-600 border-slate-200 hover:border-emerald-400 hover:bg-emerald-50"}`}>
                             <div className="text-xl leading-none">{pm.icon}</div>
@@ -752,6 +805,13 @@ export default function PosPage() {
                         </button>
                     ))}
                 </div>
+
+                {/* credit through PayMe: the installments here, the card or Bit on the screen once "חיוב" is tapped */}
+                {method === "credit" && payme?.card && cart.length > 0 && (linkBlocked
+                    ? <p className="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs font-semibold text-amber-800">
+                        {tx("חיוב באשראי דרך PayMe — בלי נקודות, גיפט קארד או קופון. אפשר לרשום תשלום ממסוף אחר.")}
+                      </p>
+                    : <InstallmentsPicker value={installments} onChange={setInstallments} amountCents={total} />)}
 
                 {/* Send receipt toggle — only when client has phone */}
                 {client?.phone && (
@@ -763,11 +823,24 @@ export default function PosPage() {
                 )}
 
                 {/* Checkout */}
-                <button type="button" data-tour="pos-checkout" onClick={() => startSale("charge")} disabled={loading || cart.length === 0}
-                    className="w-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold py-3 rounded-2xl text-sm transition-all shadow-md active:scale-95">
-                    {loading ? tx("מעבד...") : tx("💳 גבה ₪{0}", { 0: (total/100).toFixed(2) })}
-                </button>
-                {client?.phone && cart.length > 0 && !linkBlocked && (
+                {cardAtTill && !linkBlocked ? (
+                    <>
+                        <button type="button" data-tour="pos-checkout" onClick={() => startSale("card")} disabled={loading || cart.length === 0}
+                            className="w-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold py-3 rounded-2xl text-sm transition-all shadow-md active:scale-95">
+                            {loading ? tx("מעבד...") : payme?.bit ? tx("חיוב באשראי / ביט ₪{0}", { 0: (total/100).toFixed(2) }) : tx("חיוב באשראי ₪{0}", { 0: (total/100).toFixed(2) })}
+                        </button>
+                        <button type="button" onClick={() => startSale("charge")} disabled={loading}
+                            className="w-full text-xs font-semibold text-slate-500 underline py-1">
+                            {tx("נגבה במסוף אחר — רישום בלבד")}
+                        </button>
+                    </>
+                ) : (
+                    <button type="button" data-tour="pos-checkout" onClick={() => startSale("charge")} disabled={loading || cart.length === 0}
+                        className="w-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold py-3 rounded-2xl text-sm transition-all shadow-md active:scale-95">
+                        {loading ? tx("מעבד...") : tx("💳 גבה ₪{0}", { 0: (total/100).toFixed(2) })}
+                    </button>
+                )}
+                {client?.phone && cart.length > 0 && !linkBlocked && !(method === "credit" && payme?.card) && (
                     <InstallmentsPicker value={installments} onChange={setInstallments} amountCents={total} />
                 )}
                 {client?.phone && cart.length > 0 && (
@@ -842,6 +915,26 @@ export default function PosPage() {
         )}
         {receipt && <ReceiptModal txn={receipt} clientId={client?.id ?? null} onClose={() => setReceipt(null)}
             onBack={() => { setReceipt(null); if (window.history.length > 1) router.back(); else router.push("/dashboard"); }} />}
+        {tillCharge && payme?.setup && (
+            <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
+                <div role="dialog" aria-modal="true" aria-label={tx("חיוב באשראי")}
+                    className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[92dvh] overflow-y-auto p-4 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                        <div className="font-black text-slate-900">
+                            {tx("חיוב ₪{0}", { 0: (tillCharge.amount / 100).toFixed(2) })}
+                            {tillCharge.installments > 1 && <span className="font-semibold text-slate-500"> · {tx("{0} תשלומים", { 0: tillCharge.installments })}</span>}
+                        </div>
+                        <button type="button" onClick={closeTillCharge} aria-label={tx("סגור")}
+                            className="w-10 h-10 flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100">
+                            <X className="w-5 h-5" aria-hidden />
+                        </button>
+                    </div>
+                    <CardPay embedded kind="request" id={tillCharge.id} amountCents={tillCharge.amount}
+                        card={{ ...payme.setup, installments: tillCharge.installments, payer: { full_name: client?.full_name || client?.name || "" } }}
+                        label={cart[0]?.description || tx("קופה")} onPaid={tillPaid} />
+                </div>
+            </div>
+        )}
         {showAddClient && (
             <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4" onClick={() => setShowAddClient(false)}>
                 <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-5 max-h-[90dvh] overflow-y-auto" onClick={e => e.stopPropagation()}>

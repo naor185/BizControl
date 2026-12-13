@@ -33,13 +33,15 @@ class ItemIn(BaseModel):
 
 
 class RequestIn(BaseModel):
-    client_id: UUID
+    client_id: Optional[UUID] = None           # required for a link; the till may charge without a client
     appointment_id: Optional[UUID] = None
     items: list[ItemIn] = []
     discount_cents: int = 0
     amount_cents: Optional[int] = None
     performer_id: Optional[UUID] = None
     installments: int = 1          # card payments (PayMe) — set by the business
+    channel: str = "link"          # "till": charged on the till's own screen (PayMe) — no WhatsApp
+    send_receipt: bool = True      # the till's switch — the receipt to the client on WhatsApp
 
 
 class ApproveIn(BaseModel):
@@ -71,16 +73,42 @@ def send(body: RequestIn, ctx: AuthContext = Depends(require_studio_ctx), db: Se
                 raise HTTPException(403, "אפשר רק תורים ביומן שלך")
     req = svc.create(db, ctx.studio_id, ctx.user_id, client_id=body.client_id, appointment_id=body.appointment_id,
                      items=[i.model_dump() for i in body.items], discount_cents=body.discount_cents,
-                     amount_cents=body.amount_cents, performer_id=body.performer_id, installments=body.installments)
+                     amount_cents=body.amount_cents, performer_id=body.performer_id, installments=body.installments,
+                     channel=body.channel, send_receipt=body.send_receipt)
     return {"id": str(req.id), "amount_cents": req.amount_cents, "link": svc.link(req)}
+
+
+def _till(db: Session, ctx: AuthContext, request_id: UUID):
+    req = _mine(db, ctx, request_id)
+    if req.channel != "till":
+        raise HTTPException(404, "הקישור לא נמצא")
+    return req
+
+
+@router.get("/{request_id}/till")
+def till_status(request_id: UUID, ctx: AuthContext = Depends(require_studio_ctx), db: Session = Depends(get_db)):
+    """A charge on the till's screen: paid yet? and the sale it became (its receipt)."""
+    req = _till(db, ctx, request_id)
+    return {"status": req.status, "pos_transaction_id": str(req.pos_transaction_id) if req.pos_transaction_id else None}
+
+
+@router.post("/{request_id}/till-cancel")
+def till_cancel(request_id: UUID, ctx: AuthContext = Depends(require_studio_ctx), db: Session = Depends(get_db)):
+    """The till's card window closed without paying — the charge is dropped (a paid one stays paid)."""
+    req = _till(db, ctx, request_id)
+    if req.status != "paid":
+        req.status = "canceled"
+        db.commit()
+    return {"status": req.status}
 
 
 @router.get("/card")
 def card(ctx: AuthContext = Depends(require_studio_ctx), db: Session = Depends(get_db)):
     """Whether the business takes cards on its links (PayMe connected) — the send window offers payments then."""
     from app.services import payme
-    return {"card": payme.card_setup(db, ctx.studio_id) is not None, "max_installments": payme.MAX_INSTALLMENTS,
-            "min_cents": payme.MIN_CENTS}
+    setup = payme.card_setup(db, ctx.studio_id)
+    return {"card": setup is not None, "bit": bool(setup and setup["bit"]), "max_installments": payme.MAX_INSTALLMENTS,
+            "min_cents": payme.MIN_CENTS, "setup": setup}
 
 
 @router.get("")

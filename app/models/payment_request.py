@@ -6,7 +6,7 @@ services/payment_requests."""
 import uuid
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Integer, String, Text, func
+from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Integer, String, Text, func
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -29,6 +29,10 @@ class PaymentRequest(Base):
     amount_cents: Mapped[int] = mapped_column(Integer, nullable=False)
     # card payments the business set for it (PayMe; 1 = one payment) — the client doesn't choose (the owner, 2026-12-13)
     installments: Mapped[int] = mapped_column(Integer, nullable=False, default=1, server_default="1")
+    # "link": sent to the client on WhatsApp; "till": charged on the business's own screen at the till (PayMe) — no
+    # message, not among the waiting links (services/payment_requests, services/card_pay)
+    channel: Mapped[str] = mapped_column(String(10), nullable=False, default="link", server_default="'link'")
+    send_receipt: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default="true")
     performer_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     created_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 

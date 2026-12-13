@@ -30,5 +30,6 @@ class CardCharge(Base):
     status: Mapped[str] = mapped_column(String(10), nullable=False, default="started", server_default="'started'")
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
     card_mask: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    method: Mapped[str] = mapped_column(String(10), nullable=False, default="card", server_default="'card'")   # card | bit
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
     paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

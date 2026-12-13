@@ -46,22 +46,31 @@ def _ils(cents: int) -> str:
 
 
 def create(db: Session, studio_id, user_id, *, client_id, appointment_id=None, items=None, discount_cents: int = 0,
-           amount_cents: int | None = None, performer_id=None, installments: int = 1) -> PaymentRequest:
+           amount_cents: int | None = None, performer_id=None, installments: int = 1, channel: str = "link",
+           send_receipt: bool = True) -> PaymentRequest:
     """The request, and the WhatsApp to the client with its link. From an appointment: amount_cents (what is left);
     from the till: the items (and the discount) make the amount. installments: the card payments the business set
-    (PayMe — the client doesn't choose; the owner, 2026-12-13)."""
+    (PayMe — the client doesn't choose; the owner, 2026-12-13). channel "till": the card / Bit payment is taken on the
+    business's own screen at the till — no message, no client needed (services/card_pay)."""
+    if channel not in ("link", "till"):
+        raise HTTPException(400, "סוג בקשה לא מוכר")
+    till = channel == "till"
     client = db.get(Client, client_id) if client_id else None
-    if not client or client.studio_id != studio_id:
+    if client_id and (not client or client.studio_id != studio_id):
         raise HTTPException(404, "הלקוח לא נמצא")
-    if not client.phone:
+    if not till and not client:
+        raise HTTPException(404, "הלקוח לא נמצא")
+    if not till and not client.phone:
         raise HTTPException(400, "ללקוח אין מספר טלפון")
+    if till and appointment_id:
+        raise HTTPException(400, "סוג בקשה לא מוכר")
     appt = None
     clean: list[dict] = []
     if appointment_id:
         appt = db.get(Appointment, appointment_id)
         if not appt or appt.studio_id != studio_id:
             raise HTTPException(404, "התור לא נמצא")
-        if appt.client_id != client.id:
+        if client is None or appt.client_id != client.id:
             raise HTTPException(400, "התור שייך ללקוח אחר")
         if not amount_cents or amount_cents <= 0:
             raise HTTPException(400, "יש לבחור סכום")
@@ -91,13 +100,20 @@ def create(db: Session, studio_id, user_id, *, client_id, appointment_id=None, i
         raise HTTPException(400, "מספר תשלומים לא תקין")
     if installments > 1 and not card:
         raise HTTPException(400, "חלוקה לתשלומים אפשרית רק בתשלום באשראי, מ-₪5 — והאשראי לא מחובר לעסק")
+    if till and not card:
+        raise HTTPException(400, "אי אפשר לשלם באשראי בעסק הזה")
 
-    req = PaymentRequest(studio_id=studio_id, client_id=client.id, appointment_id=appt.id if appt else None,
+    req = PaymentRequest(studio_id=studio_id, client_id=client.id if client else None,
+                         appointment_id=appt.id if appt else None, channel=channel, send_receipt=bool(send_receipt),
                          items=clean, discount_cents=max(0, int(discount_cents or 0)) if not appt else 0,
                          amount_cents=total, installments=installments, performer_id=performer_id or None,
                          created_by=user_id, status="waiting")
     db.add(req)
     db.flush()
+    if till:                                   # paid right here, on the till's screen — nothing to send
+        db.commit()
+        db.refresh(req)
+        return req
 
     from app.models.message_job import MessageJob
     studio = db.get(Studio, studio_id)
@@ -265,7 +281,8 @@ def cancel(db: Session, req: PaymentRequest) -> None:
 
 def open_list(db: Session, studio_id) -> list[dict]:
     """The links still waiting — sent, or reported paid — newest first."""
-    rows = db.scalars(select(PaymentRequest).where(PaymentRequest.studio_id == studio_id, PaymentRequest.status.in_(OPEN))
+    rows = db.scalars(select(PaymentRequest).where(PaymentRequest.studio_id == studio_id, PaymentRequest.status.in_(OPEN),
+                                                   PaymentRequest.channel == "link")
                       .order_by(PaymentRequest.created_at.desc()).limit(50)).all()
     out = []
     for r in rows:
