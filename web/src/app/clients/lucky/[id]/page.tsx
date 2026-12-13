@@ -91,7 +91,7 @@ function Editor({ draw, onSaved }: { draw: Draw | null; onSaved: (d: Draw) => vo
     useEffect(() => {
         if (f.audience !== "manual" || !q.trim()) { setFound([]); return; }
         const t = setTimeout(() => {
-            apiFetch<ChosenClient[]>(`/api/clients/?q=${encodeURIComponent(q.trim())}&limit=8`)
+            apiFetch<ChosenClient[]>(`/api/clients?q=${encodeURIComponent(q.trim())}&limit=8`)
                 .then(list => setFound(list.filter(c => !c.full_name?.startsWith("לקוח מזדמן"))))
                 .catch(() => setFound([]));
         }, 250);

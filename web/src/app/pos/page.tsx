@@ -256,7 +256,7 @@ export default function PosPage() {
         if (!clientSearch.trim()) { setClientResults([]); return; }
         setSearchLoading(true);
         searchTimer.current = setTimeout(async () => {
-            try { const r = await apiFetch<ClientResult[]>(`/api/clients/?q=${encodeURIComponent(clientSearch)}&limit=5`); setClientResults(r); } catch {}
+            try { const r = await apiFetch<ClientResult[]>(`/api/clients?q=${encodeURIComponent(clientSearch)}&limit=5`); setClientResults(r); } catch {}
             setSearchLoading(false);
         }, 300);
     }, [clientSearch]);
