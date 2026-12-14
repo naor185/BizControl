@@ -248,6 +248,8 @@ def enqueue_confirmation_message(db: Session, appt: Appointment, artist_name: st
         body=f"{context['client_name']} — {appt.title}, {context['appointment_date']} {context['appointment_time']}",
         deep_link=f"/calendar?appointment_id={appt.id}",
         reminder_type="new_appointment",
+        # the worker whose appointment it is — unless they set it themselves
+        worker_id=appt.artist_id if appt.artist_id != appt.created_by_id else None,
     )
 
     studio = db.get(Studio, appt.studio_id)
@@ -477,6 +479,7 @@ def enqueue_cancel_message(db: Session, appt: Appointment) -> None:
         body=f"{context['client_name']} — {appt.title}, {context['appointment_date']} {context['appointment_time']}",
         deep_link=f"/calendar?appointment_id={appt.id}",
         reminder_type="no_show" if is_no_show else "appointment_cancelled",
+        worker_id=None if is_no_show else appt.artist_id,      # their appointment was cancelled
     )
 
     if not is_no_show:

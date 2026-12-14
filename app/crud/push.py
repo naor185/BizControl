@@ -10,12 +10,18 @@ from app.models.message_job import MessageJob
 log = logging.getLogger(__name__)
 
 def enqueue_push_to_studio_admins(db: Session, studio_id: UUID, title: str, body: str,
-                                   deep_link: str | None = None, reminder_type: str | None = None) -> None:
-    """Queues a push notification (channel='push') to every active owner/admin user of the studio.
-    Drained by the same message_jobs worker as WhatsApp/email — see process_due_jobs()."""
-    recipients = db.execute(
+                                   deep_link: str | None = None, reminder_type: str | None = None,
+                                   worker_id: UUID | None = None) -> None:
+    """Queues a push notification (channel='push') to every active owner/admin user of the studio — and to worker_id,
+    the worker whose appointment it is (the owner, 2026-12-14: "I set an appointment for one of my workers — why
+    doesn't the worker get a push?"). Drained by the same message_jobs worker as WhatsApp/email — process_due_jobs()."""
+    recipients = list(db.execute(
         select(User).where(User.studio_id == studio_id, User.role.in_(("owner", "admin")), User.is_active == True)
-    ).scalars().all()
+    ).scalars().all())
+    if worker_id is not None and all(u.id != worker_id for u in recipients):
+        worker = db.get(User, worker_id)
+        if worker is not None and worker.studio_id == studio_id and worker.is_active:
+            recipients.append(worker)
     if not recipients:
         return
     now = datetime.now(timezone.utc)
