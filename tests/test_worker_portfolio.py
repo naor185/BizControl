@@ -101,3 +101,32 @@ def test_the_owner_sets_a_workers_portfolio_on_the_team_screen(client):
     assert r.json()["portfolio_link"] == "https://instagram.com/w2"
     r = client.patch(f"/api/users/artists/{wid}", headers=owner, json={"portfolio_link": ""})       # emptied — none
     assert r.json()["portfolio_link"] is None
+
+
+def test_a_deposit_request_is_only_about_the_deposit_the_place_comes_with_the_approval(db_session):
+    """The owner, 2026-12-14: "why does the deposit request come with navigation? that belongs in the approval after
+    it". Not in the default text, and its lines left out of the business's own text; the approval has them."""
+    from app.crud.automation import enqueue_confirmation_message, enqueue_deposit_approved_message
+    own = ("היי {client_name}\nלאישור התור נדרשת מקדמה של {deposit_amount} ₪\nלתשלום: {payment_link}\n\nמחכים!\n"
+           "בכתובת :{studio_address}\n📍 ניווט: {map_link}")
+    for slug, template in (("pf4", None), ("pf5", own)):
+        studio = _studio(db_session, slug, studio_address="הרצל 1", studio_map_link="https://maps.example/x",
+                         deposit_request_wa_template=template)
+        dana = _worker(db_session, studio, "dana", link="https://instagram.com/dana")
+        a = _appointment(db_session, studio, dana, "0503333331", deposit_cents=20000)
+        enqueue_confirmation_message(db_session, a, artist_name="dana")
+        body = _sent(db_session, a)
+        assert f"/pay/{a.id}" in body and "200" in body
+        assert "https://maps.example/x" not in body and "הרצל 1" not in body and "ניווט" not in body
+        assert "instagram.com/dana" not in body and "בכתובת" not in body
+
+        enqueue_deposit_approved_message(db_session, a, artist_name="dana")
+        approved = _sent(db_session, a)
+        assert "https://maps.example/x" in approved and "הרצל 1" in approved and "instagram.com/dana" in approved
+
+    # an appointment without a deposit — the place in the confirmation, as before
+    studio = _studio(db_session, "pf6", studio_address="הרצל 1", studio_map_link="https://maps.example/x")
+    dana = _worker(db_session, studio, "dana")
+    b = _appointment(db_session, studio, dana, "0503333332")
+    enqueue_confirmation_message(db_session, b, artist_name="dana")
+    assert "https://maps.example/x" in _sent(db_session, b) and "הרצל 1" in _sent(db_session, b)
