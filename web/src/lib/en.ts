@@ -159,6 +159,8 @@ export const EN: Record<string, string> = {
     "התור הוזז בהצלחה ✅": "Appointment moved ✅",
     "שגיאה בהזזת התור:": "Error moving the appointment:",
     "יש למלא את כל שדות החובה: כותרת, זמנים, איש צוות ולקוח.": "Please fill in all required fields: title, times, staff member and client.",
+    "יש למלא: {0}": "Please fill in: {0}",
+    "זמנים": "Times",
     "שגיאה בשמירת התור": "Error saving the appointment",
     "✅ התשלום אושר בהצלחה!": "✅ Payment approved!",
     "שגיאה במחיקת התור": "Error deleting the appointment",

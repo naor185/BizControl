@@ -4,7 +4,7 @@
 // 2026-12-13: "let me fill in all the details for the club from here too — not required, but there — like everywhere
 // else"). Only the name is required (and the phone where the screen asks for it); e-mail, birthday and notes are
 // optional; "חבר מועדון" adds the client to the club at once. A change to this form shows everywhere.
-import { useState } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { Crown } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { toast } from "@/lib/toast";
@@ -18,11 +18,17 @@ export type CreatedClient = {
 
 const FIELD = "w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-black/10 transition";
 
-export default function NewClientForm({ onCreated, onCancel, phoneRequired = false, initialName = "" }: {
+/** Lets the screen around the form save it — the calendar's "קבע תור חדש" saves a client typed in here, and only
+ *  then the appointment (the owner, 2026-12-14: filled in name + phone, tapped "קבע תור חדש", nothing was saved —
+ *  the form's own "שמור" was out of sight). null = not saved; the form shows why. */
+export type NewClientFormHandle = { submit: () => Promise<CreatedClient | null> };
+
+export default function NewClientForm({ onCreated, onCancel, phoneRequired = false, initialName = "", handle }: {
     onCreated: (c: CreatedClient) => void;
     onCancel?: () => void;
     phoneRequired?: boolean;            // the clients screen asks for it; the calendar and the till don't
     initialName?: string;               // what was typed in the search
+    handle?: Ref<NewClientFormHandle>;
 }) {
     const [name, setName] = useState(initialName);
     const [phone, setPhone] = useState("");
@@ -33,14 +39,22 @@ export default function NewClientForm({ onCreated, onCancel, phoneRequired = fal
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    const save = async () => {
+    const savingRef = useRef(false);
+    const errorRef = useRef<HTMLParagraphElement>(null);
+    // the error may be below the screen's edge when the save came from outside the form
+    useEffect(() => { if (error) errorRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, [error]);
+
+    const save = async (): Promise<CreatedClient | null> => {
+        if (savingRef.current) return null;
         setError(null);
-        if (!name.trim()) return setError(tx("שם חובה"));
-        if (phoneRequired && !phone.trim()) return setError(tx("יש להזין שם וטלפון"));
+        const fail = (m: string) => { setError(m); return null; };
+        if (!name.trim()) return fail(tx("שם חובה"));
+        if (phoneRequired && !phone.trim()) return fail(tx("יש להזין שם וטלפון"));
         if (birthDate) {
             const year = parseInt(birthDate.split("-")[0]);
-            if (year < 1900 || year > new Date().getFullYear()) return setError(tx("תאריך לידה לא תקין — בדוק את השנה"));
+            if (year < 1900 || year > new Date().getFullYear()) return fail(tx("תאריך לידה לא תקין — בדוק את השנה"));
         }
+        savingRef.current = true;
         setSaving(true);
         try {
             const created = await apiFetch<CreatedClient>("/api/clients", {
@@ -52,15 +66,18 @@ export default function NewClientForm({ onCreated, onCancel, phoneRequired = fal
             });
             toast.success(created.is_club_member ? tx("הלקוח נוסף כחבר מועדון ✅") : tx("לקוח נוסף בהצלחה ✅"));
             onCreated(created);
+            return created;
         } catch (e) {
             const msg = String((e as Error)?.message || "");
-            setError(msg.includes("כבר קיים") || msg.includes("already") || msg.includes("duplicate")
+            return fail(msg.includes("כבר קיים") || msg.includes("already") || msg.includes("duplicate")
                 ? tx("לקוח עם מספר טלפון זה כבר קיים במערכת")
                 : msg || tx("שגיאה ביצירת לקוח"));
         } finally {
+            savingRef.current = false;
             setSaving(false);
         }
     };
+    useImperativeHandle(handle, () => ({ submit: save }));
 
     return (
         <div className="space-y-3.5">
@@ -94,7 +111,7 @@ export default function NewClientForm({ onCreated, onCancel, phoneRequired = fal
                 </span>
             </label>
 
-            {error && <p role="alert" className="px-4 py-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700 font-medium">{error}</p>}
+            {error && <p ref={errorRef} role="alert" className="px-4 py-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700 font-medium">{error}</p>}
 
             <div className="flex gap-3">
                 {onCancel && (

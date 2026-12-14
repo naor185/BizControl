@@ -1,6 +1,6 @@
 "use client";
 
-import NewClientForm from "@/components/NewClientForm";
+import NewClientForm, { type NewClientFormHandle } from "@/components/NewClientForm";
 import { Switch } from "@/components/ui/switch";
 import { Suspense, useEffect, useState, useMemo, useRef, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -978,15 +978,29 @@ function Calendar() {
     const whenText = (iso: string) => new Date(iso).toLocaleString(intl(), { weekday: "short", day: "numeric", month: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
     const [savingAppt, setSavingAppt] = useState(false);
+    const newClientForm = useRef<NewClientFormHandle>(null);
     const saveOnce = async () => {
         if (savingAppt) return;
         setSavingAppt(true);
-        try { await handleSaveAppointment(); } finally { setSavingAppt(false); }
+        try {
+            // a new client typed into the open form is saved first, then the appointment with them — one tap on
+            // "קבע תור חדש" (the owner, 2026-12-14: name + phone filled in, the appointment wasn't set)
+            let cid = clientId;
+            if (showNewClientForm && newClientForm.current) {
+                const created = await newClientForm.current.submit();
+                if (!created) return;
+                cid = created.id;
+            }
+            await handleSaveAppointment(false, cid);
+        } finally { setSavingAppt(false); }
     };
 
-    const handleSaveAppointment = async (skipPastCheck = false) => {
-        if (!title || !startAt || !endAt || !artistId || !clientId) {
-            showToast(tx("יש למלא את כל שדות החובה: כותרת, זמנים, איש צוות ולקוח."), "error");
+    const handleSaveAppointment = async (skipPastCheck = false, cid = clientId) => {
+        // say exactly what's missing — not the whole list
+        const missing = [!title && tx("כותרת"), (!startAt || !endAt) && tx("זמנים"), !artistId && tx("איש צוות"), !cid && tx("לקוח")]
+            .filter(Boolean);
+        if (missing.length) {
+            showToast(tx("יש למלא: {0}", { 0: missing.join(", ") }), "error");
             return;
         }
 
@@ -995,7 +1009,7 @@ function Calendar() {
         const intoThePast = chosenStart < new Date() && (!original || new Date(original.starts_at).getTime() !== chosenStart.getTime());
         if (!skipPastCheck && intoThePast) {
             setPastDateConfirm({
-                onConfirm: () => { setPastDateConfirm(null); handleSaveAppointment(true); },
+                onConfirm: () => { setPastDateConfirm(null); handleSaveAppointment(true, cid); },
                 onCancel: () => setPastDateConfirm(null),
             });
             return;
@@ -1003,7 +1017,7 @@ function Calendar() {
 
         // another appointment for this client was set minutes ago — most likely the same one again (12.12: the same
         // client twice, 4 minutes apart, a month apart)
-        const recent = !selectedEventId && clientUpcoming.find(a => a.created_at && Date.now() - new Date(a.created_at).getTime() < 30 * 60 * 1000);
+        const recent = !selectedEventId && cid === clientId && clientUpcoming.find(a => a.created_at && Date.now() - new Date(a.created_at).getTime() < 30 * 60 * 1000);
         if (recent && !confirm(tx("לפני {0} דקות כבר נקבע ל{1} תור ל-{2}. לקבוע עוד תור?\n\nאם רצית לתקן או להזיז את התור הקיים — לחצו ביטול ופתחו אותו.", {
             0: Math.max(1, Math.round((Date.now() - new Date(recent.created_at!).getTime()) / 60000)),
             1: recent.client_name || tx("הלקוח"),
@@ -1013,7 +1027,7 @@ function Calendar() {
         try {
             const body: Record<string, unknown> = {
                 title,
-                client_id: clientId,
+                client_id: cid,
                 artist_id: artistId,
                 starts_at: new Date(startAt).toISOString(),
                 ends_at: new Date(endAt).toISOString(),
@@ -2128,7 +2142,7 @@ function Calendar() {
                                     {showNewClientForm && (
                                         <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 mb-2">
                                             {/* one form for every place a client is added (components/NewClientForm) */}
-                                            <NewClientForm onCancel={() => setShowNewClientForm(false)} onCreated={created => {
+                                            <NewClientForm handle={newClientForm} onCancel={() => setShowNewClientForm(false)} onCreated={created => {
                                                 const c = created as unknown as Client;
                                                 setClients(prev => [c, ...prev]);
                                                 setClientId(c.id);
