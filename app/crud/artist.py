@@ -43,6 +43,7 @@ def create_artist(db: Session, studio_id: UUID, data: ArtistCreate) -> User:
         commission_rate=data.commission_rate or 0.0,
         global_salary=data.global_salary or 0.0,
         work_start=data.work_start or None,
+        portfolio_link=(data.portfolio_link or "").strip() or None,
     )
     _set_class_pay(user, data)
     db.add(user)
@@ -78,6 +79,8 @@ def update_artist(db: Session, studio_id: UUID, user_id: UUID, data: ArtistUpdat
         user.global_salary = data.global_salary
     if data.work_start is not None:
         user.work_start = data.work_start or None
+    if data.portfolio_link is not None:
+        user.portfolio_link = data.portfolio_link.strip() or None
     _set_class_pay(user, data)
     if data.password is not None:
         user.password_hash = ph.hash(data.password)

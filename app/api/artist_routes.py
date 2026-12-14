@@ -175,7 +175,7 @@ def update_artist_endpoint(
             payload = payload.model_copy(update={f: None for f in _PAY_FIELDS if f in ArtistUpdate.model_fields})
     if payload.is_active and not current.is_active:          # bringing someone back counts like adding them
         check_staff_seat(db, ctx.studio_id)
-    before = {f: getattr(current, f, None) for f in ("display_name", "role", "is_active", *_PAY_FIELDS)}
+    before = {f: getattr(current, f, None) for f in ("display_name", "role", "is_active", "portfolio_link", *_PAY_FIELDS)}
     user = update_artist(db, ctx.studio_id, user_id, payload)
     if not user:
         raise HTTPException(status_code=404, detail="Artist not found")
@@ -188,6 +188,8 @@ def update_artist_endpoint(
         changed.append("החזרה לצוות" if user.is_active else "השבתה")
     if any(str(getattr(user, f, None)) != str(before[f]) for f in _PAY_FIELDS):
         changed.append("שכר")
+    if user.portfolio_link != before["portfolio_link"]:
+        changed.append("תיק עבודות")
     if payload.password is not None:
         changed.append("סיסמה חדשה")
     if changed:

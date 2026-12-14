@@ -3227,6 +3227,9 @@ def ensure_schema():
         # what a worker may do beyond their own calendar — the owner's switches per worker (core/permissions,
         # the owner, 2026-10-27)
         cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS worker_permissions TEXT")
+        # each worker's own portfolio — sent in the messages about their appointments (crud/automation, the owner,
+        # 2026-12-14: "an appointment with another worker sends MY portfolio")
+        cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS portfolio_link TEXT")
         cur.execute("ALTER TABLE studio_settings ADD COLUMN IF NOT EXISTS reminder_2_hours_enabled BOOLEAN NOT NULL DEFAULT FALSE")
         cur.execute("ALTER TABLE studio_settings ADD COLUMN IF NOT EXISTS reminder_2h_wa_template TEXT")
         if _once("birthday_percent_0_is_10"):

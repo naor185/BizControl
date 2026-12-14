@@ -64,6 +64,8 @@ class User(Base):
     class_pay_counts: Mapped[str] = mapped_column(String(12), nullable=False, default="attended", server_default="attended")
 
     phone: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    # the worker's own portfolio (Instagram…) — in the messages about their appointments (crud/automation._portfolio)
+    portfolio_link: Mapped[str | None] = mapped_column(Text, nullable=True)
     totp_secret: Mapped[str | None] = mapped_column(String(64), nullable=True)
     # the last new password — the logins from before it are over (services/auth_service.password_changed)
     password_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

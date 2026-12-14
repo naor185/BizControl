@@ -14,10 +14,19 @@ from app.services.email_center import studio_email_allowed as _email_ok
 from app.services.business_types import studio_terms
 from app.crud.push import enqueue_push_to_studio_admins, enqueue_push_to_customer_by_phone
 
+# a line that is only this link says nothing when it's empty ("🖼️ תיק עבודות: ") — left out, as long as nothing else
+# on that line is filled in (a worker with no portfolio of their own, _portfolio)
+_LINE_GOES_WHEN_EMPTY = ("portfolio_link",)
+
+
 def format_template(template: str, context: dict) -> str:
     """Replaces placeholders like {client_name} with values from context."""
     if not template:
         return ""
+    for key in _LINE_GOES_WHEN_EMPTY:
+        ph = "{" + key + "}"
+        if key in context and not context[key] and ph in template:
+            template = "\n".join(l for l in template.split("\n") if ph not in l or l.count("{") > 1)
     for key, value in context.items():
         placeholder = "{" + key + "}"
         template = template.replace(placeholder, str(value or ""))
@@ -70,6 +79,20 @@ def pay_link(appt: Appointment) -> str:
     return f"{_site()}/pay/{appt.id}"
 
 
+def _portfolio(db: Session | None, settings: StudioSettings, appt: Appointment) -> str:
+    """The portfolio sent about an appointment — the one of whoever gives it (the owner, 2026-12-14: "an appointment
+    with another worker sends MY portfolio"). Their own link if they gave one; the owner's appointments without one —
+    the business's link from the settings, as always; another worker without one — none, never someone else's."""
+    from app.models.user import User
+    worker = db.get(User, appt.artist_id) if db is not None and appt.artist_id else None
+    if worker is not None and worker.studio_id == appt.studio_id:
+        if (worker.portfolio_link or "").strip():
+            return worker.portfolio_link.strip()
+        if worker.role != "owner":
+            return ""
+    return settings.studio_portfolio_link or ""
+
+
 def _build_context(settings: StudioSettings, client: Client, appt: Appointment, artist_name: str = "", db: Session | None = None) -> dict:
     deposit_amount = appt.deposit_amount_cents / 100 if appt.deposit_amount_cents else 0
     bank_details = ""
@@ -87,7 +110,7 @@ def _build_context(settings: StudioSettings, client: Client, appt: Appointment, 
         "staff_title": studio_terms(db, appt.studio_id)["staff"] if db is not None else "נותן/ת השירות",
         "studio_address": settings.studio_address or "",
         "map_link": settings.studio_map_link or "",
-        "portfolio_link": settings.studio_portfolio_link or "",
+        "portfolio_link": _portfolio(db, settings, appt),
         "bit_link": settings.bit_link or "",
         "paybox_link": settings.paybox_link or "",
         "bank_details": bank_details,

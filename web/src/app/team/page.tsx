@@ -53,6 +53,7 @@ type Artist = {
     pay_type: "hourly" | "commission" | "none" | "global";
     hourly_rate: number;
     work_start?: string | null;
+    portfolio_link?: string | null;
     commission_rate: number;
     global_salary: number;
 } & ClassPay;
@@ -134,6 +135,7 @@ function TeamCenter() {
     const [payType, setPayType] = useState<"hourly" | "commission" | "none" | "global">("none");
     const [hourlyRate, setHourlyRate] = useState<number | "">("");
     const [workStart, setWorkStart] = useState("");      // a fixed start hour — without a schedule, early counts from it
+    const [portfolioLink, setPortfolioLink] = useState("");   // their own portfolio — in the messages about their appointments
     const [commissionRate, setCommissionRate] = useState<number | "">("");
     const [globalSalary, setGlobalSalary] = useState<number | "">("");
     const [classPay, setClassPay] = useState<ClassPay>(NO_CLASS_PAY);
@@ -190,6 +192,7 @@ function TeamCenter() {
         setPayType("hourly");
         setHourlyRate("");
         setWorkStart("");
+        setPortfolioLink("");
         setCommissionRate("");
         setGlobalSalary("");
         setClassPay(NO_CLASS_PAY);
@@ -210,6 +213,7 @@ function TeamCenter() {
         setPayType((artist.pay_type === "none" || !artist.pay_type) ? "hourly" : artist.pay_type);
         setHourlyRate(artist.hourly_rate || "");
         setWorkStart(artist.work_start || "");
+        setPortfolioLink(artist.portfolio_link || "");
         setCommissionRate(artist.commission_rate || "");
         setGlobalSalary(artist.global_salary || "");
         setClassPay({
@@ -240,6 +244,7 @@ function TeamCenter() {
                 commission_rate: commissionRate === "" ? 0 : commissionRate,
                 global_salary: globalSalary === "" ? 0 : globalSalary,
                 work_start: workStart,
+                portfolio_link: portfolioLink.trim(),
                 ...(classesOn ? classPay : {}),
             };
 
@@ -482,6 +487,26 @@ function TeamCenter() {
                                         className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 outline-none focus:ring-2 focus:ring-sky-600"
                                         placeholder={tx("שם תצוגה")}
                                     />
+                                </div>
+
+                                {/* their own portfolio — sent in the messages about their appointments (crud/automation._portfolio) */}
+                                <div>
+                                    <label htmlFor="portfolio_link" className="block text-sm font-semibold text-slate-700 mb-1">{tx("קישור לתיק עבודות (לא חובה)")}</label>
+                                    <input
+                                        id="portfolio_link"
+                                        type="url"
+                                        inputMode="url"
+                                        dir="ltr"
+                                        value={portfolioLink}
+                                        onChange={e => setPortfolioLink(e.target.value)}
+                                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 outline-none focus:ring-2 focus:ring-sky-600"
+                                        placeholder="https://instagram.com/..."
+                                    />
+                                    <p className="text-xs text-slate-500 mt-1">
+                                        {editingOwner
+                                            ? tx("נשלח ללקוחות בהודעות על התורים שלך. ריק — יישלח הקישור של העסק מההגדרות.")
+                                            : tx("נשלח ללקוחות בהודעות על התורים של העובד. ריק — לא יישלח תיק עבודות.")}
+                                    </p>
                                 </div>
 
                                 {/* Role selector — not on the owner's own row; only the owner makes someone a manager */}
