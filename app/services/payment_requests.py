@@ -47,7 +47,7 @@ def _ils(cents: int) -> str:
 
 def create(db: Session, studio_id, user_id, *, client_id, appointment_id=None, items=None, discount_cents: int = 0,
            amount_cents: int | None = None, performer_id=None, installments: int = 1, channel: str = "link",
-           send_receipt: bool = True, role: str | None = "owner") -> PaymentRequest:
+           send_receipt: bool = True, role: str | None = "owner", no_points: bool = False) -> PaymentRequest:
     """The request, and the WhatsApp to the client with its link. From an appointment: amount_cents (what is left);
     from the till: the items (and the discount) make the amount. installments: the card payments the business set
     (PayMe — the client doesn't choose; the owner, 2026-12-13). channel "till": the card / Bit payment is taken on the
@@ -109,7 +109,7 @@ def create(db: Session, studio_id, user_id, *, client_id, appointment_id=None, i
                          appointment_id=appt.id if appt else None, channel=channel, send_receipt=bool(send_receipt),
                          items=clean, discount_cents=max(0, int(discount_cents or 0)) if not appt else 0,
                          amount_cents=total, installments=installments, performer_id=performer_id or None,
-                         created_by=user_id, status="waiting")
+                         no_points=bool(no_points), created_by=user_id, status="waiting")
     db.add(req)
     db.flush()
     if till:                                   # paid right here, on the till's screen — nothing to send
@@ -257,7 +257,8 @@ def approve(db: Session, ctx, req: PaymentRequest, method: str, send_receipt: bo
         try:
             pay = create_payment(db, ctx.studio_id, PaymentCreate(
                 appointment_id=req.appointment_id, client_id=req.client_id, amount_cents=req.amount_cents,
-                type="payment", status="paid", method=method, notes="שולם בקישור לתשלום", send_receipt=send_receipt))
+                type="payment", status="paid", method=method, notes="שולם בקישור לתשלום", send_receipt=send_receipt,
+                no_points=bool(req.no_points)))
         except ValueError as e:
             raise HTTPException(404, str(e))
         req.payment_id = pay.id
@@ -266,7 +267,7 @@ def approve(db: Session, ctx, req: PaymentRequest, method: str, send_receipt: bo
         txn = pos_checkout(CheckoutIn(
             items=[CartItem(**i) for i in req.items], method=method,
             client_id=str(req.client_id) if req.client_id else None, discount_cents=req.discount_cents,
-            send_receipt=send_receipt, idempotency_key=f"preq-{req.id}",
+            send_receipt=send_receipt, idempotency_key=f"preq-{req.id}", no_points=bool(req.no_points),
             performer_id=str(req.performer_id) if req.performer_id else None), ctx, db)
         req.pos_transaction_id = uuid.UUID(str(txn.id))
     req.status, req.paid_at, req.paid_method = "paid", datetime.now(timezone.utc), method

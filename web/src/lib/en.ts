@@ -160,6 +160,7 @@ export const EN: Record<string, string> = {
     "שגיאה בהזזת התור:": "Error moving the appointment:",
     "יש למלא את כל שדות החובה: כותרת, זמנים, איש צוות ולקוח.": "Please fill in all required fields: title, times, staff member and client.",
     "יש למלא: {0}": "Please fill in: {0}",
+    "בלי נקודות מועדון על התשלום הזה": "No club points on this payment",
     "קישור לתיק עבודות (לא חובה)": "Portfolio link (optional)",
     "נשלח ללקוחות בהודעות על התורים שלך. ריק — יישלח הקישור של העסק מההגדרות.": "Sent to clients in the messages about your appointments. Empty — the business's link from the settings is sent.",
     "נשלח ללקוחות בהודעות על התורים של העובד. ריק — לא יישלח תיק עבודות.": "Sent to clients in the messages about this worker's appointments. Empty — no portfolio is sent.",

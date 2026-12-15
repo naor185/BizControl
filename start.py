@@ -1283,6 +1283,8 @@ def ensure_schema():
         # the receipt goes to the client (the till's switch)
         cur.execute("ALTER TABLE payment_requests ADD COLUMN IF NOT EXISTS channel VARCHAR(10) NOT NULL DEFAULT 'link'")
         cur.execute("ALTER TABLE payment_requests ADD COLUMN IF NOT EXISTS send_receipt BOOLEAN NOT NULL DEFAULT true")
+        # "בלי נקודות מועדון על התשלום הזה" — kept on the request, used when it's paid (the owner, 2026-12-15)
+        cur.execute("ALTER TABLE payment_requests ADD COLUMN IF NOT EXISTS no_points BOOLEAN NOT NULL DEFAULT false")
         # who sold the items (an earring, a cream) — chosen at the till when the sale has items (the owner, 2026-10-24)
         cur.execute("ALTER TABLE pos_transactions ADD COLUMN IF NOT EXISTS performer_id UUID REFERENCES users(id) ON DELETE SET NULL")
         # the payment / till sale a club-points line came from — a credit note takes back exactly its points

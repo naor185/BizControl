@@ -33,6 +33,7 @@ class PaymentRequest(Base):
     # message, not among the waiting links (services/payment_requests, services/card_pay)
     channel: Mapped[str] = mapped_column(String(10), nullable=False, default="link", server_default="'link'")
     send_receipt: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default="true")
+    no_points: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="false")   # no club points when paid
     performer_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     created_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 

@@ -42,6 +42,9 @@ class PaymentCreate(BaseModel):
     # Whether to send receipt link to client via WhatsApp/email after payment
     send_receipt: bool = True
 
+    # no_points: the owner, 2026-12-15: a course paid by a club member — no club points on this one payment
+    no_points: bool = False
+
 class PaymentOut(BaseModel):
     id: UUID
     studio_id: UUID

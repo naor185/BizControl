@@ -46,6 +46,7 @@ class CheckoutIn(BaseModel):
     send_receipt: bool = True
     idempotency_key: Optional[str] = None
     performer_id: Optional[str] = None     # who sold the items (an earring, a cream) — none when not given
+    no_points: bool = False                # no club points on this sale (the owner, 2026-12-15)
 
 
 class TransactionItemOut(BaseModel):
@@ -239,7 +240,7 @@ def pos_checkout(
 
     # Award loyalty points from cashback — club members only
     points_earned = 0
-    if client:
+    if client and not body.no_points:
         cashback_pct = club.cashback_percent(db, ctx.studio_id, client)
         if cashback_pct > 0:
             points_earned = int(total * cashback_pct / 10000)  # cents * pct% → points

@@ -166,7 +166,7 @@ def create_payment(db: Session, studio_id: UUID, data) -> Payment:
 
     # Award Cashback if the payment is "paid" and represents positive revenue
     points_earned = 0
-    if obj.status == "paid" and obj.type in ("payment", "deposit"):
+    if obj.status == "paid" and obj.type in ("payment", "deposit") and not getattr(data, "no_points", False):
         from app.services.club import cashback_percent
         percent = cashback_percent(db, studio_id, client)
         if percent > 0:

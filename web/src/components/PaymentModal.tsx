@@ -10,6 +10,7 @@ import { useBackButtonClose } from "@/lib/backButtonStack";
 
 import { tx, intl } from "@/lib/i18n";
 import InstallmentsPicker from "@/components/pay/InstallmentsPicker";
+import NoPointsSwitch from "@/components/pay/NoPointsSwitch";
 export type PaymentAppointmentInfo = {
     appointment_id: string;
     client_id: string;
@@ -51,6 +52,9 @@ export default function PaymentModal({ isOpen, onClose, onSuccess, appointment }
     const [splitAmt1, setSplitAmt1] = useState<string>("");
     const [splitMethod2, setSplitMethod2] = useState<string>("bit");
     const [sendReceipt, setSendReceipt] = useState(true);
+    // no club points on this one payment — a club member paying for a course (the owner, 2026-12-15)
+    const [noPoints, setNoPoints] = useState(false);
+    const [isMember, setIsMember] = useState(false);
 
     useEffect(() => {
         if (appointment && isOpen) {
@@ -69,7 +73,10 @@ export default function PaymentModal({ isOpen, onClose, onSuccess, appointment }
             setSplitAmt1("");
             setSplitMethod2("bit");
             setSendReceipt(true);
+            setNoPoints(false);
             getProducts().then(setAllProducts).catch(console.error);
+            apiFetch<{ is_club_member?: boolean }>(`/api/clients/${appointment.client_id}`)
+                .then(c => setIsMember(!!c?.is_club_member)).catch(() => setIsMember(false));
         }
     }, [appointment, isOpen]);
 
@@ -83,7 +90,8 @@ export default function PaymentModal({ isOpen, onClose, onSuccess, appointment }
         try {
             await apiFetch("/api/payment-requests", {
                 method: "POST",
-                body: JSON.stringify({ client_id: appointment.client_id, appointment_id: appointment.appointment_id, amount_cents: cents, installments }),
+                body: JSON.stringify({ client_id: appointment.client_id, appointment_id: appointment.appointment_id, amount_cents: cents, installments,
+                                       no_points: noPoints }),
             });
             toast.success(tx("הקישור לתשלום נשלח ל-{0} בוואטסאפ — כשישלם, יופיע לאישור בלוח הבקרה", { 0: appointment.client_name }));
             onClose();
@@ -176,6 +184,7 @@ export default function PaymentModal({ isOpen, onClose, onSuccess, appointment }
                         coupon_code: couponValid && couponCode.trim() ? couponCode.trim().toUpperCase() : null,
                         coupon_base_cents: couponValid && couponCode.trim() ? Math.round(parseFloat(amount || "0") * 100) : null,
                         send_receipt: sendReceipt,
+                        no_points: noPoints,
                     }),
                 });
                 // Second payment — no discounts (already applied to first), no second receipt
@@ -190,6 +199,7 @@ export default function PaymentModal({ isOpen, onClose, onSuccess, appointment }
                         coupon_code: null,
                         product_items: [],
                         send_receipt: false,
+                        no_points: noPoints,
                     }),
                 });
             } else {
@@ -203,6 +213,7 @@ export default function PaymentModal({ isOpen, onClose, onSuccess, appointment }
                         notes,
                         coupon_code: couponValid && couponCode.trim() ? couponCode.trim().toUpperCase() : null,
                         send_receipt: sendReceipt,
+                        no_points: noPoints,
                     }),
                 });
             }
@@ -525,6 +536,8 @@ export default function PaymentModal({ isOpen, onClose, onSuccess, appointment }
                         </span>
                         <Switch as="span" size="sm" checked={sendReceipt} onColor="bg-sky-500" />
                     </button>
+
+                    {isMember && plan.has("customer_club") && <NoPointsSwitch value={noPoints} onChange={setNoPoints} />}
                 </div>
 
                 {/* No card terminal? Send the client a link to pay this amount (services/payment_requests) — approved on

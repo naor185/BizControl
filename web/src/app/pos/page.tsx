@@ -16,6 +16,7 @@ import { Tag, Gift, X } from "lucide-react";
 import { tx, intl } from "@/lib/i18n";
 import InstallmentsPicker from "@/components/pay/InstallmentsPicker";
 import NewClientForm from "@/components/NewClientForm";
+import NoPointsSwitch from "@/components/pay/NoPointsSwitch";
 import CardPay, { type CardSetup } from "@/components/pay/CardPay";
 type Product = { id: string; name: string; price: number; category: string | null; stock_quantity: number; image_url: string | null; };
 type CartItem = { key: string; product_id: string | null; description: string; quantity: number; unit_price_cents: number; };
@@ -237,6 +238,9 @@ export default function PosPage() {
     const [giftCardError, setGiftCardError] = useState("");
     // Send WhatsApp receipt toggle
     const [sendReceipt, setSendReceipt] = useState(true);
+    // no club points on this sale — a club member paying for a course (the owner, 2026-12-15); only for a member
+    const [noPointsPicked, setNoPoints] = useState(false);
+    const noPoints = !!client?.is_club_member && noPointsPicked;
 
     // Mobile: which panel is active
     const [mobileTab, setMobileTab] = useState<"pad" | "cart">("pad");
@@ -388,6 +392,7 @@ export default function PosPage() {
                     discount_cents: discountCents,
                     performer_id: performer,
                     installments,
+                    no_points: noPoints,
                 }),
             });
             toast.success(tx("הקישור לתשלום נשלח ל-{0} בוואטסאפ — כשישלם, יופיע לאישור בלוח הבקרה", { 0: client.full_name }));
@@ -418,6 +423,7 @@ export default function PosPage() {
                     channel: "till", client_id: client?.id || null, performer_id: performer, installments,
                     items: cart.map(i => ({ product_id: i.product_id, description: i.description, quantity: i.quantity, unit_price_cents: i.unit_price_cents })),
                     discount_cents: discountCents, send_receipt: client?.phone ? sendReceipt : false,
+                    no_points: noPoints,
                 }),
             });
             setTillCharge({ id: r.id, amount: r.amount_cents, installments });
@@ -466,7 +472,7 @@ export default function PosPage() {
         setDiscountPct(0); setCouponCode(""); setCouponDiscount(0); setCouponError("");
         setUsePoints(false); setPointsRedeemed(0);
         setGiftCardCode(""); setGiftCardInfo(null); setGiftCardDiscount(0); setGiftCardError("");
-        setInstallments(1); setShowCodes(false);
+        setInstallments(1); setShowCodes(false); setNoPoints(false);
         setMobileTab("pad");
     };
 
@@ -486,6 +492,7 @@ export default function PosPage() {
                     send_receipt: client?.phone ? sendReceipt : false,
                     idempotency_key: checkoutKeyRef.current,
                     performer_id: performer,
+                    no_points: noPoints,
                 }),
             });
             checkoutKeyRef.current = crypto.randomUUID();
@@ -812,6 +819,8 @@ export default function PosPage() {
                         {tx("חיוב באשראי דרך PayMe — בלי נקודות, גיפט קארד או קופון. אפשר לרשום תשלום ממסוף אחר.")}
                       </p>
                     : <InstallmentsPicker value={installments} onChange={setInstallments} amountCents={total} />)}
+
+                {client?.is_club_member && plan.has("customer_club") && <NoPointsSwitch value={noPointsPicked} onChange={setNoPoints} />}
 
                 {/* Send receipt toggle — only when client has phone */}
                 {client?.phone && (
