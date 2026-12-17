@@ -4,11 +4,14 @@
 // (api/viki_routes, services/viki) — each with its button, and "עשיתי" / "לא רלוונטי" to put it away. Here too the
 // switch that lets her pop in when something happens (components/viki/VikiPopper). Not shown to someone who may not
 // see the money.
+// Since 2026-12-18 (the owner's mockup) לוח בקרה shows her as a compact blue card — up to three suggestions
+// (VikiInsights) — and this full analysis behind "הצג ניתוח מלא"; both from one load (useViki).
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { followSection } from "@/lib/sectionLinks";
-import { CalendarDays, CircleCheck, Lightbulb, Target, TriangleAlert } from "lucide-react";
+import { CalendarDays, ChevronLeft, CircleCheck, Lightbulb, Sparkles, Target, TriangleAlert } from "lucide-react";
+import { ICON_STROKE } from "@/lib/design";
 import { apiFetch } from "@/lib/api";
 import { Switch } from "@/components/ui/switch";
 import Viki from "./Viki";
@@ -37,16 +40,15 @@ const TONE = {
     good: { icon: CircleCheck, ring: "border-emerald-200 bg-emerald-50/60", fg: "text-emerald-600" },
 };
 
-export default function VikiCard() {
+/** Her data, loaded once for the screen — the compact card and the full analysis share it. */
+export function useViki() {
     const [items, setItems] = useState<Suggestion[] | null>(null);
     const [more, setMore] = useState(0);
     const [summary, setSummary] = useState<Summary | null>(null);
     const [ahead, setAhead] = useState<Ahead | null>(null);
     const [week, setWeek] = useState<Week | null>(null);
     const [hidden, setHidden] = useState(false);
-    const [pops, setPops] = useState(popupsOn);
     const [busy, setBusy] = useState<string | null>(null);
-    const pathname = usePathname();
 
     const load = () => apiFetch<{ suggestions: Suggestion[]; more: number; summary: Summary | null; ahead?: Ahead | null; week?: Week | null }>("/api/viki")
         .then(r => { setItems(r.suggestions); setMore(r.more); setSummary(r.summary); setAhead(r.ahead ?? null); setWeek(r.week ?? null); })
@@ -68,10 +70,71 @@ export default function VikiCard() {
             await load();
         } catch { /* stays */ } finally { setBusy(null); }
     };
+    return { items, more, summary, ahead, week, hidden, busy, answer };
+}
+export type VikiState = ReturnType<typeof useViki>;
+
+/** The compact blue card on לוח בקרה — up to three of her suggestions, and the way to the full analysis. */
+export function VikiInsights({ viki, onFull }: { viki: VikiState; onFull: () => void }) {
+    const pathname = usePathname();
+    if (viki.hidden) return null;
+    const shown = (viki.items ?? []).slice(0, 3);
+    const rest = (viki.items?.length ?? 0) - shown.length + viki.more;
+    return (
+        <section className="flex min-w-0 flex-col rounded-2xl bg-gradient-to-br from-blue-600 to-blue-800 p-4 sm:p-5 text-white shadow-[0_12px_32px_-16px_rgba(29,78,216,0.65)]">
+            <header className="flex items-start gap-3">
+                <div className="min-w-0 flex-1">
+                    <h2 className="flex items-center gap-2 text-lg font-bold">
+                        <Sparkles className="h-5 w-5 shrink-0 text-sky-200" strokeWidth={ICON_STROKE} aria-hidden />{tx("ויקי ממליצה")}
+                    </h2>
+                    <p className="mt-0.5 text-sm text-blue-100">{tx("העוזרת העסקית שלך")}</p>
+                </div>
+                <Viki size={64} pose="wave" className="shrink-0 -my-2" />
+            </header>
+            <div className="mt-3 flex-1 space-y-2">
+                {viki.items === null ? (
+                    [0, 1, 2].map(i => <div key={i} className="h-14 animate-pulse rounded-xl bg-white/15 motion-reduce:animate-none" />)
+                ) : shown.length === 0 ? (
+                    <p className="rounded-xl bg-white/10 px-3 py-3 text-sm text-blue-50">{tx("הכול נראה טוב — אין לי כרגע המלצות. אני ממשיכה לעקוב.")}</p>
+                ) : shown.map(s => {
+                    const t = TONE[s.tone];
+                    const inner = (
+                        <>
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50">
+                                <t.icon className={`h-[18px] w-[18px] ${t.fg}`} strokeWidth={ICON_STROKE} aria-hidden />
+                            </span>
+                            <span className="min-w-0 flex-1">
+                                <span className="line-clamp-2 text-sm font-semibold leading-snug text-slate-900">{s.text}</span>
+                                {s.action && <span className="mt-0.5 block truncate text-xs font-semibold text-blue-700">{s.action.label}</span>}
+                            </span>
+                            {s.action && <ChevronLeft className="h-4 w-4 shrink-0 text-slate-500 ltr:rotate-180" strokeWidth={ICON_STROKE} aria-hidden />}
+                        </>
+                    );
+                    const cls = "flex items-center gap-3 rounded-xl bg-white px-3 py-2.5 text-start";
+                    return s.action ? (
+                        <Link key={s.key} href={s.action.href} onClick={e => followSection(e, s.action!.href, pathname)}
+                            className={`${cls} transition hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white`}>{inner}</Link>
+                    ) : <div key={s.key} className={cls}>{inner}</div>;
+                })}
+                {rest > 0 && <p className="text-center text-xs text-blue-100">{rest === 1 ? tx("ועוד המלצה אחת בניתוח המלא") : tx("ועוד {0} המלצות בניתוח המלא", { 0: rest })}</p>}
+            </div>
+            <button type="button" onClick={onFull}
+                className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-white/60 text-sm font-bold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                <Sparkles className="h-4 w-4" strokeWidth={ICON_STROKE} aria-hidden />{tx("הצג ניתוח מלא")}
+            </button>
+        </section>
+    );
+}
+
+/** Her full analysis — the week, the summary, what's ahead, every suggestion with "עשיתי" / "לא רלוונטי", the switch. */
+export default function VikiCard({ viki }: { viki: VikiState }) {
+    const { items, more, summary, ahead, week, hidden, busy, answer } = viki;
+    const [pops, setPops] = useState(popupsOn);
+    const pathname = usePathname();
 
     if (hidden || items === null) return null;
     return (
-        <section id="viki" className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden scroll-mt-4">
+        <div className="overflow-hidden">
             <div className="flex items-end gap-3 px-5 pt-4 bg-gradient-to-l from-sky-50 to-white border-b border-slate-100">
                 <Viki size={84} pose="wave" className="shrink-0 -mb-1" />
                 <div className="flex-1 min-w-0 pb-3">
@@ -174,6 +237,6 @@ export default function VikiCard() {
                     {more > 0 && <li className="text-xs text-slate-400 text-center">{tx("ועוד ")}{more === 1 ? tx("המלצה אחת") : tx("{0} המלצות", { 0: more })}{tx(" — יעלו כשתסיים עם אלה")}</li>}
                 </ul>
             )}
-        </section>
+        </div>
     );
 }

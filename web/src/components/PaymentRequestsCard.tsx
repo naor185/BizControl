@@ -25,8 +25,12 @@ const METHODS: { value: string; label: string; icon: LucideIcon }[] = [
 
 const ils = (c: number) => `₪${(c / 100).toLocaleString("he-IL", { maximumFractionDigits: 2 })}`;
 
-export default function PaymentRequestsCard() {
+export default function PaymentRequestsCard({ onCount }: {
+    // how many links are open and how many clients said they paid — for לוח בקרה's "פעולות שדורשות טיפול" (2026-12-18)
+    onCount?: (open: number, reported: number) => void;
+} = {}) {
     const [list, setList] = useState<Req[]>([]);
+    useEffect(() => { onCount?.(list.length, list.filter(r => r.status === "reported").length); }, [list, onCount]);
     const [approving, setApproving] = useState<Req | null>(null);
     const load = useCallback(() => {
         apiFetch<Req[]>("/api/payment-requests").then(setList).catch(() => setList([]));

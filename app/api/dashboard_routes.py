@@ -24,6 +24,49 @@ from app.core.features import get_studio_modules
 
 router = APIRouter(prefix="/dashboard", tags=["Dashboard"])
 
+
+def _money_in(db: Session, studio_id, start: datetime, end: datetime) -> int:
+    """The money that came in between start and end, in agorot: paid payments (a credit note's refund taken off, paying
+    with club points left out — crud/payment.net_cents, money_received) and paid till sales. The analytics' revenue
+    and the dashboard's — one definition."""
+    pay = db.scalar(
+        select(func.sum(net_cents())).where(
+            Payment.studio_id == studio_id, Payment.status == "paid",
+            Payment.created_at >= start, Payment.created_at < end,
+            money_received(),
+        )
+    ) or 0
+    pos = db.scalar(
+        select(func.sum(PosTransaction.total_cents)).where(
+            PosTransaction.studio_id == studio_id, PosTransaction.status == "paid",
+            PosTransaction.created_at >= start, PosTransaction.created_at < end,
+        )
+    ) or 0
+    return int(pay + pos)
+
+
+def _money_by_day(db: Session, studio_id, start: datetime, end: datetime, tz_name: str) -> dict:
+    """_money_in for each day (the business's own calendar day) — {date: agorot}."""
+    out: dict = {}
+    pay_day = func.date(func.timezone(tz_name, Payment.created_at))
+    for day, cents in db.execute(
+        select(pay_day, func.sum(net_cents())).where(
+            Payment.studio_id == studio_id, Payment.status == "paid",
+            Payment.created_at >= start, Payment.created_at < end,
+            money_received(),
+        ).group_by(pay_day)
+    ).all():
+        out[day] = out.get(day, 0) + int(cents or 0)
+    pos_day = func.date(func.timezone(tz_name, PosTransaction.created_at))
+    for day, cents in db.execute(
+        select(pos_day, func.sum(PosTransaction.total_cents)).where(
+            PosTransaction.studio_id == studio_id, PosTransaction.status == "paid",
+            PosTransaction.created_at >= start, PosTransaction.created_at < end,
+        ).group_by(pos_day)
+    ).all():
+        out[day] = out.get(day, 0) + int(cents or 0)
+    return out
+
 @router.get("/stats")
 def get_dashboard_stats(
     year: Optional[int] = Query(None),
@@ -671,20 +714,7 @@ def advanced_analytics(ctx: AuthContext = Depends(require_studio_ctx), db: Sessi
     prev_mo_start = tz.localize(datetime(prev_mo_start.year, prev_mo_start.month, 1))
 
     def _rev(start, end):
-        pay = db.scalar(
-            select(func.sum(net_cents())).where(            # less what a credit note gave back
-                Payment.studio_id == ctx.studio_id, Payment.status == "paid",
-                Payment.created_at >= start, Payment.created_at < end,
-                money_received(),
-            )
-        ) or 0
-        pos = db.scalar(
-            select(func.sum(PosTransaction.total_cents)).where(
-                PosTransaction.studio_id == ctx.studio_id, PosTransaction.status == "paid",
-                PosTransaction.created_at >= start, PosTransaction.created_at < end,
-            )
-        ) or 0
-        return pay + pos
+        return _money_in(db, ctx.studio_id, start, end)
 
     rev_this = _rev(mo_start, mo_end)
     rev_prev = _rev(prev_mo_start, mo_start)
@@ -1013,3 +1043,88 @@ def restore_setup_item(item_id: str, ctx: AuthContext = Depends(require_studio_c
 
     items, meta = _build_setup_items(db, ctx)
     return _setup_progress_response(items, dismissed, meta)
+
+
+# ── לוח בקרה's overview — the redesigned home screen (the owner, 2026-12-18, with a mockup) ────────────────────────────
+
+def _change_pct(now: int, before: int) -> int | None:
+    """The change against the period before, in whole percent — None when there is nothing to compare with (never a
+    made-up percent)."""
+    return round((now - before) / before * 100) if before > 0 else None
+
+
+@router.get("/overview")
+def dashboard_overview(ctx: AuthContext = Depends(require_studio_ctx), db: Session = Depends(get_db)):
+    """What לוח בקרה's cards need beyond the screen's other calls, all from the business's own data: the month's money
+    so far against the same days of last month, the last 30 days by day against the 30 before, today's appointments
+    (and yesterday's count), the leads of the last 7 days against the 7 before and the latest ones, the signed-in
+    user's first name (the greeting) and the business's BizFind cover picture (the greeting's banner)."""
+    from datetime import date as _date, time as _time
+    from app.models.lead import Lead
+    settings = db.get(StudioSettings, ctx.studio_id)
+    tz_name = settings.timezone if settings and settings.timezone else "Asia/Jerusalem"
+    tz = pytz.timezone(tz_name)
+    now = datetime.now(tz)
+
+    def midnight(d: _date) -> datetime:
+        return tz.localize(datetime.combine(d, _time()))
+
+    today = now.date()
+    day_start, day_end = midnight(today), midnight(today + timedelta(days=1))
+    yesterday_start = midnight(today - timedelta(days=1))
+
+    # the month so far, against the same stretch of last month
+    month_start = midnight(today.replace(day=1))
+    prev_month_start = midnight((today.replace(day=1) - timedelta(days=1)).replace(day=1))
+    prev_month_end = min(prev_month_start + (now - month_start), month_start)
+    month_cents = _money_in(db, ctx.studio_id, month_start, now)
+    prev_month_cents = _money_in(db, ctx.studio_id, prev_month_start, prev_month_end)
+
+    # the last 30 days, day by day, against the 30 before them
+    first_day = today - timedelta(days=29)
+    by_day = _money_by_day(db, ctx.studio_id, midnight(first_day), day_end, tz_name)
+    days = [{"date": (first_day + timedelta(days=i)).isoformat(), "cents": by_day.get(first_day + timedelta(days=i), 0)}
+            for i in range(30)]
+    total_30 = sum(d["cents"] for d in days)
+    prev_30 = _money_in(db, ctx.studio_id, midnight(first_day - timedelta(days=30)), midnight(first_day))
+
+    # today's appointments — the calendar's, without the cancelled and the no-shows (as /stats counts them)
+    active = Appointment.status.notin_(["canceled", "no_show"])
+    rows = db.execute(
+        select(Appointment, Client.full_name, User.display_name)
+        .join(Client, Client.id == Appointment.client_id)
+        .join(User, User.id == Appointment.artist_id)
+        .where(Appointment.studio_id == ctx.studio_id, active,
+               Appointment.starts_at >= day_start, Appointment.starts_at < day_end)
+        .order_by(Appointment.starts_at)
+    ).all()
+    today_list = [{
+        "id": str(a.id), "starts_at": a.starts_at.isoformat(), "ends_at": a.ends_at.isoformat() if a.ends_at else None,
+        "title": a.title or "", "status": a.status, "client_name": client_name or "", "artist_name": artist_name or "",
+        "deposit_pending": bool((a.deposit_amount_cents or 0) > 0 and a.payment_verified_at is None),
+    } for a, client_name, artist_name in rows]
+    yesterday_count = db.scalar(select(func.count(Appointment.id)).where(
+        Appointment.studio_id == ctx.studio_id, active,
+        Appointment.starts_at >= yesterday_start, Appointment.starts_at < day_start)) or 0
+
+    # the leads: the last 7 days against the 7 before, and the latest few
+    week_ago, two_weeks_ago = now - timedelta(days=7), now - timedelta(days=14)
+    leads_7 = db.scalar(select(func.count(Lead.id)).where(Lead.studio_id == ctx.studio_id, Lead.created_at >= week_ago)) or 0
+    leads_prev_7 = db.scalar(select(func.count(Lead.id)).where(
+        Lead.studio_id == ctx.studio_id, Lead.created_at >= two_weeks_ago, Lead.created_at < week_ago)) or 0
+    recent = db.scalars(select(Lead).where(Lead.studio_id == ctx.studio_id).order_by(Lead.created_at.desc()).limit(4)).all()
+
+    me = db.get(User, ctx.user_id)
+    name = (me.display_name or "").strip() if me else ""
+    return {
+        "first_name": name.split()[0] if name else "",
+        "cover_url": (settings.marketplace_cover_url if settings else None) or None,
+        "revenue": {"month_cents": month_cents, "month_change_pct": _change_pct(month_cents, prev_month_cents),
+                    "days": days, "last_30_cents": total_30, "last_30_change_pct": _change_pct(total_30, prev_30)},
+        "appointments": {"today": today_list, "today_count": len(today_list),
+                         "today_change_pct": _change_pct(len(today_list), yesterday_count)},
+        "leads": {"last_7": leads_7, "last_7_change_pct": _change_pct(leads_7, leads_prev_7),
+                  "recent": [{"id": str(l.id), "name": l.name, "source": l.source, "status": l.status,
+                              "service_interest": l.service_interest, "created_at": l.created_at.isoformat(),
+                              "seen": l.seen_at is not None} for l in recent]},
+    }

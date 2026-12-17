@@ -53,7 +53,8 @@ const SOURCES = [
 ];
 
 const stOf  = (k: string) => STATUSES.find(s => s.key === k) ?? STATUSES[0];
-const srcOf = (k: string) => SOURCES.find(s => s.key === k) ?? SOURCES[0];
+// a lead's source by its key — the list and לוח בקרה's latest leads (components/dashboard/Widgets)
+export const srcOf = (k: string) => SOURCES.find(s => s.key === k) ?? SOURCES[0];
 
 function fmtTime(iso: string) {
     const d = new Date(iso);

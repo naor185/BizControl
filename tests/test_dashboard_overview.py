@@ -1,0 +1,107 @@
+"""לוח בקרה's overview (the owner's mockup, 2026-12-18) — every figure from the business's own data: the month's money so
+far against the same days of last month (refunds taken off, paying with club points left out, till sales in), the last
+30 days by day, today's appointments against yesterday's, the leads of the last 7 days against the 7 before, the
+greeting's first name and the BizFind cover. Another business's data never mixes in; a worker can't read it."""
+from datetime import datetime, timedelta
+
+import pytz
+from sqlalchemy import select
+
+from app.models.appointment import Appointment
+from app.models.client import Client
+from app.models.lead import Lead
+from app.models.payment import Payment
+from app.models.pos_transaction import PosTransaction
+from app.models.studio import Studio
+from app.models.studio_settings import StudioSettings
+from app.models.user import User
+from tests.conftest import register_and_login
+
+TZ = pytz.timezone("Asia/Jerusalem")
+
+
+def _studio(client, db, slug):
+    h = register_and_login(client, slug=slug, email=f"owner@{slug}.com")
+    s = db.scalar(select(Studio).where(Studio.slug == slug))
+    owner = db.scalar(select(User).where(User.studio_id == s.id, User.role == "owner"))
+    c = Client(studio_id=s.id, full_name="דנה לוי", phone="0501110000")
+    db.add(c)
+    db.commit()
+    return h, s, owner, c
+
+
+def test_the_overview_is_the_business_own_numbers(client, db_session):
+    h, s, owner, c = _studio(client, db_session, "ov1")
+    _, other, other_owner, other_client = _studio(client, db_session, "ov2")
+    owner.display_name = "נאור כהן"
+    db_session.get(StudioSettings, s.id).marketplace_cover_url = "/uploads/cover.jpg"
+
+    now = datetime.now(TZ)
+    midnight = TZ.localize(datetime(now.year, now.month, now.day))
+    month_start = TZ.localize(datetime(now.year, now.month, 1))
+    prev_start = TZ.localize(datetime((month_start - timedelta(days=1)).year, (month_start - timedelta(days=1)).month, 1))
+    in_last_month = prev_start + (now - month_start) / 2          # inside the same stretch of last month
+
+    appt = dict(studio_id=s.id, client_id=c.id, artist_id=owner.id, title="קעקוע")
+    t1, t2 = midnight + timedelta(minutes=1), midnight + timedelta(minutes=2)
+    first = Appointment(**appt, starts_at=t1, ends_at=t1 + timedelta(hours=1), status="scheduled", deposit_amount_cents=20_000)
+    elsewhere = Appointment(studio_id=other.id, client_id=other_client.id, artist_id=other_owner.id, title="x",
+                            starts_at=t1, ends_at=t1 + timedelta(hours=1), status="canceled")
+    db_session.add_all([first, elsewhere])
+    db_session.flush()
+    db_session.add_all([
+        Appointment(**appt, starts_at=t2, ends_at=t2 + timedelta(hours=1), status="done"),
+        Appointment(**appt, starts_at=t2, ends_at=t2 + timedelta(hours=1), status="canceled"),       # not counted
+        Appointment(**appt, starts_at=midnight - timedelta(hours=2), ends_at=midnight - timedelta(hours=1), status="done"),
+    ])
+    pay = dict(studio_id=s.id, client_id=c.id, appointment_id=first.id, type="payment", status="paid", method="cash")
+    db_session.add_all([
+        Payment(**pay, amount_cents=30_000),                                              # today ₪300
+        Payment(**{**pay, "type": "refund"}, amount_cents=5_000),                         # a credit note's refund −₪50
+        Payment(**pay, amount_cents=7_000, notes="[מערכת] הלקוח מימש 70 ש״ח באמצעות נקודות מועדון"),  # not money
+        PosTransaction(studio_id=s.id, client_id=c.id, total_cents=10_000, method="cash", status="paid"),   # till ₪100
+        Payment(**pay, amount_cents=10_000, created_at=in_last_month),                    # last month ₪100
+        Payment(studio_id=other.id, client_id=other_client.id, appointment_id=elsewhere.id, type="payment", status="paid", method="cash",
+                amount_cents=99_900),                                                      # another business
+    ])
+    db_session.add_all([Lead(studio_id=s.id, name=f"ליד {i}", source="whatsapp") for i in range(3)]
+                       + [Lead(studio_id=s.id, name="ישן", source="bizfind", created_at=now - timedelta(days=10)),
+                          Lead(studio_id=other.id, name="של אחר", source="manual")])
+    db_session.commit()
+
+    r = client.get("/api/dashboard/overview", headers=h)
+    assert r.status_code == 200, r.text
+    o = r.json()
+    assert o["first_name"] == "נאור" and o["cover_url"] == "/uploads/cover.jpg"
+
+    assert o["revenue"]["month_cents"] == 35_000                      # 300 − 50 + 100 (no points, no other business)
+    assert o["revenue"]["month_change_pct"] == 250                    # against ₪100 the same days last month
+    days = o["revenue"]["days"]
+    assert len(days) == 30 and days[-1]["date"] == now.date().isoformat() and days[-1]["cents"] == 35_000
+    assert o["revenue"]["last_30_cents"] == sum(d["cents"] for d in days)
+
+    today = o["appointments"]
+    assert today["today_count"] == 2 and [a["status"] for a in today["today"]] == ["scheduled", "done"]
+    assert today["today"][0]["deposit_pending"] is True and today["today"][0]["client_name"] == "דנה לוי"
+    assert today["today_change_pct"] == 100                           # 2 against 1 yesterday
+
+    leads = o["leads"]
+    assert leads["last_7"] == 3 and leads["last_7_change_pct"] == 200
+    assert len(leads["recent"]) == 4 and all(l["name"] != "של אחר" for l in leads["recent"])
+
+
+def test_nothing_to_compare_with_is_said_so_not_made_up(client, db_session):
+    h, *_ = _studio(client, db_session, "ov3")
+    o = client.get("/api/dashboard/overview", headers=h).json()
+    assert o["revenue"]["month_change_pct"] is None and o["revenue"]["last_30_change_pct"] is None
+    assert o["appointments"]["today_change_pct"] is None and o["leads"]["last_7_change_pct"] is None
+    assert o["revenue"]["month_cents"] == 0 and o["appointments"]["today"] == [] and o["leads"]["recent"] == []
+
+
+def test_a_worker_cant_read_it(client, db_session):
+    h, *_ = _studio(client, db_session, "ov4")
+    r = client.post("/api/users/artists", headers=h, json={"email": "w@ov4.com", "password": "secret123",
+                                                            "display_name": "w", "role": "artist"})
+    assert r.status_code == 201, r.text
+    t = client.post("/api/auth/login-by-email", json={"email": "w@ov4.com", "password": "secret123"}).json()["access_token"]
+    assert client.get("/api/dashboard/overview", headers={"Authorization": f"Bearer {t}"}).status_code == 403

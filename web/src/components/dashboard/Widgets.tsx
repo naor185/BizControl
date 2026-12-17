@@ -1,0 +1,198 @@
+"use client";
+
+// לוח בקרה's widgets (the owner's mockup, 2026-12-18) — today's appointments, the money of the last 30 days, the
+// latest leads. Their numbers come from GET /api/dashboard/overview (the business's own data, nothing made up).
+import Link from "next/link";
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {
+    CalendarDays, ChartColumn, Camera, CircleCheck, Compass, MessageCircle, Music2, PencilLine, Search, ThumbsUp, Users,
+    type LucideIcon,
+} from "lucide-react";
+import { ICON_STROKE } from "@/lib/design";
+import { intl, tx } from "@/lib/i18n";
+import { srcOf } from "@/components/LeadsContent";
+import { Change, Initials, Widget, WidgetButton, ils } from "./ui";
+
+export type TodayAppt = {
+    id: string; starts_at: string; ends_at: string | null; title: string; status: string; client_name: string;
+    artist_name: string; deposit_pending: boolean;
+};
+export type RecentLead = {
+    id: string; name: string; source: string; status: string; service_interest: string | null; created_at: string; seen: boolean;
+};
+
+const time = (iso: string) => new Date(iso).toLocaleTimeString(intl(), { hour: "2-digit", minute: "2-digit" });
+
+// ── today's appointments ──
+const SHOWN = 5;
+
+export function TodayAppointments({ list }: { list: TodayAppt[] }) {
+    // the worker's name only when today has more than one
+    const manyArtists = new Set(list.map(a => a.artist_name)).size > 1;
+    return (
+        <Widget title={tx("תורים היום ({0})", { 0: list.length })} icon={CalendarDays}>
+            {list.length === 0 ? (
+                <div className="flex flex-1 flex-col items-center justify-center gap-2 py-8 text-center">
+                    <CalendarDays className="h-8 w-8 text-slate-300" strokeWidth={ICON_STROKE} aria-hidden />
+                    <p className="text-sm text-[var(--foreground-muted)]">{tx("אין תורים היום")}</p>
+                </div>
+            ) : (
+                <ul className="flex-1 divide-y divide-slate-100">
+                    {list.slice(0, SHOWN).map(a => {
+                        const state = a.status === "done"
+                            ? { dot: "bg-slate-300", label: tx("בוצע") }
+                            : a.deposit_pending ? { dot: "bg-amber-400", label: tx("ממתין למקדמה") }
+                            : { dot: "bg-emerald-500", label: tx("מתוכנן") };
+                        return (
+                            <li key={a.id}>
+                                {/* opens the appointment itself in the calendar */}
+                                <Link href={`/calendar?appt=${a.id}`}
+                                    className="flex items-center gap-3 rounded-xl px-1.5 py-2.5 transition-colors hover:bg-[var(--background)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40">
+                                    <span className="shrink-0 rounded-lg bg-blue-50 px-2 py-1 text-sm font-bold tabular-nums text-blue-700" dir="ltr">{time(a.starts_at)}</span>
+                                    <Initials name={a.client_name} />
+                                    <span className="min-w-0 flex-1">
+                                        <span className="block truncate text-sm font-bold text-[var(--foreground)]">{a.client_name}</span>
+                                        <span className="block truncate text-xs text-[var(--foreground-muted)]">
+                                            {a.title}{manyArtists && a.artist_name ? ` · ${a.artist_name}` : ""}
+                                        </span>
+                                    </span>
+                                    <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${state.dot}`} title={state.label} />
+                                    <span className="sr-only">{state.label}</span>
+                                </Link>
+                            </li>
+                        );
+                    })}
+                </ul>
+            )}
+            {list.length > SHOWN && (
+                <p className="pt-2 text-center text-xs font-semibold text-[var(--foreground-muted)]">
+                    {list.length - SHOWN === 1 ? tx("ועוד תור אחד") : tx("ועוד {0} תורים", { 0: list.length - SHOWN })}
+                </p>
+            )}
+            <WidgetButton href="/calendar" solid>{tx("לצפייה מלאה ביומן")}</WidgetButton>
+        </Widget>
+    );
+}
+
+// ── the money of the last 30 days ──
+const shortIls = (n: number) => (n >= 1000 ? `₪${Math.round(n / 100) / 10}K` : `₪${n}`);
+
+export function RevenueChart({ days, totalCents, changePct }: {
+    days: { date: string; cents: number }[]; totalCents: number; changePct: number | null;
+}) {
+    const data = days.map(d => ({ date: d.date, ils: Math.round(d.cents / 100) }));
+    const last = data.length - 1;
+    // a tick every five days, the last day always
+    const ticks = data.filter((_, i) => (last - i) % 5 === 0).map(d => d.date);
+    const dm = (iso: string) => {
+        const [, m, d] = iso.split("-");
+        return `${d}/${m}`;
+    };
+    const empty = totalCents === 0;
+    return (
+        <Widget title={tx("הכנסות — 30 ימים אחרונים")} icon={ChartColumn}>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span className="text-[28px] font-black leading-tight tabular-nums text-[var(--foreground)]" dir="ltr">{ils(totalCents)}</span>
+                <Change pct={changePct} label={tx("לעומת 30 הימים שלפני")} />
+            </div>
+            <figure className="relative mt-3 min-h-[200px] flex-1" dir="ltr"
+                aria-label={tx("הכנסות ב-30 הימים האחרונים: {0}", { 0: ils(totalCents) })}>
+                <ResponsiveContainer width="100%" height={210}>
+                    <AreaChart data={data} margin={{ top: 8, right: 10, left: 0, bottom: 0 }}>
+                        <defs>
+                            <linearGradient id="dash-revenue-fill" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stopColor="#2563EB" stopOpacity={0.28} />
+                                <stop offset="100%" stopColor="#2563EB" stopOpacity={0.02} />
+                            </linearGradient>
+                        </defs>
+                        <CartesianGrid vertical={false} stroke="#E2E8F0" strokeDasharray="3 3" />
+                        <XAxis dataKey="date" ticks={ticks} tickFormatter={dm} tickLine={false} axisLine={false}
+                            tick={{ fontSize: 11, fill: "#64748B" }} />
+                        <YAxis tickFormatter={shortIls} tickLine={false} axisLine={false} width={52}
+                            tick={{ fontSize: 11, fill: "#64748B" }} allowDecimals={false} />
+                        <Tooltip
+                            formatter={(v) => [ils(Number(v) * 100), tx("הכנסות")]}
+                            labelFormatter={(l) => new Date(String(l)).toLocaleDateString(intl(), { weekday: "short", day: "numeric", month: "numeric" })}
+                            contentStyle={{ fontSize: 12, borderRadius: 10, border: "1px solid #E2E8F0" }} />
+                        <Area type="monotone" dataKey="ils" stroke="#2563EB" strokeWidth={2.5} fill="url(#dash-revenue-fill)"
+                            activeDot={{ r: 5, strokeWidth: 2, stroke: "#fff" }}
+                            dot={(p: { cx?: number; cy?: number; index?: number }) => p.index === last && p.cx !== undefined && p.cy !== undefined
+                                ? <circle key="last" cx={p.cx} cy={p.cy} r={5} fill="#fff" stroke="#2563EB" strokeWidth={2.5} />
+                                : <circle key={`d${p.index}`} r={0} />} />
+                    </AreaChart>
+                </ResponsiveContainer>
+                {empty && (
+                    <figcaption className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                        <span className="rounded-lg bg-[var(--surface)]/90 px-3 py-1.5 text-sm text-[var(--foreground-muted)]">
+                            {tx("עוד אין הכנסות ב-30 הימים האחרונים")}
+                        </span>
+                    </figcaption>
+                )}
+            </figure>
+        </Widget>
+    );
+}
+
+// ── the latest leads ──
+const SOURCE_ICON: Record<string, { icon: LucideIcon; tone: string }> = {
+    whatsapp:  { icon: MessageCircle, tone: "bg-emerald-50 text-emerald-600" },
+    instagram: { icon: Camera,        tone: "bg-pink-50 text-pink-600" },
+    facebook:  { icon: ThumbsUp,      tone: "bg-blue-50 text-blue-600" },
+    tiktok:    { icon: Music2,        tone: "bg-slate-100 text-slate-700" },
+    google:    { icon: Search,        tone: "bg-sky-50 text-sky-600" },
+    bizfind:   { icon: Compass,       tone: "bg-violet-50 text-violet-600" },
+    manual:    { icon: PencilLine,    tone: "bg-slate-100 text-slate-600" },
+};
+
+function when(iso: string): string {
+    const d = new Date(iso), now = new Date();
+    const yesterday = new Date(now); yesterday.setDate(now.getDate() - 1);
+    if (d.toDateString() === now.toDateString()) return time(iso);
+    if (d.toDateString() === yesterday.toDateString()) return tx("אתמול");
+    return d.toLocaleDateString(intl(), { day: "numeric", month: "numeric" });
+}
+
+export function RecentLeads({ leads, unseen, onAll }: { leads: RecentLead[]; unseen: number; onAll: () => void }) {
+    return (
+        <Widget title={tx("לידים אחרונים")} icon={Users}
+            side={unseen > 0 && (
+                <span className="shrink-0 rounded-full px-2 py-0.5 text-xs font-bold text-white" style={{ background: "var(--accent)" }}>
+                    {unseen} {unseen === 1 ? tx("חדש") : tx("חדשים")}
+                </span>
+            )}>
+            {leads.length === 0 ? (
+                <div className="flex flex-1 flex-col items-center justify-center gap-2 py-8 text-center">
+                    <CircleCheck className="h-8 w-8 text-slate-300" strokeWidth={ICON_STROKE} aria-hidden />
+                    <p className="text-sm text-[var(--foreground-muted)]">{tx("עוד אין לידים")}</p>
+                </div>
+            ) : (
+                <ul className="flex-1 divide-y divide-slate-100">
+                    {leads.map(l => {
+                        const s = SOURCE_ICON[l.source] ?? SOURCE_ICON.manual;
+                        return (
+                            <li key={l.id}>
+                                <button type="button" onClick={onAll}
+                                    className="flex w-full items-center gap-3 rounded-xl px-1.5 py-2.5 text-start transition-colors hover:bg-[var(--background)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40">
+                                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${s.tone}`}>
+                                        <s.icon className="h-[18px] w-[18px]" strokeWidth={ICON_STROKE} aria-hidden />
+                                    </span>
+                                    <span className="min-w-0 flex-1">
+                                        <span className="flex items-center gap-1.5">
+                                            <span className="truncate text-sm font-bold text-[var(--foreground)]">{l.name}</span>
+                                            {!l.seen && <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: "var(--accent)" }} title={tx("חדש")} />}
+                                        </span>
+                                        <span className="block truncate text-xs text-[var(--foreground-muted)]">
+                                            {srcOf(l.source).label}{l.service_interest ? ` · ${l.service_interest}` : ""}
+                                        </span>
+                                    </span>
+                                    <span className="shrink-0 text-xs tabular-nums text-[var(--foreground-muted)]" dir="ltr">{when(l.created_at)}</span>
+                                </button>
+                            </li>
+                        );
+                    })}
+                </ul>
+            )}
+            <WidgetButton onClick={onAll}>{tx("לכל הלידים")}</WidgetButton>
+        </Widget>
+    );
+}

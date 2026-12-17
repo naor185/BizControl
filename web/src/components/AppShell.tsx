@@ -55,7 +55,7 @@ export default function AppShell({
     children,
     fullBleed = false,
 }: {
-    title?: string;
+    title?: React.ReactNode;          // a string, or a title of its own (לוח בקרה: an icon and the name)
     titleAction?: React.ReactNode;
     children: React.ReactNode;
     fullBleed?: boolean;

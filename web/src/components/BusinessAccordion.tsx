@@ -11,7 +11,8 @@ import { useBusinessSections, type BusinessItem } from "@/lib/businessSections";
 import { fillTerms, useTerms } from "@/lib/useTerms";
 import { useLang } from "@/components/LanguageProvider";
 
-export const ICON_STROKE = 1.75;                 // one line weight for every icon on the page
+import { ICON_STROKE } from "@/lib/design";       // one line weight for every icon on the page
+export { ICON_STROKE };
 const ACCENT = "text-blue-600";                 // #2563EB — the mockup's blue
 
 type Group = { groupLabel: string; icon: LucideIcon; items: BusinessItem[] };
