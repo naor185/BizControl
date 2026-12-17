@@ -74,12 +74,39 @@ export function useViki() {
 }
 export type VikiState = ReturnType<typeof useViki>;
 
-/** The compact blue card on לוח בקרה — up to three of her suggestions, and the way to the full analysis. */
+/** Her insights, most important first, taken from the full analysis as it is — her suggestions, then the summary's
+ *  focus and what to improve, the week's goal and lines, what's ahead, what went well. Nothing added: each one is a
+ *  line she wrote; the label says which part of the analysis it comes from. The owner, 2026-12-18: the card said "no
+ *  suggestions" while the full analysis had a week and a summary in it — the card showed the suggestions only. */
+type Insight = { key: string; label: string; text: string; icon: typeof Lightbulb; fg: string; action: Suggestion["action"] };
+export function vikiInsights(v: VikiState): Insight[] {
+    const out: Insight[] = [];
+    const add = (key: string, label: string, text: string, icon: typeof Lightbulb, fg: string, action: Suggestion["action"] = null) => {
+        if (text && !out.some(i => i.text === text)) out.push({ key, label, text, icon, fg, action });
+    };
+    const SUGGESTION_LABEL = { warn: tx("שימו לב"), tip: tx("המלצה"), good: tx("מצוין") };
+    for (const s of v.items ?? []) add(`s-${s.key}`, SUGGESTION_LABEL[s.tone], s.text, TONE[s.tone].icon, TONE[s.tone].fg, s.action);
+    if (v.summary) add("focus", tx("במה להתמקד"), v.summary.focus, Target, "text-sky-700");
+    for (const line of v.summary?.improve ?? []) add(`improve-${line}`, tx("מה לשפר"), line, TriangleAlert, "text-amber-600");
+    for (const line of (v.week?.lines ?? []).filter(l => l.kind === "goal")) add(`goal-${line.text}`, tx("המטרה השבוע"), line.text, Target, "text-sky-700");
+    const WEEK_LABEL = { done: tx("השבוע עד עכשיו"), ahead: tx("מה עוד השבוע"), next: tx("בשבוע הבא") };
+    for (const line of (v.week?.lines ?? []).filter(l => l.kind !== "goal" && l.kind !== "next")) {
+        const k = WEEK_ICON[line.kind] ?? WEEK_ICON.ahead;
+        add(`week-${line.text}`, WEEK_LABEL[line.kind as "done" | "ahead"], line.text, k.icon, k.fg);
+    }
+    for (const line of v.ahead?.lines ?? []) add(`ahead-${line}`, v.ahead!.title, line, CalendarDays, "text-sky-600");
+    for (const line of v.summary?.good ?? []) add(`good-${line}`, tx("מה עבד טוב"), line, CircleCheck, "text-emerald-600");
+    for (const line of (v.week?.lines ?? []).filter(l => l.kind === "next")) add(`next-${line.text}`, WEEK_LABEL.next, line.text, CalendarDays, "text-slate-500");
+    return out;
+}
+
+/** The compact blue card on לוח בקרה — up to three of her insights, and the way to the full analysis. */
 export function VikiInsights({ viki, onFull }: { viki: VikiState; onFull: () => void }) {
     const pathname = usePathname();
     if (viki.hidden) return null;
-    const shown = (viki.items ?? []).slice(0, 3);
-    const rest = (viki.items?.length ?? 0) - shown.length + viki.more;
+    const all = vikiInsights(viki);
+    const shown = all.slice(0, 3);
+    const rest = all.length - shown.length + viki.more;
     return (
         <section className="flex min-w-0 flex-col rounded-2xl bg-gradient-to-br from-blue-600 to-blue-800 p-4 sm:p-5 text-white shadow-[0_12px_32px_-16px_rgba(29,78,216,0.65)]">
             <header className="flex items-start gap-3">
@@ -89,34 +116,33 @@ export function VikiInsights({ viki, onFull }: { viki: VikiState; onFull: () => 
                     </h2>
                     <p className="mt-0.5 text-sm text-blue-100">{tx("העוזרת העסקית שלך")}</p>
                 </div>
-                <Viki size={64} pose="wave" className="shrink-0 -my-2" />
+                <Viki size={shown.length ? 64 : 48} pose="wave" className="shrink-0 -my-2" />
             </header>
-            <div className="mt-3 flex-1 space-y-2">
+            <div className="mt-3 space-y-2">
                 {viki.items === null ? (
                     [0, 1, 2].map(i => <div key={i} className="h-14 animate-pulse rounded-xl bg-white/15 motion-reduce:animate-none" />)
                 ) : shown.length === 0 ? (
-                    <p className="rounded-xl bg-white/10 px-3 py-3 text-sm text-blue-50">{tx("הכול נראה טוב — אין לי כרגע המלצות. אני ממשיכה לעקוב.")}</p>
-                ) : shown.map(s => {
-                    const t = TONE[s.tone];
+                    <p className="rounded-xl bg-white/10 px-3 py-2.5 text-sm text-blue-50">{tx("הכול נראה טוב! אין כרגע המלצות חדשות.")}</p>
+                ) : shown.map(i => {
                     const inner = (
                         <>
                             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50">
-                                <t.icon className={`h-[18px] w-[18px] ${t.fg}`} strokeWidth={ICON_STROKE} aria-hidden />
+                                <i.icon className={`h-[18px] w-[18px] ${i.fg}`} strokeWidth={ICON_STROKE} aria-hidden />
                             </span>
                             <span className="min-w-0 flex-1">
-                                <span className="line-clamp-2 text-sm font-semibold leading-snug text-slate-900">{s.text}</span>
-                                {s.action && <span className="mt-0.5 block truncate text-xs font-semibold text-blue-700">{s.action.label}</span>}
+                                <span className="block text-xs font-bold text-blue-700">{i.label}</span>
+                                <span className="line-clamp-2 text-sm font-semibold leading-snug text-slate-900">{i.text}</span>
                             </span>
-                            {s.action && <ChevronLeft className="h-4 w-4 shrink-0 text-slate-500 ltr:rotate-180" strokeWidth={ICON_STROKE} aria-hidden />}
+                            {i.action && <ChevronLeft className="h-4 w-4 shrink-0 text-slate-500 ltr:rotate-180" strokeWidth={ICON_STROKE} aria-hidden />}
                         </>
                     );
                     const cls = "flex items-center gap-3 rounded-xl bg-white px-3 py-2.5 text-start";
-                    return s.action ? (
-                        <Link key={s.key} href={s.action.href} onClick={e => followSection(e, s.action!.href, pathname)}
+                    return i.action ? (
+                        <Link key={i.key} href={i.action.href} onClick={e => followSection(e, i.action!.href, pathname)} title={i.action.label}
                             className={`${cls} transition hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white`}>{inner}</Link>
-                    ) : <div key={s.key} className={cls}>{inner}</div>;
+                    ) : <div key={i.key} className={cls}>{inner}</div>;
                 })}
-                {rest > 0 && <p className="text-center text-xs text-blue-100">{rest === 1 ? tx("ועוד המלצה אחת בניתוח המלא") : tx("ועוד {0} המלצות בניתוח המלא", { 0: rest })}</p>}
+                {rest > 0 && <p className="text-center text-xs text-blue-100">{rest === 1 ? tx("ועוד תובנה אחת בניתוח המלא") : tx("ועוד {0} תובנות בניתוח המלא", { 0: rest })}</p>}
             </div>
             <button type="button" onClick={onFull}
                 className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-white/60 text-sm font-bold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">

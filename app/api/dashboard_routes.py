@@ -1080,11 +1080,17 @@ def dashboard_overview(ctx: AuthContext = Depends(require_studio_ctx), db: Sessi
     month_cents = _money_in(db, ctx.studio_id, month_start, now)
     prev_month_cents = _money_in(db, ctx.studio_id, prev_month_start, prev_month_end)
 
-    # the last 30 days, day by day, against the 30 before them
+    # by day — this month from its 1st (the chart's "החודש"), and the last 30 days (its "30 ימים אחרונים"); one query
+    # covers both (on the 31st the 30 days start on the 2nd)
     first_day = today - timedelta(days=29)
-    by_day = _money_by_day(db, ctx.studio_id, midnight(first_day), day_end, tz_name)
-    days = [{"date": (first_day + timedelta(days=i)).isoformat(), "cents": by_day.get(first_day + timedelta(days=i), 0)}
-            for i in range(30)]
+    by_day = _money_by_day(db, ctx.studio_id, midnight(min(first_day, today.replace(day=1))), day_end, tz_name)
+
+    def series(start: _date, count: int) -> list[dict]:
+        return [{"date": (start + timedelta(days=i)).isoformat(), "cents": by_day.get(start + timedelta(days=i), 0)}
+                for i in range(count)]
+
+    month_days = series(today.replace(day=1), today.day)
+    days = series(first_day, 30)
     total_30 = sum(d["cents"] for d in days)
     prev_30 = _money_in(db, ctx.studio_id, midnight(first_day - timedelta(days=30)), midnight(first_day))
 
@@ -1120,6 +1126,7 @@ def dashboard_overview(ctx: AuthContext = Depends(require_studio_ctx), db: Sessi
         "first_name": name.split()[0] if name else "",
         "cover_url": (settings.marketplace_cover_url if settings else None) or None,
         "revenue": {"month_cents": month_cents, "month_change_pct": _change_pct(month_cents, prev_month_cents),
+                    "month_days": month_days,
                     "days": days, "last_30_cents": total_30, "last_30_change_pct": _change_pct(total_30, prev_30)},
         "appointments": {"today": today_list, "today_count": len(today_list),
                          "today_change_pct": _change_pct(len(today_list), yesterday_count)},

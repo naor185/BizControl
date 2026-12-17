@@ -39,8 +39,8 @@ import { intl, tx } from "@/lib/i18n";
 type Overview = {
     first_name: string;
     cover_url: string | null;
-    revenue: { month_cents: number; month_change_pct: number | null; days: { date: string; cents: number }[];
-               last_30_cents: number; last_30_change_pct: number | null };
+    revenue: { month_cents: number; month_change_pct: number | null; month_days: { date: string; cents: number }[];
+               days: { date: string; cents: number }[]; last_30_cents: number; last_30_change_pct: number | null };
     appointments: { today: TodayAppt[]; today_count: number; today_change_pct: number | null };
     leads: { last_7: number; last_7_change_pct: number | null; recent: RecentLead[] };
 };
@@ -210,21 +210,21 @@ export default function Page() {
     const clients = (n: number) => (n === 1 ? tx("לקוח אחד") : tx("{0} לקוחות", { 0: n }));
     const actions: ActionRow[] = [];
     if (pendingDeposits.length) actions.push({
-        key: "deposits", icon: Wallet, tone: "rose", title: tx("מקדמות לאישור"), button: tx("אישור"), target: "pending-deposits",
+        key: "deposits", icon: Wallet, tone: "rose", title: tx("מקדמות לאישור"), button: tx("טפל עכשיו"), target: "pending-deposits",
         sub: `${clients(pendingDeposits.length)} — ${ils(depositsSum)}${depositsReported ? tx(" · {0} דיווחו ששילמו", { 0: depositsReported }) : ""}`,
     });
     if (pendingPayments.length) actions.push({
-        key: "reports", icon: TriangleAlert, tone: "amber", title: tx("דיווחי תשלום לאישור"), button: tx("אישור"), target: "payment-reports",
+        key: "reports", icon: TriangleAlert, tone: "amber", title: tx("דיווחי תשלום לאישור"), button: tx("טפל עכשיו"), target: "payment-reports",
         sub: tx("{0} סימנו \"שילמתי\"", { 0: clients(pendingPayments.length) }),
     });
     if (payLinks.open) actions.push({
-        key: "links", icon: Link2, tone: "sky", title: tx("קישורים לתשלום"), button: tx("טיפול"), target: "payment-requests",
+        key: "links", icon: Link2, tone: "sky", title: tx("קישורים לתשלום"), button: tx("טפל עכשיו"), target: "payment-requests",
         sub: payLinks.reported
             ? tx("{0} פתוחים · {1} דיווחו ששילמו", { 0: payLinks.open, 1: payLinks.reported })
             : (payLinks.open === 1 ? tx("קישור אחד מחכה לתשלום") : tx("{0} קישורים מחכים לתשלום", { 0: payLinks.open })),
     });
     if (pendingGiftCards.length) actions.push({
-        key: "gifts", icon: Gift, tone: "amber", title: tx("גיפט קארד לאישור תשלום"), button: tx("טיפול"), target: "pending-gift-cards",
+        key: "gifts", icon: Gift, tone: "amber", title: tx("גיפט קארד לאישור תשלום"), button: tx("טפל עכשיו"), target: "pending-gift-cards",
         sub: `${pendingGiftCards.length === 1 ? tx("הזמנה אחת") : tx("{0} הזמנות", { 0: pendingGiftCards.length })} — ${ils(pendingGiftCards.reduce((s, g) => s + g.amount_ils * 100, 0))}`,
     });
 
@@ -264,17 +264,19 @@ export default function Page() {
 
                     {/* ── the widgets — the mockup's order on a wide screen; on a phone what needs doing comes first ── */}
                     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
-                        {/* not for someone who may not see the money — then no empty place is left for her */}
+                        {/* not for someone who may not see the money — then no empty place is left for her; as tall as
+                            what she has to say (no big empty blue card — the owner, 2026-12-18) */}
                         {!viki.hidden && (
-                            <div className="order-3 xl:order-none flex [&>section]:flex-1">
+                            <div className="order-3 xl:order-none flex flex-col md:self-start [&>section]:flex-1">
                                 <VikiInsights viki={viki} onFull={() => openSection("viki")} />
                             </div>
                         )}
                         <div className="order-4 xl:order-none flex [&>section]:flex-1">
-                            <RevenueChart days={overview?.revenue.days ?? []} totalCents={overview?.revenue.last_30_cents ?? 0}
-                                changePct={overview?.revenue.last_30_change_pct ?? null} />
+                            <RevenueChart monthDays={overview?.revenue.month_days ?? []} days30={overview?.revenue.days ?? []}
+                                total30={overview?.revenue.last_30_cents ?? 0} change30={overview?.revenue.last_30_change_pct ?? null} />
                         </div>
-                        <div className="order-1 xl:order-none flex [&>section]:flex-1">
+                        {/* a free day — a short card, not a big empty one */}
+                        <div className={`order-1 xl:order-none flex flex-col [&>section]:flex-1 ${overview?.appointments.today.length ? "" : "md:self-start"}`}>
                             <TodayAppointments list={overview?.appointments.today ?? []} />
                         </div>
                         <div className="order-6 xl:order-none flex [&>section]:flex-1">
@@ -290,7 +292,8 @@ export default function Page() {
                         </div>
                     </div>
 
-                    {/* ── everything the screen always had, in parts that open and close ── */}
+                    {/* ── everything the screen always had, in parts that open and close — 12px apart ── */}
+                    <div className="space-y-3">
                     {/* what waits — every list with every action; kept in the page while closed (the payment links' window
                         keeps its state, and their count reaches the widget above) */}
                     <div hidden={actions.length === 0}>
@@ -324,7 +327,7 @@ export default function Page() {
                     {occupancy && (
                         <DashSection id="occupancy" title={tx("מילוי היומן")} icon={ChartPie}
                             open={occupancyOpen} onToggle={() => setOccupancyOpen(o => !o)}
-                            hint={tx("היום {0}% · השבוע {1}% · החודש {2}%", { 0: occupancy.today.percent, 1: occupancy.this_week.percent, 2: occupancy.this_month.percent })}>
+                            hint={tx("היום, השבוע והחודש — כמה תורים, וכמה מזמן העבודה כבר תפוס")}>
                             <OccupancyDetails occupancy={occupancy} />
                         </DashSection>
                     )}
@@ -341,14 +344,10 @@ export default function Page() {
                     {/* ── The leads ── */}
                     <DashSection id="leads" title={tx("לידים")} icon={Target}
                         open={leadsOpen} onToggle={() => { const next = !leadsOpen; setLeadsOpen(next); remember(LEADS_OPEN_KEY, next); }}
-                        badge={newLeads > 0 && (
-                            <span className="text-white text-xs font-bold rounded-full px-2 h-5 flex items-center" style={{ background: "var(--accent)" }}>
-                                {newLeads} {newLeads === 1 ? tx("חדש") : tx("חדשים")}
-                            </span>
-                        )}
                         hint={tx("כל הלידים — סינון, מעקב, הפיכה ללקוח")}>
                         <LeadsContent heightClass="h-[560px]" />
                     </DashSection>
+                    </div>
                 </div>
 
                 <PaymentModal

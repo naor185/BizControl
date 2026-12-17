@@ -2,6 +2,7 @@
 
 // לוח בקרה's widgets (the owner's mockup, 2026-12-18) — today's appointments, the money of the last 30 days, the
 // latest leads. Their numbers come from GET /api/dashboard/overview (the business's own data, nothing made up).
+import { useState } from "react";
 import Link from "next/link";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import {
@@ -30,11 +31,18 @@ export function TodayAppointments({ list }: { list: TodayAppt[] }) {
     // the worker's name only when today has more than one
     const manyArtists = new Set(list.map(a => a.artist_name)).size > 1;
     return (
-        <Widget title={tx("תורים היום ({0})", { 0: list.length })} icon={CalendarDays}>
+        // the count is in the card above (תורים היום) — not said twice (the owner, 2026-12-18)
+        <Widget title={tx("תורים היום")} icon={CalendarDays}>
             {list.length === 0 ? (
-                <div className="flex flex-1 flex-col items-center justify-center gap-2 py-8 text-center">
-                    <CalendarDays className="h-8 w-8 text-slate-300" strokeWidth={ICON_STROKE} aria-hidden />
-                    <p className="text-sm text-[var(--foreground-muted)]">{tx("אין תורים היום")}</p>
+                // a calendar free today — a short note and the way to the calendar, no big empty card
+                <div className="flex items-center gap-3 rounded-xl bg-[var(--background)] px-3 py-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-50">
+                        <CalendarDays className="h-5 w-5 text-blue-600" strokeWidth={ICON_STROKE} aria-hidden />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-bold text-[var(--foreground)]">{tx("אין תורים להיום")}</span>
+                        <span className="block text-xs text-[var(--foreground-muted)]">{tx("היומן שלך פנוי כרגע.")}</span>
+                    </span>
                 </div>
             ) : (
                 <ul className="flex-1 divide-y divide-slate-100">
@@ -69,35 +77,61 @@ export function TodayAppointments({ list }: { list: TodayAppt[] }) {
                     {list.length - SHOWN === 1 ? tx("ועוד תור אחד") : tx("ועוד {0} תורים", { 0: list.length - SHOWN })}
                 </p>
             )}
-            <WidgetButton href="/calendar" solid>{tx("לצפייה מלאה ביומן")}</WidgetButton>
+            <WidgetButton href="/calendar" solid>{list.length === 0 ? tx("פתיחת היומן") : tx("לצפייה מלאה ביומן")}</WidgetButton>
         </Widget>
     );
 }
 
-// ── the money of the last 30 days ──
+// ── the money: this month (from its 1st), or the last 30 days ──
 const shortIls = (n: number) => (n >= 1000 ? `₪${Math.round(n / 100) / 10}K` : `₪${n}`);
+type Day = { date: string; cents: number };
 
-export function RevenueChart({ days, totalCents, changePct }: {
-    days: { date: string; cents: number }[]; totalCents: number; changePct: number | null;
+/** The month's figure is in the card above (הכנסות החודש) — the chart shows how it came in day by day; "30 ימים
+ *  אחרונים" is another stretch, so its own total shows with it (the owner, 2026-12-18). */
+export function RevenueChart({ monthDays, days30, total30, change30 }: {
+    monthDays: Day[]; days30: Day[]; total30: number; change30: number | null;
 }) {
-    const data = days.map(d => ({ date: d.date, ils: Math.round(d.cents / 100) }));
+    const [period, setPeriod] = useState<"month" | "30">("month");
+    const shown = period === "month" ? monthDays : days30;
+    const data = shown.map(d => ({ date: d.date, ils: Math.round(d.cents / 100) }));
     const last = data.length - 1;
     // a tick every five days, the last day always
     const ticks = data.filter((_, i) => (last - i) % 5 === 0).map(d => d.date);
     const dm = (iso: string) => {
         const [, m, d] = iso.split("-");
-        return `${d}/${m}`;
+        return `${Number(d)}/${Number(m)}`;
     };
-    const empty = totalCents === 0;
+    const day = (iso: string, opts: Intl.DateTimeFormatOptions) => new Date(`${iso}T12:00:00`).toLocaleDateString(intl(), opts);
+    const range = data.length === 0 ? "" : period === "month"
+        ? tx("{0} – {1}", { 0: day(data[0].date, { day: "numeric" }), 1: day(data[last].date, { day: "numeric", month: "long", year: "numeric" }) })
+        : tx("{0} – {1}", { 0: day(data[0].date, { day: "numeric", month: "short" }), 1: day(data[last].date, { day: "numeric", month: "short", year: "numeric" }) });
+    const empty = shown.every(d => d.cents === 0);
+    const tab = (value: "month" | "30", label: string) => (
+        <button type="button" role="radio" aria-checked={period === value} onClick={() => setPeriod(value)}
+            className={`rounded-lg px-2.5 py-1 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 ${
+                period === value ? "bg-[var(--surface)] text-blue-700 shadow-sm" : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]"}`}>
+            {label}
+        </button>
+    );
     return (
-        <Widget title={tx("הכנסות — 30 ימים אחרונים")} icon={ChartColumn}>
+        <Widget title={period === "month" ? tx("הכנסות החודש") : tx("הכנסות — 30 ימים אחרונים")} icon={ChartColumn}
+            side={
+                <div role="radiogroup" aria-label={tx("תקופה")} className="flex shrink-0 gap-0.5 rounded-xl bg-slate-100 p-0.5">
+                    {tab("month", tx("החודש"))}{tab("30", tx("30 ימים אחרונים"))}
+                </div>
+            }>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span className="text-[28px] font-black leading-tight tabular-nums text-[var(--foreground)]" dir="ltr">{ils(totalCents)}</span>
-                <Change pct={changePct} label={tx("לעומת 30 הימים שלפני")} />
+                <span className="text-xs font-semibold text-[var(--foreground-muted)]">{range}</span>
+                {period === "30" && (
+                    <>
+                        <span className="text-lg font-black tabular-nums text-[var(--foreground)]" dir="ltr">{ils(total30)}</span>
+                        <Change pct={change30} label={tx("לעומת 30 הימים שלפני")} />
+                    </>
+                )}
             </div>
-            <figure className="relative mt-3 min-h-[200px] flex-1" dir="ltr"
-                aria-label={tx("הכנסות ב-30 הימים האחרונים: {0}", { 0: ils(totalCents) })}>
-                <ResponsiveContainer width="100%" height={210}>
+            <figure className="relative mt-2 min-h-[200px] flex-1" dir="ltr"
+                aria-label={period === "month" ? tx("הכנסות החודש, יום אחר יום — {0}", { 0: range }) : tx("הכנסות ב-30 הימים האחרונים: {0}", { 0: ils(total30) })}>
+                <ResponsiveContainer width="100%" height={220}>
                     <AreaChart data={data} margin={{ top: 8, right: 10, left: 0, bottom: 0 }}>
                         <defs>
                             <linearGradient id="dash-revenue-fill" x1="0" y1="0" x2="0" y2="1">
@@ -112,10 +146,10 @@ export function RevenueChart({ days, totalCents, changePct }: {
                             tick={{ fontSize: 11, fill: "#64748B" }} allowDecimals={false} />
                         <Tooltip
                             formatter={(v) => [ils(Number(v) * 100), tx("הכנסות")]}
-                            labelFormatter={(l) => new Date(String(l)).toLocaleDateString(intl(), { weekday: "short", day: "numeric", month: "numeric" })}
+                            labelFormatter={(l) => day(String(l), { weekday: "short", day: "numeric", month: "numeric" })}
                             contentStyle={{ fontSize: 12, borderRadius: 10, border: "1px solid #E2E8F0" }} />
                         <Area type="monotone" dataKey="ils" stroke="#2563EB" strokeWidth={2.5} fill="url(#dash-revenue-fill)"
-                            activeDot={{ r: 5, strokeWidth: 2, stroke: "#fff" }}
+                            isAnimationActive={false} activeDot={{ r: 5, strokeWidth: 2, stroke: "#fff" }}
                             dot={(p: { cx?: number; cy?: number; index?: number }) => p.index === last && p.cx !== undefined && p.cy !== undefined
                                 ? <circle key="last" cx={p.cx} cy={p.cy} r={5} fill="#fff" stroke="#2563EB" strokeWidth={2.5} />
                                 : <circle key={`d${p.index}`} r={0} />} />
@@ -124,7 +158,7 @@ export function RevenueChart({ days, totalCents, changePct }: {
                 {empty && (
                     <figcaption className="pointer-events-none absolute inset-0 flex items-center justify-center">
                         <span className="rounded-lg bg-[var(--surface)]/90 px-3 py-1.5 text-sm text-[var(--foreground-muted)]">
-                            {tx("עוד אין הכנסות ב-30 הימים האחרונים")}
+                            {period === "month" ? tx("עוד אין הכנסות החודש") : tx("עוד אין הכנסות ב-30 הימים האחרונים")}
                         </span>
                     </figcaption>
                 )}

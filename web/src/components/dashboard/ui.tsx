@@ -2,7 +2,7 @@
 
 // The pieces of לוח בקרה (the owner's mockup, 2026-12-18): a widget's frame, a figure card, a change against the
 // period before, a part that opens and closes, a client's initials. The look is lib/design's, shared with ניהול עסק.
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, ArrowUp, ChevronDown, type LucideIcon } from "lucide-react";
 import { CARD, ICON_STROKE } from "@/lib/design";
@@ -94,17 +94,21 @@ export function WidgetButton({ href, onClick, children, solid = false }: {
     );
 }
 
-/** A part under the widgets that opens and closes — the full reports and lists, nothing of them left out. */
+/** A part under the widgets that opens and closes — the full reports and lists, nothing of them left out. Closed it's a
+ *  row of ~64px; it opens and closes in ~200ms (the owner, 2026-12-18). Its content comes into the page the first
+ *  time it opens (a list loads then, as before) and stays — so closing it again is smooth too. */
 export function DashSection({ id, title, hint, icon: Icon, open, onToggle, badge, keepMounted = false, children }: {
     id: string; title: string; hint?: ReactNode; icon: LucideIcon; open: boolean; onToggle: () => void; badge?: ReactNode;
-    keepMounted?: boolean;          // its content stays in the page while closed (a window it opened keeps its state)
+    keepMounted?: boolean;          // its content is in the page from the start (a window it opens keeps its state)
     children: ReactNode;
 }) {
+    const [opened, setOpened] = useState(open);
+    if (open && !opened) setOpened(true);
     return (
-        <section id={id} className={`${CARD} overflow-hidden scroll-mt-24`}>
+        <section id={id} className="overflow-hidden rounded-2xl border border-slate-200 bg-[var(--surface)] shadow-[0_1px_2px_rgba(15,23,42,0.04)] scroll-mt-24">
             <h2 className="m-0">
                 <button type="button" onClick={onToggle} aria-expanded={open} aria-controls={`${id}-body`}
-                    className={`flex w-full items-center gap-3 min-h-14 px-4 sm:px-5 py-3 text-start transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600/40 ${
+                    className={`flex w-full items-center gap-3 min-h-16 px-4 sm:px-5 py-2.5 text-start transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600/40 ${
                         open ? "bg-blue-50" : "hover:bg-[var(--background)]"}`}>
                     <Icon className="h-5 w-5 shrink-0 text-blue-600" strokeWidth={ICON_STROKE} aria-hidden />
                     <span className="min-w-0 flex-1">
@@ -119,9 +123,12 @@ export function DashSection({ id, title, hint, icon: Icon, open, onToggle, badge
                         strokeWidth={ICON_STROKE} aria-hidden />
                 </button>
             </h2>
-            {keepMounted
-                ? <div id={`${id}-body`} hidden={!open} className="border-t border-slate-200">{children}</div>
-                : open && <div id={`${id}-body`} className="border-t border-slate-200">{children}</div>}
+            <div id={`${id}-body`} inert={!open}
+                className={`grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+                <div className="min-h-0 overflow-hidden">
+                    <div className="border-t border-slate-200">{(keepMounted || opened) && children}</div>
+                </div>
+            </div>
         </section>
     );
 }

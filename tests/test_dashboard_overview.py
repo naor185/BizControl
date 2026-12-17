@@ -105,3 +105,28 @@ def test_a_worker_cant_read_it(client, db_session):
     assert r.status_code == 201, r.text
     t = client.post("/api/auth/login-by-email", json={"email": "w@ov4.com", "password": "secret123"}).json()["access_token"]
     assert client.get("/api/dashboard/overview", headers={"Authorization": f"Bearer {t}"}).status_code == 403
+
+
+def test_the_month_starts_on_its_first_day_last_month_never_counted(client, db_session):
+    """The owner (2026-12-18): "on the 18th — 1 to 18 December, nothing of November". A payment a minute before the
+    month began (in the business's time) is out of the month and of its days; one a minute after is in; the chart's
+    month runs from the 1st to today, and its days add up to the month's figure."""
+    h, s, owner, c = _studio(client, db_session, "ov5")
+    now = datetime.now(TZ)
+    month_start = TZ.localize(datetime(now.year, now.month, 1))
+    a = Appointment(studio_id=s.id, client_id=c.id, artist_id=owner.id, title="x", status="done",
+                    starts_at=month_start - timedelta(days=2), ends_at=month_start - timedelta(days=2) + timedelta(hours=1))
+    db_session.add(a)
+    db_session.flush()
+    pay = dict(studio_id=s.id, client_id=c.id, appointment_id=a.id, type="payment", status="paid", method="cash")
+    db_session.add_all([Payment(**pay, amount_cents=40_000, created_at=month_start - timedelta(minutes=1)),   # last month
+                        Payment(**pay, amount_cents=12_000, created_at=month_start + timedelta(minutes=1))])  # this month
+    db_session.commit()
+    o = client.get("/api/dashboard/overview", headers=h).json()["revenue"]
+    assert o["month_cents"] == 12_000
+    md = o["month_days"]
+    assert len(md) == now.day and md[0]["date"] == month_start.date().isoformat() and md[-1]["date"] == now.date().isoformat()
+    assert sum(d["cents"] for d in md) == o["month_cents"]
+    # the last 30 days are their own stretch — last month's payment is in them when it falls inside
+    in_30 = (now.date() - (month_start - timedelta(minutes=1)).date()).days < 30
+    assert o["last_30_cents"] == (52_000 if in_30 else 12_000)

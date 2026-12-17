@@ -217,7 +217,8 @@ export function PendingActionRows({ rows, onOpen }: { rows: ActionRow[]; onOpen:
                         <span className="block truncate text-sm font-bold text-[var(--foreground)]">{r.title}</span>
                         <span className="block truncate text-xs text-[var(--foreground-muted)]">{r.sub}</span>
                     </span>
-                    <button type="button" onClick={() => onOpen(r.target)}
+                    {/* opens the full list to handle it — it approves nothing by itself */}
+                    <button type="button" onClick={() => onOpen(r.target)} aria-label={`${r.title} — ${r.button}`}
                         className="inline-flex shrink-0 items-center gap-1 rounded-full border border-slate-200 bg-[var(--surface)] px-3.5 py-1.5 text-xs font-bold text-blue-700 shadow-sm transition hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40">
                         {r.button}<ChevronLeft className="h-3.5 w-3.5 ltr:rotate-180" strokeWidth={ICON_STROKE} aria-hidden />
                     </button>
