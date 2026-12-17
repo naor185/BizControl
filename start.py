@@ -3487,6 +3487,21 @@ def ensure_schema():
                        scheduled_at = NOW() + picked.n * INTERVAL '20 seconds'
                 FROM picked WHERE picked.id = j.id
             """, ("%notAuthorized%",))
+
+        if _once("naor_payme_bit_on_v1"):
+            # The owner (2026-12-17, "תעשה אתה את ההדלקה של הביט"): Bit through PayMe for Nctattoo — what the superadmin's
+            # "ביט דרך PayMe" switch does (services/payme.set_bit): the "bit" key, "on", encrypted. Read-only check before:
+            # slug naor has the seller key and the public key, no "bit" key yet. Off again from the superadmin's card.
+            from app.services.credential_service import encrypt as _encrypt
+            cur.execute("""
+                INSERT INTO studio_credentials (id, studio_id, platform, key_name, encrypted_value, injected_at)
+                SELECT gen_random_uuid(), s.id, 'payme', 'bit', %s, NOW() FROM studios s
+                WHERE s.slug = 'naor'
+                  AND EXISTS (SELECT 1 FROM studio_credentials k WHERE k.studio_id = s.id AND k.platform = 'payme'
+                              AND k.key_name = 'seller_payme_id')
+                  AND NOT EXISTS (SELECT 1 FROM studio_credentials k WHERE k.studio_id = s.id AND k.platform = 'payme'
+                                  AND k.key_name = 'bit')
+            """, (_encrypt("on"),))
         conn.commit()
         cur.close()
         conn.close()
