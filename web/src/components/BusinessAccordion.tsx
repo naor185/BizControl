@@ -22,10 +22,10 @@ function Row({ item, lockedIn }: { item: BusinessItem; lockedIn: string | null }
         <li>
             <Link href={item.href}
                 className="group flex items-center gap-3 sm:gap-4 min-h-[60px] px-3 sm:px-4 py-2.5 rounded-xl transition-colors duration-200 hover:bg-[var(--background)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40">
-                <item.icon className="w-5 h-5 shrink-0 text-[var(--foreground)]" strokeWidth={ICON_STROKE} aria-hidden />
+                <item.icon className="w-6 h-6 shrink-0 text-[var(--foreground)]" strokeWidth={ICON_STROKE} aria-hidden />
                 <span className="min-w-0 flex-1 sm:flex-none sm:w-56 lg:w-72">
                     <span className="flex items-center gap-2">
-                        <span className="text-[15px] font-bold text-[var(--foreground)]">{item.label}</span>
+                        <span className="text-base font-bold text-[var(--foreground)]">{item.label}</span>
                         {lockedIn && (
                             <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-[var(--foreground-muted)]">
                                 <Lock className="w-3 h-3" strokeWidth={ICON_STROKE} aria-hidden />{tr("במסלול {0}", { 0: lockedIn })}
@@ -35,8 +35,8 @@ function Row({ item, lockedIn }: { item: BusinessItem; lockedIn: string | null }
                     {/* on the phone the description goes under the name, one line */}
                     <span className="block sm:hidden mt-0.5 truncate text-xs text-[var(--foreground-muted)]">{item.description}</span>
                 </span>
-                <span className="hidden sm:block flex-1 min-w-0 text-sm text-[var(--foreground-muted)]">{item.description}</span>
-                <ChevronRight className="w-4 h-4 shrink-0 text-slate-400 transition-colors group-hover:text-blue-600" strokeWidth={ICON_STROKE} aria-hidden />
+                <span className="hidden sm:block flex-1 min-w-0 text-[15px] text-[var(--foreground-muted)]">{item.description}</span>
+                <ChevronRight className="w-5 h-5 shrink-0 text-[var(--foreground)] transition-colors group-hover:text-blue-600" strokeWidth={ICON_STROKE} aria-hidden />
             </Link>
         </li>
     );
@@ -53,9 +53,9 @@ function Category({ group, open, onToggle, lockedIn }: {
                 <button type="button" id={`${id}-head`} aria-expanded={open} aria-controls={`${id}-panel`} onClick={onToggle}
                     className={`flex w-full items-center gap-3 sm:gap-4 min-h-16 px-4 sm:px-6 py-3 text-start transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600/40 ${
                         open ? "bg-blue-50" : "hover:bg-[var(--background)]"}`}>
-                    <group.icon className={`w-6 h-6 shrink-0 ${ACCENT}`} strokeWidth={ICON_STROKE} aria-hidden />
-                    <span className="min-w-0 flex-1 sm:flex-none sm:w-56 lg:w-72 text-lg font-bold text-[var(--foreground)]">{group.groupLabel}</span>
-                    <span className="hidden sm:block flex-1 min-w-0 truncate text-sm text-[var(--foreground-muted)]" title={open ? undefined : summary}>
+                    <group.icon className={`w-7 h-7 shrink-0 ${ACCENT}`} strokeWidth={ICON_STROKE} aria-hidden />
+                    <span className="min-w-0 flex-1 sm:flex-none sm:w-56 lg:w-72 text-xl font-bold text-[var(--foreground)]">{group.groupLabel}</span>
+                    <span className="hidden sm:block flex-1 min-w-0 truncate text-[15px] text-[var(--foreground-muted)]" title={open ? undefined : summary}>
                         {open ? "" : summary}
                     </span>
                     <ChevronDown className={`w-5 h-5 shrink-0 text-[var(--foreground)] transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-180" : ""}`}

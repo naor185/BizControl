@@ -34,7 +34,7 @@ export default function BusinessPage() {
                                 </div>
                             </div>
 
-                            <label className="flex h-12 w-full sm:w-80 lg:w-96 shrink-0 items-center gap-2 rounded-2xl border border-slate-200 bg-[var(--surface)] px-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-600/15">
+                            <label className="flex h-14 w-full sm:w-80 lg:w-96 shrink-0 items-center gap-2 rounded-2xl border border-slate-200 bg-[var(--surface)] px-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-600/15">
                                 <Search className="h-5 w-5 shrink-0 text-[var(--foreground-muted)]" strokeWidth={ICON_STROKE} aria-hidden />
                                 <input value={query} onChange={e => setQuery(e.target.value)} placeholder={tr("חיפוש בכלי הניהול...")}
                                     aria-label={tr("חיפוש בכלי הניהול...")} enterKeyHint="search"
