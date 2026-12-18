@@ -9,7 +9,7 @@ import { intl, tx } from "@/lib/i18n";
 import { durationText } from "@/lib/format";
 import { FIELD, FieldLabel } from "@/components/calendar/booking-ui";
 import { IconGlyph, IconTile } from "@/components/serviceIcons/ServiceIcon";
-import { resolveCategoryIcon, serviceIconKey, type IconKey, type IconMode } from "@/lib/serviceIcons/resolve";
+import { normalize, resolveCategoryIcon, serviceIconKey, type IconKey, type IconMode } from "@/lib/serviceIcons/resolve";
 
 // The services of a new appointment (the owner's mockup, 2026-12-18): the business's own categories as cards, the
 // services of the open one under them, and every service picked — from one category or several — in one list. A
@@ -57,11 +57,11 @@ function minutesBetween(start: string, end: string): number | null {
 /** A category: its services, and its icon (lib/serviceIcons — from its name, else its services'; null when hidden) */
 type Group = { key: string; name: string; list: PickService[]; icon: IconKey | null };
 
-export default function ServicePicker({ services, picked, onToggle, startAt, endAt, onFitEnd, businessType, showIcons = true }: {
+export default function ServicePicker({ services, picked, onChange, startAt, endAt, onFitEnd, businessType, showIcons = true }: {
     services: PickService[];
     /** the services picked, in the order picked (the first is the appointment's own) */
     picked: string[];
-    onToggle: (id: string) => void;
+    onChange: (ids: string[]) => void;
     /** the appointment's start and end ("2026-12-15T10:00") — to offer the end the services add up to */
     startAt: string;
     endAt: string;
@@ -93,14 +93,30 @@ export default function ServicePicker({ services, picked, onToggle, startAt, end
     const hasCats = groups.length > 1;
     const [view, setView] = useState<"quick" | "all">("quick");
     const [openKey, setOpenKey] = useState<string | null>(null);
-    const [expanded, setExpanded] = useState(true);
     const [query, setQuery] = useState("");
-    // a category of one service is that service: its card picks it in one tap (קעקוע, ייעוץ, ביקורת), and only a
-    // category with a list opens one under the cards (פירסינג → its kinds) — the owner, 2026-12-18
-    const lists = groups.filter(g => g.list.length > 1);
-    const pickedList = lists.find(g => g.list.some(s => picked.includes(s.id)));
-    // the open list: the one tapped, else the one with a pick, else the first
-    const active = lists.find(g => g.key === openKey) ?? pickedList ?? lists[0] ?? null;
+    const onToggle = (id: string) => onChange(picked.includes(id) ? picked.filter(x => x !== id) : [...picked, id]);
+    // The owner (2026-12-18): nothing looks pressed until tapped. A category of one service is that service — its
+    // card picks it in one tap (קעקוע, ייעוץ, ביקורת). A category with a list opens it only when its card is tapped:
+    // its general service ("פירסינג") is picked at once, and a kind picked instead replaces it ("הליקס") — or it stays
+    // just "פירסינג". Another tap on the card closes the list; what was picked stays.
+    const active = groups.find(g => g.key === openKey && g.list.length > 1) ?? null;
+    /** the category's own general service — one named as the category ("פירסינג" in "פירסינג") */
+    const generalOf = (g: Group) => g.list.find(s => normalize(s.name) === normalize(g.key));
+    const tapList = (g: Group) => {
+        if (openKey === g.key) { setOpenKey(null); return; }
+        setOpenKey(g.key);
+        const general = generalOf(g);
+        if (general && !g.list.some(s => picked.includes(s.id))) onChange([...picked, general.id]);
+    };
+    /** in a list: kinds, or the general one — not both */
+    const pickInList = (g: Group, id: string) => {
+        if (picked.includes(id)) { onChange(picked.filter(x => x !== id)); return; }
+        const general = generalOf(g);
+        const rest = !general ? picked
+            : id === general.id ? picked.filter(x => !g.list.some(s => s.id === x))      // just the general one
+                : picked.filter(x => x !== general.id);                                   // a kind instead of it
+        onChange([...rest, id]);
+    };
     const tabs = hasCats || services.length > QUICK;
 
     return (
@@ -130,13 +146,15 @@ export default function ServicePicker({ services, picked, onToggle, startAt, end
                         {groups.map(g => {
                             const n = g.list.filter(s => picked.includes(s.id)).length;
                             const single = g.list.length === 1;
-                            const on = single ? n > 0 : g.key === active?.key;
+                            const on = n > 0;                          // pressed = something in it is picked
+                            const open = !single && g.key === active?.key;
                             return (
-                                <button key={g.key || "-"} type="button" aria-pressed={on}
-                                    onClick={() => single ? onToggle(g.list[0].id) : (setOpenKey(g.key), setExpanded(true))}
+                                <button key={g.key || "-"} type="button" aria-pressed={on} aria-expanded={single ? undefined : open}
+                                    onClick={() => single ? onToggle(g.list[0].id) : tapList(g)}
                                     className={cn("relative flex min-h-[5.25rem] w-[5.75rem] shrink-0 snap-start flex-col items-center justify-center gap-1.5 rounded-2xl border px-2 py-2.5 text-center transition @xl/svc:w-auto @xl/svc:max-w-[11rem] @xl/svc:flex-[1_1_7.5rem]",
                                         on ? "border-blue-500 bg-blue-50/80 text-blue-700 ring-1 ring-blue-500/40"
-                                            : "border-slate-200 bg-white text-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-blue-300 hover:bg-slate-50")}>
+                                            : open ? "border-blue-300 bg-white text-slate-800"
+                                                : "border-slate-200 bg-white text-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-blue-300 hover:bg-slate-50")}>
                                     {g.icon && <IconGlyph iconKey={g.icon} className={cn("size-6", on ? "text-blue-600" : "text-slate-500")} />}
                                     <span className="line-clamp-2 text-[13px] font-bold leading-tight">{g.name}</span>
                                     {/* one service under another name — said under it */}
@@ -153,16 +171,18 @@ export default function ServicePicker({ services, picked, onToggle, startAt, end
                     </div>
                     {active && (
                         <div className="mt-3 rounded-2xl border border-slate-200/80 bg-slate-50/70">
-                            <button type="button" onClick={() => setExpanded(v => !v)} aria-expanded={expanded}
+                            <button type="button" onClick={() => setOpenKey(null)} aria-expanded
                                 className="flex w-full items-center gap-3 rounded-2xl px-3.5 py-3 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500">
                                 {active.icon && <IconTile iconKey={active.icon} className="bg-white shadow-[0_1px_2px_rgba(15,23,42,0.06)] ring-0 @xl/svc:hidden" />}
                                 <span className="min-w-0 flex-1">
                                     <span className="block font-bold text-slate-900">{active.name}</span>
-                                    <span className="block text-xs text-slate-500">{tx("אפשר לבחור כמה — גם מקטגוריות שונות")}</span>
+                                    <span className="block text-xs text-slate-500">
+                                        {generalOf(active) ? tx("בחרו סוג — או השאירו רק \"{0}\"", { 0: generalOf(active)!.name }) : tx("אפשר לבחור כמה — גם מקטגוריות שונות")}
+                                    </span>
                                 </span>
-                                <ChevronDown className={cn("size-5 shrink-0 text-slate-500 transition-transform", expanded && "rotate-180")} strokeWidth={ICON_STROKE} aria-hidden />
+                                <ChevronDown className="size-5 shrink-0 rotate-180 text-slate-500" strokeWidth={ICON_STROKE} aria-hidden />
                             </button>
-                            {expanded && <div className="px-3 pb-3"><Options list={active.list} picked={picked} onToggle={onToggle} /></div>}
+                            <div className="px-3 pb-3"><Options list={active.list} picked={picked} onToggle={id => pickInList(active, id)} /></div>
                         </div>
                     )}
                 </>
@@ -199,8 +219,9 @@ function Tab({ on, icon: Icon, onClick, children }: { on: boolean; icon: LucideI
     return (
         <button type="button" onClick={onClick} aria-pressed={on}
             className={cn("inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-bold transition",
-                on ? "border-blue-600 bg-blue-600 text-white shadow-sm shadow-blue-600/25"
-                    : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50")}>
+                // the view now — a light shade, not a pressed button (the owner: nothing looks pressed unless tapped)
+                on ? "border-blue-200 bg-blue-50 text-blue-700"
+                    : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50")}>
             <Icon className="size-4" strokeWidth={ICON_STROKE} aria-hidden />
             {children}
         </button>

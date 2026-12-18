@@ -198,6 +198,7 @@ export const EN: Record<string, string> = {
     "שם לתור הזה בלבד — לא נוסף לרשימת השירותים": "A name for this appointment only — not added to the services",
     "טיפול שלא ברשימה? שם לתור הזה בלבד": "Not on the list? A name for this appointment only",
     "ללא משך קבוע": "No set length",
+    "בחרו סוג — או השאירו רק \"{0}\"": "Pick a kind — or leave just \"{0}\"",
     "שירותים עם אותה קטגוריה מופיעים יחד — ברשימה ובקביעת תור.": "Services with the same category show together — in the list and when booking.",
     "מיקום ברשימה": "Place in the list",
     "מספר קטן מופיע קודם — גם סדר הקטגוריות בקביעת תור.": "A smaller number shows first — the categories' order when booking too.",

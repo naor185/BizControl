@@ -1070,10 +1070,9 @@ function Calendar() {
         } finally { setSavingAppt(false); }
     };
 
-    // a tap adds the treatment, another tap takes it off; the title joins them and the deposit is the sum of theirs
-    // (the owner changes it as before)
-    const togglePickedService = (id: string) => {
-        const ids = pickedServiceIds.includes(id) ? pickedServiceIds.filter(x => x !== id) : [...pickedServiceIds, id];
+    // the services picked (components/calendar/ServicePicker decides what a tap does); the title joins them and the
+    // deposit is the sum of theirs (the owner changes it as before)
+    const choosePickedServices = (ids: string[]) => {
         const picked = ids.map(x => services.find(s => s.id === x)).filter((s): s is (typeof services)[number] => !!s);
         setPickedServiceIds(ids);
         setTitle(picked.map(s => s.name).join(" + "));
@@ -2287,7 +2286,7 @@ function Calendar() {
                                 {/* The services — the business's categories, the services under them, several in one
                                     appointment (components/calendar/ServicePicker); a title of its own for anything else */}
                                 <section className="border-t border-slate-100 pt-5">
-                                    <ServicePicker services={services} picked={pickedServiceIds} onToggle={togglePickedService}
+                                    <ServicePicker services={services} picked={pickedServiceIds} onChange={choosePickedServices}
                                         startAt={startAt} endAt={endAt} onFitEnd={setEndAt}
                                         businessType={terms.business_type} showIcons={terms.show_service_icons !== false} />
                                     {services.length === 0 || freeTitle || (pickedServiceIds.length === 0 && !!title) ? (
