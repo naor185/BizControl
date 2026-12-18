@@ -2,7 +2,9 @@
 
 GET  /api/viki                 — {suggestions: the first few not answered, more: how many else, summary: the week's or
                                   the month's (services/viki_summary) | null, week, ahead} — each line of week / summary /
-                                  ahead with its key (_line_key), the ones this user answered left out
+                                  ahead with its key (_line_key), the ones this user answered left out;
+                                  bizfind: one line about BizFind (services/viki_bizfind) | null — only when the business
+                                  is visible on BizFind and something stands out
 POST /api/viki/answer          — {key, kind: done|not_relevant} — it won't come back to this user (a suggestion, or a
                                   line of her analysis — the owner, 2026-12-18: "let me remove what isn't relevant")
 GET  /api/viki/moments?since=  — what just happened, for her to pop in with
@@ -49,11 +51,24 @@ def _line_key(block: str, period: str, text: str) -> str:
     return f"line:{block}:{period}:{hashlib.sha1(words.encode('utf-8')).hexdigest()[:10]}"
 
 
-def _without_answered(week: dict | None, summary: dict | None, ahead_: dict | None, answered: set[str], now: datetime):
-    """Each line with its key; the lines this user answered left out. The shapes stay as they were — keys beside them."""
+def _sunday(now: datetime):
+    """This week's Sunday, Israel time — the period of a week's line."""
     from app.services.viki_summary import IL
     today = now.astimezone(IL).date()
-    sunday = today - timedelta(days=(today.weekday() + 1) % 7)
+    return today - timedelta(days=(today.weekday() + 1) % 7)
+
+
+def _bizfind_line(line: dict | None, answered: set[str], now: datetime) -> dict | None:
+    """The BizFind line with its key — gone until next Sunday once this user hid it."""
+    if not line:
+        return None
+    key = _line_key("bizfind", _sunday(now).isoformat(), line["text"])
+    return None if key in answered else {**line, "key": key}
+
+
+def _without_answered(week: dict | None, summary: dict | None, ahead_: dict | None, answered: set[str], now: datetime):
+    """Each line with its key; the lines this user answered left out. The shapes stay as they were — keys beside them."""
+    sunday = _sunday(now)
     if week:
         lines = [{**ln, "key": k} for ln in week["lines"] if (k := _line_key("week", sunday.isoformat(), ln["text"])) not in answered]
         week = {**week, "lines": lines}
@@ -80,10 +95,18 @@ def get_suggestions(request: Request, ctx: AuthContext = Depends(require_permiss
     left = viki.for_user(db, ctx.studio_id, ctx.user_id, lang)
     answered = set(db.scalars(select(VikiDismissal.key).where(VikiDismissal.user_id == ctx.user_id,
                                                               VikiDismissal.key.like("line:%"))).all())
+    now = datetime.now(timezone.utc)
     week, summary, ahead_ = _without_answered(this_week(db, ctx.studio_id, lang=lang), latest(db, ctx.studio_id, lang=lang),
-                                              ahead(db, ctx.studio_id, lang=lang), answered, datetime.now(timezone.utc))
+                                              ahead(db, ctx.studio_id, lang=lang), answered, now)
+    # BizFind's line — never in the way of the rest: if it can't be read, there is just no line
+    try:
+        from app.services.viki_bizfind import insight as bizfind_insight
+        bizfind = _bizfind_line(bizfind_insight(db, ctx.studio_id, now=now, lang=lang), answered, now)
+    except Exception:  # noqa: BLE001
+        db.rollback()
+        bizfind = None
     return {"suggestions": left[:viki.SHOWN], "more": max(0, len(left) - viki.SHOWN),
-            "week": week, "summary": summary, "ahead": ahead_}
+            "week": week, "summary": summary, "ahead": ahead_, "bizfind": bizfind}
 
 
 @router.post("/answer", status_code=204)
