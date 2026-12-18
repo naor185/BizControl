@@ -57,15 +57,17 @@ const INPUT = "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 te
 type Flag = "is_active" | "is_bookable_online" | "requires_consultation";
 
 function ServiceModal({
-    service, staff, categories, onClose, onSaved,
-}: { service?: Service; staff: StaffMember[]; categories: string[]; onClose: () => void; onSaved: () => void }) {
+    service, staff, categories, nextOrder, onClose, onSaved,
+}: { service?: Service; staff: StaffMember[]; categories: string[]; nextOrder: number; onClose: () => void; onSaved: () => void }) {
     const terms = useTerms();   // the example comes from the business's field, not "קעקוע קטן"
     const isEdit = !!service;
     const [form, setForm] = useState({
         name: service?.name || "",
         description: service?.description || "",
         duration_minutes: service?.duration_minutes || 60,
-        duration_varies: service?.duration_varies ?? false,
+        // a new service has no set length until one is chosen — not something one must fill in (the owner, 2026-12-18)
+        duration_varies: service ? !!service.duration_varies : true,
+        sort_order: service?.sort_order ?? nextOrder,
         price_cents: service?.price_cents || 0,
         color: service?.color || "#7c3aed",
         category: service?.category || "",
@@ -158,7 +160,7 @@ function ServiceModal({
                             onChange={e => e.target.value === "varies"
                                 ? set("duration_varies", true)
                                 : setForm(f => ({ ...f, duration_varies: false, duration_minutes: Number(e.target.value) }))}>
-                            <option value="varies">{tx("משתנה")}</option>
+                            <option value="varies">{tx("ללא משך קבוע")}</option>
                             {DURATION_OPTIONS.map(d => <option key={d} value={d}>{durLabel(d)}</option>)}
                         </select>
                     </div>
@@ -192,7 +194,12 @@ function ServiceModal({
                                 list="service-categories" placeholder={tx("שם של קבוצה")} />
                         </div>
                         <datalist id="service-categories">{categories.map(c => <option key={c} value={c} />)}</datalist>
-                        <p className="mt-1 text-xs text-slate-500">{tx("כותרת ברשימת השירותים — שירותים עם אותה קטגוריה מופיעים יחד.")}</p>
+                        <p className="mt-1 text-xs text-slate-500">{tx("שירותים עם אותה קטגוריה מופיעים יחד — ברשימה ובקביעת תור.")}</p>
+                        {/* the order — of the services and so of the categories, here and in the appointment window */}
+                        <label className={`${LABEL} mt-3`} htmlFor="service-order">{tx("מיקום ברשימה")}</label>
+                        <input id="service-order" type="number" inputMode="numeric" min={0} value={form.sort_order}
+                            onChange={e => set("sort_order", Math.max(0, Math.round(Number(e.target.value) || 0)))} className={`${INPUT} max-w-[7rem] tabular-nums`} />
+                        <p className="mt-1 text-xs text-slate-500">{tx("מספר קטן מופיע קודם — גם סדר הקטגוריות בקביעת תור.")}</p>
                     </div>
 
                     <div>
@@ -398,7 +405,7 @@ export default function ServicesPage() {
                                                 {!svc.is_active && <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-xs text-slate-500">{tx("כבוי")}</span>}
                                             </div>
                                             <div className="mt-2 flex items-center gap-4 text-sm text-slate-600">
-                                                <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5" aria-hidden /> {svc.duration_varies ? tx("משך משתנה") : durLabel(svc.duration_minutes)}</span>
+                                                <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5" aria-hidden /> {svc.duration_varies ? tx("ללא משך קבוע") : durLabel(svc.duration_minutes)}</span>
                                                 <span className="font-semibold">{svc.price_cents > 0 ? `₪${fmt(svc.price_ils)}` : tx("מחיר משתנה")}</span>
                                             </div>
                                             {svc.description && <p className="mt-2 text-xs text-slate-500">{svc.description}</p>}
@@ -430,6 +437,7 @@ export default function ServicesPage() {
                             service={modal === "new" ? undefined : modal}
                             staff={staff}
                             categories={[...new Set(services.map(s => s.category).filter((c): c is string => !!c))]}
+                            nextOrder={services.reduce((m, s) => Math.max(m, s.sort_order || 0), 0) + 1}
                             onClose={() => setModal(null)}
                             onSaved={load}
                         />

@@ -34,8 +34,9 @@ function money(cents: number): string {
     return new Intl.NumberFormat(intl(), { style: "currency", currency: "ILS", maximumFractionDigits: 0 }).format(cents / 100);
 }
 
+/** A service's length — nothing when it has none set (the owner, 2026-12-18: most services have no set length) */
 function lengthText(s: PickService): string {
-    return s.duration_varies ? tx("משך משתנה") : durationText(s.duration_minutes);
+    return s.duration_varies ? "" : durationText(s.duration_minutes);
 }
 
 /** "2026-12-15T10:00" + minutes → the same day's "2026-12-15T13:00"; null past midnight (an end is that day's hour) */
@@ -94,9 +95,12 @@ export default function ServicePicker({ services, picked, onToggle, startAt, end
     const [openKey, setOpenKey] = useState<string | null>(null);
     const [expanded, setExpanded] = useState(true);
     const [query, setQuery] = useState("");
-    // the open category: the one tapped, else the first picked service's, else the first
-    const activeKey = openKey ?? (chosen[0] ? chosen[0].category?.trim() || "" : groups[0]?.key ?? "");
-    const active = groups.find(g => g.key === activeKey) ?? groups[0];
+    // a category of one service is that service: its card picks it in one tap (קעקוע, ייעוץ, ביקורת), and only a
+    // category with a list opens one under the cards (פירסינג → its kinds) — the owner, 2026-12-18
+    const lists = groups.filter(g => g.list.length > 1);
+    const pickedList = lists.find(g => g.list.some(s => picked.includes(s.id)));
+    // the open list: the one tapped, else the one with a pick, else the first
+    const active = lists.find(g => g.key === openKey) ?? pickedList ?? lists[0] ?? null;
     const tabs = hasCats || services.length > QUICK;
 
     return (
@@ -125,15 +129,18 @@ export default function ServicePicker({ services, picked, onToggle, startAt, end
                     <div className="-mx-2 flex snap-x gap-2 overflow-x-auto px-2 pb-1 pt-2 [scrollbar-width:none] @xl/svc:mx-0 @xl/svc:flex-wrap @xl/svc:gap-2.5 @xl/svc:overflow-visible @xl/svc:px-0">
                         {groups.map(g => {
                             const n = g.list.filter(s => picked.includes(s.id)).length;
-                            const on = g.key === active?.key;
+                            const single = g.list.length === 1;
+                            const on = single ? n > 0 : g.key === active?.key;
                             return (
                                 <button key={g.key || "-"} type="button" aria-pressed={on}
-                                    onClick={() => { setOpenKey(g.key); setExpanded(true); }}
+                                    onClick={() => single ? onToggle(g.list[0].id) : (setOpenKey(g.key), setExpanded(true))}
                                     className={cn("relative flex min-h-[5.25rem] w-[5.75rem] shrink-0 snap-start flex-col items-center justify-center gap-1.5 rounded-2xl border px-2 py-2.5 text-center transition @xl/svc:w-auto @xl/svc:max-w-[11rem] @xl/svc:flex-[1_1_7.5rem]",
                                         on ? "border-blue-500 bg-blue-50/80 text-blue-700 ring-1 ring-blue-500/40"
                                             : "border-slate-200 bg-white text-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-blue-300 hover:bg-slate-50")}>
                                     {g.icon && <IconGlyph iconKey={g.icon} className={cn("size-6", on ? "text-blue-600" : "text-slate-500")} />}
                                     <span className="line-clamp-2 text-[13px] font-bold leading-tight">{g.name}</span>
+                                    {/* one service under another name — said under it */}
+                                    {single && g.list[0].name !== g.name && <span className="line-clamp-1 text-[11px] font-medium text-slate-500">{g.list[0].name}</span>}
                                     {n > 0 && (
                                         <span className="absolute -top-1.5 -start-1.5 grid size-6 place-items-center rounded-full bg-blue-600 text-[11px] font-bold text-white ring-2 ring-white"
                                             aria-label={tx("נבחרו {0}", { 0: n })}>
@@ -225,11 +232,9 @@ function Option({ service: s, on, onToggle, icon }: { service: PickService; on: 
             {icon && <IconTile iconKey={icon} size="sm" />}
             <span className={cn("min-w-0 flex-1 text-[15px] font-semibold leading-snug", on ? "text-blue-900" : "text-slate-800")}>{s.name}</span>
             <span className="flex shrink-0 items-center gap-2 text-xs font-semibold tabular-nums text-slate-500">
-                <span>{lengthText(s)}</span>
-                {s.price_cents > 0 && <>
-                    <span aria-hidden className="h-3 w-px bg-slate-300" />
-                    <span className="text-slate-700">{money(s.price_cents)}</span>
-                </>}
+                {lengthText(s) && <span>{lengthText(s)}</span>}
+                {lengthText(s) && s.price_cents > 0 && <span aria-hidden className="h-3 w-px bg-slate-300" />}
+                {s.price_cents > 0 && <span className="text-slate-700">{money(s.price_cents)}</span>}
             </span>
         </label>
     );
@@ -292,7 +297,7 @@ function Summary({ chosen, onToggle, startAt, endAt, onFitEnd }: {
                 {chosen.map(s => (
                     <li key={s.id} className="flex items-center gap-1.5 rounded-full border border-blue-200 bg-white py-0.5 pe-0.5 ps-3 text-sm font-semibold text-slate-800">
                         <span>{s.name}</span>
-                        <span className="text-xs font-medium tabular-nums text-slate-500">· {lengthText(s)}</span>
+                        {lengthText(s) && <span className="text-xs font-medium tabular-nums text-slate-500">· {lengthText(s)}</span>}
                         <button type="button" onClick={() => onToggle(s.id)} aria-label={tx("הסרת {0}", { 0: s.name })}
                             className="grid size-7 place-items-center rounded-full text-slate-400 transition hover:bg-rose-50 hover:text-rose-600">
                             <X className="size-3.5" strokeWidth={2.5} aria-hidden />
@@ -301,10 +306,10 @@ function Summary({ chosen, onToggle, startAt, endAt, onFitEnd }: {
                 ))}
             </ul>
             <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-slate-600">
-                <span>
-                    {tx("משך כולל:")} <b className="tabular-nums text-slate-900">{total > 0 ? durationText(total) : tx("משך משתנה")}</b>
-                    {varies && total > 0 && <span className="text-slate-500"> {tx("+ משך משתנה")}</span>}
-                </span>
+                {/* a total length only when every service picked has one — otherwise it says nothing true */}
+                {!varies && total > 0 && (
+                    <span>{tx("משך כולל:")} <b className="tabular-nums text-slate-900">{durationText(total)}</b></span>
+                )}
                 {priced.length > 0 && (
                     <span>
                         {tx("מחיר לפי המחירון:")} <b className="tabular-nums text-slate-900">{money(sum)}</b>

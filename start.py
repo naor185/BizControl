@@ -3507,6 +3507,25 @@ def ensure_schema():
                   AND NOT EXISTS (SELECT 1 FROM studio_credentials k WHERE k.studio_id = s.id AND k.platform = 'payme'
                                   AND k.key_name = 'bit')
             """, (_encrypt("on"),))
+
+        if _once("naor_service_categories_v1"):
+            # The owner (2026-12-18, approved in the chat): Nctattoo's services in four categories for the appointment
+            # window — קעקוע, ייעוץ, ביקורת, פירסינג (the kinds of piercing under it), in that order — and no set length
+            # but the consultation's (30 min). Read-only check before: slug naor, 11 services, none in a category.
+            # Prices untouched; all of it changeable later in the services page. Names matched without ׳/' and spaces.
+            _plan = {
+                "קעקוע": ("קעקוע", 1, True), "ייעוץ": ("ייעוץ", 2, False), "ביקורת": ("ביקורת", 3, True),
+                "פירסינג": ("פירסינג", 4, True), "הליקס": ("פירסינג", 5, True), "טראגוס": ("פירסינג", 6, True),
+                "קונץ": ("פירסינג", 7, True), "לוב בודד": ("פירסינג", 8, True), "זוג לוב": ("פירסינג", 9, True),
+                "נזם": ("פירסינג", 10, True), "טבור": ("פירסינג", 11, True),
+            }
+            cur.execute("SELECT v.id, v.name FROM services v JOIN studios s ON s.id = v.studio_id WHERE s.slug = 'naor'")
+            for _sid, _name in cur.fetchall():
+                _key = " ".join(str(_name or "").replace("׳", "").replace("'", "").split())
+                if _key in _plan:
+                    _cat, _order, _varies = _plan[_key]
+                    cur.execute("UPDATE services SET category = %s, sort_order = %s, duration_varies = %s WHERE id = %s",
+                                (_cat, _order, _varies, _sid))
         conn.commit()
         cur.close()
         conn.close()

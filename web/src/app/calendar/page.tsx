@@ -2292,7 +2292,8 @@ function Calendar() {
                                         businessType={terms.business_type} showIcons={terms.show_service_icons !== false} />
                                     {services.length === 0 || freeTitle || (pickedServiceIds.length === 0 && !!title) ? (
                                         <div className="mt-3">
-                                            {services.length > 0 && <label htmlFor="appt-title" className="mb-1.5 block text-xs font-bold text-slate-500">{tx("כותרת חופשית")}</label>}
+                                            {/* a name for this one appointment — it never adds a service to the list (the owner asked, 2026-12-18) */}
+                                            {services.length > 0 && <label htmlFor="appt-title" className="mb-1.5 block text-xs font-bold text-slate-500">{tx("שם לתור הזה בלבד — לא נוסף לרשימת השירותים")}</label>}
                                             <input
                                                 id="appt-title"
                                                 value={title}
@@ -2307,7 +2308,7 @@ function Calendar() {
                                         <button type="button" onClick={() => setFreeTitle(true)}
                                             className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-slate-800">
                                             <Pencil className="size-3.5" strokeWidth={ICON_STROKE} aria-hidden />
-                                            {tx("טיפול שלא ברשימה? כותרת חופשית")}
+                                            {tx("טיפול שלא ברשימה? שם לתור הזה בלבד")}
                                         </button>
                                     )}
                                 </section>
