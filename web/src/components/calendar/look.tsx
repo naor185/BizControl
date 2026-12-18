@@ -61,6 +61,8 @@ export function DayHeader({ date, isToday, count }: { date: Date; isToday: boole
                     {!(isToday && count === 0) && <CalendarDays className="h-3.5 w-3.5 shrink-0 text-slate-400" strokeWidth={ICON_STROKE} aria-hidden />}
                     {!(isToday && count === 0) && <span className="whitespace-nowrap">{countText(count)}</span>}
                 </span>
+                {/* a narrow column (a week on a phone): the count alone, small — today has its tag there instead */}
+                {!isToday && <span className="hidden whitespace-nowrap text-[9.5px] leading-4 @max-[4.5rem]:inline">{countText(count)}</span>}
             </span>
         </div>
     );

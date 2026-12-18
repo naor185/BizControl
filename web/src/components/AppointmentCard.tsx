@@ -27,6 +27,8 @@ interface AppointmentCardProps {
     accent: string;
     /** the month view: one line */
     inMonth?: boolean;
+    /** the service's icon (lib/serviceIcons) — shown on a narrow block when it's tall enough; null: none */
+    icon?: React.ReactNode;
 }
 
 /** "10:00 - 14:00" → "10:00": what a narrow block shows */
@@ -42,7 +44,7 @@ function initials(name: string): string {
 export default function AppointmentCard({
     timeText, title, clientName, artistName, status,
     paidCents = 0, remainingCents = null, deposit = null, depositCents = 0, isWalkIn, isExternalGoogle,
-    accent, inMonth = false,
+    accent, inMonth = false, icon = null,
 }: AppointmentCardProps) {
     if (isExternalGoogle) {
         return (
@@ -106,14 +108,34 @@ export default function AppointmentCard({
               </span>)
         : null;
 
+    // A narrow block — a whole week on a phone, or two appointments side by side (the owner's mockup, 2026-12-18): one
+    // centred line each, cut with "…" and never between letters — the first name (initials when very narrow), the
+    // treatment, the start — as many as its height holds; the service's icon on top when there's room. A dot in the
+    // corner keeps the deposit / payment in sight at any size. The full details are a tap away.
+    const firstName = clientName.trim().split(/\s+/)[0] ?? "";
+    const parts = title.split(" + ");
+    const shortService = parts.length > 1 ? `${parts[0]} +${parts.length - 1}` : title;
+    const dot = deposit === "waiting" ? { c: "bg-amber-500", t: tx("ממתין למקדמה") }
+        : deposit === "reported" ? { c: "bg-sky-500", t: tx("הלקוח דיווח ששילם מקדמה — לאישור") }
+            : isFullyPaid ? { c: "bg-emerald-500", t: tx("שולם") }
+                : isPartiallyPaid ? { c: "bg-amber-400", t: tx("שולם חלקית") } : null;
+    const narrow = (
+        <div className="relative hidden h-full w-full flex-col items-center gap-px overflow-hidden px-0.5 py-1 text-center leading-tight @max-[6rem]:flex [@container(max-height:1.6rem)]:justify-center [@container(max-height:1.6rem)]:py-0">
+            {icon && <span className="mb-px text-blue-600 [@container(max-height:4.4rem)]:hidden @max-[2.25rem]:hidden">{icon}</span>}
+            <span className="w-full truncate text-[11px] font-bold text-slate-900 @max-[2.25rem]:hidden">{walkIn}{firstName}</span>
+            <span className="hidden w-full truncate text-[10px] font-bold text-slate-900 @max-[2.25rem]:block">{initials(clientName)}</span>
+            <span className="w-full truncate text-[10px] text-slate-600 [@container(max-height:3.3rem)]:hidden">{shortService}</span>
+            <span className="w-full truncate text-[10px] font-semibold tabular-nums text-slate-500 [@container(max-height:1.6rem)]:hidden @max-[2.25rem]:hidden">{startText}</span>
+            {dot && <span title={dot.t} className={`absolute end-0.5 top-0.5 size-1.5 rounded-full ring-1 ring-white ${dot.c}`} />}
+        </div>
+    );
+
     return (
-        // On a phone the columns are narrow: the client's name and the service wrap onto lines of their own, between
-        // words, instead of being cut to "ק…" (the owner, 2026-10-11); a block narrower than 6rem shows only the start
-        // time, one narrower than 3.5rem (a whole week on a phone) smaller letters, and one narrower than 1.75rem (two
-        // things at the same hours in a whole week) writes along the block, from the top (turned, as Hebrew in a vertical
-        // line otherwise starts at the bottom), instead of a letter a line.
+        // A wide block (a computer's week or day) — as before: the time, the client, the service · the worker, the marks;
+        // a narrow one (under 6rem) draws `narrow` above instead.
         <EventShell accent={accent} title={full}>
-            <div className="flex h-full w-full flex-col gap-px overflow-hidden px-1.5 py-1 md:px-2 md:py-1.5 [@container(max-height:2.6rem)]:py-0.5 [@container(max-height:1.3rem)]:py-0 @max-[1.75rem]:[writing-mode:vertical-rl] @max-[1.75rem]:rotate-180 @max-[1.75rem]:px-0">
+            {narrow}
+            <div className="flex h-full w-full flex-col gap-px overflow-hidden px-1.5 py-1 md:px-2 md:py-1.5 @max-[6rem]:hidden [@container(max-height:2.6rem)]:py-0.5 [@container(max-height:1.3rem)]:py-0 @max-[1.75rem]:[writing-mode:vertical-rl] @max-[1.75rem]:rotate-180 @max-[1.75rem]:px-0">
                 {/* a quarter of an hour is barely a line high — smaller letters, no gap, so it reads whole */}
                 <div className="flex min-w-0 items-center gap-1 text-[12px] leading-tight [@container(max-height:1.3rem)]:text-[10px] [@container(max-height:1.3rem)]:leading-none @max-[3.5rem]:text-[9px]">
                     <span className="shrink-0 whitespace-nowrap font-semibold tabular-nums text-slate-700">

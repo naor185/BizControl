@@ -202,6 +202,12 @@ export const EN: Record<string, string> = {
     "שירותים עם אותה קטגוריה מופיעים יחד — ברשימה ובקביעת תור.": "Services with the same category show together — in the list and when booking.",
     "מיקום ברשימה": "Place in the list",
     "מספר קטן מופיע קודם — גם סדר הקטגוריות בקביעת תור.": "A smaller number shows first — the categories' order when booking too.",
+    // ── the phone's calendar, a day as a list (2026-12-18) ──
+    "{0} ש' {1} דק'": "{0} h {1} min",
+    "{0} ש'": "{0} h",
+    "לפי מחירי התורים — צפוי, לא שולם": "By the appointments' prices — expected, not paid",
+    "אין תורים ביום הזה": "No appointments this day",
+    "לתור חדש — הכפתור + למטה": "For a new one — the + button below",
     // ── the services' icons (2026-12-18) ──
     "בחירת אייקון": "Choose an icon",
     "בחירה אוטומטית": "Automatic",

@@ -18,6 +18,9 @@ import CalendarToolbar, { type CalendarView } from "@/components/calendar/Calend
 import { DayHeader, EventShell } from "@/components/calendar/look";
 import HealthDeclarations from "@/components/health/HealthDeclarations";
 import ServicePicker, { type PickService } from "@/components/calendar/ServicePicker";
+import DayList, { type DayItem } from "@/components/calendar/DayList";
+import { IconGlyph } from "@/components/serviceIcons/ServiceIcon";
+import { resolveServiceIcon, serviceIconKey, type IconKey } from "@/lib/serviceIcons/resolve";
 import { FIELD, FieldLabel, PickerValue } from "@/components/calendar/booking-ui";
 import PickerBox from "@/components/ui/picker-box";
 import BottomSheet from "@/components/ui/bottom-sheet";
@@ -94,6 +97,12 @@ import heLocale from '@fullcalendar/core/locales/he';
 import type { DayHeaderContentArg, NowIndicatorContentArg } from "@fullcalendar/core";
 
 import { tx, intl } from "@/lib/i18n";
+
+/** A name in a narrow column — a word a line, each cut with "…" when it doesn't fit; never broken between its letters
+ *  (the owner, 2026-12-18 — and words on lines of their own, not cut to one line: the owner, 2026-10-11) */
+function WordLines({ text }: { text: string }) {
+    return <>{String(text || "").split(/\s+/).filter(Boolean).map((w, i) => <span key={i} className="block truncate">{w}</span>)}</>;
+}
 type Client = { id: string; full_name: string; phone?: string | null; is_walk_in?: boolean; cancellation_count?: number; no_show_count?: number; };
 type Artist = { id: string; email: string; display_name?: string | null; calendar_color?: string | null };
 // a deposit to give back after a cancellation in time (services/deposit_refund)
@@ -294,6 +303,8 @@ function Calendar() {
     // the dates on screen, for the toolbar (components/calendar/CalendarToolbar) — in full, and short for a phone
     const [currentDateRange, setCurrentDateRange] = useState({ long: "", short: "" });
     const [viewType, setViewType] = useState<string>("timeGridWeek");
+    // the day on screen — the phone's day list (components/calendar/DayList) shows it
+    const [viewDate, setViewDate] = useState<Date | null>(null);
     const [holidayPopup, setHolidayPopup] = useState<{ emoji: string; name: string; info: string } | null>(null);
 
     useEffect(() => {
@@ -327,6 +338,7 @@ function Calendar() {
         const loc = intl();
         const type: string = info.view.type;
         setViewType(type);
+        setViewDate(prev => (prev && toLocalDateStr(prev) === toLocalDateStr(start) ? prev : start));
         let long: string, short: string;
         if (type === "dayGridMonth") {
             long = short = new Date(info.view.currentStart).toLocaleDateString(loc, { month: "long", year: "numeric" });
@@ -721,10 +733,12 @@ function Calendar() {
     // A new appointment from the button (the phone's round "+", the toolbar's "+ הוספת תור") — the same window a
     // click on an empty slot opens, from the next round half hour: "now" to the minute was already past by the save,
     // and asked "a date in the past?" every time (2026-10-15)
-    const openNewAppointmentNow = () => {
+    const openNewAppointmentNow = (day?: unknown) => {
         const now = new Date();
         now.setSeconds(0, 0);
         now.setMinutes(Math.ceil((now.getMinutes() + 1) / 30) * 30);
+        // the phone's day list of another day: that day, at the same next half hour
+        if (day instanceof Date && toLocalDateStr(day) !== toLocalDateStr(now)) now.setFullYear(day.getFullYear(), day.getMonth(), day.getDate());
         const later = new Date(now.getTime() + 2 * 60 * 60 * 1000);
         const pad = (n: number) => String(n).padStart(2, "0");
         const fmt = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -1222,6 +1236,38 @@ function Calendar() {
 
         extendedProps: { isTask: true, taskId: t.id, ...t, accent: t.overdue ? "#dc2626" : t.color },
     })), [tasks, canSetTasks]);
+
+    // A day on a phone is a list (the owner's mockup, 2026-12-18) — the week stays the grid, the computer its day grid
+    const mobileDayList = isMobile && viewType === "timeGridDay";
+    const dayItems = useMemo<DayItem[]>(() => {
+        if (!mobileDayList || !viewDate) return [];
+        const day = toLocalDateStr(viewDate);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const all = [...events, ...classEvents, ...holidayEvents, ...taskEvents] as any[];
+        return all.flatMap(e => {
+            const raw = String(e.start ?? "");
+            const dateOnly = raw.length === 10;                       // "2026-12-18" — an all-day thing
+            const start = dateOnly ? new Date(`${raw}T00:00:00`) : new Date(raw);
+            if (Number.isNaN(start.getTime()) || toLocalDateStr(start) !== day) return [];
+            return [{ id: String(e.id), start, end: e.end ? new Date(e.end) : null, allDay: dateOnly || !!e.allDay,
+                      title: String(e.title ?? ""), props: e.extendedProps ?? {} }];
+        });
+    }, [mobileDayList, viewDate, events, classEvents, holidayEvents, taskEvents]);
+    // a block on screen keeps its size: the grid comes back from behind the list at its right size
+    useEffect(() => {
+        if (!mobileDayList) requestAnimationFrame(() => calendarRef.current?.getApi().updateSize());
+    }, [mobileDayList]);
+
+    // an appointment's service icon (lib/serviceIcons): its service's, else what its title says — none when it says
+    // nothing (never an arbitrary one), and none at all when the business hid the icons
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const apptIcon = (p: Record<string, any>): IconKey | null => {
+        if (terms.show_service_icons === false || p.isExternalGoogle || p.isTask || p.isClass || p.isHoliday) return null;
+        const svc = p.service_id ? services.find(s => s.id === p.service_id) : null;
+        if (svc) return serviceIconKey(svc, terms.business_type);
+        const r = resolveServiceIcon(String(p.title || "").split(" + ")[0], null, terms.business_type);
+        return r.how === "default" ? null : r.key;
+    };
 
     const openNewTaskModal = (dateStr: string, startTime: string = "", endTime: string = "", kind: "task" | "break" = "task") => {
         setSelectedTaskId(null);
@@ -1779,6 +1825,12 @@ function Calendar() {
                             source. Crashed every time on mobile (isMobile ? 130 : undefined), never
                             on desktop (always undefined there). Week view on mobile just renders at
                             whatever width the simple (non-scrolling) layout gives it for now. */}
+                        {/* a day on a phone — the list; the grid stays behind it (its dates and the navigation are FullCalendar's) */}
+                        {mobileDayList && (
+                            <DayList items={dayItems} onOpen={props => handleEventClick({ event: { extendedProps: props } })}
+                                showMoney={myRole === "owner" || myRole === "superadmin"} iconFor={apptIcon} />
+                        )}
+                        <div className={mobileDayList ? "hidden" : "h-full"}>
                         <FullCalendar
                             ref={calendarRef}
                             plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
@@ -1817,9 +1869,14 @@ function Calendar() {
                             stickyHeaderDates={true}
                             slotDuration="00:30:00"
                             slotLabelInterval="01:00"
-                            // an appointment over another one lies on top of it (the owner, 2026-11-08) — the
-                            // earlier one keeps the full width instead of both squeezed side by side
-                            slotEventOverlap={true}
+                            // appointments at the same hours side by side — one on top of another hid the one under it,
+                            // its client and whether its deposit was paid (the owner, 2026-12-18, the phone and the
+                            // computer; was on top of each other since 2026-11-08). A narrow one draws its short card
+                            // (components/AppointmentCard), every one stays a tap away.
+                            slotEventOverlap={false}
+                            // a phone: a day's header opens that day's list (the owner's mockup) — the week stays the default
+                            navLinks={isMobile}
+                            navLinkDayClick={(date: Date) => calendarRef.current?.getApi().changeView("timeGridDay", date)}
                             events={[...events, ...classEvents, ...holidayEvents, ...taskEvents]}
                             select={handleDateSelect}
                             eventClick={handleEventClick}
@@ -1861,7 +1918,8 @@ function Calendar() {
                                 if (p.isHoliday) {
                                     return (
                                         <div className="px-1 py-0.5 w-full text-[10px] font-semibold leading-tight whitespace-normal break-words">
-                                            {arg.event.title}
+                                            {/* a phone's narrow column: a word a line, "…" when a word is too long — never cut between letters */}
+                                            {isMobile ? <WordLines text={arg.event.title} /> : arg.event.title}
                                         </div>
                                     );
                                 }
@@ -1881,8 +1939,10 @@ function Calendar() {
                                                 </div>
                                             )}
                                             <div className="flex items-start gap-1">
-                                                <TaskIcon className="w-3 h-3 shrink-0 mt-px" style={{ color: p.accent }} aria-hidden />
-                                                <span className={`min-w-0 ${p.done ? "line-through" : ""}`}>{p.title}{p.assignee_name ? ` · ${p.assignee_name}` : ""}</span>
+                                                <TaskIcon className="w-3 h-3 shrink-0 mt-px @max-[3.5rem]:hidden" style={{ color: p.accent }} aria-hidden />
+                                                <span className={`min-w-0 @max-[3.5rem]:hidden ${p.done ? "line-through" : ""}`}>{p.title}{p.assignee_name ? ` · ${p.assignee_name}` : ""}</span>
+                                                {/* a narrow block (a week on a phone): a word a line, "…" when a word is too long */}
+                                                <span className={`hidden min-w-0 flex-1 @max-[3.5rem]:block ${p.done ? "line-through" : ""}`}><WordLines text={p.title} /></span>
                                             </div>
                                         </div>
                                         </EventShell>
@@ -1904,11 +1964,13 @@ function Calendar() {
                                         isExternalGoogle={p.isExternalGoogle}
                                         accent={p.accent || "#3b82f6"}
                                         inMonth={inMonth}
+                                        icon={(() => { const k = apptIcon(p); return k ? <IconGlyph iconKey={k} className="size-3.5" /> : null; })()}
                                     />
                                 );
                             }}
                             height="100%"
                         />
+                        </div>
                     </div>
                 </div>
 
@@ -2899,7 +2961,7 @@ function Calendar() {
                     data-tour="appointment-new"
                     className="fixed bottom-28 end-4 z-40 sm:hidden w-14 h-14 bg-sky-600 text-white rounded-full shadow-2xl shadow-slate-900/40 flex items-center justify-center text-3xl font-light active:scale-95 transition-transform"
                     aria-label={tx("הוספת תור")}
-                    onClick={openNewAppointmentNow}
+                    onClick={() => openNewAppointmentNow(mobileDayList ? viewDate : undefined)}
                 >
                     +
                 </button>
