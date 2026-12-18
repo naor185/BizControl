@@ -33,7 +33,7 @@ import {
     DepositsList, GiftCardsList, PaymentReportsList, PendingActionRows,
     type ActionRow, type PendingDeposit, type PendingGiftCard, type PendingPayment,
 } from "@/components/dashboard/ActionLists";
-import { DailyReport, OccupancyDetails, Welcome, type DailyPayment, type OccupancyData, type TodayRevenue } from "@/components/dashboard/Reports";
+import { DailyReport, OccupancyCard, Welcome, type DailyPayment, type OccupancyData, type TodayRevenue } from "@/components/dashboard/Reports";
 import { intl, tx } from "@/lib/i18n";
 
 type Overview = {
@@ -59,7 +59,6 @@ export default function Page() {
     const [leadsOpen, setLeadsOpen] = useState(() => remembered(LEADS_OPEN_KEY));
     const [dailyOpen, setDailyOpen] = useState(() => remembered(DAILY_OPEN_KEY));
     const [actionsOpen, setActionsOpen] = useState(false);
-    const [occupancyOpen, setOccupancyOpen] = useState(false);
     const [vikiOpen, setVikiOpen] = useState(false);
     const newLeads = useNewLeadsCount();
     const viki = useViki();
@@ -153,7 +152,6 @@ export default function Page() {
         if (id === "leads") { setLeadsOpen(true); remember(LEADS_OPEN_KEY, true); }
         else if (id === "viki") setVikiOpen(true);
         else if (id === "daily-report") { setDailyOpen(true); remember(DAILY_OPEN_KEY, true); }
-        else if (id === "occupancy") setOccupancyOpen(true);
         else if (ACTION_TARGETS.includes(id)) setActionsOpen(true);
         setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
     }, []);
@@ -275,9 +273,10 @@ export default function Page() {
                             <RevenueChart monthDays={overview?.revenue.month_days ?? []} days30={overview?.revenue.days ?? []}
                                 total30={overview?.revenue.last_30_cents ?? 0} change30={overview?.revenue.last_30_change_pct ?? null} />
                         </div>
-                        {/* a free day — a short card, not a big empty one */}
-                        <div className={`order-1 xl:order-none flex flex-col [&>section]:flex-1 ${overview?.appointments.today.length ? "" : "md:self-start"}`}>
+                        {/* today's appointments, and under them the calendar's fill — today, this week, this month */}
+                        <div className="order-1 xl:order-none flex flex-col gap-4 sm:gap-5 md:self-start">
                             <TodayAppointments list={overview?.appointments.today ?? []} />
+                            {occupancy && <OccupancyCard occupancy={occupancy} />}
                         </div>
                         <div className="order-6 xl:order-none flex [&>section]:flex-1">
                             <BizFindExposureCard />
@@ -314,7 +313,7 @@ export default function Page() {
                     {/* ── The daily collection report ── */}
                     <DashSection id="daily-report" title={tx("דוח גבייה יומי — ") + new Date().toLocaleDateString(intl())} icon={Receipt}
                         open={dailyOpen} onToggle={() => { setDailyOpen(o => { remember(DAILY_OPEN_KEY, !o); return !o; }); }}
-                        hint={todayRevenue
+                        hint={typeof todayRevenue?.total_today_cents === "number"
                             ? tx("נגבה היום {0} · {1}", { 0: ils(todayRevenue.total_today_cents),
                                 1: dailyPayments.length === 1 ? tx("תור אחד") : tx("{0} תורים", { 0: dailyPayments.length }) })
                             : tx("ניהול תשלומים לתורים של היום")}>
@@ -322,15 +321,6 @@ export default function Page() {
                             onRecordPayment={p => { setSelectedAppt(p); setIsPaymentModalOpen(true); }}
                             onApproveReported={openDepositCashier} />
                     </DashSection>
-
-                    {/* ── The calendar's fill: today, this week, this month ── */}
-                    {occupancy && (
-                        <DashSection id="occupancy" title={tx("מילוי היומן")} icon={ChartPie}
-                            open={occupancyOpen} onToggle={() => setOccupancyOpen(o => !o)}
-                            hint={tx("היום, השבוע והחודש — כמה תורים, וכמה מזמן העבודה כבר תפוס")}>
-                            <OccupancyDetails occupancy={occupancy} />
-                        </DashSection>
-                    )}
 
                     {/* ── ויקי's full analysis — her week, summary, what's ahead, every suggestion, her switch ── */}
                     {!viki.hidden && (

@@ -190,3 +190,39 @@ def test_from_thursday_the_weeks_ahead(client, db_session):
     en = viki_summary.ahead(db_session, studio.id, now=_at(sunday + timedelta(days=5), 10), lang="en")
     assert en["lines"][0].startswith("Next week") and en["lines"][1].startswith("The week after")
     assert "1 appointment — 2 of" in en["lines"][0]
+
+
+def test_a_line_of_her_analysis_can_be_put_away_until_the_next_period(client, db_session):
+    """The owner, 2026-12-18: "let me remove what isn't relevant — from every place ויקי is". A line of the summary
+    answered "לא רלוונטי" / "עשיתי" is gone from /api/viki for this user — the card and the full analysis read the same
+    answer — until the next period; the same line with other numbers is still the same line."""
+    from app.api.viki_routes import _line_key
+    assert _line_key("summary", "2026-12-06", "ההכנסות: ₪3,300, לעומת ₪5,480 — 40% פחות.") == \
+        _line_key("summary", "2026-12-06", "ההכנסות: ₪3,600, לעומת ₪5,480 — 34% פחות.")         # numbers moved — same line
+    assert _line_key("summary", "2026-12-06", "x") != _line_key("summary", "2026-12-13", "x")      # next period — back
+
+    h = register_and_login(client, "sum-hide", "owner@sum-hide.com")
+    studio = db_session.scalar(select(Studio).where(Studio.slug == "sum-hide"))
+    studio.subscription_plan = "pro"
+    db_session.commit()
+    owner_id = client.get("/api/auth/me", headers=h).json()["id"]
+    sunday = _sunday()
+    last, before = sunday - timedelta(days=7), sunday - timedelta(days=14)
+    db_session.add(PosTransaction(studio_id=studio.id, total_cents=100000, created_at=_at(last + timedelta(days=1), 12)))
+    db_session.add(PosTransaction(studio_id=studio.id, total_cents=50000, created_at=_at(before + timedelta(days=1), 12)))
+    c = Client(studio_id=studio.id, full_name="לקוחה", phone="0500000999")
+    db_session.add(c)
+    db_session.flush()
+    db_session.add(Appointment(studio_id=studio.id, client_id=c.id, artist_id=owner_id, title="קעקוע", status="done",
+                               starts_at=_at(last + timedelta(days=1), 11), ends_at=_at(last + timedelta(days=1), 12)))
+    db_session.commit()
+    assert viki_summary.sweep(db_session, now=_at(sunday, 10), use_ai=False) >= 1
+
+    s = client.get("/api/viki", headers=h).json()["summary"]
+    assert len(s["good"]) == len(s["good_keys"]) >= 1 and s["focus"] and s["focus_key"]
+    first, key = s["good"][0], s["good_keys"][0]
+    assert client.post("/api/viki/answer", headers=h, json={"key": key, "kind": "not_relevant"}).status_code == 204
+    assert client.post("/api/viki/answer", headers=h, json={"key": s["focus_key"], "kind": "done"}).status_code == 204
+    after = client.get("/api/viki", headers=h).json()["summary"]
+    assert first not in after["good"] and key not in after["good_keys"]
+    assert after["focus"] is None and after["focus_key"] is None

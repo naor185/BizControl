@@ -3,8 +3,9 @@
 // לוח בקרה's greeting and its full reports, moved here as they were (2026-12-18, the owner's mockup): the daily
 // collection report (today's appointments and till sales, record a payment, approve a reported payment) and the
 // calendar's fill — today, this week, this month.
-import { Crown } from "lucide-react";
+import { ChartPie, Crown } from "lucide-react";
 import { imgUrl } from "@/lib/api";
+import { Widget } from "./ui";
 import { ICON_STROKE } from "@/lib/design";
 import { intl, tx } from "@/lib/i18n";
 
@@ -50,8 +51,8 @@ function FillRow({ label, now, before, beforeLabel }: { label: string; now: Occu
     return (
         <div>
             <div className="flex items-baseline justify-between gap-3">
-                <span className="font-semibold text-slate-700">{label}</span>
-                <span className="text-2xl font-black text-slate-900 tabular-nums">{now.percent}%</span>
+                <span className="text-sm font-semibold text-[var(--foreground)]">{label}</span>
+                <span className="text-xl font-black text-[var(--foreground)] tabular-nums">{now.percent}%</span>
             </div>
             <div className="mt-1.5 h-2.5 rounded-full bg-slate-100 overflow-hidden" role="progressbar"
                 aria-valuenow={now.percent} aria-valuemin={0} aria-valuemax={100} aria-label={tx("מילוי היומן {0}", { 0: label })}>
@@ -65,18 +66,19 @@ function FillRow({ label, now, before, beforeLabel }: { label: string; now: Occu
     );
 }
 
-/** How much is booked and how many appointments — today, this week, this month (as לוח בקרה always showed it). */
-export function OccupancyDetails({ occupancy }: { occupancy: OccupancyData }) {
+/** How much is booked and how many appointments — today, this week, this month. A card of its own under today's
+ *  appointments (the owner, 2026-12-18: "bring it up under תורים היום, out of the rows below — neat and clear"). */
+export function OccupancyCard({ occupancy }: { occupancy: OccupancyData }) {
     return (
-        <div className="p-4 sm:p-5">
-            <p className="text-xs text-slate-500">{tx("כמה תורים יש, וכמה מזמן העבודה שלך כבר תפוס בהם")}</p>
-            <div className="mt-4 grid gap-5 sm:grid-cols-3">
+        <Widget id="occupancy" title={tx("מילוי היומן")} icon={ChartPie}>
+            <p className="-mt-2 mb-3 text-xs text-[var(--foreground-muted)]">{tx("כמה תורים יש, וכמה מזמן העבודה שלך כבר תפוס בהם")}</p>
+            <div className="space-y-3.5">
                 <FillRow label={tx("היום")} now={occupancy.today} />
                 <FillRow label={tx("השבוע")} now={occupancy.this_week} before={occupancy.last_week} beforeLabel={tx("בשבוע שעבר")} />
                 <FillRow label={tx("החודש")} now={occupancy.this_month} before={occupancy.last_month} beforeLabel={tx("בחודש שעבר")} />
             </div>
-            <p className="mt-4 text-[11px] text-slate-400">{tx("לפי ימי העבודה ושעות היומן שבהגדרות")}</p>
-        </div>
+            <p className="mt-3 text-[11px] text-[var(--foreground-muted)]">{tx("לפי ימי העבודה ושעות היומן שבהגדרות")}</p>
+        </Widget>
     );
 }
 

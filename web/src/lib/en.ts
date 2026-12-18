@@ -161,6 +161,8 @@ export const EN: Record<string, string> = {
     "יש למלא את כל שדות החובה: כותרת, זמנים, איש צוות ולקוח.": "Please fill in all required fields: title, times, staff member and client.",
     "יש למלא: {0}": "Please fill in: {0}",
     // ── לוח בקרה, the new look (2026-12-18) ──
+    "להסתיר — עשיתי או לא רלוונטי": "Put away — done or not relevant",
+    "עשיתי / לא רלוונטי": "Done / not relevant",
     "טפל עכשיו": "Handle now",
     "היום, השבוע והחודש — כמה תורים, וכמה מזמן העבודה כבר תפוס": "Today, this week and this month — how many appointments, and how much of your working time is booked",
     "אין תורים להיום": "No appointments today",
