@@ -1,10 +1,15 @@
-import { BellRing, Hourglass } from "lucide-react";
+import { BellRing, CalendarDays, CircleCheck, CircleX, Footprints, Hourglass, TriangleAlert, Wallet } from "lucide-react";
 import { statusMeta } from "@/lib/appointment-status";
+import { EventShell } from "@/components/calendar/look";
 
-import { tx } from "@/lib/i18n";
+import { tx, intl } from "@/lib/i18n";
 // Compact, info-first calendar-event card: client, time, service, staff,
-// status — everything else (notes, deposit, full payment breakdown) only
-// shows up once the appointment is opened, not crammed into the calendar grid.
+// status — everything else (notes, full payment breakdown) only shows up once
+// the appointment is opened, not crammed into the calendar grid.
+// Since 2026-12-18 (the owner's mockup) a light card in the block's own colour (components/calendar/look EventShell):
+// the time, the client, the service · the worker, a pending deposit as a chip. As much as the block's height holds —
+// a short appointment shows less, a long one more, never more than fits; the full details are a hover (title) or a tap
+// away. The block's place and height are FullCalendar's, by its start and end — unchanged.
 interface AppointmentCardProps {
     timeText: string;
     title: string;
@@ -15,8 +20,13 @@ interface AppointmentCardProps {
     remainingCents?: number | null;
     /** a deposit still to approve: "waiting" — not paid yet; "reported" — the client says they paid (the payment page) */
     deposit?: "waiting" | "reported" | null;
+    depositCents?: number;
     isWalkIn?: boolean;
     isExternalGoogle?: boolean;
+    /** the block's colour — the worker's, or the status's (unchanged: app/calendar's events) */
+    accent: string;
+    /** the month view: one line */
+    inMonth?: boolean;
 }
 
 /** "10:00 - 14:00" → "10:00": what a narrow block shows */
@@ -24,19 +34,77 @@ export function startOfTimeText(timeText: string): string {
     return timeText.split(/\s+[-–]\s+/)[0];
 }
 
+function initials(name: string): string {
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+    return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
+}
+
 export default function AppointmentCard({
     timeText, title, clientName, artistName, status,
-    paidCents = 0, remainingCents = null, deposit = null, isWalkIn, isExternalGoogle,
+    paidCents = 0, remainingCents = null, deposit = null, depositCents = 0, isWalkIn, isExternalGoogle,
+    accent, inMonth = false,
 }: AppointmentCardProps) {
     if (isExternalGoogle) {
-        return <div className="px-1 py-0.5 text-[11px] font-medium text-white truncate">📅 {title}</div>;
+        return (
+            <EventShell accent="#64748b" fit={inMonth ? "auto" : "fill"} title={title}>
+                <div className="flex items-center gap-1 px-1.5 py-0.5 text-[11px] font-semibold">
+                    <CalendarDays className="h-3 w-3 shrink-0 text-slate-500" aria-hidden /><span className="truncate">{title}</span>
+                </div>
+            </EventShell>
+        );
     }
 
     const isFullyPaid = paidCents > 0 && remainingCents !== null && remainingCents <= 0;
     const isPartiallyPaid = paidCents > 0 && (remainingCents === null || remainingCents > 0);
-    const paymentIcon = isFullyPaid ? "✅" : isPartiallyPaid ? "💰" : null;
     const meta = statusMeta(status);
     const startText = startOfTimeText(timeText);
+    const service = [title, artistName].filter(Boolean).join(" · ");
+    const money = (c: number) => `₪${(c / 100).toLocaleString(intl())}`;
+    // the whole of it, for a hover — what a short block can't show
+    const full = [timeText, clientName, service, status !== "scheduled" ? meta.label : ""].filter(Boolean).join(" · ");
+
+    // the small marks: a deposit to approve, the payment, a status other than "scheduled"
+    const depositMark = deposit === "reported"
+        ? <span key="dep" title={tx("הלקוח דיווח ששילם מקדמה — לאישור")} className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-sky-600 text-white"><BellRing className="h-2.5 w-2.5" aria-hidden /></span>
+        : deposit === "waiting"
+            ? <span key="dep" title={tx("ממתין למקדמה")}><Hourglass className="h-3.5 w-3.5 text-amber-600" aria-hidden /></span>
+            : null;
+    const paidMark = isFullyPaid
+        ? <span key="paid" title={tx("שולם")}><CircleCheck className="h-3.5 w-3.5 text-emerald-600" aria-hidden /></span>
+        : isPartiallyPaid
+            ? <span key="paid" title={tx("שולם חלקית")}><Wallet className="h-3.5 w-3.5 text-amber-600" aria-hidden /></span>
+            : null;
+    const StatusIcon = status === "done" ? CircleCheck : status === "canceled" ? CircleX : status === "no_show" ? TriangleAlert : null;
+    const statusFg = status === "done" ? "text-emerald-600" : status === "canceled" ? "text-red-600" : "text-amber-600";
+    const statusMark = StatusIcon && !(status === "done" && isFullyPaid)
+        ? <span key="st" title={meta.label}><StatusIcon className={`h-3.5 w-3.5 ${statusFg}`} aria-hidden /></span> : null;
+    const walkIn = isWalkIn ? <Footprints className="me-0.5 inline h-3 w-3 align-[-2px] text-slate-500" aria-label={tx("לקוח מזדמן")} /> : null;
+
+    if (inMonth) {
+        return (
+            <EventShell accent={accent} fit="auto" title={full}>
+                <div className="flex items-center gap-1 px-1.5 py-0.5 text-[11px] leading-tight">
+                    <span className="shrink-0 font-semibold tabular-nums text-slate-700">{startText}</span>
+                    <span className="min-w-0 truncate font-bold">{walkIn}{clientName}</span>
+                    <span className="ms-auto flex shrink-0 items-center gap-0.5">{depositMark}{paidMark}{statusMark}</span>
+                </div>
+            </EventShell>
+        );
+    }
+
+    // As much as the block's height holds — it asks its own height (EventShell is a container of its size), so a row
+    // that has no room goes whole instead of being cut through its letters: under 2.6rem the client joins the time on
+    // one line; under 4rem no service line; the client's initials from 4.5rem; a pending deposit as a chip from 6rem
+    // (a mark beside the time below that)
+    const chip = deposit
+        ? (deposit === "waiting"
+            ? <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-amber-200 bg-white/90 px-2 py-0.5 text-[11px] font-bold text-amber-800" title={tx("ממתין למקדמה")}>
+                  <Hourglass className="h-3 w-3 shrink-0" aria-hidden /><span className="truncate">{depositCents > 0 ? tx("מקדמה {0}", { 0: money(depositCents) }) : tx("ממתין למקדמה")}</span>
+              </span>
+            : <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-sky-200 bg-white/90 px-2 py-0.5 text-[11px] font-bold text-sky-800" title={tx("הלקוח דיווח ששילם מקדמה — לאישור")}>
+                  <BellRing className="h-3 w-3 shrink-0" aria-hidden /><span className="truncate">{tx("מקדמה לאישור")}</span>
+              </span>)
+        : null;
 
     return (
         // On a phone the columns are narrow: the client's name and the service wrap onto lines of their own, between
@@ -44,34 +112,33 @@ export default function AppointmentCard({
         // time, one narrower than 3.5rem (a whole week on a phone) smaller letters, and one narrower than 1.75rem (two
         // things at the same hours in a whole week) writes along the block, from the top (turned, as Hebrew in a vertical
         // line otherwise starts at the bottom), instead of a letter a line.
-        // From md up — one line each, as before.
-        <div className="@container h-full w-full overflow-hidden text-white">
-        <div className="px-1 md:px-1.5 py-1 h-full w-full flex flex-col @max-[1.75rem]:[writing-mode:vertical-rl] @max-[1.75rem]:rotate-180 @max-[1.75rem]:px-0">
-            <div className="flex flex-wrap md:flex-nowrap items-center gap-x-1 text-[11px] @max-[3.5rem]:text-[9px] font-bold leading-tight">
-                <span className="tabular-nums whitespace-nowrap md:shrink-0">
-                    <span className="@max-[6rem]:hidden">{timeText}</span>
-                    <span className="hidden @max-[6rem]:inline">{startText}</span>
-                </span>
-                <span className="min-w-0 break-words md:truncate">{isWalkIn ? "🚶 " : ""}{clientName}</span>
-            </div>
-            {(title || artistName) && (
-                <div className="text-[10px] @max-[3.5rem]:text-[8.5px] opacity-90 leading-tight break-words md:truncate">
-                    {title}{title && artistName ? " · " : ""}{artistName}
-                </div>
-            )}
-            <span className="mt-auto text-[10px] leading-none flex items-center gap-1" title={meta.label}>
-                {deposit === "reported" && (
-                    <span title={tx("הלקוח דיווח ששילם מקדמה — לאישור")} className="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-white text-sky-700">
-                        <BellRing className="w-2.5 h-2.5" aria-hidden />
+        <EventShell accent={accent} title={full}>
+            <div className="flex h-full w-full flex-col gap-px overflow-hidden px-1.5 py-1 md:px-2 md:py-1.5 [@container(max-height:2.6rem)]:py-0.5 [@container(max-height:1.3rem)]:py-0 @max-[1.75rem]:[writing-mode:vertical-rl] @max-[1.75rem]:rotate-180 @max-[1.75rem]:px-0">
+                {/* a quarter of an hour is barely a line high — smaller letters, no gap, so it reads whole */}
+                <div className="flex min-w-0 items-center gap-1 text-[12px] leading-tight [@container(max-height:1.3rem)]:text-[10px] [@container(max-height:1.3rem)]:leading-none @max-[3.5rem]:text-[9px]">
+                    <span className="shrink-0 whitespace-nowrap font-semibold tabular-nums text-slate-700">
+                        <span className="@max-[6rem]:hidden [@container(max-height:2.6rem)]:hidden">{timeText}</span>
+                        <span className="hidden @max-[6rem]:inline [@container(max-height:2.6rem)]:inline">{startText}</span>
                     </span>
+                    <span className="hidden min-w-0 truncate font-bold text-slate-900 [@container(max-height:2.6rem)]:inline @max-[6rem]:hidden">{walkIn}{clientName}</span>
+                    <span className="ms-auto flex shrink-0 items-center gap-0.5 @max-[6rem]:hidden">
+                        {chip ? <span className="contents [@container(min-height:6rem)]:hidden">{depositMark}</span> : depositMark}{paidMark}{statusMark}
+                    </span>
+                    {clientName && !isWalkIn && (
+                        <span aria-hidden className="hidden h-6 w-6 shrink-0 items-center justify-center rounded-full border bg-white text-[10px] font-bold [@container(min-height:4.5rem)]:flex @max-[8.5rem]:hidden"
+                            style={{ color: accent, borderColor: "rgba(15,23,42,0.08)" }}>{initials(clientName)}</span>
+                    )}
+                </div>
+                <div className="min-w-0 truncate text-[13px] font-bold leading-tight text-slate-900 [@container(max-height:2.6rem)]:hidden @max-[6rem]:whitespace-normal @max-[6rem]:break-words @max-[6rem]:text-[11px] @max-[3.5rem]:text-[9px]">
+                    {walkIn}{clientName}
+                </div>
+                {service && (
+                    <div className="min-w-0 truncate text-[12px] leading-tight text-slate-600 [@container(max-height:4rem)]:hidden @max-[6rem]:whitespace-normal @max-[6rem]:break-words @max-[6rem]:text-[10px] @max-[3.5rem]:text-[8.5px]">
+                        {service}
+                    </div>
                 )}
-                {deposit === "waiting" && (
-                    <span title={tx("ממתין למקדמה")}><Hourglass className="w-3 h-3 opacity-90" aria-hidden /></span>
-                )}
-                {paymentIcon}
-                {status !== "scheduled" && <span>{meta.icon}</span>}
-            </span>
-        </div>
-        </div>
+                {chip && <div className="mt-auto hidden min-w-0 pt-1 [@container(min-height:6rem)]:flex @max-[6rem]:hidden">{chip}</div>}
+            </div>
+        </EventShell>
     );
 }

@@ -14,12 +14,15 @@ import PaymentModal from "@/components/PaymentModal";
 import DepositConfirmModal, { type DepositToConfirm } from "@/components/DepositConfirmModal";
 import { statusMeta } from "@/lib/appointment-status";
 import AppointmentCard, { startOfTimeText } from "@/components/AppointmentCard";
+import CalendarToolbar, { type CalendarView } from "@/components/calendar/CalendarToolbar";
+import { DayHeader, EventShell } from "@/components/calendar/look";
 import HealthDeclarations from "@/components/health/HealthDeclarations";
 import PickerBox from "@/components/ui/picker-box";
 import BottomSheet from "@/components/ui/bottom-sheet";
 import { HIDE_BOOKING_BANNER_KEY } from "@/lib/localPrefs";
 import StaffReminderRulesSettings from "@/components/StaffReminderRulesSettings";
-import { Users, UsersRound, CalendarPlus, Pin, X, Clock, Repeat, TriangleAlert, BellRing, CircleCheck, Hourglass, Coffee, Lock, Undo2 } from "lucide-react";
+import { Users, UsersRound, CalendarPlus, Pin, X, Clock, Repeat, TriangleAlert, BellRing, CircleCheck, Hourglass, Coffee, Lock, Undo2, SlidersHorizontal, Settings, UserPlus, Plus, ChevronDown } from "lucide-react";
+import { ICON_STROKE } from "@/lib/design";
 import type { ClassSession, Room } from "@/lib/classes";
 import { SessionSheet } from "@/components/classes/ClassSchedule";
 import { TemplateSheet, type TemplatePreset } from "@/components/classes/ClassTemplates";
@@ -85,6 +88,7 @@ import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import interactionPlugin from "@fullcalendar/interaction";
 import heLocale from '@fullcalendar/core/locales/he';
+import type { DayHeaderContentArg, NowIndicatorContentArg } from "@fullcalendar/core";
 
 import { tx, intl } from "@/lib/i18n";
 type Client = { id: string; full_name: string; phone?: string | null; is_walk_in?: boolean; cancellation_count?: number; no_show_count?: number; };
@@ -137,6 +141,9 @@ type TaskInstance = {
 export default function CalendarPage() {
     return <Suspense fallback={null}><Calendar /></Suspense>;
 }
+
+// the hours as "09:00" — one object, so the calendar doesn't take it as a new setting on every render
+const HOUR_FORMAT = { hour: "2-digit", minute: "2-digit", hour12: false } as const;
 
 function Calendar() {
     const router = useRouter();
@@ -273,7 +280,9 @@ function Calendar() {
             return next;
         });
     }, []);
-    const [currentDateRange, setCurrentDateRange] = useState("");
+    // the dates on screen, for the toolbar (components/calendar/CalendarToolbar) — in full, and short for a phone
+    const [currentDateRange, setCurrentDateRange] = useState({ long: "", short: "" });
+    const [viewType, setViewType] = useState<string>("timeGridWeek");
     const [holidayPopup, setHolidayPopup] = useState<{ emoji: string; name: string; info: string } | null>(null);
 
     useEffect(() => {
@@ -299,15 +308,27 @@ function Calendar() {
     const loadedRangeRef = useRef<{ start: Date; end: Date } | null>(null);
 
     const handleDatesSet = useCallback((info: any) => {
-        const HE_MONTHS = [tx("ינואר"),tx("פברואר"),tx("מרץ"),tx("אפריל"),tx("מאי"),tx("יוני"),tx("יולי"),tx("אוגוסט"),tx("ספטמבר"),tx("אוקטובר"),tx("נובמבר"),tx("דצמבר")];
+        // the dates on screen, written by the language's own rules ("13–19 בדצמבר 2026", "29 נובמבר – 5 דצמבר 2026");
+        // the month view by its month, the day view by its day
         const start = new Date(info.start);
         const end   = new Date(info.end);
         end.setDate(end.getDate() - 1);
-        if (start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear()) {
-            setCurrentDateRange(tx("{0}–{1} ב{2} {3}", { 0: start.getDate(), 1: end.getDate(), 2: HE_MONTHS[start.getMonth()], 3: start.getFullYear() }));
+        const loc = intl();
+        const type: string = info.view.type;
+        setViewType(type);
+        let long: string, short: string;
+        if (type === "dayGridMonth") {
+            long = short = new Date(info.view.currentStart).toLocaleDateString(loc, { month: "long", year: "numeric" });
+        } else if (type === "timeGridDay") {
+            long = start.toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+            short = start.toLocaleDateString(loc, { weekday: "short", day: "numeric", month: "numeric" });
         } else {
-            setCurrentDateRange(`${start.getDate()}/${start.getMonth()+1} – ${end.getDate()}/${end.getMonth()+1} ${start.getFullYear()}`);
+            long = new Intl.DateTimeFormat(loc, { day: "numeric", month: "long", year: "numeric" }).formatRange(start, end);
+            short = new Intl.DateTimeFormat(loc, { day: "numeric", month: "numeric" }).formatRange(start, end);
         }
+        // the same dates keep the same value — a new one each time re-rendered the calendar, which reported its
+        // dates again, without end
+        setCurrentDateRange(prev => (prev.long === long && prev.short === short ? prev : { long, short }));
 
         // Fetch only the visible range, padded by one extra view-duration on each
         // side (so navigating exactly one day/week forward or back is already
@@ -521,12 +542,13 @@ function Calendar() {
             title: s.name,
             start: s.starts_at,
             end: s.ends_at,
-            backgroundColor: s.color,
-            borderColor: s.color,
-            textColor: "#ffffff",
+            // the block draws its own light card in this colour (components/calendar/look EventShell)
+            backgroundColor: "transparent",
+            borderColor: "transparent",
+            textColor: "#0f172a",
             editable: false,
-            classNames: s.status === "scheduled" || s.status === "done" ? [] : ["opacity-50", "line-through"],
-            extendedProps: { isClass: true, sessionId: s.id, booked: s.booked, capacity: s.capacity, room_name: s.room_name, status: s.status },
+            classNames: s.status === "scheduled" || s.status === "done" ? ["bc-block"] : ["bc-block", "opacity-50", "line-through"],
+            extendedProps: { isClass: true, sessionId: s.id, booked: s.booked, capacity: s.capacity, room_name: s.room_name, status: s.status, accent: s.color },
         })), [classSessions, filterRoomIds]);
 
     // Cross-device live sync: poll a cheap "version" signal every few
@@ -644,17 +666,33 @@ function Calendar() {
                     title: isExternalGoogle ? app.title : `${app.title} - ${app.client_name || tx("ללא לקוח")}`,
                     start: app.starts_at,
                     end: app.ends_at,
-                    backgroundColor: app.artist_color || statusMeta(app.status).color,
-                    borderColor: app.artist_color || statusMeta(app.status).color,
+                    // the worker's colour, or the status's (as always) — the block draws its own light card in it
+                    // (AppointmentCard → components/calendar/look EventShell)
+                    backgroundColor: "transparent",
+                    borderColor: "transparent",
+                    textColor: "#0f172a",
+                    classNames: ["bc-block"],
                     editable: !isExternalGoogle,
                     extendedProps: {
                         ...app,
                         isExternalGoogle,
                         isWalkIn,
+                        accent: app.artist_color || statusMeta(app.status).color,
                     }
                 };
             });
     }, [appointments, clients, filterArtistNames, filterTreatments, filterStatuses]);
+
+    // how many appointments each day has — the ones on screen (the filters as they are), for the day's header
+    const apptCountByDay = useMemo(() => {
+        const m = new Map<string, number>();
+        for (const e of events) {
+            if (e.extendedProps.isExternalGoogle) continue;
+            const k = toLocalDateStr(new Date(e.start));
+            m.set(k, (m.get(k) ?? 0) + 1);
+        }
+        return m;
+    }, [events]);
 
     // The deposit comes from the services chosen for the appointment (each service's own amount — the one place for it,
     // the owner 2026-10-24); a time picked before any service has none yet.
@@ -668,6 +706,27 @@ function Calendar() {
     // (a worker the owner opened the whole team's calendar to picks the staff member like the management — lib/workerPerms)
     const soleArtist = (myRole === "artist" || myRole === "staff") && !may("all_calendars") ? (getCurrentUserId() || "")
         : artists.length === 1 ? artists[0].id : "";
+
+    // A new appointment from the button (the phone's round "+", the toolbar's "+ הוספת תור") — the same window a
+    // click on an empty slot opens, from the next round half hour: "now" to the minute was already past by the save,
+    // and asked "a date in the past?" every time (2026-10-15)
+    const openNewAppointmentNow = () => {
+        const now = new Date();
+        now.setSeconds(0, 0);
+        now.setMinutes(Math.ceil((now.getMinutes() + 1) / 30) * 30);
+        const later = new Date(now.getTime() + 2 * 60 * 60 * 1000);
+        const pad = (n: number) => String(n).padStart(2, "0");
+        const fmt = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        setSelectedEventId(null);
+        setTitle("");
+        setStartAt(fmt(now));
+        setEndAt(fmt(later));
+        setDepositAmount(autoDeposit(now.toISOString(), later.toISOString()));
+        setClientId(""); setClientSearch(""); setIsWalkIn(false);
+        setArtistId(soleArtist); setStatus("scheduled"); setNotes("");
+        setShowNewClientForm(false);
+        setIsModalOpen(true);
+    };
 
     const openAppointmentModal = (selectInfo: any) => {
         const localStart = new Date(selectInfo.startStr);
@@ -1121,13 +1180,14 @@ function Calendar() {
         start: t.start_time ? `${t.date}T${t.start_time}` : t.date,
         end: t.end_time ? `${t.date}T${t.end_time}` : undefined,
         allDay: !t.start_time,
-        backgroundColor: t.overdue ? "#dc2626" : t.color,
-        borderColor: t.overdue ? "#dc2626" : t.color,
-        textColor: "#ffffff",
-        classNames: t.done ? ["bc-task", "opacity-55"] : ["bc-task"],
+        // the block draws its own light card in the task's colour (red when it's late) — components/calendar/look
+        backgroundColor: "transparent",
+        borderColor: "transparent",
+        textColor: "#0f172a",
+        classNames: t.done ? ["bc-task", "bc-block", "opacity-55"] : ["bc-task", "bc-block"],
         editable: canSetTasks,
 
-        extendedProps: { isTask: true, taskId: t.id, ...t },
+        extendedProps: { isTask: true, taskId: t.id, ...t, accent: t.overdue ? "#dc2626" : t.color },
     })), [tasks, canSetTasks]);
 
     const openNewTaskModal = (dateStr: string, startTime: string = "", endTime: string = "", kind: "task" | "break" = "task") => {
@@ -1312,9 +1372,9 @@ function Calendar() {
                                 type="button"
                                 onClick={() => setShowFiltersSheet(true)}
                                 aria-label={tx("פילטרים")}
-                                className="relative w-11 h-11 flex items-center justify-center rounded-lg text-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors border border-slate-200"
+                                className="relative w-11 h-11 flex items-center justify-center rounded-xl bg-white text-slate-700 hover:bg-slate-50 transition-colors border border-slate-200 shadow-sm"
                             >
-                                🔍
+                                <SlidersHorizontal className="h-5 w-5" strokeWidth={ICON_STROKE} aria-hidden />
                                 {activeFilterCount > 0 && (
                                     <span className="absolute -top-1 -end-1 bg-sky-600 text-white text-[10px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1">
                                         {activeFilterCount}
@@ -1325,9 +1385,9 @@ function Calendar() {
                                 type="button"
                                 onClick={() => setShowCalSettings(true)}
                                 aria-label={tx("אפשרויות יומן")}
-                                className="w-11 h-11 flex items-center justify-center rounded-lg text-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors border border-slate-200"
+                                className="w-11 h-11 flex items-center justify-center rounded-xl bg-white text-slate-700 hover:bg-slate-50 transition-colors border border-slate-200 shadow-sm"
                             >
-                                ⚙️
+                                <Settings className="h-5 w-5" strokeWidth={ICON_STROKE} aria-hidden />
                             </button>
                             <BottomSheet open={showCalSettings} onClose={() => setShowCalSettings(false)} title={tx("אפשרויות יומן")}>
                                 <button
@@ -1448,44 +1508,7 @@ function Calendar() {
                                 </div>
                             </BottomSheet>
                         </>
-                    ) : (
-                        <div className="flex items-center gap-2 relative" ref={calSettingsRef}>
-                            {classRooms.length > 1 && (
-                                <select
-                                    value={filterRoomIds[0] ?? ""}
-                                    onChange={e => setFilterRoomIds(e.target.value ? [e.target.value] : [])}
-                                    aria-label={tx("חדר")}
-                                    className="px-2 py-1 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200"
-                                >
-                                    <option value="">{tx("שיעורים: כל החדרים")}</option>
-                                    {classRooms.filter(r => r.is_active).map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
-                                </select>
-                            )}
-                            <button
-                                type="button"
-                                onClick={() => router.push("/clients?create=1")}
-                                className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white hover:bg-sky-700 transition-colors shadow-sm shadow-sky-200"
-                            >
-                                <span className="text-sm leading-none">+</span>
-                                {tx("לקוח חדש")}
-                            </button>
-                            {/* Calendar settings button */}
-                            <button
-                                type="button"
-                                onClick={() => setShowCalSettings(s => !s)}
-                                className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors border border-slate-200"
-                                title={tx("הגדרות יומן")}
-                            >
-                                ⚙️
-                            </button>
-                            {showCalSettings && (
-                                <div className="absolute top-8 end-0 z-50 bg-white rounded-xl shadow-xl border border-slate-100 p-3 w-64 text-sm">
-                                    <div className="font-bold text-slate-700 mb-3 text-xs uppercase tracking-wide border-b pb-2">{tx("הגדרות יומן")}</div>
-                                    {calendarSettingsBody}
-                                </div>
-                            )}
-                        </div>
-                    )
+                    ) : undefined
                 }
             >
                 {/* ויקי for a team member — their month: the goal, their tasks, their appointments (2026-10-27) */}
@@ -1537,67 +1560,63 @@ function Calendar() {
                 )}
                 <style dangerouslySetInnerHTML={{
                     __html: `
-                    .fc .fc-toolbar.fc-header-toolbar { margin-bottom: 0.1rem !important; margin-top: 0 !important; }
-                    .fc .fc-button { padding: 0.35rem 0.9rem !important; font-size: 0.85rem !important; border-radius: 8px !important; }
-                    .fc .fc-button:active { transform: scale(0.95) !important; }
-                    .fc .fc-today-button { min-width: 3.5rem !important; }
-                    .fc .fc-toolbar-title { font-size: 1.1rem !important; font-weight: bold !important; }
                     .fc-timegrid-slot { height: 1.5em !important; }
                     /* The hours don't stretch past their ends — on a phone the pull at the top opened a white gap
                        between "כל היום" and the first hour (the owner, 2026-10-11) */
                     .fc .fc-scroller { overscroll-behavior: none; }
-                    .fc .fc-toolbar.fc-footer-toolbar { margin-top: 0.4rem !important; justify-content: center !important; }
-                    .fc .fc-toolbar.fc-footer-toolbar .fc-button { min-width: 3.5rem !important; }
                     .holiday-event { font-size: 0.7rem !important; opacity: 0.9; }
-                    .fc .fc-button-group { gap: 0.35rem !important; display: inline-flex !important; }
-                    .fc .fc-button-group .fc-button { border-radius: 8px !important; }
-                    .fc .fc-toolbar-chunk { display: flex !important; align-items: center !important; gap: 0.4rem !important; }
-                    /* Center the date-range title for real, on every week —
-                       equal flex-grow on both side chunks (prev/next/today
-                       vs the view-switch buttons) so the title always lands
-                       at the true midpoint, regardless of which side's
-                       button labels happen to be wider. justify-content:
-                       space-between (the default) only spaces chunks apart,
-                       it doesn't make them equal width, so the title drifts
-                       toward whichever side chunk is narrower. This is
-                       direction-agnostic — safe for RTL — since it only
-                       changes each chunk's own box width, not its internal
-                       alignment. */
-                    .fc .fc-toolbar.fc-header-toolbar { display: flex !important; gap: 0.6rem !important; }
-                    .fc .fc-toolbar.fc-header-toolbar > .fc-toolbar-chunk:first-child,
-                    .fc .fc-toolbar.fc-header-toolbar > .fc-toolbar-chunk:last-child {
-                        flex: 1 1 0 !important;
-                    }
-                    .fc .fc-toolbar.fc-header-toolbar > .fc-toolbar-chunk:nth-child(2) {
-                        flex: 0 0 auto !important;
-                        justify-content: center !important;
-                    }
-                    /* ...and inside its (wider) chunk "היום" and the arrows sit at the left edge, as "יום / שבוע / חודש"
-                       sit at the right one — they used to sit at the chunk's right side, a gap at the left (the owner,
-                       2026-10-11) */
-                    .fc .fc-toolbar.fc-header-toolbar > .fc-toolbar-chunk:has(.fc-today-button) { justify-content: flex-end !important; }
-                    /* The centering above balances the title against the full
-                       toolbar width — but in day/week (timeGrid) views the
-                       grid below has a time-axis gutter (hour labels) on one
-                       side that the toolbar has no equivalent of, so the
-                       title still LOOKS off-center against the actual day
-                       columns even though it's exactly centered in the
-                       toolbar's own box. Confirmed by measuring real rendered
-                       coordinates: title sat exactly at the toolbar's
-                       midpoint (offset 0px) but 28.5px off the grid columns'
-                       real midpoint — reserving matching space on the
-                       toolbar's axis-side fixes it to sub-pixel accuracy.
-                       Scoped to timeGrid views only (:has(.fc-timegrid)) —
-                       month view has no axis, so it's already centered
-                       correctly against its own (axis-free) grid and must
-                       not get this compensation. */
                     .fc-timegrid-axis { width: 3.5rem !important; }
-                    .fc:has(.fc-timegrid) .fc-toolbar.fc-header-toolbar { padding-right: 3.5rem !important; }
+
+                    /* ── the look (the owner's mockup, 2026-12-18) — the grid's lines, today, the hours, the red line;
+                       the blocks draw their own card (components/calendar/look EventShell). Where a block sits and how
+                       tall it is stays FullCalendar's. ── */
+                    .bc-cal .fc {
+                        --fc-border-color: #e9eef5;
+                        --fc-page-bg-color: #ffffff;
+                        --fc-neutral-bg-color: #f8fafc;
+                        --fc-today-bg-color: rgba(239, 246, 255, 0.8);
+                        --fc-now-indicator-color: #ef4444;
+                        --fc-event-bg-color: #dbeafe;
+                        --fc-event-border-color: #93c5fd;
+                        --fc-event-text-color: #0f172a;
+                        --fc-highlight-color: rgba(37, 99, 235, 0.08);
+                    }
+                    .bc-cal .fc-theme-standard .fc-scrollgrid { border: 0; }
+                    /* the half hours fainter than the hours */
+                    .bc-cal .fc .fc-timegrid-slot-minor { border-top-style: dashed; border-top-color: #f1f5f9; }
+                    /* the days' header */
+                    .bc-cal .fc .fc-col-header-cell { background: #ffffff; vertical-align: middle; }
+                    .bc-cal .fc .fc-col-header-cell-cushion { display: block; padding: 4px 2px; color: inherit; text-decoration: none; }
+                    /* today — a light blue down its whole column, a fine blue frame */
+                    .bc-cal .fc .fc-col-header-cell.fc-day-today { background: #eff6ff; box-shadow: inset 1px 0 0 #bfdbfe, inset -1px 0 0 #bfdbfe, inset 0 1px 0 #bfdbfe; }
+                    .bc-cal .fc .fc-timegrid-col.fc-day-today,
+                    .bc-cal .fc .fc-timegrid .fc-daygrid-day.fc-day-today { box-shadow: inset 1px 0 0 #bfdbfe, inset -1px 0 0 #bfdbfe; }
+                    /* the hours, and "כל היום" */
+                    .bc-cal .fc .fc-timegrid-slot-label { color: #475569; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+                    .bc-cal .fc .fc-timegrid-slot-label-cushion { padding: 0 6px; }
+                    .bc-cal .fc .fc-timegrid-axis-cushion { color: #94a3b8; font-size: 11px; font-weight: 600; }
+                    /* a block's outer box only holds its card */
+                    .bc-cal .fc .fc-event.bc-block,
+                    .bc-cal .fc .fc-event.bc-block:hover { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+                    .bc-cal .fc .fc-event.bc-block .fc-event-main { padding: 0 !important; }
+                    .bc-cal .fc .fc-daygrid-event.bc-block { margin-top: 2px; }
+                    .bc-cal .fc .bc-block.fc-event-mirror { opacity: 0.85; }
+                    .bc-cal .fc .holiday-event { border-radius: 8px !important; }
+                    /* the red line now, and the time beside it on the hours' side */
+                    .bc-cal .fc .fc-timegrid-now-indicator-line { border-color: #ef4444; border-width: 2px 0 0; }
+                    .bc-cal .fc .fc-timegrid-now-indicator-arrow { border: 0 !important; margin-top: -10px !important; left: 0 !important; right: 0 !important; display: flex; justify-content: center; z-index: 5; }
+                    .bc-now-tag { display: inline-block; height: 20px; padding: 0 6px; border-radius: 9999px; background: #ef4444; color: #ffffff; font-size: 11px; font-weight: 700; line-height: 20px; font-variant-numeric: tabular-nums; box-shadow: 0 2px 6px -2px rgba(239, 68, 68, 0.6); }
+                    /* the month */
+                    .bc-cal .fc .fc-daygrid-day-number { font-size: 13px; font-weight: 700; color: #0f172a; padding: 6px 8px; text-decoration: none; }
+                    .bc-cal .fc .fc-daygrid-day.fc-day-today .fc-daygrid-day-number { margin: 4px; min-width: 26px; padding: 2px 7px; border-radius: 9999px; background: #2563eb; color: #ffffff; text-align: center; }
+                    .bc-cal .fc .fc-day-other .fc-daygrid-day-top { opacity: 0.45; }
+                    .bc-cal .fc .fc-daygrid-more-link { font-size: 11px; font-weight: 700; color: #2563eb; }
+
                     @media (max-width: 768px) {
                         /* Bigger slots — comfortable finger tap */
                         .fc-timegrid-slot { height: 2.5rem !important; }
                         /* Readable time labels */
-                        .fc-timegrid-slot-label { font-size: 0.75rem !important; color: #475569 !important; font-weight: 600 !important; }
+                        .fc-timegrid-slot-label { font-size: 0.72rem !important; color: #475569 !important; font-weight: 600 !important; }
                         /* The hours and "כל היום" on the right side of their column; "כל היום" smaller, its row thin —
                            the room goes to the days (the owner, 2026-10-11) */
                         .fc-timegrid-axis { width: 2.5rem !important; }
@@ -1605,38 +1624,8 @@ function Calendar() {
                         .fc .fc-timegrid-axis-frame { justify-content: flex-start !important; }
                         .fc .fc-timegrid-axis-cushion { font-size: 0.62rem !important; line-height: 1.1 !important; padding: 0 2px !important; white-space: normal !important; }
                         .fc .fc-timegrid .fc-daygrid-body-natural .fc-daygrid-day-events { margin-bottom: 2px !important; }
-                        /* Cancels the general (desktop) axis-compensation padding —
-                           at mobile widths there's no spare room for it (see the
-                           titleFormat note above); the view-switch buttons already
-                           use 100% of the available width once the title is compact. */
-                        .fc:has(.fc-timegrid) .fc-toolbar.fc-header-toolbar { padding-right: 0 !important; }
-                        .fc .fc-toolbar.fc-header-toolbar { gap: 0.4rem !important; }
-                        /* FullCalendar's own default dims disabled buttons to
-                           65% opacity — on the dark "today" button that reads
-                           as almost invisible against the white card whenever
-                           the current view already includes today (confirmed
-                           empirically: opacity:.65 on background rgb(44,62,80)
-                           is the exact rule, in FullCalendar's own core CSS).
-                           Keep it identical to its enabled look at all times —
-                           it shouldn't visually shift depending on the date. */
-                        .fc .fc-button:disabled { opacity: 1 !important; }
-                        /* Toolbar title — smaller to leave room for buttons */
-                        .fc .fc-toolbar-title { font-size: 0.85rem !important; font-weight: 800 !important; }
-                        /* Compact header buttons that still have big enough touch target */
-                        .fc .fc-button {
-                            padding: 0.35rem 0.55rem !important;
-                            font-size: 0.76rem !important;
-                            min-height: 2.25rem !important;
-                            min-width: 2.25rem !important;
-                            border-radius: 8px !important;
-                        }
-                        /* View switcher group (יום/שבוע/חודש) */
-                        .fc .fc-button-group .fc-button {
-                            padding: 0.35rem 0.6rem !important;
-                        }
-                        .fc .fc-button-group { gap: 0.2rem !important; }
-                        /* prev/next/today group on the left */
-                        .fc .fc-toolbar-chunk { gap: 0.25rem !important; }
+                        .bc-cal .fc .fc-timegrid-slot-label-cushion { padding: 0 3px; }
+                        .bc-now-tag { height: 18px; padding: 0 4px; font-size: 10px; line-height: 18px; }
                         /* Events — full text, wraps inside block */
                         .fc-event { font-size: 0.82rem !important; border-radius: 6px !important; }
                         .fc-event-title { font-size: 0.82rem !important; font-weight: 700 !important; white-space: normal !important; word-break: break-word !important; overflow: hidden !important; text-overflow: unset !important; line-height: 1.25 !important; }
@@ -1651,12 +1640,7 @@ function Calendar() {
                         .fc-timegrid-event.bc-task .fc-event-main { height: auto !important; min-height: 100%; }
                         /* Day header */
                         .fc-col-header-cell { font-size: 0.88rem !important; font-weight: 700 !important; }
-                        .fc-col-header-cell-cushion { padding: 6px 4px !important; }
-                        /* Now indicator — thick red line */
-                        .fc-timegrid-now-indicator-line { border-color: #ef4444 !important; border-width: 2px !important; }
-                        .fc-timegrid-now-indicator-arrow { border-width: 7px !important; border-top-color: #ef4444 !important; }
-                        /* Today highlight */
-                        .fc-day-today .fc-timegrid-col-bg { background: rgba(59,130,246,0.04) !important; }
+                        .fc-col-header-cell-cushion { padding: 2px 1px !important; }
                         .fc-scrollgrid { border-radius: 0 !important; }
                         .fc-timegrid-slot-lane { cursor: pointer !important; }
                     }
@@ -1673,10 +1657,85 @@ function Calendar() {
                         </div>
                     )}
 
+                    {/* the toolbar (the owner's mockup, 2026-12-18) — FullCalendar's own navigation, the page's actions */}
+                    <div className={isMobile ? "mb-2" : "mb-3"}>
+                        <CalendarToolbar
+                            compact={isMobile}
+                            range={isMobile ? currentDateRange.short : currentDateRange.long}
+                            view={viewType}
+                            onPrev={() => calendarRef.current?.getApi().prev()}
+                            onNext={() => calendarRef.current?.getApi().next()}
+                            onToday={() => calendarRef.current?.getApi().today()}
+                            onView={(v: CalendarView) => calendarRef.current?.getApi().changeView(v)}
+                        >
+                            <div className="flex items-center gap-2 relative" ref={calSettingsRef}>
+                                {/* the workers — the same filter the phone's "סינון יומן" sets (one worker, or all of them) */}
+                                {artists.length > 1 && (
+                                    <label className="relative flex items-center">
+                                        <span className="sr-only">{tx("איש צוות")}</span>
+                                        <select
+                                            value={filterArtistNames.length === 1 ? filterArtistNames[0] : ""}
+                                            onChange={e => setFilterArtistNames(e.target.value ? [e.target.value] : [])}
+                                            className="h-10 rounded-xl border border-slate-200 bg-white shadow-sm transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 appearance-none ps-3 pe-8 text-sm font-semibold text-slate-700 cursor-pointer"
+                                        >
+                                            <option value="">{tx("כל העובדים")}</option>
+                                            {artists.map(a => { const name = a.display_name || a.email; return <option key={a.id} value={name}>{name}</option>; })}
+                                        </select>
+                                        <ChevronDown className="pointer-events-none absolute end-2.5 h-4 w-4 text-slate-500" strokeWidth={ICON_STROKE} aria-hidden />
+                                    </label>
+                                )}
+                                {classRooms.length > 1 && (
+                                    <select
+                                        value={filterRoomIds[0] ?? ""}
+                                        onChange={e => setFilterRoomIds(e.target.value ? [e.target.value] : [])}
+                                        aria-label={tx("חדר")}
+                                        className="h-10 rounded-xl border border-slate-200 bg-white shadow-sm transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 px-3 text-sm font-semibold text-slate-700"
+                                    >
+                                        <option value="">{tx("שיעורים: כל החדרים")}</option>
+                                        {classRooms.filter(r => r.is_active).map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
+                                    </select>
+                                )}
+                                <button
+                                    type="button"
+                                    onClick={() => router.push("/clients?create=1")}
+                                    aria-label={tx("לקוח חדש")}
+                                    title={tx("לקוח חדש")}
+                                    className="h-10 rounded-xl border border-slate-200 bg-white shadow-sm transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 flex w-10 items-center justify-center text-slate-700"
+                                >
+                                    <UserPlus className="h-[18px] w-[18px]" strokeWidth={ICON_STROKE} aria-hidden />
+                                </button>
+                                {/* Calendar settings button */}
+                                <button
+                                    type="button"
+                                    onClick={() => setShowCalSettings(s => !s)}
+                                    aria-label={tx("הגדרות יומן")}
+                                    aria-expanded={showCalSettings}
+                                    title={tx("הגדרות יומן")}
+                                    className={`h-10 rounded-xl border border-slate-200 bg-white shadow-sm transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 flex w-10 items-center justify-center ${showCalSettings ? "text-blue-700" : "text-slate-700"}`}
+                                >
+                                    <SlidersHorizontal className="h-[18px] w-[18px]" strokeWidth={ICON_STROKE} aria-hidden />
+                                </button>
+                                {showCalSettings && (
+                                    <div className="absolute top-12 end-0 z-50 bg-white rounded-xl shadow-xl border border-slate-100 p-3 w-64 text-sm">
+                                        <div className="font-bold text-slate-700 mb-3 text-xs uppercase tracking-wide border-b pb-2">{tx("הגדרות יומן")}</div>
+                                        {calendarSettingsBody}
+                                    </div>
+                                )}
+                                <button
+                                    type="button"
+                                    onClick={openNewAppointmentNow}
+                                    className="flex h-10 items-center gap-1.5 rounded-xl bg-blue-600 px-4 text-sm font-bold text-white shadow-[0_6px_16px_-8px_rgba(37,99,235,0.7)] transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 focus-visible:ring-offset-2"
+                                >
+                                    <Plus className="h-4 w-4" strokeWidth={2} aria-hidden />{tx("הוספת תור")}
+                                </button>
+                            </div>
+                        </CalendarToolbar>
+                    </div>
+
                     {/* Calendar Container */}
                     <div
                         data-tour="calendar-grid"
-                        className="flex-1 bg-white rounded-xl shadow-lg p-1 sm:p-2 border border-slate-100 overflow-hidden relative"
+                        className="bc-cal flex-1 min-h-0 bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.05),0_12px_32px_-20px_rgba(15,23,42,0.18)] overflow-hidden relative"
                         onTouchStart={handleTouchStart}
                         onTouchEnd={handleTouchEnd}
                     >
@@ -1691,31 +1750,24 @@ function Calendar() {
                             ref={calendarRef}
                             plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
                             initialView="timeGridWeek"
-                            headerToolbar={isMobile ? {
-                                left: "prev,next,today",
-                                center: "title",
-                                right: "timeGridDay,timeGridWeek,dayGridMonth"
-                            } : {
-                                left: "prev,next today",
-                                center: "title",
-                                right: "timeGridDay,timeGridWeek,dayGridMonth"
-                            }}
-                            // The full spelled-out title ("30 באוג' – 5 בספט' 2026") plus
-                            // the today/prev/next buttons on one side and the three
-                            // view-switch buttons on the other genuinely doesn't fit in
-                            // ~360px — confirmed with Playwright: the view-switch group
-                            // was rendering ~50px past the toolbar's own right edge and
-                            // getting clipped by the card's overflow-hidden (that's the
-                            // "יום" button you saw cut off). A short numeric date is the
-                            // single biggest space recovery (measured ~140px → ~70px) and
-                            // is what actually fixes it, not the hour-axis width.
-                            titleFormat={isMobile ? { month: "numeric", day: "numeric" } : undefined}
+                            // its own toolbar is ours now (components/calendar/CalendarToolbar, above) — the same prev /
+                            // next / today / changeView
+                            headerToolbar={false}
                             footerToolbar={false}
                             locales={[heLocale]}
                             locale={intl() === "en-GB" ? "en" : "he"}
                             direction={intl() === "en-GB" ? "ltr" : "rtl"}
-                            {...(intl() === "en-GB" ? { slotLabelFormat: { hour: "2-digit", minute: "2-digit", hour12: false } as const,
-                                                        eventTimeFormat: { hour: "2-digit", minute: "2-digit", hour12: false } as const } : {})}
+                            // the hours as "09:00" in both languages (the owner's mockup, 2026-12-18)
+                            slotLabelFormat={HOUR_FORMAT}
+                            {...(intl() === "en-GB" ? { eventTimeFormat: HOUR_FORMAT } : {})}
+                            // a day's header — the weekday, the date, how many appointments, "היום" (components/calendar/look)
+                            dayHeaderContent={(arg: DayHeaderContentArg) => arg.view.type === "dayGridMonth"
+                                ? <span className="text-xs font-bold text-slate-500">{arg.text}</span>
+                                : <DayHeader date={arg.date} isToday={arg.isToday} count={apptCountByDay.get(toLocalDateStr(arg.date)) ?? 0} />}
+                            // the time now, on the hours' side, as a small red tag beside the red line
+                            nowIndicatorContent={(arg: NowIndicatorContentArg) => arg.isAxis
+                                ? <span className="bc-now-tag">{arg.date.toLocaleTimeString(intl(), { hour: "2-digit", minute: "2-digit", hour12: false })}</span>
+                                : null}
                             selectable={true}
                             editable={true}
                             selectMirror={true}
@@ -1754,17 +1806,20 @@ function Calendar() {
                                 // text color here — inherit it, since holiday events set a dark
                                 // textColor (#0369a1) while tasks set white; AppointmentCard's
                                 // hardcoded text-white silently broke holiday's own color.
+                                const inMonth = arg.view.type === "dayGridMonth";
                                 if (p.isClass) {
                                     return (
-                                        <div className="px-1.5 py-0.5 h-full w-full overflow-hidden text-[11px] leading-tight">
-                                            <div className="font-semibold truncate">{arg.timeText} {arg.event.title}</div>
-                                            <div className="flex items-center gap-1 opacity-90 truncate">
+                                        <EventShell accent={p.accent || "#3b82f6"} fit={inMonth ? "auto" : "fill"}>
+                                        <div className="px-1.5 py-1 h-full w-full overflow-hidden text-[11px] leading-tight">
+                                            <div className="font-bold truncate"><span className="font-semibold tabular-nums text-slate-700">{arg.timeText}</span> {arg.event.title}</div>
+                                            <div className="flex items-center gap-1 text-slate-600 truncate">
                                                 <Users className="w-3 h-3 shrink-0" aria-hidden />
                                                 <span className="tabular-nums">{p.booked}/{p.capacity}</span>
                                                 {p.room_name && <span className="truncate">· {p.room_name}</span>}
                                                 {p.status !== "scheduled" && p.status !== "done" && <span>{tx("· בוטל")}</span>}
                                             </div>
                                         </div>
+                                        </EventShell>
                                     );
                                 }
                                 // Holidays and tasks wrap onto more lines instead of being cut to "ראש", "פרש" or "📌 לז"; a
@@ -1780,8 +1835,11 @@ function Calendar() {
                                 if (p.isTask) {
                                     const TaskIcon = p.done ? CircleCheck : p.overdue ? TriangleAlert : p.kind === "break" ? Coffee
                                         : p.locks ? Lock : p.is_recurring ? Repeat : Pin;
+                                    // an all-day task is a chip in the all-day row (a recurring one with its repeat mark); a
+                                    // task with hours a block like an appointment's — both in the task's own colour
                                     return (
-                                        <div className="@container min-h-full w-full">
+                                        <EventShell accent={p.accent || "#8b5cf6"} fit={arg.event.allDay || inMonth ? "auto" : "grow"} strip={!arg.event.allDay}
+                                            className={arg.event.allDay ? "rounded-lg" : ""}>
                                         <div className="px-1 md:px-1.5 py-0.5 h-full w-full text-[11px] @max-[3.5rem]:text-[9.5px] font-semibold leading-tight whitespace-normal break-words @max-[1.75rem]:[writing-mode:vertical-rl] @max-[1.75rem]:rotate-180 @max-[1.75rem]:px-0">
                                             {!arg.event.allDay && (
                                                 <div className="tabular-nums whitespace-nowrap @max-[1.75rem]:hidden">
@@ -1789,12 +1847,12 @@ function Calendar() {
                                                     <span className="hidden @max-[6rem]:inline">{startOfTimeText(arg.timeText)}</span>
                                                 </div>
                                             )}
-                                            <div className="flex items-start gap-0.5">
-                                                <TaskIcon className="w-3 h-3 shrink-0 mt-px" aria-hidden />
+                                            <div className="flex items-start gap-1">
+                                                <TaskIcon className="w-3 h-3 shrink-0 mt-px" style={{ color: p.accent }} aria-hidden />
                                                 <span className={`min-w-0 ${p.done ? "line-through" : ""}`}>{p.title}{p.assignee_name ? ` · ${p.assignee_name}` : ""}</span>
                                             </div>
                                         </div>
-                                        </div>
+                                        </EventShell>
                                     );
                                 }
                                 return (
@@ -1808,8 +1866,11 @@ function Calendar() {
                                         remainingCents={p.remaining_cents}
                                         deposit={p.deposit_amount_cents > 0 && !p.payment_verified_at && p.status === "scheduled"
                                             ? (p.payment_sent_at ? "reported" : "waiting") : null}
+                                        depositCents={p.deposit_amount_cents || 0}
                                         isWalkIn={p.isWalkIn}
                                         isExternalGoogle={p.isExternalGoogle}
+                                        accent={p.accent || "#3b82f6"}
+                                        inMonth={inMonth}
                                     />
                                 );
                             }}
@@ -2730,25 +2791,8 @@ function Calendar() {
                 <button
                     data-tour="appointment-new"
                     className="fixed bottom-28 end-4 z-40 sm:hidden w-14 h-14 bg-sky-600 text-white rounded-full shadow-2xl shadow-slate-900/40 flex items-center justify-center text-3xl font-light active:scale-95 transition-transform"
-                    onClick={() => {
-                        // the next round half hour — "now" to the minute was already past by the save, and asked
-                        // "a date in the past?" every time (2026-10-15)
-                        const now = new Date();
-                        now.setSeconds(0, 0);
-                        now.setMinutes(Math.ceil((now.getMinutes() + 1) / 30) * 30);
-                        const later = new Date(now.getTime() + 2 * 60 * 60 * 1000);
-                        const pad = (n: number) => String(n).padStart(2, "0");
-                        const fmt = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-                        setSelectedEventId(null);
-                        setTitle("");
-                        setStartAt(fmt(now));
-                        setEndAt(fmt(later));
-                        setDepositAmount(autoDeposit(now.toISOString(), later.toISOString()));
-                        setClientId(""); setClientSearch(""); setIsWalkIn(false);
-                        setArtistId(soleArtist); setStatus("scheduled"); setNotes("");
-                        setShowNewClientForm(false);
-                        setIsModalOpen(true);
-                    }}
+                    aria-label={tx("הוספת תור")}
+                    onClick={openNewAppointmentNow}
                 >
                     +
                 </button>

@@ -160,6 +160,13 @@ export const EN: Record<string, string> = {
     "שגיאה בהזזת התור:": "Error moving the appointment:",
     "יש למלא את כל שדות החובה: כותרת, זמנים, איש צוות ולקוח.": "Please fill in all required fields: title, times, staff member and client.",
     "יש למלא: {0}": "Please fill in: {0}",
+    // ── יומן תורים, the new look (2026-12-18) ──
+    "תצוגה": "View",
+    "הוספת תור": "Add appointment",
+    "כל העובדים": "All staff",
+    "שולם חלקית": "Partly paid",
+    "מקדמה {0}": "Deposit {0}",
+    "מקדמה לאישור": "Deposit to approve",
     // ── לוח בקרה, the new look (2026-12-18) ──
     "להסתיר — עשיתי או לא רלוונטי": "Put away — done or not relevant",
     "עשיתי / לא רלוונטי": "Done / not relevant",
