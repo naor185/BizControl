@@ -4,6 +4,7 @@ import { ClipboardList, Clock, ConciergeBell, CreditCard, Globe, HeartPulse, Pen
 import AppShell from "@/components/AppShell";
 import RequireAuth from "@/components/RequireAuth";
 import { apiFetch } from "@/lib/api";
+import { durationText } from "@/lib/format";
 import { useTerms } from "@/lib/useTerms";
 import { toast } from "@/lib/toast";
 
@@ -43,7 +44,7 @@ const COLORS = ["#7c3aed","#4f46e5","#0ea5e9","#10b981","#f59e0b","#ef4444","#ec
 const DURATION_OPTIONS = [15,20,30,45,60,75,90,120,150,180,240,300,360];
 
 function fmt(n: number) { return n.toLocaleString(intl(), { minimumFractionDigits: 0 }); }
-function durLabel(m: number) { return m < 60 ? tx("{0} דק'", { 0: m }) : m % 60 === 0 ? tx("{0} שע'", { 0: m/60 }) : tx("{0}:{1} שע'", { 0: Math.floor(m/60), 1: String(m%60).padStart(2,"0") }); }
+const durLabel = durationText;   // lib/format — the appointment window shows lengths the same way
 
 const LABEL = "block text-xs font-semibold text-slate-600 mb-1.5";
 const INPUT = "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-100";

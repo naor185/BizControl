@@ -1,3 +1,5 @@
+import { tx } from "@/lib/i18n";
+
 /**
  * Format a Date as a "YYYY-MM-DD" string using its LOCAL calendar day —
  * never `date.toISOString().split("T")[0]`. Israel is UTC+2/+3, so
@@ -31,6 +33,14 @@ export function formatCurrency(amount: number): string {
         currency: "ILS",
         minimumFractionDigits: 0,
     }).format(amount);
+}
+
+/** A service's length the way the services page shows it — "45 דק'", "2 שע'", "1:30 שע'" (one helper for the
+ *  services page and the appointment window) */
+export function durationText(m: number): string {
+    return m < 60 ? tx("{0} דק'", { 0: m })
+        : m % 60 === 0 ? tx("{0} שע'", { 0: m / 60 })
+            : tx("{0}:{1} שע'", { 0: Math.floor(m / 60), 1: String(m % 60).padStart(2, "0") });
 }
 
 /**

@@ -94,7 +94,7 @@ export const OWNER_START: TourDef = {
             title: tx("תור ראשון"),
             intro: tx("עכשיו נקבע ביומן תור ללקוח ולשירות שיצרתם."),
             moves: [
-                { target: "appointment-form", say: tx("בחרו לקוח ושירות, ולחצו \"קבע תור חדש\".") },
+                { target: "appointment-form", say: tx("בחרו לקוח ושירות, ולחצו \"שמור וקבע תור\".") },
                 { target: "type-appointment", say: tx("בחרו \"קביעת תור\".") },
                 { target: "appointment-new", say: tx("לחצו על + כדי לקבוע תור.") },
                 { target: "calendar-grid", say: tx("לחצו על שעה פנויה ביומן.") },

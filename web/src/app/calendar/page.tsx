@@ -17,12 +17,15 @@ import AppointmentCard, { startOfTimeText } from "@/components/AppointmentCard";
 import CalendarToolbar, { type CalendarView } from "@/components/calendar/CalendarToolbar";
 import { DayHeader, EventShell } from "@/components/calendar/look";
 import HealthDeclarations from "@/components/health/HealthDeclarations";
+import ServicePicker, { type PickService } from "@/components/calendar/ServicePicker";
+import { FIELD, FieldLabel, PickerValue } from "@/components/calendar/booking-ui";
 import PickerBox from "@/components/ui/picker-box";
 import BottomSheet from "@/components/ui/bottom-sheet";
 import { HIDE_BOOKING_BANNER_KEY } from "@/lib/localPrefs";
 import StaffReminderRulesSettings from "@/components/StaffReminderRulesSettings";
-import { Users, UsersRound, CalendarPlus, Pin, X, Clock, Repeat, TriangleAlert, BellRing, CircleCheck, Hourglass, Coffee, Lock, Undo2, SlidersHorizontal, Settings, UserPlus, Plus, ChevronDown } from "lucide-react";
+import { Users, UsersRound, CalendarPlus, Pin, X, Clock, Repeat, TriangleAlert, BellRing, CircleCheck, Hourglass, Coffee, Lock, Undo2, SlidersHorizontal, Settings, UserPlus, Plus, ChevronDown, CalendarDays, Search, User, CreditCard, FileText, CalendarCheck, Footprints, MessageCircle, Pencil } from "lucide-react";
 import { ICON_STROKE } from "@/lib/design";
+import { cn } from "@/lib/utils";
 import type { ClassSession, Room } from "@/lib/classes";
 import { SessionSheet } from "@/components/classes/ClassSchedule";
 import { TemplateSheet, type TemplatePreset } from "@/components/classes/ClassTemplates";
@@ -92,7 +95,7 @@ import type { DayHeaderContentArg, NowIndicatorContentArg } from "@fullcalendar/
 
 import { tx, intl } from "@/lib/i18n";
 type Client = { id: string; full_name: string; phone?: string | null; is_walk_in?: boolean; cancellation_count?: number; no_show_count?: number; };
-type Artist = { id: string; email: string; display_name?: string | null };
+type Artist = { id: string; email: string; display_name?: string | null; calendar_color?: string | null };
 // a deposit to give back after a cancellation in time (services/deposit_refund)
 type RefundOffer = { invoice_id: string; amount: number; client_name: string; days_before: number; free_days: number };
 type Appointment = {
@@ -201,10 +204,18 @@ function Calendar() {
     // lists: this real catalog, fetched but never rendered, and a JSON blob
     // of free-text "treatment type" names on studio_settings with its own
     // deposit/aftercare flags unrelated to any real Service row).
-    const [services, setServices] = useState<{ id: string; name: string; duration_minutes: number; price_cents: number; color: string; requires_consultation: boolean; requires_deposit: boolean; deposit_amount_cents: number }[]>([]);
+    const [services, setServices] = useState<(PickService & { color: string; requires_consultation: boolean; requires_deposit: boolean; deposit_amount_cents: number; staff_ids?: string[] })[]>([]);
     // An appointment can be several treatments together — "הלבנת שיניים + ניקוי אבנית" (the owner, 2026-10-12): the
     // services picked, in the order picked; the first is the appointment's service_id
     const [pickedServiceIds, setPickedServiceIds] = useState<string[]>([]);
+    // the services the appointment had when its form opened — its price follows the price list only when they change
+    const initialPicks = useRef<string[]>([]);
+    // the appointment window (the owner's mockup, 2026-12-18): the free title box opened, and the deposit switch — on
+    // while an amount is asked, or turned on and waiting for one; off keeps the amount to bring back
+    const [freeTitle, setFreeTitle] = useState(false);
+    const [depositWanted, setDepositWanted] = useState(false);
+    const depositStash = useRef<number | "">("");
+    const depositInput = useRef<HTMLInputElement>(null);
 
     const [showCalSettings, setShowCalSettings] = useState(false);
     const calSettingsRef = useRef<HTMLDivElement>(null);
@@ -651,7 +662,7 @@ function Calendar() {
                     return false;
                 }
                 if (filterArtistNames.length > 0 && !filterArtistNames.includes(app.artist_name || "")) return false;
-                if (filterTreatments.length > 0 && !filterTreatments.includes(app.title)) return false;
+                if (filterTreatments.length > 0 && !String(app.title || "").split(" + ").some((n: string) => filterTreatments.includes(n))) return false;
                 return true;
             })
             .map(app => {
@@ -723,7 +734,8 @@ function Calendar() {
         setEndAt(fmt(later));
         setDepositAmount(autoDeposit(now.toISOString(), later.toISOString()));
         setClientId(""); setClientSearch(""); setIsWalkIn(false);
-        setArtistId(soleArtist); setStatus("scheduled"); setNotes("");
+        setArtistId(soleArtist); setStatus("scheduled"); setNotes(""); setPickedServiceIds([]);
+        initialPicks.current = []; setFreeTitle(false); setDepositWanted(false); depositStash.current = "";
         setShowNewClientForm(false);
         setIsModalOpen(true);
     };
@@ -740,6 +752,7 @@ function Calendar() {
         setDepositAmount(autoDeposit(localStart.toISOString(), localEnd.toISOString()));
         setClientId(""); setClientSearch(""); setIsWalkIn(false);
         setArtistId(soleArtist); setStatus("scheduled"); setNotes(""); setPickedServiceIds([]);
+        initialPicks.current = []; setFreeTitle(false); setDepositWanted(false); depositStash.current = "";
         setShowNewClientForm(false);
         setIsModalOpen(true);
     };
@@ -780,8 +793,11 @@ function Calendar() {
         {   // the services back from the title ("א + ב"), or the one saved
             const names: string[] = String(app.title || "").split(" + ");
             const ids = names.map(n => services.find(s => s.name === n)?.id).filter((x): x is string => !!x);
-            setPickedServiceIds(ids.length === names.length ? ids : app.service_id ? [app.service_id] : []);
+            const picks = ids.length === names.length ? ids : app.service_id ? [app.service_id] : [];
+            setPickedServiceIds(picks);
+            initialPicks.current = picks;
         }
+        setFreeTitle(false); setDepositWanted(false); depositStash.current = "";
         setApptInvoiceId(null);
         setApptInvoiceData(null);
         setShowNewClientForm(false);
@@ -1054,9 +1070,21 @@ function Calendar() {
         } finally { setSavingAppt(false); }
     };
 
+    // a tap adds the treatment, another tap takes it off; the title joins them and the deposit is the sum of theirs
+    // (the owner changes it as before)
+    const togglePickedService = (id: string) => {
+        const ids = pickedServiceIds.includes(id) ? pickedServiceIds.filter(x => x !== id) : [...pickedServiceIds, id];
+        const picked = ids.map(x => services.find(s => s.id === x)).filter((s): s is (typeof services)[number] => !!s);
+        setPickedServiceIds(ids);
+        setTitle(picked.map(s => s.name).join(" + "));
+        const deposit = picked.filter(s => s.requires_deposit).reduce((sum, s) => sum + (s.deposit_amount_cents / 100 || 0), 0);
+        setDepositAmount(deposit || "");
+        setDepositWanted(false);
+    };
+
     const handleSaveAppointment = async (skipPastCheck = false, cid = clientId) => {
         // say exactly what's missing — not the whole list
-        const missing = [!title && tx("כותרת"), (!startAt || !endAt) && tx("זמנים"), !artistId && tx("איש צוות"), !cid && tx("לקוח")]
+        const missing = [!title && (services.length ? tx("שירות / טיפול") : tx("כותרת")), (!startAt || !endAt) && tx("זמנים"), !artistId && tx("איש צוות"), !cid && tx("לקוח")]
             .filter(Boolean);
         if (missing.length) {
             showToast(tx("יש למלא: {0}", { 0: missing.join(", ") }), "error");
@@ -1095,6 +1123,12 @@ function Calendar() {
                 deposit_amount_cents: depositAmount !== "" ? Math.round(Number(depositAmount) * 100) : 0,
             };
             if (pickedServiceIds.length) body.service_id = pickedServiceIds[0];
+            // several services — the price is all of theirs, not the first one's alone (the server filled in only the
+            // first's); a new appointment, or one whose services were changed. Services with no price add nothing, and
+            // none priced leaves the price as it was.
+            const listPrice = pickedServiceIds.reduce((c, id) => c + (services.find(s => s.id === id)?.price_cents || 0), 0);
+            const picksChanged = !selectedEventId || pickedServiceIds.join() !== initialPicks.current.join();
+            if (listPrice > 0 && picksChanged) body.total_price_cents = listPrice;
 
             if (selectedEventId) {
                 await apiFetch(`/api/appointments/${selectedEventId}`, { method: "PATCH", body: JSON.stringify(body) });
@@ -2039,260 +2073,320 @@ function Calendar() {
                     );
                 })()}
 
-                {/* Appointment Modal */}
+                {/* Appointment Modal — the owner's mockup (2026-12-18): a wide window on a computer, the whole screen on a
+                    phone; the title and the buttons stay in place, only the form scrolls */}
                 {isModalOpen && (
-                    <div className={`fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm animate-in fade-in duration-200 ${isMobile ? "flex items-end justify-center" : "flex items-center justify-center p-3 sm:p-4"}`}>
-                        <div data-tour="appointment-form" className={`bg-white w-full shadow-2xl overflow-hidden flex flex-col ${isMobile ? "rounded-t-3xl max-h-[92dvh] animate-in slide-in-from-bottom duration-300" : "rounded-3xl max-w-lg max-h-[calc(100dvh-5rem)] animate-in zoom-in-95 duration-300"}`}>
-                            {isMobile && <div className="flex justify-center pt-3 pb-1 flex-shrink-0"><div className="w-10 h-1 rounded-full bg-slate-300" /></div>}
-                            {/* The close button on the right, the title in the middle (the owner, 2026-10-11) */}
-                            <div className="bg-slate-50 border-b border-slate-100 px-4 py-3 grid grid-cols-[2.75rem_1fr_2.75rem] items-center flex-shrink-0">
+                    <div className={`fixed inset-0 z-[60] bg-slate-900/45 backdrop-blur-sm animate-in fade-in duration-200 ${isMobile ? "flex items-stretch" : "flex items-center justify-center p-4"}`}>
+                        <div data-tour="appointment-form" role="dialog" aria-modal="true" aria-labelledby="appt-form-title"
+                            className={cn("@container/booking flex w-full flex-col overflow-hidden bg-white",
+                                isMobile ? "h-[100dvh] animate-in slide-in-from-bottom duration-300"
+                                    : "max-h-[90dvh] max-w-[1040px] rounded-3xl shadow-[0_24px_64px_-12px_rgba(15,23,42,0.35)] ring-1 ring-slate-900/5 animate-in zoom-in-95 duration-300")}>
+                            {/* the calendar icon, the title, the close button */}
+                            <div className="flex shrink-0 items-center gap-3 border-b border-blue-100/80 bg-gradient-to-b from-blue-50 to-blue-50/40 px-4 py-3.5 @3xl/booking:px-7 @3xl/booking:py-4"
+                                style={isMobile ? { paddingTop: "max(0.875rem, env(safe-area-inset-top))" } : undefined}>
+                                <span className="grid size-11 shrink-0 place-items-center rounded-xl border-2 border-blue-600/80 bg-white text-blue-600">
+                                    <CalendarPlus className="size-5" strokeWidth={ICON_STROKE} aria-hidden />
+                                </span>
+                                <h3 id="appt-form-title" className="min-w-0 flex-1 text-center text-xl font-extrabold text-slate-900 @3xl/booking:text-start @3xl/booking:text-2xl">
+                                    {selectedEventId ? tx("עריכת תור") : tx("קביעת תור חדש")}
+                                </h3>
                                 <button type="button" onClick={() => setIsModalOpen(false)} aria-label={tx("סגור")}
-                                    className="w-11 h-11 flex items-center justify-center text-slate-400 hover:text-slate-600 bg-white rounded-full shadow-sm hover:shadow transition-all">
-                                    <X className="w-5 h-5" aria-hidden />
+                                    className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-slate-500 shadow-[0_1px_3px_rgba(15,23,42,0.14)] transition hover:text-slate-800 hover:shadow-md">
+                                    <X className="size-5" aria-hidden />
                                 </button>
-                                <h3 className="text-xl font-bold text-slate-800 text-center">{selectedEventId ? tx("עריכת תור") : tx("קביעת תור חדש")}</h3>
-                                <span aria-hidden />
                             </div>
 
-                            <div className="p-4 space-y-3 overflow-y-auto flex-1 min-h-0">
-                                {/* Date row */}
-                                <div>
-                                    <label className="block text-sm font-semibold text-slate-700 mb-1">{tx("תאריך")}</label>
-                                    {/* The day and the date in words, in Hebrew order ("יום שני, 12 באוקטובר 2026") — the
-                                        phone's own date box cut the 12 off on the left (the owner, 2026-10-11) */}
-                                    <PickerBox
-                                        type="date"
-                                        label={tx("תאריך התור")}
-                                        clearable={false}
-                                        value={startAt.split("T")[0] || ""}
-                                        onChange={newDate => {
-                                            const startTime = startAt.split("T")[1] || "10:00";
-                                            const endTime = endAt.split("T")[1] || "11:00";
-                                            setStartAt(`${newDate}T${startTime}`);
-                                            setEndAt(`${newDate}T${endTime}`);
-                                        }}
-                                        display={(() => {
-                                            const d = new Date(startAt);
-                                            return startAt && !isNaN(d.getTime())
-                                                ? d.toLocaleDateString(intl(), { weekday: "long", day: "numeric", month: "long", year: "numeric" })
-                                                : tx("בחירת תאריך");
-                                        })()}
-                                        className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-base font-semibold text-slate-800"
-                                    />
-                                </div>
-                                {/* Time row — start & end side by side, equal width, a gap between them */}
-                                <div className="grid grid-cols-2 gap-3">
+                            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 [scroll-padding-bottom:5rem] @3xl/booking:px-7 @3xl/booking:py-5">
+                              <div className="flex flex-col gap-5">
+                                {/* The date and the two hours — one row on a wide screen, the date over the hours on a phone, so
+                                    none of them is cut (the phone's own date box cut the 12 off — the owner, 2026-10-11) */}
+                                <section className="grid grid-cols-2 gap-3 @xl/booking:grid-cols-[1.7fr_1fr_1fr] @3xl/booking:rounded-2xl @3xl/booking:border @3xl/booking:border-slate-100 @3xl/booking:bg-slate-50/70 @3xl/booking:p-4">
+                                    <div className="col-span-2 min-w-0 @xl/booking:col-span-1">
+                                        <FieldLabel icon={CalendarDays}>{tx("תאריך")}</FieldLabel>
+                                        <PickerBox
+                                            type="date"
+                                            label={tx("תאריך התור")}
+                                            clearable={false}
+                                            value={startAt.split("T")[0] || ""}
+                                            onChange={newDate => {
+                                                const startTime = startAt.split("T")[1] || "10:00";
+                                                const endTime = endAt.split("T")[1] || "11:00";
+                                                setStartAt(`${newDate}T${startTime}`);
+                                                setEndAt(`${newDate}T${endTime}`);
+                                            }}
+                                            display={<PickerValue>{(() => {
+                                                const d = new Date(startAt);
+                                                return startAt && !isNaN(d.getTime())
+                                                    ? d.toLocaleDateString(intl(), { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+                                                    : tx("בחירת תאריך");
+                                            })()}</PickerValue>}
+                                            className={FIELD}
+                                        />
+                                    </div>
                                     <div className="min-w-0">
-                                        <label className="block text-sm font-semibold text-slate-700 mb-1">{tx("שעת התחלה")}</label>
+                                        <FieldLabel icon={Clock}>{tx("שעת התחלה")}</FieldLabel>
                                         <PickerBox
                                             type="time"
                                             label={tx("שעת התחלה")}
                                             value={startAt.split("T")[1] || ""}
                                             onChange={t => setStartAt(`${startAt.split("T")[0]}T${t}`)}
-                                            className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-base font-semibold text-slate-800"
+                                            display={<PickerValue center>{(startAt.split("T")[1] || "").slice(0, 5) || "--:--"}</PickerValue>}
+                                            className={FIELD}
                                         />
                                     </div>
                                     <div className="min-w-0">
-                                        <label className="block text-sm font-semibold text-slate-700 mb-1">{tx("שעת סיום")}</label>
+                                        <FieldLabel icon={Clock}>{tx("שעת סיום")}</FieldLabel>
                                         <PickerBox
                                             type="time"
                                             label={tx("שעת סיום")}
                                             value={endAt.split("T")[1] || ""}
                                             onChange={t => setEndAt(`${startAt.split("T")[0]}T${t}`)}
-                                            className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-base font-semibold text-slate-800"
+                                            display={<PickerValue center>{(endAt.split("T")[1] || "").slice(0, 5) || "--:--"}</PickerValue>}
+                                            className={FIELD}
                                         />
                                     </div>
-                                </div>
+                                </section>
 
-                                {/* Client section — relative, so the client list below the search is as wide as this
-                                    section, not stretched across the page (the owner, 2026-11-09) */}
-                                <div className="relative">
-                                    <label className="block text-sm font-semibold text-slate-700 mb-1.5">{tx("לקוח")}</label>
-
-                                    {/* Row 1: search */}
-                                    <div className="flex items-center gap-2 mb-2">
-                                        <div className="relative flex-1">
-                                            <input
-                                                type="text"
-                                                placeholder={tx("חפש לפי שם או טלפון...")}
-                                                value={clientSearch}
-                                                onChange={e => { setClientSearch(e.target.value); setClientId(""); setIsWalkIn(false); setIsClientDropdownOpen(true); }}
-                                                onFocus={() => setIsClientDropdownOpen(true)}
-                                                onBlur={() => setTimeout(() => setIsClientDropdownOpen(false), 200)}
-                                                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 outline-none focus:ring-2 focus:ring-blue-500"
-                                            />
-                                            {clientSearch && clientId && (
-                                                <button type="button" onClick={() => { setClientSearch(""); setClientId(""); setIsWalkIn(false); }}
-                                                    className="absolute end-3 top-1.5 text-slate-400 hover:text-red-500 font-bold text-2xl leading-none">&times;</button>
+                                {/* The client — its name beside the field on a wide screen (the mockup), over it on a phone */}
+                                <section className="border-t border-slate-100 pt-5 @3xl/booking:grid @3xl/booking:grid-cols-[8.5rem_1fr] @3xl/booking:items-start @3xl/booking:gap-4">
+                                    <FieldLabel icon={User} required htmlFor="appt-client" className="@3xl/booking:mb-0 @3xl/booking:h-11">{tx("לקוח")}</FieldLabel>
+                                    <div className="min-w-0">
+                                        {/* relative, so the client list under the search is as wide as this row, not the page (2026-11-09) */}
+                                        <div className="relative flex flex-wrap items-center gap-2">
+                                            {/* a basis, not a min-width — on a phone globals.css zeroes every flex item's min-width */}
+                                            <div className="relative flex-[1_1_11rem]">
+                                                <Search className="pointer-events-none absolute start-3.5 top-1/2 size-[1.1rem] -translate-y-1/2 text-slate-400" strokeWidth={ICON_STROKE} aria-hidden />
+                                                <input
+                                                    id="appt-client"
+                                                    type="text"
+                                                    autoComplete="off"
+                                                    placeholder={tx("חיפוש לקוח לפי שם או טלפון...")}
+                                                    value={clientSearch}
+                                                    onChange={e => { setClientSearch(e.target.value); setClientId(""); setIsWalkIn(false); setIsClientDropdownOpen(true); }}
+                                                    onFocus={() => setIsClientDropdownOpen(true)}
+                                                    onBlur={() => setTimeout(() => setIsClientDropdownOpen(false), 200)}
+                                                    className={cn(FIELD, "pe-10 ps-10 font-medium")}
+                                                />
+                                                {clientSearch && clientId && (
+                                                    <button type="button" onClick={() => { setClientSearch(""); setClientId(""); setIsWalkIn(false); }} aria-label={tx("ניקוי")}
+                                                        className="absolute end-1.5 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-slate-400 transition hover:bg-rose-50 hover:text-rose-600">
+                                                        <X className="size-4" aria-hidden />
+                                                    </button>
+                                                )}
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowNewClientForm(v => !v)}
+                                                aria-pressed={showNewClientForm}
+                                                className={cn("inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border px-4 text-sm font-bold transition",
+                                                    showNewClientForm ? "border-blue-600 bg-blue-600 text-white" : "border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100")}
+                                            >
+                                                <Plus className="size-4" strokeWidth={2.5} aria-hidden />
+                                                {tx("לקוח חדש")}
+                                            </button>
+                                            <button
+                                                type="button"
+                                                aria-pressed={isWalkIn}
+                                                onClick={async () => {
+                                                    try {
+                                                        const wi = await apiFetch<Client>("/api/clients/walk-in");
+                                                        setClientId(wi.id);
+                                                        setClientSearch(tx("לקוח מזדמן 🚶"));
+                                                        setIsWalkIn(true);
+                                                        setIsClientDropdownOpen(false);
+                                                        setShowNewClientForm(false);
+                                                    } catch (e: any) { showToast(tx("שגיאה בלקוח מזדמן"), "error"); }
+                                                }}
+                                                className={cn("inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border px-3.5 text-sm font-bold transition",
+                                                    isWalkIn ? "border-orange-500 bg-orange-500 text-white" : "border-slate-200 bg-white text-slate-600 hover:border-orange-300 hover:text-orange-700")}
+                                            >
+                                                <Footprints className="size-4" strokeWidth={ICON_STROKE} aria-hidden />
+                                                {isWalkIn ? tx("מזדמן ✓") : tx("לקוח מזדמן")}
+                                            </button>
+                                            {(() => {
+                                                const selectedClient = clients.find(c => c.id === clientId);
+                                                if (!selectedClient?.phone) return null;
+                                                return (
+                                                    <a
+                                                        href={`https://wa.me/${whatsappNumber(selectedClient.phone)}`}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        title={tx("שלח וואטסאפ ללקוח")}
+                                                        aria-label={tx("שלח וואטסאפ ללקוח")}
+                                                        className="grid size-11 shrink-0 place-items-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 transition hover:bg-emerald-100"
+                                                    >
+                                                        <MessageCircle className="size-5" strokeWidth={ICON_STROKE} aria-hidden />
+                                                    </a>
+                                                );
+                                            })()}
+                                            {isClientDropdownOpen && (
+                                                <div className="absolute inset-x-0 top-full z-20 mt-1 max-h-56 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-xl">
+                                                    {filteredClients.filter(c => !c.is_walk_in).length > 0 ? (
+                                                        filteredClients.filter(c => !c.is_walk_in).map(c => (
+                                                            <div key={c.id} className="cursor-pointer border-b border-slate-50 px-4 py-2 text-start last:border-0 hover:bg-slate-50"
+                                                                onMouseDown={() => { setClientId(c.id); setClientSearch(c.full_name || c.phone || ""); setIsWalkIn(false); setIsClientDropdownOpen(false); }}>
+                                                                <div className="text-sm font-semibold leading-tight text-slate-800">{c.full_name}</div>
+                                                                {/* the number right under the name, on the name's side — only the number itself is LTR */}
+                                                                {c.phone && <div className="mt-0.5 text-xs leading-tight text-slate-500 tabular-nums"><span dir="ltr">{c.phone}</span></div>}
+                                                            </div>
+                                                        ))
+                                                    ) : (
+                                                        <div className="px-4 py-3 text-center text-sm text-slate-500">{tx("לא נמצאו לקוחות")}</div>
+                                                    )}
+                                                </div>
                                             )}
                                         </div>
-                                        {(() => {
-                                            const selectedClient = clients.find(c => c.id === clientId);
-                                            if (!selectedClient?.phone) return null;
-                                            return (
-                                                <a
-                                                    href={`https://wa.me/${whatsappNumber(selectedClient.phone)}`}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    title={tx("שלח וואטסאפ ללקוח")}
-                                                    className="shrink-0 flex items-center justify-center w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 transition-colors"
-                                                >
-                                                    💬
-                                                </a>
-                                            );
+
+                                        {/* the client's next appointments — open one instead of setting it again */}
+                                        {!selectedEventId && clientUpcoming.length > 0 && (
+                                            <div className="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                                                <div className="font-bold">{tx("ללקוח כבר יש תור קרוב:")}</div>
+                                                {clientUpcoming.slice(0, 3).map(a => (
+                                                    <button key={a.id} type="button" onClick={() => openUpcoming(a)}
+                                                        className="block min-h-9 w-full text-start underline underline-offset-2 hover:text-amber-700">
+                                                        {whenText(a.starts_at)} · {a.title}{a.artist_name ? ` · ${a.artist_name}` : ""}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        )}
+
+                                        {/* New client mini-form — one form for every place a client is added (components/NewClientForm) */}
+                                        {showNewClientForm && (
+                                            <div className="mt-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                                                <NewClientForm handle={newClientForm} onCancel={() => setShowNewClientForm(false)} onCreated={created => {
+                                                    const c = created as unknown as Client;
+                                                    setClients(prev => [c, ...prev]);
+                                                    setClientId(c.id);
+                                                    setClientSearch(c.full_name);
+                                                    setIsWalkIn(false);
+                                                    setShowNewClientForm(false);
+                                                }} />
+                                            </div>
+                                        )}
+
+                                        {clientId && !isWalkIn && (() => {
+                                            const sc = clients.find(c => c.id === clientId);
+                                            if (sc && ((sc.cancellation_count || 0) > 0 || (sc.no_show_count || 0) > 0)) {
+                                                return (
+                                                    <div className="mt-2 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-sm font-medium text-amber-700">
+                                                        <TriangleAlert className="mt-0.5 size-4 shrink-0" strokeWidth={ICON_STROKE} aria-hidden />
+                                                        <span>
+                                                            {tx("לקוח מועד לפורענות:")}
+                                                            {(sc.cancellation_count || 0) > 0 && tx(" ביטל {0} תורים", { 0: sc.cancellation_count })}
+                                                            {(sc.cancellation_count || 0) > 0 && (sc.no_show_count || 0) > 0 && tx(" ו-")}
+                                                            {(sc.no_show_count || 0) > 0 && tx("לא הגיע ל-{0} תורים", { 0: sc.no_show_count })}.
+                                                        </span>
+                                                    </div>
+                                                );
+                                            }
+                                            return null;
                                         })()}
                                     </div>
-                                    {isClientDropdownOpen && (
-                                        <div className="absolute z-10 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-48 overflow-y-auto">
-                                            {filteredClients.filter(c => !c.is_walk_in).length > 0 ? (
-                                                filteredClients.filter(c => !c.is_walk_in).map(c => (
-                                                    <div key={c.id} className="px-4 py-2 hover:bg-slate-50 cursor-pointer border-b border-slate-50 last:border-0 text-start"
-                                                        onMouseDown={() => { setClientId(c.id); setClientSearch(c.full_name || c.phone || ""); setIsWalkIn(false); setIsClientDropdownOpen(false); }}>
-                                                        <div className="font-semibold text-slate-800 text-sm leading-tight">{c.full_name}</div>
-                                                        {/* the number right under the name, on the name's side — only the number itself is LTR */}
-                                                        {c.phone && <div className="text-xs text-slate-500 leading-tight mt-0.5 tabular-nums"><span dir="ltr">{c.phone}</span></div>}
-                                                    </div>
-                                                ))
-                                            ) : (
-                                                <div className="px-4 py-3 text-sm text-slate-500 text-center">{tx("לא נמצאו לקוחות")}</div>
-                                            )}
-                                        </div>
-                                    )}
+                                </section>
 
-                                    {/* the client's next appointments — open one instead of setting it again */}
-                                    {!selectedEventId && clientUpcoming.length > 0 && (
-                                        <div className="mb-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
-                                            <div className="font-bold">{tx("ללקוח כבר יש תור קרוב:")}</div>
-                                            {clientUpcoming.slice(0, 3).map(a => (
-                                                <button key={a.id} type="button" onClick={() => openUpcoming(a)}
-                                                    className="block w-full text-start min-h-9 underline underline-offset-2 hover:text-amber-700">
-                                                    {whenText(a.starts_at)} · {a.title}{a.artist_name ? ` · ${a.artist_name}` : ""}
-                                                </button>
-                                            ))}
+                                {/* The services — the business's categories, the services under them, several in one
+                                    appointment (components/calendar/ServicePicker); a title of its own for anything else */}
+                                <section className="border-t border-slate-100 pt-5">
+                                    <ServicePicker services={services} picked={pickedServiceIds} onToggle={togglePickedService}
+                                        startAt={startAt} endAt={endAt} onFitEnd={setEndAt} />
+                                    {services.length === 0 || freeTitle || (pickedServiceIds.length === 0 && !!title) ? (
+                                        <div className="mt-3">
+                                            {services.length > 0 && <label htmlFor="appt-title" className="mb-1.5 block text-xs font-bold text-slate-500">{tx("כותרת חופשית")}</label>}
+                                            <input
+                                                id="appt-title"
+                                                value={title}
+                                                onChange={e => { setTitle(e.target.value); setPickedServiceIds([]); }}
+                                                placeholder={services.length > 0 ? tx("טיפול שלא ברשימה — כתבו אותו כאן") : tx("כותרת הטיפול")}
+                                                aria-label={tx("כותרת הטיפול")}
+                                                className={cn(FIELD, "font-medium")}
+                                            />
+                                            {pickedServiceIds.length > 0 && <p className="mt-1 text-xs text-slate-500">{tx("כתיבה כאן מחליפה את השירותים שנבחרו")}</p>}
                                         </div>
-                                    )}
-
-                                    {/* Row 2: action buttons */}
-                                    <div className="flex gap-2 mb-2">
-                                        <button
-                                            type="button"
-                                            onClick={() => setShowNewClientForm(v => !v)}
-                                            className={`flex-1 py-2 px-3 rounded-xl text-sm font-bold border-2 transition-all ${showNewClientForm ? "bg-blue-600 border-blue-600 text-white" : "bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100"}`}
-                                        >
-                                            {tx("+ צור לקוח חדש")}
+                                    ) : (
+                                        <button type="button" onClick={() => setFreeTitle(true)}
+                                            className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-slate-800">
+                                            <Pencil className="size-3.5" strokeWidth={ICON_STROKE} aria-hidden />
+                                            {tx("טיפול שלא ברשימה? כותרת חופשית")}
                                         </button>
-                                        <button
-                                            type="button"
-                                            onClick={async () => {
-                                                try {
-                                                    const wi = await apiFetch<Client>("/api/clients/walk-in");
-                                                    setClientId(wi.id);
-                                                    setClientSearch(tx("לקוח מזדמן 🚶"));
-                                                    setIsWalkIn(true);
-                                                    setIsClientDropdownOpen(false);
-                                                    setShowNewClientForm(false);
-                                                } catch (e: any) { showToast(tx("שגיאה בלקוח מזדמן"), "error"); }
-                                            }}
-                                            className={`flex-1 py-2 px-3 rounded-xl text-sm font-bold border-2 transition-all ${isWalkIn ? "bg-orange-500 border-orange-500 text-white" : "bg-orange-50 border-orange-200 text-orange-700 hover:bg-orange-100"}`}
-                                        >
-                                            🚶 {isWalkIn ? tx("מזדמן ✓") : tx("לקוח מזדמן")}
-                                        </button>
-                                    </div>
-
-                                    {/* New client mini-form */}
-                                    {showNewClientForm && (
-                                        <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 mb-2">
-                                            {/* one form for every place a client is added (components/NewClientForm) */}
-                                            <NewClientForm handle={newClientForm} onCancel={() => setShowNewClientForm(false)} onCreated={created => {
-                                                const c = created as unknown as Client;
-                                                setClients(prev => [c, ...prev]);
-                                                setClientId(c.id);
-                                                setClientSearch(c.full_name);
-                                                setIsWalkIn(false);
-                                                setShowNewClientForm(false);
-                                            }} />
-                                        </div>
                                     )}
+                                </section>
 
-                                    {clientId && !isWalkIn && (() => {
-                                        const sc = clients.find(c => c.id === clientId);
-                                        if (sc && ((sc.cancellation_count || 0) > 0 || (sc.no_show_count || 0) > 0)) {
-                                            return (
-                                                <div className="mt-2 text-sm font-medium text-amber-700 bg-amber-50 p-2.5 rounded-lg border border-amber-200 flex items-start gap-2">
-                                                    <span>⚠️</span>
-                                                    <span>
-                                                        {tx("לקוח מועד לפורענות:")}
-                                                        {(sc.cancellation_count || 0) > 0 && tx(" ביטל {0} תורים", { 0: sc.cancellation_count })}
-                                                        {(sc.cancellation_count || 0) > 0 && (sc.no_show_count || 0) > 0 && tx(" ו-")}
-                                                        {(sc.no_show_count || 0) > 0 && tx("לא הגיע ל-{0} תורים", { 0: sc.no_show_count })}.
+                                {/* Staff member and deposit, side by side */}
+                                <section className="grid gap-4 border-t border-slate-100 pt-5 @md/booking:grid-cols-2 @3xl/booking:grid-cols-[1.25fr_1fr] @3xl/booking:gap-6">
+                                    {/* Staff member — hidden for a worker (their own calendar, pre-filled by backend), unless the
+                                        owner opened them the whole team's calendar */}
+                                    {(myRole !== "artist" && myRole !== "staff" || may("all_calendars")) && (() => {
+                                        const who = artists.find(x => x.id === artistId);
+                                        const name = who ? (who.display_name || who.email) : "";
+                                        // a service the services page gives to other workers only — said, never blocked
+                                        const notTheirs = artistId ? pickedServiceIds
+                                            .map(id => services.find(s => s.id === id))
+                                            .filter((s): s is (typeof services)[number] => !!s && (s.staff_ids?.length ?? 0) > 0 && !s.staff_ids!.includes(artistId)) : [];
+                                        return (
+                                            <div className="min-w-0">
+                                                <FieldLabel icon={Users} htmlFor="appt-staff">{tx("איש צוות")}</FieldLabel>
+                                                <div className="relative">
+                                                    <span aria-hidden className="pointer-events-none absolute start-1.5 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-sm font-bold text-white"
+                                                        style={{ background: who?.calendar_color || "#94a3b8" }}>
+                                                        {who ? (name.trim()[0] || "?").toUpperCase() : <User className="size-4" strokeWidth={ICON_STROKE} />}
+                                                    </span>
+                                                    <select id="appt-staff" value={artistId} onChange={e => setArtistId(e.target.value)} className={cn(FIELD, "appearance-none pe-10 ps-12")}>
+                                                        <option value="">{tx("בחירה...")}</option>
+                                                        {artists.map(a => <option key={a.id} value={a.id}>{a.display_name || a.email}</option>)}
+                                                    </select>
+                                                    <ChevronDown className="pointer-events-none absolute end-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-500" strokeWidth={ICON_STROKE} aria-hidden />
+                                                </div>
+                                                {notTheirs.length > 0 && (
+                                                    <p className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-amber-700">
+                                                        <TriangleAlert className="mt-px size-3.5 shrink-0" strokeWidth={ICON_STROKE} aria-hidden />
+                                                        {tx("בדף השירותים {0} לא מסומן/ת כמבצע/ת: {1}", { 0: name, 1: notTheirs.map(s => s.name).join(", ") })}
+                                                    </p>
+                                                )}
+                                            </div>
+                                        );
+                                    })()}
+
+                                    {/* Deposit — the switch says whether one is asked; off keeps the amount to bring back */}
+                                    {(() => {
+                                        const depositOn = (depositAmount !== "" && Number(depositAmount) > 0) || depositWanted;
+                                        return (
+                                            <div className="min-w-0">
+                                                <div className="mb-1.5 flex items-center justify-between gap-2">
+                                                    <FieldLabel icon={CreditCard} htmlFor="appt-deposit" className="mb-0">{tx("מקדמה (₪)")}</FieldLabel>
+                                                    <span className="flex items-center gap-2 text-xs font-semibold text-slate-600">
+                                                        <span aria-hidden className="hidden @3xl/booking:inline">{tx("גביית מקדמה")}</span>
+                                                        <Switch checked={depositOn} label={tx("גביית מקדמה")} onColor="bg-blue-600" onChange={on => {
+                                                            if (!on) {
+                                                                depositStash.current = depositAmount;
+                                                                setDepositAmount("");
+                                                                setDepositWanted(false);
+                                                            } else if (depositStash.current !== "" && Number(depositStash.current) > 0) {
+                                                                setDepositAmount(depositStash.current);
+                                                            } else {
+                                                                setDepositWanted(true);
+                                                                setTimeout(() => depositInput.current?.focus(), 0);
+                                                            }
+                                                        }} />
                                                     </span>
                                                 </div>
-                                            );
-                                        }
-                                        return null;
+                                                <div className="relative">
+                                                    <input
+                                                        id="appt-deposit"
+                                                        ref={depositInput}
+                                                        type="number"
+                                                        inputMode="numeric"
+                                                        min="0"
+                                                        value={depositAmount}
+                                                        onChange={e => { setDepositAmount(e.target.value === "" ? "" : Number(e.target.value)); setDepositWanted(false); }}
+                                                        placeholder={tx("ללא מקדמה")}
+                                                        className={cn(FIELD, "pe-9 tabular-nums")}
+                                                    />
+                                                    <span aria-hidden className="pointer-events-none absolute end-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">₪</span>
+                                                </div>
+                                            </div>
+                                        );
                                     })()}
-                                </div>
-
-                                <div>
-                                    <label className="block text-sm font-semibold text-slate-700 mb-1">{tx("כותרת הטיפול")}</label>
-                                    {services.length > 0 && (
-                                        <div className="flex flex-wrap gap-2 mb-2">
-                                            {services.map(svc => (
-                                                <button
-                                                    key={svc.id}
-                                                    type="button"
-                                                    aria-pressed={pickedServiceIds.includes(svc.id)}
-                                                    onClick={() => {
-                                                        // a tap adds the treatment, another tap takes it off; the title joins them and the
-                                                        // deposit is the sum of theirs (the owner changes it as before)
-                                                        const ids = pickedServiceIds.includes(svc.id)
-                                                            ? pickedServiceIds.filter(id => id !== svc.id)
-                                                            : [...pickedServiceIds, svc.id];
-                                                        const picked = ids.map(id => services.find(s => s.id === id)!).filter(Boolean);
-                                                        setPickedServiceIds(ids);
-                                                        setTitle(picked.map(s => s.name).join(" + "));
-                                                        const deposit = picked.filter(s => s.requires_deposit)
-                                                            .reduce((sum, s) => sum + (s.deposit_amount_cents / 100 || 0), 0);
-                                                        setDepositAmount(deposit || "");
-                                                    }}
-                                                    className={`px-3 py-1 rounded-full text-sm font-semibold border transition-all ${pickedServiceIds.includes(svc.id) ? "bg-blue-600 text-white border-blue-600" : "bg-slate-100 text-slate-700 border-slate-200 hover:bg-blue-50 hover:border-blue-300"}`}
-                                                >
-                                                    {svc.name}{svc.requires_deposit ? " 💳" : ""}
-                                                </button>
-                                            ))}
-                                        </div>
-                                    )}
-                                    <input
-                                        value={title}
-                                        onChange={e => { setTitle(e.target.value); setPickedServiceIds([]); }}
-                                        placeholder={services.length > 0 ? tx("בחר טיפול אחד או כמה למעלה, או הקלד ישירות...") : tx("כותרת הטיפול")}
-                                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 outline-none focus:ring-2 focus:ring-blue-500"
-                                    />
-                                </div>
-
-                                {/* Staff member — hidden for a worker (their own calendar, pre-filled by backend), unless the
-                                    owner opened them the whole team's calendar */}
-                                {(myRole !== "artist" && myRole !== "staff" || may("all_calendars")) && (
-                                    <div>
-                                        <label className="block text-sm font-semibold text-slate-700 mb-1">{tx("איש צוות")}</label>
-                                        <select value={artistId} onChange={e => setArtistId(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 outline-none focus:ring-2 focus:ring-blue-500">
-                                            <option value="">{tx("בחירה...")}</option>
-                                            {artists.map(a => <option key={a.id} value={a.id}>{a.display_name || a.email}</option>)}
-                                        </select>
-                                    </div>
-                                )}
-
-                                {/* Deposit */}
-                                <div>
-                                    <label className="block text-sm font-semibold text-slate-700 mb-1">{tx("מקדמה (₪) 💳")}</label>
-                                    <input
-                                        type="number"
-                                        min="0"
-                                        value={depositAmount}
-                                        onChange={e => setDepositAmount(e.target.value === "" ? "" : Number(e.target.value))}
-                                        className="w-full bg-slate-50 border border-emerald-300 rounded-xl px-4 py-2 outline-none focus:ring-2 focus:ring-emerald-500 text-sm font-semibold"
-                                    />
-                                </div>
+                                </section>
 
                                 {/* the health declaration — of the appointment as saved (its client) */}
                                 {(() => {
@@ -2303,14 +2397,20 @@ function Calendar() {
                                     ) : null;
                                 })()}
 
-                                <div>
-                                    <label className="block text-sm font-semibold text-slate-700 mb-1">{tx("הערות פנימיות")}</label>
-                                    <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 outline-none focus:ring-2 focus:ring-blue-500" />
-                                </div>
+                                {/* Internal notes — never shown to the client */}
+                                <section className="border-t border-slate-100 pt-5 @3xl/booking:grid @3xl/booking:grid-cols-[8.5rem_1fr] @3xl/booking:items-start @3xl/booking:gap-4">
+                                    <FieldLabel icon={FileText} htmlFor="appt-notes" className="@3xl/booking:mb-0 @3xl/booking:pt-3">{tx("הערות פנימיות")}</FieldLabel>
+                                    <textarea id="appt-notes" value={notes} onChange={e => setNotes(e.target.value)} rows={2}
+                                        placeholder={tx("הוסף הערה לשימוש פנימי (לא מוצג ללקוח)...")}
+                                        className={cn(FIELD, "h-auto min-h-[4.5rem] resize-y py-2.5 font-medium leading-relaxed")} />
+                                </section>
+                              </div>
                             </div>
 
-                            <div className="bg-slate-50 px-4 py-3 sm:p-5 flex justify-between items-center rounded-b-3xl border-t border-slate-100 flex-shrink-0">
-                                <div>
+                            {/* The buttons — always in sight; an existing appointment's own actions beside them */}
+                            <div className="flex shrink-0 flex-col gap-2 border-t border-slate-100 bg-white px-4 pt-3 @3xl/booking:flex-row @3xl/booking:items-center @3xl/booking:justify-between @3xl/booking:px-7 @3xl/booking:py-4"
+                                style={{ paddingBottom: isMobile ? "max(0.75rem, env(safe-area-inset-bottom))" : undefined }}>
+                                <div className="flex flex-wrap items-center gap-1 empty:hidden">
                                     {selectedEventId && cancellable({ status, paid_cents: appointments.find(a => a.id === selectedEventId)?.paid_cents }) && (
                                         <button onClick={handleDeleteClick} className="px-4 py-2 text-sm font-bold text-red-600 hover:bg-red-50 rounded-xl transition-colors flex items-center gap-1">
                                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
@@ -2390,10 +2490,16 @@ function Calendar() {
                                         );
                                     })()}
                                 </div>
+                                {/* a phone: save on the right and wide (the mockup); a computer: ביטול, then save at the end */}
                                 <div className="flex gap-3">
-                                    <button onClick={() => setIsModalOpen(false)} className="px-5 py-2 text-sm font-bold text-slate-600 hover:bg-slate-200 rounded-xl transition-colors">{tx("סגור")}</button>
-                                    <button onClick={saveOnce} disabled={savingAppt} className="px-6 py-2 text-sm font-bold text-white bg-sky-600 shadow-lg shadow-sky-600/20 hover:bg-sky-700 hover:-translate-y-0.5 rounded-xl transition-all disabled:opacity-60">
-                                        {savingAppt ? tx("שומר…") : selectedEventId ? tx("שמור שינויים") : tx("קבע תור חדש")}
+                                    <button type="button" onClick={() => setIsModalOpen(false)}
+                                        className="order-2 h-12 flex-1 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-4 text-[15px] font-bold text-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.05)] transition hover:bg-slate-50 @3xl/booking:order-1 @3xl/booking:min-w-[8.5rem] @3xl/booking:flex-none @3xl/booking:px-6">
+                                        {tx("ביטול")}
+                                    </button>
+                                    <button type="button" onClick={saveOnce} disabled={savingAppt} aria-busy={savingAppt}
+                                        className="order-1 inline-flex h-12 flex-[2] items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-blue-600 px-4 text-[15px] font-bold text-white shadow-lg shadow-blue-600/25 transition hover:bg-blue-700 disabled:opacity-60 @3xl/booking:order-2 @3xl/booking:px-7 @3xl/booking:min-w-[15rem] @3xl/booking:flex-none">
+                                        <CalendarCheck className="size-5" strokeWidth={ICON_STROKE} aria-hidden />
+                                        {savingAppt ? tx("שומר…") : selectedEventId ? tx("שמור שינויים") : tx("שמור וקבע תור")}
                                     </button>
                                 </div>
                             </div>
