@@ -5,6 +5,9 @@ import AppShell from "@/components/AppShell";
 import RequireAuth from "@/components/RequireAuth";
 import { apiFetch } from "@/lib/api";
 import { durationText } from "@/lib/format";
+import ServiceIconField from "@/components/serviceIcons/ServiceIconField";
+import { IconGlyph, IconTile } from "@/components/serviceIcons/ServiceIcon";
+import { resolveCategoryIcon, serviceIconKey, type IconKey, type IconMode } from "@/lib/serviceIcons/resolve";
 import { useTerms } from "@/lib/useTerms";
 import { toast } from "@/lib/toast";
 
@@ -33,6 +36,8 @@ interface Service {
     send_aftercare: boolean;
     aftercare_message?: string | null;   // this service's own care instructions; empty = the business's
     staff_ids: string[];
+    icon_mode?: IconMode;               // auto (picked from the name) / custom (the owner's) / none — lib/serviceIcons
+    icon_key?: string | null;
 }
 
 interface CareTemplate { key: string; label: string; text: string; }
@@ -72,6 +77,8 @@ function ServiceModal({
         send_aftercare: service?.send_aftercare ?? false,
         aftercare_message: service?.aftercare_message || "",
         staff_ids: service?.staff_ids || [],
+        icon_mode: (service?.icon_mode ?? "auto") as IconMode,
+        icon_key: service?.icon_key ?? null as string | null,
     });
     const [saving, setSaving] = useState(false);
     // ready care instructions (piercing, tattoo) for this service's own text — the owner, 2026-10-27
@@ -135,6 +142,13 @@ function ServiceModal({
                             placeholder={terms.example_service ? tx("לדוגמה: {0}", { 0: terms.example_service }) : tx("שם השירות")} />
                     </div>
 
+                    {/* the icon — picked by itself from the name and the category as they're typed (the owner, 2026-12-18) */}
+                    <div className="col-span-2">
+                        <ServiceIconField name={form.name} category={form.category} businessType={terms.business_type}
+                            mode={form.icon_mode} iconKey={form.icon_key} showIcons={terms.show_service_icons !== false}
+                            onChange={(mode, key) => setForm(f => ({ ...f, icon_mode: mode, icon_key: key }))} />
+                    </div>
+
                     <div>
                         <label className={LABEL}>{tx("משך זמן")}</label>
                         {/* "משתנה" — each appointment its own length (the owner, 2026-12-03): clients see "משך משתנה", and an
@@ -167,8 +181,16 @@ function ServiceModal({
                         <label className={LABEL}>{tx("קטגוריה ")}<span className="font-normal text-slate-400">{tx("— לא חובה")}</span></label>
                         {/* a heading in the services list — services with the same one are listed together (the owner
                             asked what "לדוגמה: צבע" means, 2026-12-03) */}
-                        <input value={form.category} onChange={e => set("category", e.target.value)} className={INPUT}
-                            list="service-categories" placeholder={tx("שם של קבוצה")} />
+                        <div className="relative">
+                            {/* the category's own icon, as it's typed */}
+                            {form.category.trim() && terms.show_service_icons !== false && (
+                                <IconGlyph iconKey={resolveCategoryIcon(form.category, terms.business_type)}
+                                    className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-blue-600" />
+                            )}
+                            <input value={form.category} onChange={e => set("category", e.target.value)}
+                                className={`${INPUT} ${form.category.trim() && terms.show_service_icons !== false ? "ps-9" : ""}`}
+                                list="service-categories" placeholder={tx("שם של קבוצה")} />
+                        </div>
                         <datalist id="service-categories">{categories.map(c => <option key={c} value={c} />)}</datalist>
                         <p className="mt-1 text-xs text-slate-500">{tx("כותרת ברשימת השירותים — שירותים עם אותה קטגוריה מופיעים יחד.")}</p>
                     </div>
@@ -279,6 +301,9 @@ function ServiceModal({
 }
 
 export default function ServicesPage() {
+    const terms = useTerms();       // the business's field (the icons) and whether it shows icons
+    const showIcons = terms.show_service_icons !== false;
+    const iconOf = (s: Service): IconKey | null => showIcons ? serviceIconKey(s, terms.business_type) : null;
     const [services, setServices] = useState<Service[]>([]);
     const [staff, setStaff] = useState<StaffMember[]>([]);
     const [loading, setLoading] = useState(true);
@@ -359,12 +384,16 @@ export default function ServicesPage() {
                     ) : (
                         Object.entries(grouped).map(([cat, svcs]) => (
                             <section key={cat}>
-                                <h2 className="mb-3 text-sm font-bold text-slate-700">{cat}</h2>
+                                <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-700">
+                                    {showIcons && <IconGlyph iconKey={resolveCategoryIcon(svcs[0]?.category ?? "", terms.business_type, svcs.map(iconOf))} className="size-4 text-blue-600" />}
+                                    {cat}
+                                </h2>
                                 <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                                     {svcs.sort((a, b) => a.sort_order - b.sort_order).map(svc => (
                                         <div key={svc.id} className={`rounded-2xl border border-slate-200/70 bg-white p-4 shadow-sm ${svc.is_active ? "" : "opacity-60"}`}
                                             style={{ borderInlineStartWidth: 4, borderInlineStartColor: svc.color }}>
                                             <div className="flex items-center gap-2">
+                                                {(() => { const k = iconOf(svc); return k ? <IconTile iconKey={k} size="sm" /> : null; })()}
                                                 <span className="flex-1 min-w-0 truncate font-bold text-slate-900">{svc.name}</span>
                                                 {!svc.is_active && <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-xs text-slate-500">{tx("כבוי")}</span>}
                                             </div>

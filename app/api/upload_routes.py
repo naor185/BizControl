@@ -405,6 +405,9 @@ def _terms_out(db: Session, studio_id) -> dict:
         "own": dict((settings.business_terms if settings else None) or {}),   # what the owner changed
         "labels": TERM_LABELS,
         "example_service": samples[0] if samples else None,     # for "לדוגמה: …" hints, from the field's sample services
+        # the services' icons (web/src/lib/serviceIcons): the field helps pick them, and the business may hide them
+        "business_type": studio.business_type if studio else "other",
+        "show_service_icons": bool(settings.show_service_icons) if settings else True,
     }
 
 

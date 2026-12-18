@@ -20,7 +20,7 @@ import MySessionsSettings from "@/components/MySessionsSettings";
 import ChangePasswordForm from "@/components/ChangePasswordForm";
 import PinModal from "@/components/PinModal";
 import DeleteAccountSettings from "@/components/DeleteAccountSettings";
-import { Flag, Palette, SlidersHorizontal, Wallet, Plug, Globe, UserRound, KeyRound, LockKeyhole } from "lucide-react";
+import { Flag, Palette, SlidersHorizontal, Wallet, Plug, Globe, UserRound, KeyRound, LockKeyhole, Shapes } from "lucide-react";
 import PlanLock from "@/components/PlanLock";
 import { usePlan } from "@/lib/usePlan";
 
@@ -100,6 +100,7 @@ type Settings = {
     optout_page_message?: string | null;
     points_celebration_enabled: boolean;
     points_celebration_threshold_cents: number;
+    show_service_icons?: boolean;         // the services' icons next to them (lib/serviceIcons), on unless turned off
 
     whatsapp_provider?: string | null;
     whatsapp_api_key?: string | null;
@@ -647,6 +648,7 @@ export default function AutomationSettingsPage() {
                     gift_card_validity_months: data.gift_card_validity_months ?? 12,
                     optout_page_message: data.optout_page_message ?? "",
                     points_celebration_enabled: data.points_celebration_enabled ?? true,
+                    show_service_icons: data.show_service_icons ?? true,
                     points_celebration_threshold_cents: data.points_celebration_threshold_cents ?? 30000,
                     birthday_wa_template: data.birthday_wa_template ?? "",
                     birthday_email_template: data.birthday_email_template ?? "",
@@ -793,6 +795,7 @@ export default function AutomationSettingsPage() {
             });
             setSettings(res);
             setMsg(tx("ההגדרות נשמרו בהצלחה!"));
+            refreshTerms();   // the services' icons on / off — every open screen follows
 
             // Trigger Confetti
             confetti({
@@ -1037,6 +1040,23 @@ export default function AutomationSettingsPage() {
                                             </div>
                                         </div>
                                     </div>
+                                </div>
+                            </div>
+
+                            {/* The services' icons — the system picks each one by itself (lib/serviceIcons); here they can be hidden
+                                for the whole business, every service keeping its own choice (the owner, 2026-12-18) */}
+                            <div className="bg-white rounded-2xl border border-slate-100 shadow-xl shadow-slate-200/40 p-6 md:p-8">
+                                <div className="flex items-start justify-between gap-4">
+                                    <div className="flex items-start gap-3 min-w-0">
+                                        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600">
+                                            <Shapes className="size-5" aria-hidden />
+                                        </span>
+                                        <div className="min-w-0">
+                                            <h3 className="text-lg font-bold text-slate-800">{tx("הצגת אייקונים ליד שירותים")}</h3>
+                                            <p className="mt-1 text-sm text-slate-500 leading-relaxed">{tx("המערכת בוחרת לכל שירות אייקון מתאים לבד, לפי השם והקטגוריה. כיבוי מסתיר את האייקונים בכל המערכת — הבחירות של כל שירות נשמרות.")}</p>
+                                        </div>
+                                    </div>
+                                    <Switch checked={settings.show_service_icons !== false} onChange={v => handleChange("show_service_icons", v)} onColor="bg-blue-600" label={tx("הצגת אייקונים ליד שירותים")} />
                                 </div>
                             </div>
 

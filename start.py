@@ -292,6 +292,9 @@ def ensure_schema():
         cur.execute("ALTER TABLE services ADD COLUMN IF NOT EXISTS aftercare_message TEXT")
         # a length that changes from client to client — clients see "משך משתנה" (the owner, 2026-12-03)
         cur.execute("ALTER TABLE services ADD COLUMN IF NOT EXISTS duration_varies BOOLEAN NOT NULL DEFAULT false")
+        # a service's icon — auto (picked from its name), custom (the owner's pick) or none (the owner, 2026-12-18)
+        cur.execute("ALTER TABLE services ADD COLUMN IF NOT EXISTS icon_mode VARCHAR(8) NOT NULL DEFAULT 'auto'")
+        cur.execute("ALTER TABLE services ADD COLUMN IF NOT EXISTS icon_key VARCHAR(48)")
         cur.execute("""
             CREATE TABLE IF NOT EXISTS service_staff (
                 service_id UUID NOT NULL REFERENCES services(id) ON DELETE CASCADE,
@@ -1667,6 +1670,8 @@ def ensure_schema():
 
         # ── Points-redemption celebration card — sent when a client redeems a lot ──
         cur.execute("ALTER TABLE studio_settings ADD COLUMN IF NOT EXISTS points_celebration_enabled BOOLEAN NOT NULL DEFAULT true")
+        # the services' icons on or off for the whole business — off hides them, every service keeps its own choice
+        cur.execute("ALTER TABLE studio_settings ADD COLUMN IF NOT EXISTS show_service_icons BOOLEAN NOT NULL DEFAULT true")
         cur.execute("ALTER TABLE studio_settings ADD COLUMN IF NOT EXISTS points_celebration_threshold_cents INTEGER NOT NULL DEFAULT 30000")
 
         # ── Setup-progress checklist — a studio can dismiss a "recommended"

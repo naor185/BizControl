@@ -2,15 +2,14 @@
 
 import { useMemo, useState } from "react";
 import type { LucideIcon } from "lucide-react";
-import {
-    Check, ChevronDown, ClipboardCheck, Dumbbell, Ear, Eye, Flower2, Gem, Hand, HandHeart, Heart, Layers, LayoutGrid,
-    MessagesSquare, PenTool, Scissors, Search, Smile, Sparkles, X, Zap,
-} from "lucide-react";
+import { Check, ChevronDown, Layers, LayoutGrid, Search, X, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ICON_STROKE } from "@/lib/design";
 import { intl, tx } from "@/lib/i18n";
 import { durationText } from "@/lib/format";
 import { FIELD, FieldLabel } from "@/components/calendar/booking-ui";
+import { IconGlyph, IconTile } from "@/components/serviceIcons/ServiceIcon";
+import { resolveCategoryIcon, serviceIconKey, type IconKey, type IconMode } from "@/lib/serviceIcons/resolve";
 
 // The services of a new appointment (the owner's mockup, 2026-12-18): the business's own categories as cards, the
 // services of the open one under them, and every service picked — from one category or several — in one list. A
@@ -24,31 +23,12 @@ export type PickService = {
     duration_varies?: boolean;
     price_cents: number;
     category?: string | null;
+    icon_mode?: IconMode;          // the service's icon (lib/serviceIcons) — auto / the owner's pick / none
+    icon_key?: string | null;
 };
 
 /** Services shown at once without categories — the rest under "כל השירותים" (a business with 50 services) */
 const QUICK = 8;
-
-/** A category's icon, from the words in its name — a business names its own, so anything else gets the plain one */
-const ICONS: [RegExp, LucideIcon][] = [
-    [/קעקוע|טאטו|tattoo/i, PenTool],
-    [/פירסינג|piercing|עגיל|נזם/i, Ear],
-    [/ייעוץ|יעוץ|התייעצות|consult/i, MessagesSquare],
-    [/ביקור|בדיק|מעקב|check|follow/i, ClipboardCheck],
-    [/לייזר|הסרה|laser|removal/i, Zap],
-    [/ציפורנ|מניקור|פדיקור|nail|manicure|pedicure/i, Hand],
-    [/שיער|תספורת|פן|hair|barber/i, Scissors],
-    [/גבות|ריסים|brow|lash/i, Eye],
-    [/עיסוי|ספא|massage|spa/i, HandHeart],
-    [/שיניים|הלבנה|dental|teeth|whiten/i, Smile],
-    [/כושר|אימון|יוגה|פילאטיס|fitness|training|yoga|pilates/i, Dumbbell],
-    [/תכשיט|יהלום|jewel|diamond/i, Gem],
-    [/זוג|couple/i, Heart],
-    [/פנים|טיפול|קוסמטיק|facial|treatment|beauty|cosmetic/i, Flower2],
-];
-export function categoryIcon(name: string): LucideIcon {
-    return ICONS.find(([re]) => re.test(name))?.[1] ?? Sparkles;
-}
 
 function money(cents: number): string {
     return new Intl.NumberFormat(intl(), { style: "currency", currency: "ILS", maximumFractionDigits: 0 }).format(cents / 100);
@@ -73,9 +53,10 @@ function minutesBetween(start: string, end: string): number | null {
     return Number.isNaN(a) || Number.isNaN(b) ? null : Math.round((b - a) / 60_000);
 }
 
-type Group = { key: string; name: string; list: PickService[] };
+/** A category: its services, and its icon (lib/serviceIcons — from its name, else its services'; null when hidden) */
+type Group = { key: string; name: string; list: PickService[]; icon: IconKey | null };
 
-export default function ServicePicker({ services, picked, onToggle, startAt, endAt, onFitEnd }: {
+export default function ServicePicker({ services, picked, onToggle, startAt, endAt, onFitEnd, businessType, showIcons = true }: {
     services: PickService[];
     /** the services picked, in the order picked (the first is the appointment's own) */
     picked: string[];
@@ -84,7 +65,11 @@ export default function ServicePicker({ services, picked, onToggle, startAt, end
     startAt: string;
     endAt: string;
     onFitEnd: (end: string) => void;
+    /** the business's field — helps pick the icons — and whether it shows them (settings) */
+    businessType?: string | null;
+    showIcons?: boolean;
 }) {
+    const iconOf = (s: PickService): IconKey | null => showIcons ? serviceIconKey(s, businessType) : null;
     // the categories in the services page's order; services without one under "כללי" (as there), last
     const groups = useMemo<Group[]>(() => {
         const byKey = new Map<string, PickService[]>();
@@ -93,9 +78,12 @@ export default function ServicePicker({ services, picked, onToggle, startAt, end
             if (!byKey.has(key)) byKey.set(key, []);
             byKey.get(key)!.push(s);
         }
-        const out = [...byKey.entries()].map(([key, list]) => ({ key, name: key || tx("כללי"), list }));
+        const out = [...byKey.entries()].map(([key, list]) => ({
+            key, name: key || tx("כללי"), list,
+            icon: showIcons ? resolveCategoryIcon(key, businessType, list.map(x => serviceIconKey(x, businessType))) : null,
+        }));
         return [...out.filter(g => g.key), ...out.filter(g => !g.key)];
-    }, [services]);
+    }, [services, businessType, showIcons]);
     const chosen = useMemo(() => {
         const byId = new Map(services.map(s => [s.id, s]));
         return picked.map(id => byId.get(id)).filter((s): s is PickService => !!s);
@@ -128,14 +116,14 @@ export default function ServicePicker({ services, picked, onToggle, startAt, end
                     {tx("עוד לא הוגדרו שירותים — כתבו את הטיפול בכותרת למטה. שירותים מוסיפים בדף השירותים.")}
                 </p>
             ) : view === "all" ? (
-                <AllServices groups={groups} withHeadings={hasCats} query={query} onQuery={setQuery} picked={picked} onToggle={onToggle} />
+                <AllServices groups={groups} withHeadings={hasCats} query={query} onQuery={setQuery} picked={picked} onToggle={onToggle}
+                    iconOf={hasCats ? undefined : iconOf} />
             ) : hasCats ? (
                 <>
                     {/* a strip that scrolls sideways on a phone; on a wide screen the cards share the row (and wrap past
                         it); the badge counts what's picked in each */}
                     <div className="-mx-2 flex snap-x gap-2 overflow-x-auto px-2 pb-1 pt-2 [scrollbar-width:none] @xl/svc:mx-0 @xl/svc:flex-wrap @xl/svc:gap-2.5 @xl/svc:overflow-visible @xl/svc:px-0">
                         {groups.map(g => {
-                            const Icon = categoryIcon(g.name);
                             const n = g.list.filter(s => picked.includes(s.id)).length;
                             const on = g.key === active?.key;
                             return (
@@ -144,7 +132,7 @@ export default function ServicePicker({ services, picked, onToggle, startAt, end
                                     className={cn("relative flex min-h-[5.25rem] w-[5.75rem] shrink-0 snap-start flex-col items-center justify-center gap-1.5 rounded-2xl border px-2 py-2.5 text-center transition @xl/svc:w-auto @xl/svc:max-w-[11rem] @xl/svc:flex-[1_1_7.5rem]",
                                         on ? "border-blue-500 bg-blue-50/80 text-blue-700 ring-1 ring-blue-500/40"
                                             : "border-slate-200 bg-white text-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-blue-300 hover:bg-slate-50")}>
-                                    <Icon className={cn("size-6", on ? "text-blue-600" : "text-slate-500")} strokeWidth={ICON_STROKE} aria-hidden />
+                                    {g.icon && <IconGlyph iconKey={g.icon} className={cn("size-6", on ? "text-blue-600" : "text-slate-500")} />}
                                     <span className="line-clamp-2 text-[13px] font-bold leading-tight">{g.name}</span>
                                     {n > 0 && (
                                         <span className="absolute -top-1.5 -start-1.5 grid size-6 place-items-center rounded-full bg-blue-600 text-[11px] font-bold text-white ring-2 ring-white"
@@ -160,11 +148,7 @@ export default function ServicePicker({ services, picked, onToggle, startAt, end
                         <div className="mt-3 rounded-2xl border border-slate-200/80 bg-slate-50/70">
                             <button type="button" onClick={() => setExpanded(v => !v)} aria-expanded={expanded}
                                 className="flex w-full items-center gap-3 rounded-2xl px-3.5 py-3 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500">
-                                {(() => { const Icon = categoryIcon(active.name); return (
-                                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-blue-600 shadow-[0_1px_2px_rgba(15,23,42,0.06)] @xl/svc:hidden">
-                                        <Icon className="size-5" strokeWidth={ICON_STROKE} aria-hidden />
-                                    </span>
-                                ); })()}
+                                {active.icon && <IconTile iconKey={active.icon} className="bg-white shadow-[0_1px_2px_rgba(15,23,42,0.06)] ring-0 @xl/svc:hidden" />}
                                 <span className="min-w-0 flex-1">
                                     <span className="block font-bold text-slate-900">{active.name}</span>
                                     <span className="block text-xs text-slate-500">{tx("אפשר לבחור כמה — גם מקטגוריות שונות")}</span>
@@ -183,7 +167,8 @@ export default function ServicePicker({ services, picked, onToggle, startAt, end
                     const more = services.length - shown.length;
                     return (
                         <>
-                            <Options list={shown} picked={picked} onToggle={onToggle} />
+                            {/* no categories — the services themselves are the first level, so each shows its icon */}
+                            <Options list={shown} picked={picked} onToggle={onToggle} iconOf={iconOf} />
                             {more > 0 && (
                                 <button type="button" onClick={() => setView("all")}
                                     className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-sm font-bold text-blue-700 hover:bg-blue-50">
@@ -215,16 +200,20 @@ function Tab({ on, icon: Icon, onClick, children }: { on: boolean; icon: LucideI
     );
 }
 
-function Options({ list, picked, onToggle }: { list: PickService[]; picked: string[]; onToggle: (id: string) => void }) {
+/** The services to pick; iconOf — their icons, only where they are the first level (no categories). Under a category
+ *  the names alone, as the brief asks: the category has the icon */
+function Options({ list, picked, onToggle, iconOf }: {
+    list: PickService[]; picked: string[]; onToggle: (id: string) => void; iconOf?: (s: PickService) => IconKey | null;
+}) {
     return (
         <div className="grid gap-2 @xl/svc:grid-cols-2 @4xl/svc:grid-cols-3">
-            {list.map(s => <Option key={s.id} service={s} on={picked.includes(s.id)} onToggle={onToggle} />)}
+            {list.map(s => <Option key={s.id} service={s} on={picked.includes(s.id)} onToggle={onToggle} icon={iconOf?.(s) ?? null} />)}
         </div>
     );
 }
 
 /** One service — a tap anywhere on the row picks it, another takes it off */
-function Option({ service: s, on, onToggle }: { service: PickService; on: boolean; onToggle: (id: string) => void }) {
+function Option({ service: s, on, onToggle, icon }: { service: PickService; on: boolean; onToggle: (id: string) => void; icon: IconKey | null }) {
     return (
         <label className={cn("flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue-500",
             on ? "border-blue-500 bg-blue-50/70" : "border-slate-200 bg-white hover:border-blue-300")}>
@@ -233,6 +222,7 @@ function Option({ service: s, on, onToggle }: { service: PickService; on: boolea
                 on ? "border-blue-600 bg-blue-600 text-white" : "border-slate-300 bg-white")}>
                 {on && <Check className="size-3.5" strokeWidth={3} />}
             </span>
+            {icon && <IconTile iconKey={icon} size="sm" />}
             <span className={cn("min-w-0 flex-1 text-[15px] font-semibold leading-snug", on ? "text-blue-900" : "text-slate-800")}>{s.name}</span>
             <span className="flex shrink-0 items-center gap-2 text-xs font-semibold tabular-nums text-slate-500">
                 <span>{lengthText(s)}</span>
@@ -246,8 +236,9 @@ function Option({ service: s, on, onToggle }: { service: PickService; on: boolea
 }
 
 /** Every service, a search by name, under their categories */
-function AllServices({ groups, withHeadings, query, onQuery, picked, onToggle }: {
+function AllServices({ groups, withHeadings, query, onQuery, picked, onToggle, iconOf }: {
     groups: Group[]; withHeadings: boolean; query: string; onQuery: (q: string) => void; picked: string[]; onToggle: (id: string) => void;
+    iconOf?: (s: PickService) => IconKey | null;
 }) {
     const q = query.trim().toLowerCase();
     const found = groups
@@ -265,17 +256,16 @@ function AllServices({ groups, withHeadings, query, onQuery, picked, onToggle }:
             ) : (
                 <div className="space-y-3">
                     {found.map(g => {
-                        const Icon = categoryIcon(g.name);
                         return (
                             <section key={g.key || "-"}>
                                 {withHeadings && (
                                     <h4 className="mb-2 flex items-center gap-1.5 text-xs font-bold text-slate-500">
-                                        <Icon className="size-4 text-slate-400" strokeWidth={ICON_STROKE} aria-hidden />
+                                        {g.icon && <IconGlyph iconKey={g.icon} className="size-4 text-slate-400" />}
                                         {g.name}
                                         <span className="font-medium text-slate-400 tabular-nums">({g.list.length})</span>
                                     </h4>
                                 )}
-                                <Options list={g.list} picked={picked} onToggle={onToggle} />
+                                <Options list={g.list} picked={picked} onToggle={onToggle} iconOf={iconOf} />
                             </section>
                         );
                     })}

@@ -10,7 +10,8 @@
     "build": "cross-env NODE_OPTIONS=--max-old-space-size=4096 next build --webpack",
     "start": "next start",
     "lint": "eslint",
-    "test:overflow": "playwright test"
+    "test:overflow": "playwright test",
+    "test:icons": "node --test src/lib/serviceIcons/resolve.check.mjs"
   },
   "dependencies": {
     "@aparajita/capacitor-biometric-auth": "^10.0.0",

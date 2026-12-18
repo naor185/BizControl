@@ -1,7 +1,7 @@
 """Service catalog CRUD — per-studio service management."""
 from __future__ import annotations
 import uuid
-from typing import Optional
+from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
@@ -13,6 +13,10 @@ from app.db.deps import get_db
 from app.models.service import Service, ServiceStaff
 
 router = APIRouter(prefix="/services", tags=["Services"])
+
+# a service's icon (web/src/lib/serviceIcons): its mode, and the stable name of an icon the owner picked
+IconMode = Literal["auto", "custom", "none"]
+ICON_KEY = r"^[a-z0-9][a-z0-9-]{0,47}$"
 
 
 # ── Schemas ───────────────────────────────────────────────────────────────────
@@ -34,6 +38,8 @@ class ServiceCreate(BaseModel):
     send_aftercare: bool = False
     aftercare_message: Optional[str] = Field(None, max_length=4000)
     staff_ids: list[str] = []
+    icon_mode: IconMode = "auto"
+    icon_key: Optional[str] = Field(None, pattern=ICON_KEY)
 
 
 class ServiceUpdate(BaseModel):
@@ -53,6 +59,8 @@ class ServiceUpdate(BaseModel):
     send_aftercare: Optional[bool] = None
     aftercare_message: Optional[str] = Field(None, max_length=4000)
     staff_ids: Optional[list[str]] = None
+    icon_mode: Optional[IconMode] = None
+    icon_key: Optional[str] = Field(None, pattern=ICON_KEY)
 
 
 class ServiceResponse(BaseModel):
@@ -76,8 +84,20 @@ class ServiceResponse(BaseModel):
     send_aftercare: bool
     aftercare_message: Optional[str]
     staff_ids: list[str]
+    icon_mode: str = "auto"
+    icon_key: Optional[str] = None
 
     model_config = {"from_attributes": True}
+
+
+def _icon(mode: str, key: Optional[str]) -> tuple[str, Optional[str]]:
+    """A service's icon as kept: custom needs the icon picked; auto and none keep no key (auto is worked out from the
+    name every time it's shown — a rename changes it; a pick or a "none" is never overwritten)."""
+    if mode == "custom":
+        if not key:
+            raise HTTPException(status_code=422, detail="נבחר אייקון ידני בלי אייקון")
+        return mode, key
+    return mode, None
 
 
 def _to_response(s: Service) -> dict:
@@ -102,6 +122,8 @@ def _to_response(s: Service) -> dict:
         "send_aftercare": s.send_aftercare,
         "aftercare_message": s.aftercare_message,
         "staff_ids": [str(ss.user_id) for ss in s.staff],
+        "icon_mode": s.icon_mode or "auto",
+        "icon_key": s.icon_key,
     }
 
 
@@ -159,6 +181,7 @@ def create_service(
         send_aftercare=payload.send_aftercare,
         aftercare_message=_own_text(payload.aftercare_message),
     )
+    svc.icon_mode, svc.icon_key = _icon(payload.icon_mode, payload.icon_key)
     db.add(svc)
     db.flush()
     for uid in payload.staff_ids:
@@ -180,7 +203,12 @@ def update_service(
     ))
     if not svc:
         raise HTTPException(status_code=404, detail="Service not found")
-    for field, val in payload.model_dump(exclude_unset=True, exclude={"staff_ids"}).items():
+    sent = payload.model_dump(exclude_unset=True, exclude={"staff_ids"})
+    if "icon_mode" in sent or "icon_key" in sent:   # the two together — one without the other keeps the saved one
+        mode = sent.pop("icon_mode", None) or svc.icon_mode or "auto"
+        key = sent.pop("icon_key") if "icon_key" in sent else svc.icon_key
+        svc.icon_mode, svc.icon_key = _icon(mode, key)
+    for field, val in sent.items():
         setattr(svc, field, _own_text(val) if field == "aftercare_message" else val)
     if payload.staff_ids is not None:
         db.query(ServiceStaff).filter_by(service_id=service_id).delete()

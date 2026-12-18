@@ -30,6 +30,12 @@ class Service(Base):
     requires_consultation: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     is_bookable_online: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     sort_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    # The service's icon (the owner, 2026-12-18 — "Smart Icons"): auto = the system picks it from the name, the
+    # category and the business's field (web/src/lib/serviceIcons, nothing stored); custom = the owner's pick, kept
+    # in icon_key (a stable name from that library, never a file path); none = no icon. A rename changes an auto icon
+    # only — a pick or a "none" stays.
+    icon_mode: Mapped[str] = mapped_column(String(8), nullable=False, default="auto", server_default="auto")
+    icon_key: Mapped[str | None] = mapped_column(String(48), nullable=True)
     # Previously lived only on studio_settings.treatment_types (a JSON blob
     # with no relation to a real Service row, matched to appointments only by
     # fuzzy title-substring comparison) — moved onto the Service itself so a

@@ -2288,7 +2288,8 @@ function Calendar() {
                                     appointment (components/calendar/ServicePicker); a title of its own for anything else */}
                                 <section className="border-t border-slate-100 pt-5">
                                     <ServicePicker services={services} picked={pickedServiceIds} onToggle={togglePickedService}
-                                        startAt={startAt} endAt={endAt} onFitEnd={setEndAt} />
+                                        startAt={startAt} endAt={endAt} onFitEnd={setEndAt}
+                                        businessType={terms.business_type} showIcons={terms.show_service_icons !== false} />
                                     {services.length === 0 || freeTitle || (pickedServiceIds.length === 0 && !!title) ? (
                                         <div className="mt-3">
                                             {services.length > 0 && <label htmlFor="appt-title" className="mb-1.5 block text-xs font-bold text-slate-500">{tx("כותרת חופשית")}</label>}

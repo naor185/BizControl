@@ -61,6 +61,7 @@ class AutomationSettingsOut(BaseModel):
     gift_card_validity_months: int = 12
     optout_page_message: str | None = None
     points_celebration_enabled: bool = True
+    show_service_icons: bool = True
     points_celebration_threshold_cents: int = 30000
 
     # Email Settings (Resend API)
@@ -257,6 +258,7 @@ class AutomationSettingsUpdate(BaseModel):
     gift_card_validity_months: int | None = Field(default=None, ge=1, le=60)
     optout_page_message: str | None = None
     points_celebration_enabled: bool | None = None
+    show_service_icons: bool | None = None
     points_celebration_threshold_cents: int | None = Field(default=None, ge=0)
 
     @field_validator("gift_voucher_theme")

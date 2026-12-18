@@ -81,6 +81,9 @@ class StudioSettings(Base):
 
     # Confetti celebration card sent to a client who redeems a lot of loyalty points at once
     points_celebration_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default="true")
+    # the services' icons shown next to them (web/src/lib/serviceIcons) — off hides them everywhere; each service keeps
+    # its own auto / custom / none (the owner, 2026-12-18)
+    show_service_icons: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default="true")
     points_celebration_threshold_cents: Mapped[int] = mapped_column(Integer, nullable=False, default=30000, server_default="30000")
 
     block_shabbat_messages: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="false")

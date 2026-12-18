@@ -14,6 +14,9 @@ export type Terms = {
     client: string; client_plural: string;
     place: string;
     example_service?: string | null;   // a sample service from the field, for "לדוגמה: …" hints
+    // the services' icons (lib/serviceIcons): the business's field helps pick them, and the business may hide them
+    business_type?: string | null;
+    show_service_icons?: boolean;
 };
 
 // Shown only for the moment before the server answers.
@@ -28,10 +31,11 @@ const listeners = new Set<(t: Terms) => void>();
 function load(): Promise<Terms> {
     const token = getToken();
     if (!cached || cached.token !== token) {
-        const words = apiFetch<{ terms: Terms; example_service: string | null }>("/api/studio/upload/terms")
+        const words = apiFetch<{ terms: Terms; example_service: string | null; business_type?: string; show_service_icons?: boolean }>("/api/studio/upload/terms")
             // the field's words in the user's language (lib/en.ts) — a word the owner wrote stays as written
             .then(r => ({ ...LOADING, ...Object.fromEntries(Object.entries(r.terms).map(([k, v]) => [k, typeof v === "string" ? tx(v) : v])),
-                          example_service: r.example_service ? tx(r.example_service) : r.example_service }))
+                          example_service: r.example_service ? tx(r.example_service) : r.example_service,
+                          business_type: r.business_type ?? null, show_service_icons: r.show_service_icons ?? true }))
             .catch(() => { cached = null; return LOADING; });
         cached = { token, words };
     }
