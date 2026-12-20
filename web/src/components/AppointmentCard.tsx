@@ -11,9 +11,11 @@ import { tx, intl } from "@/lib/i18n";
 // a short appointment shows less, a long one more, never more than fits; the full details are a hover (title) or a tap
 // away. The block's place and height are FullCalendar's, by its start and end — unchanged.
 interface AppointmentCardProps {
-    timeText: string;
-    title: string;
-    clientName: string;
+    // may be missing: the placeholder FullCalendar draws while a free time is picked (selectMirror) has no appointment
+    // behind it — no title, no client; it crashed the whole calendar (2026-12-20, "t.split")
+    timeText?: string | null;
+    title?: string | null;
+    clientName?: string | null;
     artistName?: string | null;
     status: string;
     paidCents?: number;
@@ -32,20 +34,23 @@ interface AppointmentCardProps {
 }
 
 /** "10:00 - 14:00" → "10:00": what a narrow block shows */
-export function startOfTimeText(timeText: string): string {
-    return timeText.split(/\s+[-–]\s+/)[0];
+export function startOfTimeText(timeText: string | null | undefined): string {
+    return String(timeText ?? "").split(/\s+[-–]\s+/)[0];
 }
 
 function initials(name: string): string {
-    const parts = name.trim().split(/\s+/).filter(Boolean);
+    const parts = String(name ?? "").trim().split(/\s+/).filter(Boolean);
     return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
 }
 
 export default function AppointmentCard({
-    timeText, title, clientName, artistName, status,
+    timeText: rawTime, title: rawTitle, clientName: rawClient, artistName, status,
     paidCents = 0, remainingCents = null, deposit = null, depositCents = 0, isWalkIn, isExternalGoogle,
     accent, inMonth = false, icon = null,
 }: AppointmentCardProps) {
+    const timeText = String(rawTime ?? "");
+    const title = String(rawTitle ?? "");
+    const clientName = String(rawClient ?? "");
     if (isExternalGoogle) {
         return (
             <EventShell accent="#64748b" fit={inMonth ? "auto" : "fill"} title={title}>
