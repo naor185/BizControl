@@ -15,6 +15,8 @@ HEB = re.compile(r"[֐-׿]")
 
 # whole lines (or texts between e-mail tags), as the system writes them
 LINES: dict[str, str] = {
+    # a link to pay (services/payment_requests)
+    "אפשר לשלם גם באשראי": "You can also pay by card",
     # ── days, months, little words that fill a pattern ──
     "ראשון": "Sunday", "שני": "Monday", "שלישי": "Tuesday", "רביעי": "Wednesday", "חמישי": "Thursday",
     "שישי": "Friday", "שבת": "Saturday",
@@ -453,6 +455,8 @@ PATTERNS: dict[str, str] = {
     # a link to pay (services/payment_requests)
     "לתשלום ב{}: {} · {}": "Payment to {0}: {1} · {2}",
     "לתשלום ב{}: {}": "Payment to {0}: {1}",
+    "(אחרי הנחה של {})": "(after a discount of {0})",
+    "אפשר לשלם באשראי ב-{} תשלומים": "You can pay by card in {0} installments",
     # a Lucky Club winner (services/lucky_draw.winner_message)
     "מזל טוב {}! 🎉": "Congratulations {0}! 🎉",
     "זכית במקום {} בהגרלה „{}” של {}.": "You won place {0} in the draw “{1}” by {2}.",

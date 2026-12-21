@@ -117,6 +117,12 @@ def pos_checkout(
     ctx: AuthContext = Depends(require_studio_ctx),
     db: Session = Depends(get_db),
 ):
+    return checkout(body, ctx, db)
+
+
+def checkout(body: CheckoutIn, ctx: AuthContext, db: Session, *, held_coupon=None) -> TransactionOut:
+    """The till's sale. held_coupon: a paid payment link's coupon (services/coupons.held) — honoured as the link
+    promised, not checked again (body.coupon_code is not used then)."""
     if not body.items:
         raise HTTPException(status_code=400, detail="העגלה ריקה")
 
@@ -146,8 +152,10 @@ def pos_checkout(
 
     # A coupon — checked before anything changes (the business's own or a birthday one)
     hit = None
-    if body.coupon_code:
-        from app.services import coupons
+    from app.services import coupons
+    if held_coupon is not None:
+        hit = held_coupon
+    elif body.coupon_code:
         try:
             hit = coupons.find(db, ctx.studio_id, body.coupon_code, client.id if client else None)
         except ValueError as e:
@@ -258,7 +266,7 @@ def pos_checkout(
     if hit is not None:
         try:
             coupons.redeem(db, ctx.studio_id, hit, before_cents=subtotal, client_id=client.id if client else None,
-                           user_id=ctx.user_id, pos_transaction_id=txn.id)
+                           user_id=ctx.user_id, pos_transaction_id=txn.id, recheck=held_coupon is None)
         except ValueError as e:
             db.rollback()
             raise HTTPException(status_code=400, detail=str(e))
@@ -283,7 +291,7 @@ def pos_checkout(
     db.refresh(txn)
     if discount > 0:
         from app.services.activity_log import ils, record
-        record(db, ctx, "money", f"מכירה בקופה בהנחה של {ils(discount)}" + (" (קוד הנחה)" if body.coupon_code else "")
+        record(db, ctx, "money", f"מכירה בקופה בהנחה של {ils(discount)}" + (" (קוד הנחה)" if hit is not None else "")
                                  + f" · שולם {ils(total)}" + (f" · {client.full_name}" if client else ""))
         db.refresh(txn)
 

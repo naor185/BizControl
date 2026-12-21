@@ -13,7 +13,15 @@ import { tx } from "@/lib/i18n";
 type Req = {
     id: string; status: "waiting" | "reported"; amount_cents: number; client_name: string | null; what: string;
     from: "till" | "appointment"; reported_at: string | null; proof_url: string | null; client_note: string | null;
+    coupon_code?: string | null; points_redeemed?: number;
 };
+
+// a coupon and club points the link took off — they come off when it's approved (the owner, 2026-12-21)
+function takenOff(r: Req): string | null {
+    const parts = [r.coupon_code ? tx("קופון {0}", { 0: r.coupon_code }) : null,
+                   r.points_redeemed ? tx("{0} נקודות", { 0: r.points_redeemed }) : null].filter(Boolean);
+    return parts.length ? tx("כולל {0}", { 0: parts.join(" · ") }) : null;
+}
 
 const METHODS: { value: string; label: string; icon: LucideIcon }[] = [
     { value: "bit", label: "Bit", icon: Smartphone },
@@ -71,6 +79,7 @@ export default function PaymentRequestsCard({ onCount }: {
                         <div className="flex-1 min-w-0">
                             <div className="font-semibold text-slate-800 truncate">{r.client_name || tx("לקוח")} · <span dir="ltr">{ils(r.amount_cents)}</span></div>
                             <div className="text-xs text-slate-500 truncate">{r.what}</div>
+                            {takenOff(r) && <div className="text-xs text-violet-700 truncate">{takenOff(r)}</div>}
                             {r.status === "reported" ? (
                                 <div className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2 py-0.5">
                                     <CircleCheck className="w-3.5 h-3.5" aria-hidden />{tx("הלקוח דיווח ששילם")}
@@ -139,6 +148,7 @@ function ApproveWindow({ req, onClose, onDone }: { req: Req; onClose: () => void
                             <div className="text-lg font-black text-slate-800">{tx("אישור קבלת תשלום")}</div>
                             <div className="text-sm text-slate-500">{req.client_name}</div>
                             <div className="text-3xl font-black text-emerald-700 mt-1" dir="ltr">{ils(req.amount_cents)}</div>
+                            {takenOff(req) && <div className="text-xs font-semibold text-violet-700 mt-1">{tx("{0} — יירדו עם האישור", { 0: takenOff(req) })}</div>}
                         </div>
                         <div className="text-xs font-bold text-slate-500 mb-2">{tx("באיזה אמצעי קיבלת?")}</div>
                         <div className="grid grid-cols-3 gap-2 mb-4">

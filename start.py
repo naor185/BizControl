@@ -1288,6 +1288,13 @@ def ensure_schema():
         cur.execute("ALTER TABLE payment_requests ADD COLUMN IF NOT EXISTS send_receipt BOOLEAN NOT NULL DEFAULT true")
         # "בלי נקודות מועדון על התשלום הזה" — kept on the request, used when it's paid (the owner, 2026-12-15)
         cur.execute("ALTER TABLE payment_requests ADD COLUMN IF NOT EXISTS no_points BOOLEAN NOT NULL DEFAULT false")
+        # club points and a coupon on a link (the owner, 2026-12-21): the link asks for what is left after them; the
+        # points come off and the coupon's use is recorded only when it's paid (services/payment_requests)
+        cur.execute("ALTER TABLE payment_requests ADD COLUMN IF NOT EXISTS points_redeemed INTEGER NOT NULL DEFAULT 0")
+        cur.execute("ALTER TABLE payment_requests ADD COLUMN IF NOT EXISTS coupon_code VARCHAR(32)")
+        cur.execute("ALTER TABLE payment_requests ADD COLUMN IF NOT EXISTS coupon_percent INTEGER")
+        cur.execute("ALTER TABLE payment_requests ADD COLUMN IF NOT EXISTS coupon_discount_cents INTEGER NOT NULL DEFAULT 0")
+        cur.execute("ALTER TABLE payment_requests ADD COLUMN IF NOT EXISTS base_cents INTEGER")
         # who sold the items (an earring, a cream) — chosen at the till when the sale has items (the owner, 2026-10-24)
         cur.execute("ALTER TABLE pos_transactions ADD COLUMN IF NOT EXISTS performer_id UUID REFERENCES users(id) ON DELETE SET NULL")
         # the payment / till sale a club-points line came from — a credit note takes back exactly its points

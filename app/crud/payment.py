@@ -70,7 +70,9 @@ def clients_paid(db: Session, studio_id, client_ids=None) -> dict:
     return out
 
 
-def create_payment(db: Session, studio_id: UUID, data) -> Payment:
+def create_payment(db: Session, studio_id: UUID, data, *, held_coupon=None) -> Payment:
+    """held_coupon: a paid payment link's coupon (services/coupons.held) — honoured as the link promised, not checked
+    again; with data.coupon_base_cents, the price it was taken from (already off data.amount_cents)."""
     # ensure appointment belongs to studio
     appt = db.scalar(select(Appointment).where(Appointment.id == data.appointment_id, Appointment.studio_id == studio_id))
     if appt is None:
@@ -97,11 +99,14 @@ def create_payment(db: Session, studio_id: UUID, data) -> Payment:
     amount_cents = int(data.amount_cents)
     coupon_code = getattr(data, "coupon_code", None)
     coupon_base = getattr(data, "coupon_base_cents", None)
-    if coupon_code:
+    if coupon_code or held_coupon is not None:
         from app.services import coupons
-        hit = coupons.find(db, studio_id, coupon_code, data.client_id)          # ValueError (Hebrew) when it does not work
         coupon_base = int(coupon_base) if coupon_base is not None else amount_cents
-        coupons.check_minimum(hit, coupon_base)                                  # a coupon with a lowest price (2026-12-01)
+        if held_coupon is not None:
+            hit = held_coupon
+        else:
+            hit = coupons.find(db, studio_id, coupon_code, data.client_id)      # ValueError (Hebrew) when it does not work
+            coupons.check_minimum(hit, coupon_base)                              # a coupon with a lowest price (2026-12-01)
         if getattr(data, "coupon_base_cents", None) is None:
             amount_cents = max(0, amount_cents - coupons.discount_of(hit, coupon_base))
 
@@ -124,7 +129,8 @@ def create_payment(db: Session, studio_id: UUID, data) -> Payment:
     db.add(obj)
     if hit is not None:
         db.flush()
-        coupons.redeem(db, studio_id, hit, before_cents=coupon_base, client_id=data.client_id, payment=obj)
+        coupons.redeem(db, studio_id, hit, before_cents=coupon_base, client_id=data.client_id, payment=obj,
+                       recheck=held_coupon is None)
     db.commit()
     db.refresh(obj)
 

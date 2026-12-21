@@ -47,11 +47,16 @@ def _ils(cents: int) -> str:
 
 def create(db: Session, studio_id, user_id, *, client_id, appointment_id=None, items=None, discount_cents: int = 0,
            amount_cents: int | None = None, performer_id=None, installments: int = 1, channel: str = "link",
-           send_receipt: bool = True, role: str | None = "owner", no_points: bool = False) -> PaymentRequest:
+           send_receipt: bool = True, role: str | None = "owner", no_points: bool = False,
+           points_redeemed: int = 0, coupon_code: str | None = None) -> PaymentRequest:
     """The request, and the WhatsApp to the client with its link. From an appointment: amount_cents (what is left);
     from the till: the items (and the discount) make the amount. installments: the card payments the business set
     (PayMe — the client doesn't choose; the owner, 2026-12-13). channel "till": the card / Bit payment is taken on the
-    business's own screen at the till — no message, no client needed (services/card_pay)."""
+    business's own screen at the till — no message, no client needed (services/card_pay).
+
+    points_redeemed / coupon_code (the owner, 2026-12-21): the client's club points and a coupon, checked now — the link
+    asks for what is left after them. Nothing comes off yet: the points and the coupon's use are taken when it's paid
+    (approve). From the till, discount_cents already holds the coupon's discount (as the till's own checkout)."""
     if channel not in ("link", "till"):
         raise HTTPException(400, "סוג בקשה לא מוכר")
     till = channel == "till"
@@ -74,7 +79,7 @@ def create(db: Session, studio_id, user_id, *, client_id, appointment_id=None, i
             raise HTTPException(400, "התור שייך ללקוח אחר")
         if not amount_cents or amount_cents <= 0:
             raise HTTPException(400, "יש לבחור סכום")
-        total = int(amount_cents)
+        base = total = int(amount_cents)
     else:
         for it in items or []:
             qty, price = int(it.get("quantity") or 1), int(it.get("unit_price_cents") or 0)
@@ -85,9 +90,37 @@ def create(db: Session, studio_id, user_id, *, client_id, appointment_id=None, i
                           "unit_price_cents": price})
         if not clean:
             raise HTTPException(400, "העגלה ריקה")
-        total = max(0, sum(i["quantity"] * i["unit_price_cents"] for i in clean) - max(0, int(discount_cents or 0)))
+        base = sum(i["quantity"] * i["unit_price_cents"] for i in clean)
+        total = max(0, base - max(0, int(discount_cents or 0)))
         if total <= 0:
             raise HTTPException(400, "יש לבחור סכום")
+
+    # A coupon and club points — checked now, taken when it's paid
+    hit, coupon_off = None, 0
+    if coupon_code and coupon_code.strip():
+        from app.services import coupons
+        try:
+            hit = coupons.find(db, studio_id, coupon_code, client.id if client else None)
+            coupons.check_minimum(hit, base)
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+        coupon_off = coupons.discount_of(hit, base)
+        if appt:
+            total -= coupon_off
+        elif int(discount_cents or 0) + 1 < coupon_off:  # the till's discount_cents takes it off (± an agora of rounding)
+            raise HTTPException(400, "הנחת הקופון לא נכללה בסכום — נסו שוב")
+    points = max(0, int(points_redeemed or 0))
+    if points:
+        from app.services import club
+        if client is None:
+            raise HTTPException(400, "נקודות מועדון — צריך לבחור לקוח")
+        if not club.club_on(db, studio_id):
+            raise HTTPException(400, club.OFF)
+        if int(client.loyalty_points or 0) < points:
+            raise HTTPException(400, f"ללקוח יש {int(client.loyalty_points or 0)} נקודות בלבד")
+        total -= points * 100
+    if (hit is not None or points) and total <= 0:
+        raise HTTPException(400, "אחרי ההנחה לא נשאר מה לשלם — אשרו את התשלום בחלון עצמו")
     if performer_id:
         from app.models.user import User
         p = db.get(User, performer_id)
@@ -109,7 +142,9 @@ def create(db: Session, studio_id, user_id, *, client_id, appointment_id=None, i
                          appointment_id=appt.id if appt else None, channel=channel, send_receipt=bool(send_receipt),
                          items=clean, discount_cents=max(0, int(discount_cents or 0)) if not appt else 0,
                          amount_cents=total, installments=installments, performer_id=performer_id or None,
-                         no_points=bool(no_points), created_by=user_id, status="waiting")
+                         no_points=bool(no_points), created_by=user_id, status="waiting",
+                         points_redeemed=points, coupon_code=hit.code if hit else None,
+                         coupon_percent=hit.percent if hit else None, coupon_discount_cents=coupon_off, base_cents=base)
     db.add(req)
     db.flush()
     if till:                                   # paid right here, on the till's screen — nothing to send
@@ -121,8 +156,10 @@ def create(db: Session, studio_id, user_id, *, client_id, appointment_id=None, i
     studio = db.get(Studio, studio_id)
     first = (client.full_name or "").split(" ")[0]
     what = (appt.title if appt and appt.title else None) or (clean[0]["description"] if len(clean) == 1 else None)
+    saved = base - total                              # a discount, a coupon, club points — the client sees it was taken off
     body = (f"היי {first} 👋\n"
             + (f"לתשלום ב{studio.name if studio else 'עסק'}: {_ils(total)}" + (f" · {what}" if what else "")) + "\n"
+            + (f"(אחרי הנחה של {_ils(saved)})\n" if saved > 0 else "")
             + (f"אפשר לשלם באשראי ב-{installments} תשלומים\n" if installments > 1
                else "אפשר לשלם גם באשראי\n" if card else "")
             + f"{link(req)}")
@@ -157,7 +194,12 @@ def public_view(db: Session, req: PaymentRequest) -> dict:
         "title": appt.title if appt else None,
         "items": [{"description": i["description"], "quantity": i["quantity"], "unit_price_cents": i["unit_price_cents"]}
                   for i in (req.items or [])],
-        "discount_cents": req.discount_cents,
+        # the till's own discount (its coupon's is a line of its own), the coupon and the club points the link took off
+        "discount_cents": max(0, int(req.discount_cents or 0) - (int(req.coupon_discount_cents or 0) if not req.appointment_id else 0)),
+        "base_cents": req.base_cents,
+        "coupon": ({"code": req.coupon_code, "percent": req.coupon_percent, "discount_cents": int(req.coupon_discount_cents or 0)}
+                   if req.coupon_code else None),
+        "points_cents": int(req.points_redeemed or 0) * 100,
         "amount_cents": req.amount_cents,
         "bit_link": s.bit_link if s else None,
         "paybox_link": s.paybox_link if s else None,
@@ -251,24 +293,39 @@ def approve(db: Session, ctx, req: PaymentRequest, method: str, send_receipt: bo
     _open(req)
     if method not in METHODS:
         raise HTTPException(400, f"אמצעי תשלום לא חוקי: {method}")
+    # The link's club points and coupon are taken now, as it promised — the client paid what was left after them (a card
+    # payment is approved by itself, after the money came in: nothing here may refuse it). The points: as many as the
+    # client still has (none when the club was switched off since); the coupon: held, as it was when the link was sent.
+    from app.services import club, coupons
+    client = db.get(Client, req.client_id) if req.client_id else None
+    points = int(req.points_redeemed or 0)
+    if points and (client is None or not club.club_on(db, req.studio_id)):
+        points = 0
+    points = min(points, int(client.loyalty_points or 0)) if points else 0
+    held = coupons.held(db, req.studio_id, req.coupon_code, req.coupon_percent or 0) if req.coupon_code else None
     if req.appointment_id:
         from app.crud.payment import create_payment
         from app.schemas.payment import PaymentCreate
         try:
+            # amount_cents + the points: create_payment takes the points off it (the coupon came off already — its
+            # base is the price before it), so the payment is the money the client paid
             pay = create_payment(db, ctx.studio_id, PaymentCreate(
-                appointment_id=req.appointment_id, client_id=req.client_id, amount_cents=req.amount_cents,
+                appointment_id=req.appointment_id, client_id=req.client_id, amount_cents=req.amount_cents + points * 100,
+                points_redeemed=points, coupon_base_cents=req.base_cents if held else None,
                 type="payment", status="paid", method=method, notes="שולם בקישור לתשלום", send_receipt=send_receipt,
-                no_points=bool(req.no_points)))
+                no_points=bool(req.no_points)), held_coupon=held)
         except ValueError as e:
             raise HTTPException(404, str(e))
         req.payment_id = pay.id
     else:
-        from app.api.pos_routes import CartItem, CheckoutIn, pos_checkout
-        txn = pos_checkout(CheckoutIn(
+        from app.api.pos_routes import CartItem, CheckoutIn, checkout
+        # the points' value is part of the till's discount (as at the till): the sale's total is what the client paid
+        txn = checkout(CheckoutIn(
             items=[CartItem(**i) for i in req.items], method=method,
-            client_id=str(req.client_id) if req.client_id else None, discount_cents=req.discount_cents,
+            client_id=str(req.client_id) if req.client_id else None,
+            discount_cents=int(req.discount_cents or 0) + int(req.points_redeemed or 0) * 100, points_redeemed=points,
             send_receipt=send_receipt, idempotency_key=f"preq-{req.id}", no_points=bool(req.no_points),
-            performer_id=str(req.performer_id) if req.performer_id else None), ctx, db)
+            performer_id=str(req.performer_id) if req.performer_id else None), ctx, db, held_coupon=held)
         req.pos_transaction_id = uuid.UUID(str(txn.id))
     req.status, req.paid_at, req.paid_method = "paid", datetime.now(timezone.utc), method
     db.commit()
@@ -298,5 +355,6 @@ def open_list(db: Session, studio_id) -> list[dict]:
             "from": "appointment" if r.appointment_id else "till",
             "reported_at": r.reported_at.isoformat() if r.reported_at else None, "proof_url": r.proof_url,
             "client_note": r.client_note, "created_at": r.created_at.isoformat() if r.created_at else None,
+            "coupon_code": r.coupon_code, "points_redeemed": int(r.points_redeemed or 0),
         })
     return out

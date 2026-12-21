@@ -379,12 +379,18 @@ export default function PosPage() {
     const [showCodes, setShowCodes] = useState(false);          // the coupon / gift card fields, open on demand
     const codesOpen = showCodes || !!couponCode || !!giftCardCode;
     const [installments, setInstallments] = useState(1);        // card payments for the link (PayMe) — the business's
-    const linkBlocked = pointsDiscount > 0 || !!giftCardInfo || couponDiscount > 0;
+    // a link or a card charge carries the club points and the coupon (they come off when it's paid — the owner,
+    // 2026-12-21); a gift card is taken at the till itself
+    const linkBlocked = !!giftCardInfo;
+    const linkCodes = () => ({
+        points_redeemed: pointsDiscount,
+        coupon_code: couponDiscount > 0 && couponCode.trim() ? couponCode.trim().toUpperCase() : null,
+    });
     const sendPayLink = async (performer: string | null) => {
         if (!client?.phone || cart.length === 0) return;
         setSendingLink(true);
         try {
-            await apiFetch("/api/payment-requests", {
+            const r = await apiFetch<{ amount_cents: number }>("/api/payment-requests", {
                 method: "POST",
                 body: JSON.stringify({
                     client_id: client.id,
@@ -393,9 +399,11 @@ export default function PosPage() {
                     performer_id: performer,
                     installments,
                     no_points: noPoints,
+                    ...linkCodes(),
                 }),
             });
-            toast.success(tx("הקישור לתשלום נשלח ל-{0} בוואטסאפ — כשישלם, יופיע לאישור בלוח הבקרה", { 0: client.full_name }));
+            toast.success(tx("קישור לתשלום על {0} נשלח ל-{1} בוואטסאפ — כשישלם, יופיע לאישור בלוח הבקרה",
+                { 0: `₪${(r.amount_cents / 100).toLocaleString(intl())}`, 1: client.full_name }));
             setCart([]); setCalcDisplay("0"); setItemDesc(""); setClient(null); setClientSearch(""); setDiscountUnlocked(false);
             setDiscountPct(0); setInstallments(1);
         } catch (e) {
@@ -424,6 +432,7 @@ export default function PosPage() {
                     items: cart.map(i => ({ product_id: i.product_id, description: i.description, quantity: i.quantity, unit_price_cents: i.unit_price_cents })),
                     discount_cents: discountCents, send_receipt: client?.phone ? sendReceipt : false,
                     no_points: noPoints,
+                    ...linkCodes(),
                 }),
             });
             setTillCharge({ id: r.id, amount: r.amount_cents, installments });
@@ -854,7 +863,7 @@ export default function PosPage() {
                 )}
                 {client?.phone && cart.length > 0 && (
                     <button type="button" onClick={() => startSale("link")} disabled={sendingLink || linkBlocked}
-                        title={linkBlocked ? tx("קישור לתשלום — בלי נקודות, גיפט קארד או קופון") : undefined}
+                        title={linkBlocked ? tx("קישור לתשלום — בלי גיפט קארד") : undefined}
                         className="w-full bg-white border-2 border-sky-500 text-sky-700 hover:bg-sky-50 disabled:opacity-50 font-bold py-2.5 rounded-2xl text-sm transition-all">
                         {sendingLink ? tx("שולח...") : tx("📲 שליחת קישור לתשלום בוואטסאפ")}
                     </button>

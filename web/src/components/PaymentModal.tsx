@@ -88,12 +88,16 @@ export default function PaymentModal({ isOpen, onClose, onSuccess, appointment }
         if (!(cents > 0)) return;
         setSendingLink(true);
         try {
-            await apiFetch("/api/payment-requests", {
+            // the club points and the coupon go with the link — the client pays what is left; they come off when it's
+            // paid (services/payment_requests, the owner 2026-12-21)
+            const r = await apiFetch<{ amount_cents: number }>("/api/payment-requests", {
                 method: "POST",
                 body: JSON.stringify({ client_id: appointment.client_id, appointment_id: appointment.appointment_id, amount_cents: cents, installments,
-                                       no_points: noPoints }),
+                                       no_points: noPoints, points_redeemed: usePoints ? pointsRedeemed : 0,
+                                       coupon_code: couponValid && couponDiscount > 0 && couponCode.trim() ? couponCode.trim().toUpperCase() : null }),
             });
-            toast.success(tx("הקישור לתשלום נשלח ל-{0} בוואטסאפ — כשישלם, יופיע לאישור בלוח הבקרה", { 0: appointment.client_name }));
+            toast.success(tx("קישור לתשלום על {0} נשלח ל-{1} בוואטסאפ — כשישלם, יופיע לאישור בלוח הבקרה",
+                { 0: `₪${(r.amount_cents / 100).toLocaleString(intl())}`, 1: appointment.client_name }));
             onClose();
         } catch (e) {
             toast.error((e as { message?: string })?.message || tx("השליחה נכשלה"));
@@ -544,9 +548,9 @@ export default function PaymentModal({ isOpen, onClose, onSuccess, appointment }
                     לוח בקרה, recorded then as this appointment's payment with its receipt */}
                 <div className="px-4 pt-3 shrink-0 space-y-2">
                     <InstallmentsPicker value={installments} onChange={setInstallments}
-                        amountCents={Math.round(parseFloat(amount || "0") * 100)} />
+                        amountCents={Math.round(cashAmount * 100)} />
                     <button type="button" onClick={sendPayLink}
-                        disabled={sendingLink || !(parseFloat(amount || "0") > 0) || usePoints || (couponValid && couponDiscount > 0)}
+                        disabled={sendingLink || !(cashAmount > 0)}
                         className="w-full py-2.5 border-2 border-sky-500 text-sky-700 hover:bg-sky-50 text-sm font-bold rounded-xl transition-all disabled:opacity-50">
                         {sendingLink ? tx("שולח...") : tx("📲 שליחת קישור לתשלום בוואטסאפ")}
                     </button>

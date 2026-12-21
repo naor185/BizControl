@@ -132,16 +132,29 @@ def discount_of(hit: Hit, before_cents: int) -> int:
     return max(0, round(before_cents * hit.percent / 100))
 
 
+def held(db: Session, studio_id, code: str, percent: int) -> Hit:
+    """A code a payment link was sent with (services/payment_requests) — honoured when the link is paid, as it was then:
+    its percent then, whatever happened to it since (stopped, expired, its last use taken). Never for a code typed now —
+    that is find()'s."""
+    code = clean_code(code)
+    c = db.scalar(select(Coupon).where(Coupon.studio_id == studio_id, Coupon.code == code))
+    b = None if c else db.scalar(select(BirthdayCoupon).where(BirthdayCoupon.studio_id == studio_id, BirthdayCoupon.code == code))
+    w = None if (c or b) else db.scalar(select(LuckyDrawWinner).where(LuckyDrawWinner.studio_id == studio_id, LuckyDrawWinner.code == code))
+    return Hit(code=code, percent=int(percent), coupon=c, birthday=b, lucky=w)
+
+
 def redeem(db: Session, studio_id, hit: Hit, *, before_cents: int, client_id=None, user_id=None,
-           payment=None, pos_transaction_id=None) -> CouponUse:
+           payment=None, pos_transaction_id=None, recheck: bool = True) -> CouponUse:
     """Records the use (the caller commits). Checks the limits again under a lock, so two sales at the same moment
     cannot both take the last use. On a payment (an appointment, a membership, a class, a course, a room rental)
     the discount gets its own row in payments — "[מערכת] קופון …", for the same thing — so what the client owes
-    is closed, while the money reports leave it out (it is not money, like paying with club points)."""
+    is closed, while the money reports leave it out (it is not money, like paying with club points).
+    recheck False: a code held() for a paid link — it was checked when the link was sent."""
     from app.models.payment import Payment
-    if hit.coupon is not None or hit.lucky is not None:
-        hit = find(db, studio_id, hit.code, client_id, lock=True)
-    check_minimum(hit, before_cents)
+    if recheck:
+        if hit.coupon is not None or hit.lucky is not None:
+            hit = find(db, studio_id, hit.code, client_id, lock=True)
+        check_minimum(hit, before_cents)
     discount = discount_of(hit, before_cents)
     use = CouponUse(studio_id=studio_id, coupon_id=hit.coupon.id if hit.coupon else None,
                     birthday_coupon_id=hit.birthday.id if hit.birthday else None,

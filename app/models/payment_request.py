@@ -34,6 +34,15 @@ class PaymentRequest(Base):
     channel: Mapped[str] = mapped_column(String(10), nullable=False, default="link", server_default="'link'")
     send_receipt: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default="true")
     no_points: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="false")   # no club points when paid
+    # club points and a coupon on the link (the owner, 2026-12-21): amount_cents is what is left after them; the points
+    # come off and the coupon's use is recorded only when it's paid — as the link promised (services/payment_requests).
+    # base_cents: the price before them (an appointment's — the till's is its items); the coupon's percent and discount
+    # as they were when the link was sent. On a till link discount_cents includes the coupon's discount (as the till's).
+    points_redeemed: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+    coupon_code: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    coupon_percent: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    coupon_discount_cents: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+    base_cents: Mapped[int | None] = mapped_column(Integer, nullable=True)
     performer_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     created_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 

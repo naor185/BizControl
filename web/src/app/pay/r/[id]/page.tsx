@@ -20,6 +20,8 @@ type View = {
     business_name: string; logo_url: string | null; client_first_name: string; title: string | null;
     items: { description: string; quantity: number; unit_price_cents: number }[];
     discount_cents: number; amount_cents: number;
+    // the price before them, a coupon and the club points the link took off (the owner, 2026-12-21)
+    base_cents?: number | null; coupon?: { code: string; percent: number | null; discount_cents: number } | null; points_cents?: number;
     bit_link: string | null; paybox_link: string | null; bank_name: string | null; bank_branch: string | null; bank_account: string | null;
     reported: boolean; has_proof: boolean; locale?: string;
     installments?: number; card?: CardSetup | null;      // paying by card (PayMe behind our page) — services/card_pay
@@ -100,6 +102,12 @@ function PaymentRequest() {
                         <div className="bg-slate-50 rounded-2xl p-6 border border-slate-100 text-start">
                             <p className="text-slate-500 text-sm mb-2">{tx("היי {0}, לתשלום עבור:", { 0: view.client_first_name })}</p>
                             {view.title && <p className="text-lg font-extrabold text-slate-900">{view.title}</p>}
+                            {/* an appointment's price, when a coupon or points come off it */}
+                            {view.items.length === 0 && !!view.base_cents && (!!view.coupon || !!view.points_cents) && (
+                                <div className="flex justify-between text-sm font-semibold text-slate-700 py-0.5">
+                                    <span>{tx("מחיר")}</span><span dir="ltr">{ils(view.base_cents)}</span>
+                                </div>
+                            )}
                             {view.items.map((i, n) => (
                                 <div key={n} className="flex justify-between text-sm font-semibold text-slate-700 py-0.5">
                                     <span>{i.description}{i.quantity > 1 ? ` ×${i.quantity}` : ""}</span>
@@ -109,6 +117,19 @@ function PaymentRequest() {
                             {view.discount_cents > 0 && (
                                 <div className="flex justify-between text-sm font-semibold text-rose-600 py-0.5">
                                     <span>{tx("הנחה")}</span><span dir="ltr">-{ils(view.discount_cents)}</span>
+                                </div>
+                            )}
+                            {view.coupon && view.coupon.discount_cents > 0 && (
+                                <div className="flex justify-between text-sm font-semibold text-rose-600 py-0.5">
+                                    <span>{view.coupon.percent
+                                        ? tx("קופון {0} ({1}% הנחה)", { 0: view.coupon.code, 1: view.coupon.percent })
+                                        : tx("קופון {0}", { 0: view.coupon.code })}</span>
+                                    <span dir="ltr">-{ils(view.coupon.discount_cents)}</span>
+                                </div>
+                            )}
+                            {!!view.points_cents && (
+                                <div className="flex justify-between text-sm font-semibold text-rose-600 py-0.5">
+                                    <span>{tx("נקודות מועדון")}</span><span dir="ltr">-{ils(view.points_cents)}</span>
                                 </div>
                             )}
                         </div>

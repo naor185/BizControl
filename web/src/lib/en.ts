@@ -5302,9 +5302,14 @@ export const EN: Record<string, string> = {
     "המכירה נרשמה בקופה והקבלה הופקה": "The sale was recorded in the till and the receipt issued",
     "התשלום נרשם בתור והקבלה הופקה": "The payment was recorded on the appointment and the receipt issued",
     "אישור קבלת תשלום": "Confirm the payment",
-    "הקישור לתשלום נשלח ל-{0} בוואטסאפ — כשישלם, יופיע לאישור בלוח הבקרה": "The payment link was sent to {0} on WhatsApp — once they pay, it shows on the dashboard for approval",
+    "קישור לתשלום על {0} נשלח ל-{1} בוואטסאפ — כשישלם, יופיע לאישור בלוח הבקרה": "A payment link for {0} was sent to {1} on WhatsApp — once they pay, it shows on the dashboard for approval",
     "📲 שליחת קישור לתשלום בוואטסאפ": "📲 Send a payment link on WhatsApp",
-    "קישור לתשלום — בלי נקודות, גיפט קארד או קופון": "A payment link — without points, a gift card or a coupon",
+    "קישור לתשלום — בלי גיפט קארד": "A payment link — without a gift card",
+    "קופון {0} ({1}% הנחה)": "Coupon {0} ({1}% off)",
+    "קופון {0}": "Coupon {0}",
+    "נקודות מועדון": "Club points",
+    "כולל {0}": "Includes {0}",
+    "{0} — יירדו עם האישור": "{0} — taken when you approve",
     // giving a deposit back after a cancellation in time (2026-10-26)
     "להחזיר את המקדמה?": "Give the deposit back?",
     "על התור של {0} התקבלה מקדמה של ₪{1}. הוא בוטל {2} לפני מועדו — בתוך זמן הביטול שלך ({3} לפני), ולפי מדיניות הביטולים מגיע החזר מלא.":

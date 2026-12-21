@@ -12,7 +12,7 @@ from typing import Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.core.deps import AuthContext, require_studio_ctx
@@ -43,6 +43,9 @@ class RequestIn(BaseModel):
     channel: str = "link"          # "till": charged on the till's own screen (PayMe) — no WhatsApp
     send_receipt: bool = True      # the till's switch — the receipt to the client on WhatsApp
     no_points: bool = False        # no club points when it's paid (the owner, 2026-12-15)
+    # club points and a coupon taken off the link — taken when it's paid (the owner, 2026-12-21)
+    points_redeemed: int = Field(default=0, ge=0)
+    coupon_code: Optional[str] = Field(default=None, max_length=32)
 
 
 class ApproveIn(BaseModel):
@@ -75,7 +78,8 @@ def send(body: RequestIn, ctx: AuthContext = Depends(require_studio_ctx), db: Se
     req = svc.create(db, ctx.studio_id, ctx.user_id, client_id=body.client_id, appointment_id=body.appointment_id,
                      items=[i.model_dump() for i in body.items], discount_cents=body.discount_cents,
                      amount_cents=body.amount_cents, performer_id=body.performer_id, installments=body.installments,
-                     channel=body.channel, send_receipt=body.send_receipt, role=ctx.role, no_points=body.no_points)
+                     channel=body.channel, send_receipt=body.send_receipt, role=ctx.role, no_points=body.no_points,
+                     points_redeemed=body.points_redeemed, coupon_code=body.coupon_code)
     return {"id": str(req.id), "amount_cents": req.amount_cents, "link": svc.link(req)}
 
 
