@@ -120,6 +120,8 @@ def find(db: Session, studio_id, code: str, client_id=None, *, lock: bool = Fals
     if w:
         if w.status == "redeemed":
             raise ValueError(f"קוד הפרס {code} כבר נוצל")
+        if w.status == "canceled":
+            raise ValueError(f"קוד הפרס {code} בוטל — ההגרלה נמחקה")
         if w.status == "expired" or (w.expires_on and w.expires_on < today_il()):
             raise ValueError(f"תוקף קוד הפרס {code} פג")
         if client_id and w.client_id != client_id:

@@ -13,7 +13,7 @@ import { toast } from "@/lib/toast";
 import { intl, tx } from "@/lib/i18n";
 import {
     Audience, AUDIENCES, audienceLabel, ChosenClient, Draw, MAX_WINNERS, placeLabel, PRIZE_KINDS, PRIZE_STATUS, prizeDetails,
-    PrizeKind, STATUS, Winner,
+    PrizeKind, removeDrawQuestion, STATUS, Winner,
 } from "@/lib/luckyClub";
 
 // One Lucky Club draw (the owner's spec, 2026-11-04): a draft is written here — name, picture, when, its rules, who
@@ -473,9 +473,7 @@ function DrawView({ draw, onChange }: { draw: Draw; onChange: (d: Draw) => void 
 
     // a draw done or canceled leaves the history (the owner, 2026-11-04) — a locked one is canceled first
     const remove = async () => {
-        if (!confirm(draw.status === "done"
-            ? tx("למחוק את ההגרלה „{0}” מההיסטוריה? הפרסים שהזוכים קיבלו נשארים אצלם עד שיפוגו.", { 0: draw.name })
-            : tx("למחוק את ההגרלה „{0}” מההיסטוריה? אי אפשר לשחזר אותה.", { 0: draw.name }))) return;
+        if (!confirm(removeDrawQuestion(draw.name, draw.status === "done"))) return;
         setBusy(true);
         try {
             await apiFetch(`/api/lucky-club/draws/${draw.id}`, { method: "DELETE" });

@@ -8,7 +8,7 @@ import PlanLock from "@/components/PlanLock";
 import { apiFetch } from "@/lib/api";
 import { toast } from "@/lib/toast";
 import { intl, tx } from "@/lib/i18n";
-import { audienceLabel, Draw, PRIZE_STATUS, STATUS } from "@/lib/luckyClub";
+import { audienceLabel, Draw, PRIZE_STATUS, removeDrawQuestion, STATUS } from "@/lib/luckyClub";
 
 // Lucky Club — the business's draws: what's being prepared, and the history (the owner's spec, 2026-11-04). Reached from
 // the club tab (components/lucky/LuckyClubCard); each draw opens in /clients/lucky/[id].
@@ -65,9 +65,7 @@ function Draws() {
 
     // the managers clear the history (the owner, 2026-11-04) — the activity log keeps the line
     const remove = async (d: Draw) => {
-        if (!confirm(d.status === "done"
-            ? tx("למחוק את ההגרלה „{0}” מההיסטוריה? הפרסים שהזוכים קיבלו נשארים אצלם עד שיפוגו.", { 0: d.name })
-            : tx("למחוק את ההגרלה „{0}” מההיסטוריה? אי אפשר לשחזר אותה.", { 0: d.name }))) return;
+        if (!confirm(removeDrawQuestion(d.name, d.status === "done"))) return;
         try {
             await apiFetch(`/api/lucky-club/draws/${d.id}`, { method: "DELETE" });
             setDraws(prev => (prev || []).filter(x => x.id !== d.id));

@@ -1230,7 +1230,9 @@ def ensure_schema():
         cur.execute("ALTER TABLE lucky_draw_winners ADD COLUMN IF NOT EXISTS points_expired INTEGER")
         cur.execute("ALTER TABLE lucky_draw_winners ADD COLUMN IF NOT EXISTS notified_at TIMESTAMPTZ")
         cur.execute("ALTER TABLE lucky_draw_winners DROP CONSTRAINT IF EXISTS ck_lucky_draw_winners_status")
-        cur.execute("ALTER TABLE lucky_draw_winners ADD CONSTRAINT ck_lucky_draw_winners_status CHECK (status IN ('pending','redeemed','expired'))")
+        # 'canceled': a prize of a drawn draw deleted from the history (the owner, 2026-12-25 — test draws' prizes
+        # showed on 13 clients' cards) — off the client's card, its code no longer works (services/lucky_draw.remove)
+        cur.execute("ALTER TABLE lucky_draw_winners ADD CONSTRAINT ck_lucky_draw_winners_status CHECK (status IN ('pending','redeemed','expired','canceled'))")
         cur.execute("CREATE UNIQUE INDEX IF NOT EXISTS uq_lucky_draw_winners_code ON lucky_draw_winners (studio_id, code) WHERE code IS NOT NULL")
         # a link to pay sent to a client on WhatsApp — from the till or an appointment (models/payment_request)
         cur.execute("""
@@ -3533,6 +3535,19 @@ def ensure_schema():
                     _cat, _order, _varies = _plan[_key]
                     cur.execute("UPDATE services SET category = %s, sort_order = %s, duration_varies = %s WHERE id = %s",
                                 (_cat, _order, _varies, _sid))
+
+        if _once("naor_lucky_test_draws_prizes_canceled_v1"):
+            # The owner (2026-12-25, approved in the chat): the 8 test draws of 4–5.11, deleted from the history, left
+            # their prizes waiting on 13 clients' cards (and two working codes). Those not used are canceled — no points
+            # taken back: the 1000 test points were no longer in that client's balance, and the prize's end on 1.1
+            # would have taken his own 50. Read-only check before: slug naor, 8 drawn draws deleted from the history,
+            # 13 waiting prizes; the real draw ("הגרלה בחמישי", in the history) untouched.
+            cur.execute("""
+                UPDATE lucky_draw_winners w SET status = 'canceled', points_expired = 0
+                FROM lucky_draws d, studios s
+                WHERE d.id = w.draw_id AND s.id = w.studio_id AND s.slug = 'naor'
+                  AND d.hidden_at IS NOT NULL AND d.status = 'done' AND w.status = 'pending'
+            """)
         conn.commit()
         cur.close()
         conn.close()

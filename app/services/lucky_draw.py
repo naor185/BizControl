@@ -37,6 +37,7 @@ AUDIENCES = ("club", "regular", "all", "manual")
 KINDS = ("gift", "points", "percent")
 POINTS_GIVEN = "Lucky Club — פרס בהגרלה"               # the ledger's line for prize points (and its taking back)
 POINTS_TAKEN = "Lucky Club — פג תוקף נקודות הפרס"
+POINTS_CANCELED = "Lucky Club — ההגרלה נמחקה, נקודות הפרס בוטלו"
 CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"        # no 0/O, 1/I — a code read out loud at the till
 
 
@@ -178,18 +179,42 @@ def save(db: Session, studio_id, user_id, data: dict, draw_id=None) -> LuckyDraw
 def remove(db: Session, studio_id, draw_id) -> tuple[str, str]:
     """A draft, a canceled draw or one already drawn — the managers clear the history (the owner, 2026-11-04). Not a
     locked one: it may be on the screen right now — it is canceled first. A draft or a canceled draw is gone; a drawn
-    one only leaves the history — its winners keep their prizes (a code, points, a gift) until they end. The business's
-    activity log keeps the line of the draw and of its deleting. Returns its name and status."""
+    one leaves the history and its prizes not used yet are canceled (the owner, 2026-12-25: test draws' prizes stayed
+    on 13 clients' cards) — what was used stays as it was. The business's activity log keeps the line of the draw and
+    of its deleting. Returns its name and status."""
     draw = _get(db, studio_id, draw_id, lock=True)
     if draw.status == "locked":
         raise DrawError("הגרלה נעולה לא מוחקים — קודם מבטלים אותה", 409)
     name, status = draw.name, draw.status
     if status == "done":
         draw.hidden_at = _now()
+        _cancel_prizes(db, draw)
     else:
         db.delete(draw)
     db.flush()
     return name, status
+
+
+def _cancel_prizes(db: Session, draw: LuckyDraw) -> int:
+    """The prizes of a deleted drawn draw not used yet: canceled — off the clients' cards, a code no longer works, prize
+    points not spent yet taken back (no more than the card has, as at a prize's end). Returns how many."""
+    from app.models.client_points_ledger import ClientPointsLedger
+    n = 0
+    for w in db.scalars(select(LuckyDrawWinner).where(LuckyDrawWinner.draw_id == draw.id,
+                                                      LuckyDrawWinner.status == "pending").with_for_update()).all():
+        if w.prize_kind == "points" and w.client_id and w.prize_value:
+            value = int(w.prize_value)
+            left = value - min(value, _spent_since(db, w.studio_id, w.client_id, w.created_at))
+            client = db.scalar(select(Client).where(Client.id == w.client_id).with_for_update())
+            take = min(left, int(client.loyalty_points or 0)) if client is not None and left > 0 else 0
+            if take:
+                client.loyalty_points = int(client.loyalty_points or 0) - take
+                db.add(ClientPointsLedger(studio_id=w.studio_id, client_id=w.client_id, delta_points=-take,
+                                          reason=f"{POINTS_CANCELED} „{draw.name}”"))
+            w.points_expired = take
+        w.status = "canceled"
+        n += 1
+    return n
 
 
 # ── lock, run, cancel ──────────────────────────────────────────────────────────
@@ -297,6 +322,8 @@ def set_redeemed(db: Session, studio_id, winner_id, redeemed: bool, user_id) -> 
                   .with_for_update())
     if w is None:
         raise DrawError("הזוכה לא נמצא", 404)
+    if w.status == "canceled":
+        raise DrawError("הפרס בוטל — ההגרלה נמחקה", 409)
     if redeemed:
         w.status, w.redeemed_at, w.redeemed_by = "redeemed", _now(), user_id
     else:
@@ -332,7 +359,8 @@ def notify(db: Session, studio_id, draw_id, winner_id=None) -> dict:
         raise DrawError("קודם מגרילים — אחר כך מודיעים לזוכים", 409)
     q = (select(LuckyDrawWinner, LuckyDrawParticipant)
          .join(LuckyDrawParticipant, LuckyDrawParticipant.id == LuckyDrawWinner.participant_id)
-         .where(LuckyDrawWinner.draw_id == draw.id).order_by(LuckyDrawWinner.place))
+         .where(LuckyDrawWinner.draw_id == draw.id, LuckyDrawWinner.status != "canceled")
+         .order_by(LuckyDrawWinner.place))
     if winner_id is not None:
         q = q.where(LuckyDrawWinner.id == winner_id)
     else:
@@ -367,7 +395,7 @@ def _spent_since(db: Session, studio_id, client_id, since: datetime) -> int:
     from app.models.client_points_ledger import ClientPointsLedger as L
     rows = db.execute(select(L.delta_points, L.reason).where(L.studio_id == studio_id, L.client_id == client_id,
                                                              L.created_at >= since)).all()
-    spent = sum(-d for d, r in rows if d < 0 and not (r or "").startswith(("זיכוי", POINTS_TAKEN)))
+    spent = sum(-d for d, r in rows if d < 0 and not (r or "").startswith(("זיכוי", POINTS_TAKEN, POINTS_CANCELED)))
     back = sum(d for d, r in rows if d > 0 and (r or "").startswith("זיכוי — הוחזרו"))
     return max(0, spent - back)
 
@@ -433,10 +461,12 @@ def _prize_out(w: LuckyDrawWinner) -> dict:
 
 
 def client_prizes(db: Session, studio_id, client_id) -> list[dict]:
-    """What the client won, newest first — for their card in the CRM (a draw deleted from the history too)."""
+    """What the client won, newest first — for their card in the CRM: a prize used, waiting or ended (also of a draw
+    deleted from the history, if it was used before); not a prize canceled with its draw."""
     rows = db.execute(select(LuckyDrawWinner, LuckyDraw)
                       .join(LuckyDraw, LuckyDraw.id == LuckyDrawWinner.draw_id)
-                      .where(LuckyDrawWinner.studio_id == studio_id, LuckyDrawWinner.client_id == client_id)
+                      .where(LuckyDrawWinner.studio_id == studio_id, LuckyDrawWinner.client_id == client_id,
+                             LuckyDrawWinner.status != "canceled")
                       .order_by(LuckyDrawWinner.created_at.desc())).all()
     return [{**_prize_out(w), "draw_id": str(d.id), "draw_name": d.name, "in_history": d.hidden_at is None,
              "drawn_at": d.drawn_at.isoformat() if d.drawn_at else None} for w, d in rows]

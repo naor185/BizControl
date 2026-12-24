@@ -7,7 +7,8 @@ export type Audience = "club" | "regular" | "all" | "manual";
 export type DrawStatus = "draft" | "locked" | "done" | "canceled";
 // a prize: a gift (its words), points into the club card, or a percent off — a personal code (the owner, 2026-11-04)
 export type PrizeKind = "gift" | "points" | "percent";
-export type PrizeStatus = "pending" | "redeemed" | "expired";
+// canceled: its draw was deleted from the history before it was used (the owner, 2026-12-25) — not on the client's card
+export type PrizeStatus = "pending" | "redeemed" | "expired" | "canceled";
 
 export type Prize = {
     place: number; title: string; description?: string | null; kind: PrizeKind; value: number | null; valid_days: number | null;
@@ -64,7 +65,14 @@ export const PRIZE_STATUS: Record<PrizeStatus, { label: string; chip: string }> 
     pending: { label: tx("ממתין למימוש"), chip: "bg-amber-50 text-amber-700" },
     redeemed: { label: tx("מומש"), chip: "bg-emerald-50 text-emerald-700" },
     expired: { label: tx("פג תוקף"), chip: "bg-slate-100 text-slate-500" },
+    canceled: { label: tx("בוטל"), chip: "bg-slate-100 text-slate-500" },
 };
+
+/** Before a draw leaves the history — one text for the list and the draw's page. A drawn one: its prizes not used yet
+ *  are canceled (app/services/lucky_draw.remove — the owner, 2026-12-25) */
+export const removeDrawQuestion = (name: string, done: boolean) => done
+    ? tx("למחוק את ההגרלה „{0}” מההיסטוריה? פרסים שעוד לא מומשו יבוטלו: הם יירדו מכרטיסי הלקוחות, קודי ההנחה יפסיקו לעבוד ונקודות שלא נוצלו יוחזרו. פרסים שכבר מומשו נשארים כמו שהם.", { 0: name })
+    : tx("למחוק את ההגרלה „{0}” מההיסטוריה? אי אפשר לשחזר אותה.", { 0: name });
 
 /** "21.11.2026" — a prize's last day, the date's own day */
 export const dayLabel = (iso: string | null) => iso ? iso.slice(0, 10).split("-").reverse().join(".") : "";

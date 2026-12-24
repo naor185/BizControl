@@ -5454,7 +5454,8 @@ export const EN: Record<string, string> = {
     "מחיקת ההגרלה „{0}”": "Delete the draw “{0}”",
     "למחוק את ההגרלה „{0}” מההיסטוריה? אי אפשר לשחזר אותה.": "Delete the draw “{0}” from the history? It can't be restored.",
     "ההגרלה נמחקה": "The draw was deleted",
-    "למחוק את ההגרלה „{0}” מההיסטוריה? הפרסים שהזוכים קיבלו נשארים אצלם עד שיפוגו.": "Delete the draw “{0}” from the history? The prizes the winners got stay theirs until they expire.",
+    "למחוק את ההגרלה „{0}” מההיסטוריה? פרסים שעוד לא מומשו יבוטלו: הם יירדו מכרטיסי הלקוחות, קודי ההנחה יפסיקו לעבוד ונקודות שלא נוצלו יוחזרו. פרסים שכבר מומשו נשארים כמו שהם.":
+        "Delete the draw “{0}” from the history? Prizes not used yet are canceled: they leave the clients' cards, the discount codes stop working and unused points are taken back. Prizes already used stay as they are.",
     // Lucky Club prizes — a gift, points or a percent off, with days to use it
     "מתנה": "Gift",
     "קוד הנחה: {0}": "Discount code: {0}",

@@ -1,7 +1,7 @@
 """Lucky Club prizes (the owner, 2026-11-04): points into the club card at the draw, a percent off as a personal code in
 the coupon field, a gift — each with days to use it; past them a code or a gift expires and prize points not spent are
 taken back; the winners told on WhatsApp when the owner presses it; ויקי reminding of a prize about to end; a drawn
-draw deleted from the history keeps its winners' prizes. Local test database; nothing is sent."""
+draw deleted from the history cancels its prizes not used yet (2026-12-25). Local test database; nothing is sent."""
 from datetime import timedelta
 
 import pytest
@@ -128,15 +128,44 @@ def test_viki_reminds_of_a_prize_about_to_end(client, db_session):
     assert any(k.startswith("lucky_soon:") for k in keys)
 
 
-def test_a_drawn_draw_deleted_keeps_its_prizes(client, db_session):
+def test_a_drawn_draw_deleted_cancels_its_prizes_not_used_yet(client, db_session):
+    # the owner, 2026-12-25: test draws deleted from the history left their prizes on 13 clients' cards
     h, s = _business(client, db_session, "lp-hide")
-    c = _one(db_session, s)
+    c = _one(db_session, s, points=40)
+    prizes = lambda: client.get(f"/api/lucky-club/clients/{c.id}/prizes", headers=h).json()   # noqa: E731
+
+    # a code: off the card, no longer works, never told
     d = _won(client, h, {"kind": "percent", "value": 25, "valid_days": 30})
+    code = d["winners"][0]["code"]
     assert client.delete(f"/api/lucky-club/draws/{d['id']}", headers=h).status_code == 204
     assert all(x["id"] != d["id"] for x in client.get("/api/lucky-club/draws", headers=h).json())
-    [p] = client.get(f"/api/lucky-club/clients/{c.id}/prizes", headers=h).json()
-    assert p["code"] == d["winners"][0]["code"] and p["in_history"] is False and p["status"] == "pending"
-    assert coupons.find(db_session, s.id, p["code"], c.id).percent == 25        # the code still works
+    assert prizes() == []
+    with pytest.raises(ValueError, match="בוטל"):
+        coupons.find(db_session, s.id, code, c.id)
+    assert client.post(f"/api/lucky-club/draws/{d['id']}/notify", headers=h, json={}).json()["sent"] == 0
+    assert client.post(f"/api/lucky-club/winners/{d['winners'][0]['id']}/redeem", headers=h,
+                       json={"redeemed": True}).status_code == 409
+
+    # points: what wasn't spent is taken back — 500 given, 200 spent at the till, 300 back
+    d = _won(client, h, {"kind": "points", "value": 500, "valid_days": 30})
+    db_session.refresh(c)
+    c.loyalty_points -= 200
+    db_session.add(ClientPointsLedger(studio_id=s.id, client_id=c.id, delta_points=-200, reason="מימוש נקודות בקופה"))
+    db_session.commit()
+    assert client.delete(f"/api/lucky-club/draws/{d['id']}", headers=h).status_code == 204
+    db_session.expire_all()
+    w = db_session.get(LuckyDrawWinner, d["winners"][0]["id"])
+    assert (w.status, w.points_expired) == ("canceled", 300)
+    assert db_session.get(Client, c.id).loyalty_points == 40
+    assert prizes() == []
+
+    # a prize already used stays on the card as it was
+    d = _won(client, h, {"kind": "gift", "title": "טיפול מתנה"})
+    wid = d["winners"][0]["id"]
+    assert client.post(f"/api/lucky-club/winners/{wid}/redeem", headers=h, json={"redeemed": True}).status_code == 200
+    assert client.delete(f"/api/lucky-club/draws/{d['id']}", headers=h).status_code == 204
+    [p] = prizes()
+    assert (p["id"], p["status"], p["in_history"]) == (wid, "redeemed", False)
 
 
 def test_a_prize_is_checked(client, db_session):

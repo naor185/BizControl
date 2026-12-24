@@ -96,7 +96,8 @@ class LuckyDrawWinner(Base):
     __table_args__ = (
         UniqueConstraint("draw_id", "place", name="uq_lucky_draw_winners_place"),
         UniqueConstraint("draw_id", "participant_id", name="uq_lucky_draw_winners_participant"),
-        CheckConstraint("status IN ('pending','redeemed','expired')", name="ck_lucky_draw_winners_status"),
+        # canceled: its draw was deleted from the history (services/lucky_draw.remove) — off the client's card
+        CheckConstraint("status IN ('pending','redeemed','expired','canceled')", name="ck_lucky_draw_winners_status"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
