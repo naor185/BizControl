@@ -14,6 +14,7 @@ import PaymentModal from "@/components/PaymentModal";
 import DepositConfirmModal, { type DepositToConfirm } from "@/components/DepositConfirmModal";
 import { statusMeta } from "@/lib/appointment-status";
 import AppointmentCard, { startOfTimeText } from "@/components/AppointmentCard";
+import OverlapCard, { mobileOverlapEvents, overlapTime, type OverlapMember } from "@/components/calendar/OverlapCard";
 import CalendarToolbar, { type CalendarView } from "@/components/calendar/CalendarToolbar";
 import { DayHeader, EventShell } from "@/components/calendar/look";
 import HealthDeclarations from "@/components/health/HealthDeclarations";
@@ -397,6 +398,7 @@ function Calendar() {
     // (optionally) opening the full edit form. Holds the raw extendedProps
     // of the clicked FullCalendar event.
     const [viewSheetAppt, setViewSheetAppt] = useState<any>(null);
+    const [overlapPicker, setOverlapPicker] = useState<OverlapMember[] | null>(null);
     const [uploadingViewPhoto, setUploadingViewPhoto] = useState(false);
 
     // Calendar filters (staff / treatment / status) — empty array = no filter
@@ -706,6 +708,9 @@ function Calendar() {
             });
     }, [appointments, clients, filterArtistNames, filterTreatments, filterStatuses]);
 
+    // On a phone the weekly grid uses display-only overlap groups; the real appointment array stays unchanged.
+    const gridEvents = useMemo(() => isMobile && viewType === "timeGridWeek" ? mobileOverlapEvents(events) : events, [events, isMobile, viewType]);
+
     // how many appointments each day has — the ones on screen (the filters as they are), for the day's header
     const apptCountByDay = useMemo(() => {
         const m = new Map<string, number>();
@@ -831,6 +836,7 @@ function Calendar() {
         // Block spurious click that fires right after a touch drag completes
         if (isDraggingEvent.current) return;
         const app = clickInfo.event.extendedProps;
+        if (Array.isArray(app.overlapMembers)) { setOverlapPicker(app.overlapMembers); return; }
         if (app.isClass) {
             setOpenClassId(app.sessionId);
             return;
@@ -1719,6 +1725,10 @@ function Calendar() {
                         .fc-timegrid-event-harness:has(> .bc-task) { z-index: 20 !important; }
                         .fc-timegrid-event-harness > .fc-timegrid-event.bc-task { bottom: auto !important; min-height: 100%; }
                         .fc-timegrid-event.bc-task .fc-event-main { height: auto !important; min-height: 100%; }
+                        .bc-cal .fc .fc-timegrid .fc-daygrid-day-events { min-height: 0 !important; margin-bottom: 0 !important; }
+                        .bc-cal .fc .fc-timegrid .fc-daygrid-event { margin-top: 1px !important; }
+                        .bc-cal .fc .fc-timegrid .fc-daygrid-more-link { font-size: 10px; line-height: 13px; padding: 0 1px; }
+                        .bc-cal .fc .fc-popover .bc-all-day-label { white-space: normal; overflow: visible; text-overflow: clip; text-align: start; }
                         /* Day header */
                         .fc-col-header-cell { font-size: 0.88rem !important; font-weight: 700 !important; }
                         .fc-col-header-cell-cushion { padding: 2px 1px !important; }
@@ -1862,6 +1872,7 @@ function Calendar() {
                             eventLongPressDelay={300}
                             selectLongPressDelay={300}
                             dayMaxEvents={true}
+                            views={{ timeGridWeek: { dayMaxEventRows: isMobile ? 2 : true, dayMaxEvents: isMobile ? 2 : true } }}
                             nowIndicator={true}
                             scrollTime={scrollTimeDefault}
                             allDaySlot={true}
@@ -1879,7 +1890,7 @@ function Calendar() {
                             // a phone: a day's header opens that day's list (the owner's mockup) — the week stays the default
                             navLinks={isMobile}
                             navLinkDayClick={(date: Date) => calendarRef.current?.getApi().changeView("timeGridDay", date)}
-                            events={[...events, ...classEvents, ...holidayEvents, ...taskEvents]}
+                            events={[...gridEvents, ...classEvents, ...holidayEvents, ...taskEvents]}
                             select={handleDateSelect}
                             eventClick={handleEventClick}
                             eventDragStart={() => { isDraggingEvent.current = true; }}
@@ -1899,6 +1910,11 @@ function Calendar() {
                                 // textColor (#0369a1) while tasks set white; AppointmentCard's
                                 // hardcoded text-white silently broke holiday's own color.
                                 const inMonth = arg.view.type === "dayGridMonth";
+                                if (p.overlapMembers) return <OverlapCard members={p.overlapMembers} />;
+                                if (isMobile && arg.view.type === "timeGridWeek" && arg.event.allDay && (p.isTask || p.isHoliday)) {
+                                    const label = p.isHoliday ? arg.event.title : p.title;
+                                    return <div title={label} className="bc-all-day-label w-full truncate px-0.5 py-px text-[10px] font-semibold leading-tight text-center" style={p.isTask ? {backgroundColor:"#e8eeea",color:"#243c34",borderRadius:4}:undefined}>{label}</div>;
+                                }
                                 if (p.isClass) {
                                     return (
                                         <EventShell accent={p.accent || "#3b82f6"} fit={inMonth ? "auto" : "fill"}>
@@ -1975,6 +1991,19 @@ function Calendar() {
                         </div>
                     </div>
                 </div>
+
+                {overlapPicker && <BottomSheet open={true} onClose={() => setOverlapPicker(null)} title={tx("{0} תורים במקביל", {0:overlapPicker.length})}>
+                    <div data-overlap-picker className="space-y-2">
+                        {overlapPicker.map(m => <button type="button" key={m.id} data-overlap-choice={m.id}
+                            className="flex w-full items-center gap-3 rounded-card border border-line px-3 py-3 text-start focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
+                            onClick={() => {setOverlapPicker(null); handleEventClick({event:{extendedProps:m.extendedProps}});}}>
+                            <span className="size-3 shrink-0 rounded-full" style={{backgroundColor:m.extendedProps.accent || "#3b82f6"}} aria-hidden />
+                            <div className="min-w-0 flex-1"><b className="block break-words text-sm text-ink">{m.extendedProps.client_name || tx("ללא לקוח")}</b>
+                                <span className="block text-xs text-ink-muted">{[m.extendedProps.title,m.extendedProps.artist_name].filter(Boolean).join(" · ")}</span></div>
+                            <div className="shrink-0 text-xs tabular-nums text-ink" dir="ltr">{overlapTime(m.start)}–{overlapTime(m.end)}</div>
+                        </button>)}
+                    </div>
+                </BottomSheet>}
 
                 {/* Mobile quick-actions view sheet — tapping an appointment opens this
                     first; "עריכה מלאה" hands off to the existing edit form below. */}
