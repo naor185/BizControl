@@ -73,7 +73,7 @@ function ProviderCard({
                     </div>
                     <div className="ms-auto">
                         <span className={`text-xs font-black px-3 py-1.5 rounded-full ${configured ? "bg-emerald-100 text-emerald-700 border border-emerald-200" : "bg-amber-100 text-amber-700 border border-amber-200"}`}>
-                            {configured ? tx("✅ מוגדר ומוכן") : tx("⚠️ חסרים פרמטרים")}
+                            {configured ? tx("מוגדר ומוכן") : tx("חסרים פרמטרים")}
                         </span>
                     </div>
                 </div>

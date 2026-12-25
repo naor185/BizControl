@@ -5,6 +5,7 @@ import { apiFetch } from "@/lib/api";
 import PasswordInput from "@/components/PasswordInput";
 
 import { tx, intl } from "@/lib/i18n";
+import { MailOpen } from "lucide-react";
 // ── Types ──────────────────────────────────────────────────────────────────
 
 interface SystemSettings {
@@ -165,9 +166,9 @@ export default function EmailCenterPage() {
                 {/* Tabs */}
                 <div className="max-w-4xl mx-auto px-4 flex gap-1 pb-0">
                     {[
-                        { id: "settings", label: tx("⚙️ הגדרות") },
-                        { id: "logs",     label: tx("📋 לוגים") },
-                        { id: "stats",    label: tx("📊 סטטיסטיקות") },
+                        { id: "settings", label: tx("הגדרות") },
+                        { id: "logs",     label: tx("לוגים") },
+                        { id: "stats",    label: tx("סטטיסטיקות") },
                     ].map(t => (
                         <button key={t.id} type="button" onClick={() => setTab(t.id as any)} className={`px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors ${tab === t.id ? "border-slate-900 text-slate-900" : "border-transparent text-slate-400 hover:text-slate-600"}`}>
                             {t.label}
@@ -246,8 +247,8 @@ export default function EmailCenterPage() {
                             </div>
                             <div className="mt-3 p-3 bg-blue-50 rounded-xl text-xs text-blue-700 space-y-1">
                                 <div className="font-semibold mb-1">{tx("תצוגה מקדימה:")}</div>
-                                <div className="font-mono">{tx("🔑 מערכת → From: ")}<strong>{form.system_email || "system@biz-control.com"}</strong></div>
-                                <div className="font-mono">{tx("📅 לקוחות → From: ")}<strong>{form.notification_email || "appointments@biz-control.com"}</strong></div>
+                                <div className="font-mono">{tx("מערכת → From: ")}<strong>{form.system_email || "system@biz-control.com"}</strong></div>
+                                <div className="font-mono">{tx("לקוחות → From: ")}<strong>{form.notification_email || "appointments@biz-control.com"}</strong></div>
                             </div>
                         </Section>
 
@@ -282,8 +283,8 @@ export default function EmailCenterPage() {
                                     {testing ? tx("שולח...") : tx("שלח בדיקה")}
                                 </button>
                             </div>
-                            {testResult === "ok" && <div className="mt-2 text-sm text-emerald-700 bg-emerald-50 rounded-xl px-4 py-2.5">{tx("✅ מייל הבדיקה נשלח בהצלחה!")}</div>}
-                            {testResult === "err" && <div className="mt-2 text-sm text-red-700 bg-red-50 rounded-xl px-4 py-2.5">{tx("❌ שליחה נכשלה — בדוק מפתח API וספק")}</div>}
+                            {testResult === "ok" && <div className="mt-2 text-sm text-emerald-700 bg-emerald-50 rounded-xl px-4 py-2.5">{tx("מייל הבדיקה נשלח בהצלחה!")}</div>}
+                            {testResult === "err" && <div className="mt-2 text-sm text-red-700 bg-red-50 rounded-xl px-4 py-2.5">{tx("שליחה נכשלה — בדוק מפתח API וספק")}</div>}
                         </Section>
 
                         {/* Save */}
@@ -305,7 +306,7 @@ export default function EmailCenterPage() {
                     <Section title={tx("לוג שליחות ({0})", { 0: logsTotal })} icon="📋">
                         {logs.length === 0 ? (
                             <div className="text-center py-12 text-slate-400">
-                                <div className="text-4xl mb-2">📭</div>
+                                <MailOpen className="mb-2 mx-auto text-ink-subtle shrink-0 h-10 w-10" aria-hidden />
                                 <div>{tx("אין מיילים שנשלחו עדיין")}</div>
                             </div>
                         ) : (

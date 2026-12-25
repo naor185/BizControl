@@ -14,10 +14,12 @@ import LandingPageTemplate from "@/components/LandingPageTemplate";
 import BizFindStoreLinks from "@/components/admin/BizFindStoreLinks";
 import BizFindDesign from "@/components/admin/BizFindDesign";
 import BizFindHero from "@/components/admin/BizFindHero";
-import { Flag, Inbox, Tags, Users } from "lucide-react";
+import { AlarmClock, Bell, Building2, CalendarDays, ChartColumn, CircleCheck, CreditCard, Crown, Database, Download, Flag, FlaskConical, Import, Inbox, Mail, MessageCircle, Package, Palette, Puzzle, ScanText, ScrollText, Search, Settings, Sparkles, Tags, Target, Trash2, TriangleAlert, Users, type LucideIcon } from "lucide-react";
 
 import { tx, intl } from "@/lib/i18n";
 type Tab = "studios" | "audit" | "bizcontrol" | "bizfind" | "leads" | "contacts" | "health";
+// each tab's icon — Lucide, the same weight as the links beside them (BizControl 2.0)
+const TAB_ICON: Record<Tab, LucideIcon> = { studios: Building2, contacts: Users, leads: Target, audit: ScrollText, bizcontrol: Settings, bizfind: Search, health: Bell };
 
 type Stats = {
     total_studios: number;
@@ -419,7 +421,7 @@ export default function AdminPage() {
                 body: JSON.stringify(platformForm),
             });
             setPlatformSettings({ ...platformForm });
-            toast.error(tx("✅ הגדרות נשמרו בהצלחה!"));
+            toast.error(tx("הגדרות נשמרו בהצלחה!"));
         } catch (e: any) { toast.error(e?.message); }
         finally { setPlatformSaving(false); }
     };
@@ -436,7 +438,7 @@ export default function AdminPage() {
             setPlatformWAInstance(d.instance_id || "");
             setPlatformWATokenSet(d.token_set);
             setPlatformWAToken("");
-            toast.success(tx("✅ Green API הפלטפורמה נשמר!"));
+            toast.success(tx("Green API הפלטפורמה נשמר!"));
         } catch (e:any) { toast.error(e?.message); }
         finally { setPlatformWASaving(false); }
     };
@@ -447,7 +449,7 @@ export default function AdminPage() {
             await apiFetch("/api/admin/platform-green-api/test", {
                 method: "POST", body: JSON.stringify({ phone: platformWATestPhone.trim() }),
             });
-            setPlatformWATestResult({ ok: true, msg: tx("✅ הודעת בדיקה נשלחה!") });
+            setPlatformWATestResult({ ok: true, msg: tx("הודעת בדיקה נשלחה!") });
         } catch (e:any) { setPlatformWATestResult({ ok: false, msg: e?.message || tx("שגיאה") }); }
     };
 
@@ -459,7 +461,7 @@ export default function AdminPage() {
                 method: "POST", body: JSON.stringify({ studio_id: systemWASelected || null }),
             });
             setSystemWA(data);
-            toast.success(tx("✅ WhatsApp מרכזי עודכן!"));
+            toast.success(tx("WhatsApp מרכזי עודכן!"));
         } catch (e: any) { toast.error(e?.message); }
         finally { setSystemWASaving(false); }
     };
@@ -471,7 +473,7 @@ export default function AdminPage() {
                 method: "POST", body: JSON.stringify({ otp_studio_id: bizfindSelected || null }),
             });
             setBizfindSettings(data);
-            toast.success(tx("✅ הגדרות BizFind נשמרו!"));
+            toast.success(tx("הגדרות BizFind נשמרו!"));
         } catch (e: any) { toast.error(e?.message); }
         finally { setBizfindSaving(false); }
     };
@@ -482,7 +484,7 @@ export default function AdminPage() {
             await apiFetch("/api/admin/bizfind-settings/test-otp", {
                 method: "POST", body: JSON.stringify({ phone: bizfindTestPhone.trim() }),
             });
-            setBizfindTestResult({ ok: true, msg: tx("✅ הודעת בדיקה נשלחה!") });
+            setBizfindTestResult({ ok: true, msg: tx("הודעת בדיקה נשלחה!") });
         } catch (e: any) {
             setBizfindTestResult({ ok: false, msg: e?.message || tx("שגיאה") });
         }
@@ -611,7 +613,7 @@ export default function AdminPage() {
         setResetingPw(user.id);
         try {
             await apiFetch(`/api/admin/users/${user.id}/reset-password`, { method: "POST" });
-            toast.error(tx("✅ קישור איפוס סיסמה נשלח ל-{0}", { 0: user.email }));
+            toast.error(tx("קישור איפוס סיסמה נשלח ל-{0}", { 0: user.email }));
         } catch (e: any) { toast.error(e?.message); }
         finally { setResetingPw(null); }
     };
@@ -718,7 +720,7 @@ export default function AdminPage() {
             {/* Header */}
             <header className="border-b border-white/10 px-6 py-4 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                    <span className="text-2xl">👑</span>
+                    <Crown className="shrink-0 h-6 w-6" aria-hidden />
                     <div>
                         <div className="font-bold text-lg tracking-tight">BizControl Admin</div>
                         <div className="text-xs text-slate-400">Super Admin Panel</div>
@@ -745,18 +747,19 @@ export default function AdminPage() {
                         <button
                             key={t}
                             onClick={() => handleTabChange(t)}
-                            className={`px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${
+                            className={`px-4 py-2 rounded-xl text-sm font-semibold transition-colors inline-flex items-center gap-1.5 ${
                                 tab === t ? "bg-white text-slate-900" : "text-slate-400 hover:text-white"
                             }`}
                         >
-                            {t === "studios" ? tx("🏢 סטודיואים") : t === "contacts" ? tx("👥 אנשי קשר") : t === "leads" ? tx("📥 לידים") : t === "audit" ? tx("📋 לוג פעולות") : t === "bizcontrol" ? tx("⚙️ הגדרות BizControl") : t === "bizfind" ? tx("🔎 הגדרות BizFind") : tx("🚨 התראות")}
+                            {(() => { const I = TAB_ICON[t]; return <I className="h-4 w-4" aria-hidden />; })()}
+                            {t === "studios" ? tx("סטודיואים") : t === "contacts" ? tx("אנשי קשר") : t === "leads" ? tx("לידים") : t === "audit" ? tx("לוג פעולות") : t === "bizcontrol" ? tx("הגדרות BizControl") : t === "bizfind" ? tx("הגדרות BizFind") : tx("התראות")}
                         </button>
                     ))}
                     <a
                         href="/admin/wallet"
-                        className="px-4 py-2 rounded-xl text-sm font-semibold transition-colors text-slate-400 hover:text-white"
+                        className="px-4 py-2 rounded-xl text-sm font-semibold transition-colors text-slate-400 hover:text-white inline-flex items-center gap-1.5"
                     >
-                        💳 Wallet System
+                        <CreditCard className="h-4 w-4" aria-hidden /> Wallet System
                     </a>
                     <a
                         href="/admin/crm"
@@ -778,45 +781,45 @@ export default function AdminPage() {
                     </a>
                     <a
                         href="/admin/invoice-scans"
-                        className="px-4 py-2 rounded-xl text-sm font-semibold transition-colors text-slate-400 hover:text-white"
+                        className="px-4 py-2 rounded-xl text-sm font-semibold transition-colors text-slate-400 hover:text-white inline-flex items-center gap-1.5"
                     >
-                        {tx("📄 סריקות AI")}
+                        <ScanText className="h-4 w-4" aria-hidden /> {tx("סריקות AI")}
                     </a>
                     <a
                         href="/admin/modules"
-                        className="px-4 py-2 rounded-xl text-sm font-semibold transition-colors text-slate-400 hover:text-white"
+                        className="px-4 py-2 rounded-xl text-sm font-semibold transition-colors text-slate-400 hover:text-white inline-flex items-center gap-1.5"
                     >
-                        {tx("🧩 מודולים")}
+                        <Puzzle className="h-4 w-4" aria-hidden /> {tx("מודולים")}
                     </a>
                     <a
                         href="/admin/packages"
-                        className="px-4 py-2 rounded-xl text-sm font-semibold transition-colors text-slate-400 hover:text-white"
+                        className="px-4 py-2 rounded-xl text-sm font-semibold transition-colors text-slate-400 hover:text-white inline-flex items-center gap-1.5"
                     >
-                        {tx("📦 חבילות")}
+                        <Package className="h-4 w-4" aria-hidden /> {tx("חבילות")}
                     </a>
                     <a
                         href="/admin/email-center"
-                        className="px-4 py-2 rounded-xl text-sm font-semibold transition-colors text-slate-400 hover:text-white"
+                        className="px-4 py-2 rounded-xl text-sm font-semibold transition-colors text-slate-400 hover:text-white inline-flex items-center gap-1.5"
                     >
-                        📧 Email Center
+                        <Mail className="h-4 w-4" aria-hidden /> Email Center
                     </a>
                     <a
                         href="/admin/platform-analytics"
-                        className="px-4 py-2 rounded-xl text-sm font-semibold transition-colors text-slate-400 hover:text-white"
+                        className="px-4 py-2 rounded-xl text-sm font-semibold transition-colors text-slate-400 hover:text-white inline-flex items-center gap-1.5"
                     >
-                        📊 Analytics
+                        <ChartColumn className="h-4 w-4" aria-hidden /> Analytics
                     </a>
                     <a
                         href="/admin/migrations"
-                        className="px-4 py-2 rounded-xl text-sm font-semibold transition-colors text-slate-400 hover:text-white"
+                        className="px-4 py-2 rounded-xl text-sm font-semibold transition-colors text-slate-400 hover:text-white inline-flex items-center gap-1.5"
                     >
-                        {tx("📥 ייבוא נתונים")}
+                        <Database className="h-4 w-4" aria-hidden /> {tx("ייבוא נתונים")}
                     </a>
                     <a
                         href="/admin/business-import"
-                        className="px-4 py-2 rounded-xl text-sm font-semibold transition-colors text-slate-400 hover:text-white"
+                        className="px-4 py-2 rounded-xl text-sm font-semibold transition-colors text-slate-400 hover:text-white inline-flex items-center gap-1.5"
                     >
-                        {tx("🗺️ ייבוא עסקים")}
+                        <Import className="h-4 w-4" aria-hidden /> {tx("ייבוא עסקים")}
                     </a>
                     <a
                         href="/admin/business-types"
@@ -834,15 +837,15 @@ export default function AdminPage() {
                 {tab === "studios" && stats && (
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
                         {[
-                            { label: tx("סטודיואים"), value: stats.total_studios, icon: "🏢", color: "" },
-                            { label: tx("פעילים"), value: stats.active_studios, icon: "✅", color: "" },
-                            { label: tx("חדשים החודש"), value: stats.new_studios_month, icon: "🆕", color: "" },
-                            { label: tx("בניסיון (<14י׳)"), value: trialCount, icon: "🔬", color: trialCount > 0 ? "border-amber-500/40 bg-amber-500/10" : "" },
-                            { label: tx("פג תוקף"), value: expiredCount, icon: "⏰", color: expiredCount > 0 ? "border-red-500/40 bg-red-500/10" : "" },
-                            { label: tx("טרם הגדירו"), value: incompleteSetupStudios.length, icon: "⚙️", color: incompleteSetupStudios.length > 0 ? "border-orange-500/40 bg-orange-500/10" : "" },
+                            { label: tx("סטודיואים"), value: stats.total_studios, icon: Building2, color: "" },
+                            { label: tx("פעילים"), value: stats.active_studios, icon: CircleCheck, color: "" },
+                            { label: tx("חדשים החודש"), value: stats.new_studios_month, icon: Sparkles, color: "" },
+                            { label: tx("בניסיון (<14י׳)"), value: trialCount, icon: FlaskConical, color: trialCount > 0 ? "border-amber-500/40 bg-amber-500/10" : "" },
+                            { label: tx("פג תוקף"), value: expiredCount, icon: AlarmClock, color: expiredCount > 0 ? "border-red-500/40 bg-red-500/10" : "" },
+                            { label: tx("טרם הגדירו"), value: incompleteSetupStudios.length, icon: Settings, color: incompleteSetupStudios.length > 0 ? "border-orange-500/40 bg-orange-500/10" : "" },
                         ].map(k => (
                             <div key={k.label} className={`bg-white/5 border border-white/10 rounded-2xl p-4 ${k.color}`}>
-                                <div className="text-2xl mb-2">{k.icon}</div>
+                                <k.icon className="h-6 w-6 mb-2" aria-hidden />
                                 <div className="text-2xl font-bold">{k.value}</div>
                                 <div className="text-xs text-slate-400 mt-1">{k.label}</div>
                             </div>
@@ -873,7 +876,7 @@ export default function AdminPage() {
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                             {/* Studios growth */}
                             <div className="bg-white/5 border border-white/10 rounded-2xl p-5">
-                                <h3 className="font-bold text-sm text-slate-300 mb-4">{tx("📈 סטודיואים חדשים — 12 חודשים")}</h3>
+                                <h3 className="font-bold text-sm text-slate-300 mb-4">{tx("סטודיואים חדשים — 12 חודשים")}</h3>
                                 <ResponsiveContainer width="100%" height={180}>
                                     <LineChart data={studiosChart}>
                                         <XAxis dataKey="name" tick={{ fill: "#94a3b8", fontSize: 11 }} axisLine={false} tickLine={false} />
@@ -886,7 +889,7 @@ export default function AdminPage() {
 
                             {/* Appointments trend */}
                             <div className="bg-white/5 border border-white/10 rounded-2xl p-5">
-                                <h3 className="font-bold text-sm text-slate-300 mb-4">{tx("📅 תורים — 12 חודשים")}</h3>
+                                <h3 className="font-bold text-sm text-slate-300 mb-4">{tx("תורים — 12 חודשים")}</h3>
                                 <ResponsiveContainer width="100%" height={180}>
                                     <BarChart data={apptsChart}>
                                         <XAxis dataKey="name" tick={{ fill: "#94a3b8", fontSize: 11 }} axisLine={false} tickLine={false} />
@@ -899,7 +902,7 @@ export default function AdminPage() {
 
                             {/* Plan distribution */}
                             <div className="bg-white/5 border border-white/10 rounded-2xl p-5">
-                                <h3 className="font-bold text-sm text-slate-300 mb-4">{tx("💳 התפלגות תוכניות")}</h3>
+                                <h3 className="font-bold text-sm text-slate-300 mb-4">{tx("התפלגות תוכניות")}</h3>
                                 {planPie.length > 0 ? (
                                     <div className="flex items-center gap-6">
                                         <ResponsiveContainer width={140} height={140}>
@@ -925,7 +928,7 @@ export default function AdminPage() {
 
                             {/* Status breakdown */}
                             <div className="bg-white/5 border border-white/10 rounded-2xl p-5">
-                                <h3 className="font-bold text-sm text-slate-300 mb-4">{tx("🔍 סטטוס סטודיואים")}</h3>
+                                <h3 className="font-bold text-sm text-slate-300 mb-4">{tx("סטטוס סטודיואים")}</h3>
                                 {statusPie.length > 0 ? (
                                     <div className="flex items-center gap-6">
                                         <ResponsiveContainer width={140} height={140}>
@@ -956,7 +959,7 @@ export default function AdminPage() {
                 {tab === "studios" && incompleteSetupStudios.length > 0 && (
                     <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl px-5 py-4">
                         <div className="flex items-center gap-3 mb-3">
-                            <span className="text-xl">⚠️</span>
+                            <TriangleAlert className="shrink-0 h-5 w-5" aria-hidden />
                             <span className="font-bold text-amber-300">{incompleteSetupStudios.length}{tx(" סטודיו")}{incompleteSetupStudios.length === 1 ? "" : tx("אים")}{tx(" לא השלימו הגדרה")}</span>
                         </div>
                         <div className="flex flex-wrap gap-2">
@@ -991,7 +994,7 @@ export default function AdminPage() {
 
                     {studios.length === 0 ? (
                         <div className="py-16 text-center text-slate-500">
-                            <div className="text-4xl mb-3">🏢</div>
+                            <Building2 className="mb-3 mx-auto text-ink-subtle shrink-0 h-10 w-10" aria-hidden />
                             <p>{tx("אין סטודיואים עדיין. לחץ \"הוסף סטודיו חדש\" כדי להתחיל.")}</p>
                         </div>
                     ) : (
@@ -1030,11 +1033,11 @@ export default function AdminPage() {
                                                     {days === null ? (
                                                         <span className="text-slate-500 text-xs">{tx("ללא הגבלה")}</span>
                                                     ) : days <= 0 ? (
-                                                        <span className="text-red-400 text-xs font-bold">{tx("⏰ פג תוקף")}</span>
+                                                        <span className="text-red-400 text-xs font-bold">{tx("פג תוקף")}</span>
                                                     ) : days <= 7 ? (
                                                         <span className="text-amber-400 text-xs font-bold">⚠️ {days}{tx(" ימים")}</span>
                                                     ) : days <= 14 ? (
-                                                        <span className="text-yellow-300 text-xs font-bold">{tx("🔬 ניסיון ")}{days}{tx("י׳")}</span>
+                                                        <span className="text-yellow-300 text-xs font-bold">{tx("ניסיון ")}{days}{tx("י׳")}</span>
                                                     ) : (
                                                         <span className="text-slate-300 text-xs">{days}{tx(" ימים")}</span>
                                                     )}
@@ -1059,13 +1062,13 @@ export default function AdminPage() {
                                                             onClick={() => openEditModal(s)}
                                                             className="text-xs bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg transition-colors"
                                                         >
-                                                            {tx("✏️ ערוך")}
+                                                            {tx("ערוך")}
                                                         </button>
                                                         <button
                                                             onClick={() => openUsersModal(s)}
                                                             className="text-xs bg-slate-600 hover:bg-slate-500 text-white px-3 py-1.5 rounded-lg transition-colors"
                                                         >
-                                                            {tx("👤 משתמשים")}
+                                                            {tx("משתמשים")}
                                                         </button>
                                                         <button
                                                             onClick={() => handleImpersonate(s)}
@@ -1079,7 +1082,7 @@ export default function AdminPage() {
                                                             className="text-xs bg-amber-500/20 hover:bg-amber-500/40 text-amber-300 border border-amber-500/30 px-3 py-1.5 rounded-lg transition-colors font-bold"
                                                             title={tx("הענק 14 ימי ניסיון מהיום")}
                                                         >
-                                                            {tx("🔬 14י׳")}
+                                                            {tx("14י׳")}
                                                         </button>
                                                         <button
                                                             onClick={() => handleExtend(s)}
@@ -1114,7 +1117,7 @@ export default function AdminPage() {
                 {tab === "audit" && (
                     <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
                         <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between">
-                            <h2 className="font-bold text-lg">{tx("📋 לוג פעולות אדמין")}</h2>
+                            <h2 className="font-bold text-lg">{tx("לוג פעולות אדמין")}</h2>
                             <button
                                 onClick={() => { setAuditLog(null); loadAuditLog(); }}
                                 className="text-xs text-slate-400 hover:text-white transition-colors px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10"
@@ -1171,7 +1174,7 @@ export default function AdminPage() {
                         {/* ══ GLOBAL DESIGN SYSTEM CARD ══ */}
                         <div className="bg-white/5 border border-white/10 rounded-2xl p-6 space-y-5">
                             <div className="flex items-center gap-3">
-                                <div className="w-12 h-12 rounded-2xl bg-violet-500/20 border border-violet-500/30 flex items-center justify-center text-2xl">🎨</div>
+                                <div className="w-12 h-12 rounded-2xl bg-violet-500/20 border border-violet-500/30 flex items-center justify-center text-2xl"><Palette className="h-6 w-6" aria-hidden /></div>
                                 <div>
                                     <h2 className="text-lg font-bold">{tx("עיצוב BizControl")}</h2>
                                     <p className="text-slate-400 text-sm mt-0.5">{tx("חל רק על BizControl — המערכת של בעלי העסקים. הלוגו נשאר של כל עסק. ל-BizFind יש עיצוב משלו — בלשונית \"הגדרות BizFind\".")}</p>
@@ -1300,11 +1303,11 @@ export default function AdminPage() {
                                     className="w-48 rounded-2xl border border-white/10 p-2.5 space-y-1"
                                     style={{ background: platformForm.theme_surface_color }}
                                 >
-                                    {[
-                                        ["📅", tx("יומן תורים")],
-                                        ["📊", tx("לוח בקרה")],
-                                        ["👥", tx("לקוחות")],
-                                    ].map(([icon, label], i) => (
+                                    {([
+                                        [CalendarDays, tx("יומן תורים")],
+                                        [ChartColumn, tx("לוח בקרה")],
+                                        [Users, tx("לקוחות")],
+                                    ] as const).map(([Icon, label], i) => (
                                         <div
                                             key={label}
                                             className="flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-medium"
@@ -1313,7 +1316,7 @@ export default function AdminPage() {
                                                 : { color: platformForm.theme_text_color }
                                             }
                                         >
-                                            <span>{icon}</span>
+                                            <Icon className="h-4 w-4" aria-hidden />
                                             <span>{label}</span>
                                         </div>
                                     ))}
@@ -1326,7 +1329,7 @@ export default function AdminPage() {
                                 className="w-full py-3 rounded-xl font-bold text-sm transition-all text-white disabled:opacity-60"
                                 style={{ background: platformForm.theme_primary_color }}
                             >
-                                {platformSaving ? tx("שומר...") : tx("💾 שמירת העיצוב של BizControl")}
+                                {platformSaving ? tx("שומר...") : tx("שמירת העיצוב של BizControl")}
                             </button>
                         </div>
 
@@ -1334,7 +1337,7 @@ export default function AdminPage() {
                         <div className="bg-gradient-to-br from-emerald-900/30 to-slate-900/50 border border-emerald-500/40 rounded-2xl p-6 space-y-5">
                             {/* Header */}
                             <div className="flex items-center gap-3">
-                                <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-2xl">💬</div>
+                                <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-2xl"><MessageCircle className="h-6 w-6" aria-hidden /></div>
                                 <div>
                                     <h2 className="text-lg font-bold text-white">{tx("WhatsApp מרכזי — BizControl")}</h2>
                                     <p className="text-slate-400 text-sm mt-0.5">{tx("מספר אחד לכל הפלטפורמה — OTP, הודעות, וסטודיואים ללא מספר משלהם")}</p>
@@ -1345,8 +1348,8 @@ export default function AdminPage() {
                             <div className={`flex items-center gap-3 px-4 py-3 rounded-xl border text-sm font-semibold ${platformWAInstance && platformWATokenSet ? "bg-emerald-900/40 border-emerald-500/40 text-emerald-300" : "bg-amber-900/20 border-amber-500/30 text-amber-300"}`}>
                                 <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${platformWAInstance && platformWATokenSet ? "bg-emerald-400 animate-pulse" : "bg-amber-400"}`} />
                                 {platformWAInstance && platformWATokenSet
-                                    ? tx("✅ מחובר — Instance: {0}", { 0: platformWAInstance })
-                                    : tx("⚠️ לא מוגדר — הגדר Instance ID ו-Token")}
+                                    ? tx("מחובר — Instance: {0}", { 0: platformWAInstance })
+                                    : tx("לא מוגדר — הגדר Instance ID ו-Token")}
                             </div>
 
                             {/* Credentials */}
@@ -1373,9 +1376,9 @@ export default function AdminPage() {
                             <div className="bg-black/20 rounded-xl p-4 space-y-2">
                                 <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">{tx("המספר הזה ישמש ל:")}</div>
                                 {[
-                                    [tx("📲 OTP ב-BizFind"), tx("קודי אימות ללקוחות שנרשמים לאתר")],
-                                    [tx("📩 סטודיואים ללא WhatsApp"), tx("הודעות תזכורות ואוטומציה עבורם")],
-                                    [tx("🔔 הודעות מערכת"), tx("שליחות פלטפורמה כלליות")],
+                                    [tx("OTP ב-BizFind"), tx("קודי אימות ללקוחות שנרשמים לאתר")],
+                                    [tx("סטודיואים ללא WhatsApp"), tx("הודעות תזכורות ואוטומציה עבורם")],
+                                    [tx("הודעות מערכת"), tx("שליחות פלטפורמה כלליות")],
                                 ].map(([title, desc]) => (
                                     <div key={title} className="flex items-start gap-2">
                                         <span className="text-emerald-400 text-xs mt-0.5">✓</span>
@@ -1390,7 +1393,7 @@ export default function AdminPage() {
                             {/* Hint when token not yet saved */}
                             {!platformWATokenSet && !platformWAToken.trim() && platformWAInstance.trim() && (
                                 <div className="text-xs text-slate-400 bg-white/5 border border-white/10 rounded-xl px-4 py-2.5">
-                                    {tx("💡 Instance ID ישמר. הוסף גם API Token כדי להפעיל שליחת הודעות.")}
+                                    {tx("Instance ID ישמר. הוסף גם API Token כדי להפעיל שליחת הודעות.")}
                                 </div>
                             )}
                             <button
@@ -1399,7 +1402,7 @@ export default function AdminPage() {
                                 disabled={platformWASaving || !platformWAInstance.trim()}
                                 className="w-full bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white font-black py-3 rounded-xl text-sm transition-colors shadow-lg shadow-emerald-900/40"
                             >
-                                {platformWASaving ? tx("שומר...") : tx("💾 שמור והפעל")}
+                                {platformWASaving ? tx("שומר...") : tx("שמור והפעל")}
                             </button>
 
                             {/* Test */}
@@ -1427,7 +1430,7 @@ export default function AdminPage() {
                         {/* Change Password Card */}
                         <div className="bg-white/5 border border-white/10 rounded-2xl p-6 space-y-4">
                             <div>
-                                <h2 className="text-lg font-bold">{tx("🔐 שינוי סיסמה")}</h2>
+                                <h2 className="text-lg font-bold">{tx("שינוי סיסמה")}</h2>
                                 <p className="text-slate-400 text-sm mt-1">{tx("שנה את סיסמת חשבון הסופר-אדמין שלך.")}</p>
                             </div>
                             <ChangePasswordForm tone="dark" />
@@ -1447,7 +1450,7 @@ export default function AdminPage() {
                         {/* BizFind OTP WhatsApp Card */}
                         <div className="bg-white/5 border border-white/10 rounded-2xl p-6 space-y-5">
                             <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center text-xl">💬</div>
+                                <div className="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center text-xl"><MessageCircle className="h-5 w-5" aria-hidden /></div>
                                 <div>
                                     <h2 className="text-lg font-bold">{tx("BizFind — WhatsApp לשליחת OTP")}</h2>
                                     <p className="text-slate-400 text-sm mt-0.5">{tx("OTP נשלח ללקוחות BizFind בעת הרשמה, מהמספר המרכזי של הפלטפורמה.")}</p>
@@ -1493,7 +1496,7 @@ export default function AdminPage() {
                             {(["clients", "appointments"] as const).map(st => (
                                 <button key={st} onClick={() => setContactsSubTab(st)}
                                     className={`px-4 py-1.5 rounded-lg text-sm font-semibold transition-colors ${contactsSubTab === st ? "bg-white text-slate-900" : "text-slate-400 hover:text-white"}`}>
-                                    {st === "clients" ? tx("👥 לקוחות") : tx("📅 תורים")}
+                                    {st === "clients" ? tx("לקוחות") : tx("תורים")}
                                 </button>
                             ))}
                         </div>
@@ -1702,7 +1705,7 @@ export default function AdminPage() {
                         <div className="flex-1 bg-white/5 border border-white/10 rounded-2xl p-6 overflow-y-auto">
                             {!selectedLead ? (
                                 <div className="h-full flex flex-col items-center justify-center text-slate-500">
-                                    <div className="text-5xl mb-3">📥</div>
+                                    <Download className="mb-3 mx-auto text-ink-subtle shrink-0 h-12 w-12" aria-hidden />
                                     <p className="text-sm">{tx("בחר ליד מהרשימה לצפייה בפרטים")}</p>
                                 </div>
                             ) : (
@@ -1712,7 +1715,7 @@ export default function AdminPage() {
                                         <div>
                                             <h2 className="text-xl font-bold text-white">{selectedLead.name}</h2>
                                             <p className="text-sm text-slate-400 mt-0.5">
-                                                {selectedLead.source === "whatsapp" ? "💬 WhatsApp" : selectedLead.source === "facebook" ? "📘 Facebook" : selectedLead.source === "instagram" ? "📸 Instagram" : tx("✏️ ידני")}
+                                                {selectedLead.source === "whatsapp" ? "💬 WhatsApp" : selectedLead.source === "facebook" ? "📘 Facebook" : selectedLead.source === "instagram" ? "📸 Instagram" : tx("ידני")}
                                                 {" · "}{tx("סטודיו: ")}<span className="text-slate-300">{selectedLead.studio_name}</span>
                                             </p>
                                         </div>
@@ -1755,8 +1758,8 @@ export default function AdminPage() {
                                                 { v: "new", label: tx("חדש"), color: "bg-blue-500/20 text-blue-300 border-blue-500/30" },
                                                 { v: "contacted", label: tx("נענה"), color: "bg-yellow-500/20 text-yellow-300 border-yellow-500/30" },
                                                 { v: "interested", label: tx("מעוניין"), color: "bg-orange-500/20 text-orange-300 border-orange-500/30" },
-                                                { v: "booked", label: tx("✅ נקבע תור"), color: "bg-green-500/20 text-green-300 border-green-500/30" },
-                                                { v: "lost", label: tx("❌ אבוד"), color: "bg-red-500/20 text-red-300 border-red-500/30" },
+                                                { v: "booked", label: tx("נקבע תור"), color: "bg-green-500/20 text-green-300 border-green-500/30" },
+                                                { v: "lost", label: tx("אבוד"), color: "bg-red-500/20 text-red-300 border-red-500/30" },
                                             ].map(({ v, label, color }) => (
                                                 <button key={v}
                                                     onClick={() => handleLeadStatusChange(selectedLead, v)}
@@ -1799,7 +1802,7 @@ export default function AdminPage() {
                 <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
                     <div className="bg-slate-900 border border-white/10 rounded-2xl w-full max-w-lg max-h-[90dvh] flex flex-col">
                         <div className="flex items-center justify-between p-6 pb-4 flex-shrink-0">
-                            <h3 className="font-bold text-lg">{tx("✏️ עריכת סטודיו — ")}{editModal.name}</h3>
+                            <h3 className="font-bold text-lg">{tx("עריכת סטודיו — ")}{editModal.name}</h3>
                             <button onClick={() => setEditModal(null)} className="text-slate-400 hover:text-white text-xl">✕</button>
                         </div>
                         {editErr && <div className="mx-6 mb-2 text-sm text-red-400 bg-red-900/30 border border-red-500/20 rounded-xl px-3 py-2 flex-shrink-0">⚠️ {editErr}</div>}
@@ -1843,7 +1846,7 @@ export default function AdminPage() {
                         <div className="flex gap-3 p-6 pt-4 flex-shrink-0">
                             <button onClick={handleEditSave} disabled={editSaving || !editForm.name || !editForm.slug}
                                 className="flex-1 bg-white text-slate-900 font-bold py-2.5 rounded-xl hover:bg-slate-100 disabled:opacity-40 transition-colors">
-                                {editSaving ? tx("שומר...") : tx("💾 שמור שינויים")}
+                                {editSaving ? tx("שומר...") : tx("שמור שינויים")}
                             </button>
                             <button onClick={() => setEditModal(null)} className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-sm transition-colors">{tx("ביטול")}</button>
                         </div>
@@ -1856,7 +1859,7 @@ export default function AdminPage() {
                 <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
                     <div className="bg-slate-900 border border-white/10 rounded-2xl w-full max-w-2xl max-h-[90dvh] flex flex-col">
                         <div className="flex items-center justify-between p-6 pb-4 flex-shrink-0">
-                            <h3 className="font-bold text-lg">{tx("👤 משתמשי הסטודיו — ")}{usersModal.name}</h3>
+                            <h3 className="font-bold text-lg">{tx("משתמשי הסטודיו — ")}{usersModal.name}</h3>
                             <button onClick={() => { setUsersModal(null); setEditingUser(null); }} className="text-slate-400 hover:text-white text-xl">✕</button>
                         </div>
                         <div className="overflow-y-auto flex-1 min-h-0 px-6 pb-6 space-y-5">
@@ -1883,7 +1886,7 @@ export default function AdminPage() {
                                                     className="text-xs bg-indigo-600/30 hover:bg-indigo-600/60 text-indigo-300 px-2.5 py-1.5 rounded-lg transition-colors">{tx("ערוך")}</button>
                                                 <button onClick={() => handleResetPassword(u)} disabled={resetingPw === u.id}
                                                     className="text-xs bg-amber-600/20 hover:bg-amber-600/40 text-amber-300 px-2.5 py-1.5 rounded-lg transition-colors disabled:opacity-40">
-                                                    {resetingPw === u.id ? "..." : tx("🔑 סיסמה")}
+                                                    {resetingPw === u.id ? "..." : tx("סיסמה")}
                                                 </button>
                                             </div>
                                         </div>
@@ -1929,7 +1932,7 @@ export default function AdminPage() {
                                     <div className="flex gap-2">
                                         <button onClick={handleSaveUser} disabled={savingUser}
                                             className="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold py-2 rounded-lg transition-colors disabled:opacity-40">
-                                            {savingUser ? tx("שומר...") : tx("💾 שמור")}
+                                            {savingUser ? tx("שומר...") : tx("שמור")}
                                         </button>
                                         <button onClick={() => setEditingUser(null)} className="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-sm transition-colors">{tx("ביטול")}</button>
                                     </div>
@@ -1968,7 +1971,7 @@ export default function AdminPage() {
                                 </div>
                                 <button onClick={handleAddUser} disabled={addingUser || !addUserForm.email || !addUserForm.display_name}
                                     className="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold py-2.5 rounded-xl transition-colors disabled:opacity-40">
-                                    {addingUser ? tx("מוסיף...") : tx("✅ הוסף משתמש ושלח הזמנה")}
+                                    {addingUser ? tx("מוסיף...") : tx("הוסף משתמש ושלח הזמנה")}
                                 </button>
                             </div>
                         </div>
@@ -1981,7 +1984,7 @@ export default function AdminPage() {
                 <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
                     <div className="bg-slate-900 border border-white/10 rounded-2xl w-full max-w-sm p-6">
                         <div className="flex items-center gap-3 mb-4">
-                            <div className="w-10 h-10 rounded-xl bg-red-500/20 flex items-center justify-center text-xl">🗑️</div>
+                            <div className="w-10 h-10 rounded-xl bg-red-500/20 flex items-center justify-center text-xl"><Trash2 className="h-5 w-5" aria-hidden /></div>
                             <div>
                                 <h3 className="font-bold text-lg text-white">{tx("מחיקת סטודיו")}</h3>
                                 <p className="text-sm text-slate-400">{deleteModal.name}</p>
@@ -2070,7 +2073,7 @@ export default function AdminPage() {
                                 disabled={extending || extendDays < 1}
                                 className="flex-1 bg-emerald-500 hover:bg-emerald-600 disabled:opacity-40 text-white font-bold py-2.5 rounded-xl transition-colors"
                             >
-                                {extending ? tx("מעדכן...") : tx("✅ הענק {0} ימים", { 0: extendDays })}
+                                {extending ? tx("מעדכן...") : tx("הענק {0} ימים", { 0: extendDays })}
                             </button>
                             <button onClick={() => setExtendModal(null)} className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-sm transition-colors">
                                 {tx("ביטול")}
@@ -2172,19 +2175,19 @@ export default function AdminPage() {
                 {tab === "health" && (
                     <div className="space-y-4">
                         <div className="flex items-center justify-between">
-                            <h2 className="text-xl font-bold text-white">{tx("🚨 התראות מערכת")}</h2>
+                            <h2 className="text-xl font-bold text-white">{tx("התראות מערכת")}</h2>
                             <button
                                 onClick={() => { setHealthData(null); setHealthLoading(true); apiFetch<typeof healthData>("/api/admin/health").then(d => setHealthData(d)).catch(() => {}).finally(() => setHealthLoading(false)); }}
                                 className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white text-sm font-semibold rounded-xl transition-colors"
                             >
-                                {tx("🔄 רענן")}
+                                {tx("רענן")}
                             </button>
                         </div>
                         {/* Manual birthday sweep */}
                         <div className="bg-white/5 border border-white/10 rounded-2xl px-6 py-4 space-y-3">
                             <div className="flex items-center justify-between flex-wrap gap-3">
                                 <div>
-                                    <div className="font-bold text-white text-sm">{tx("🎂 שליחת הודעות יומולדת ידנית")}</div>
+                                    <div className="font-bold text-white text-sm">{tx("שליחת הודעות יומולדת ידנית")}</div>
                                     <div className="text-xs text-slate-400 mt-0.5">{tx("שולח לכל חברי מועדון עם יומולדת בחודש הבא (מונע כפילויות)")}</div>
                                 </div>
                                 <button
@@ -2210,8 +2213,8 @@ export default function AdminPage() {
                             {birthdaySweepResult && (
                                 <div className={`text-sm font-semibold ${birthdaySweepResult.ok ? "text-emerald-400" : "text-red-400"}`}>
                                     {birthdaySweepResult.ok
-                                        ? tx("✅ נשלחו {0} הודעות בהצלחה", { 0: birthdaySweepResult.messages_enqueued })
-                                        : tx("❌ שגיאה בשליחה")}
+                                        ? tx("נשלחו {0} הודעות בהצלחה", { 0: birthdaySweepResult.messages_enqueued })
+                                        : tx("שגיאה בשליחה")}
                                 </div>
                             )}
                         </div>
@@ -2221,7 +2224,7 @@ export default function AdminPage() {
                             <>
                                 {healthData.filter(s => s.has_alert).length === 0 && (
                                     <div className="bg-emerald-900/30 border border-emerald-500/30 rounded-2xl px-6 py-4 text-emerald-300 font-semibold">
-                                        {tx("✅ כל המערכות תקינות — אין התראות פעילות")}
+                                        {tx("כל המערכות תקינות — אין התראות פעילות")}
                                     </div>
                                 )}
                                 <div className="space-y-3">
@@ -2250,14 +2253,14 @@ export default function AdminPage() {
                                                         </span>
                                                     )}
                                                     {!s.has_alert && (
-                                                        <span className="text-xs font-bold px-2 py-1 rounded-full bg-emerald-700/50 text-emerald-300">{tx("✅ תקין")}</span>
+                                                        <span className="text-xs font-bold px-2 py-1 rounded-full bg-emerald-700/50 text-emerald-300">{tx("תקין")}</span>
                                                     )}
                                                     <button
                                                         type="button"
                                                         onClick={() => router.push(`/admin/studios/${s.studio_id}`)}
                                                         className="text-xs px-2 py-1 rounded-full bg-white/10 text-slate-300 hover:bg-white/20 transition-colors"
                                                     >
-                                                        {tx("⚙️ ערוך")}
+                                                        {tx("ערוך")}
                                                     </button>
                                                 </div>
                                             </div>

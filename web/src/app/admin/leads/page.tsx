@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { apiFetch } from "@/lib/api";
 
 import { tx } from "@/lib/i18n";
+import { Hand, Mail, MailOpen, Megaphone, Phone, Target } from "lucide-react";
 type Lead = {
     id: string;
     studio_id: string;
@@ -91,10 +92,10 @@ function DetailPanel({ lead, onClose, onUpdate }: { lead: Lead; onClose: () => v
 
             {/* Info */}
             <div className="px-5 py-3 border-b border-slate-50 space-y-1">
-                {lead.phone && <p className="text-sm text-slate-600 flex items-center gap-2"><span>📞</span> <span dir="ltr">{lead.phone}</span></p>}
-                {lead.email && <p className="text-sm text-slate-600 flex items-center gap-2"><span>✉️</span> {lead.email}</p>}
-                {lead.service_interest && <p className="text-sm text-slate-600 flex items-center gap-2"><span>🎯</span> {lead.service_interest}</p>}
-                {lead.campaign_name && <p className="text-sm text-slate-600 flex items-center gap-2"><span>📢</span> {lead.campaign_name}</p>}
+                {lead.phone && <p className="text-sm text-slate-600 flex items-center gap-2"><Phone className="shrink-0 h-4 w-4" aria-hidden /> <span dir="ltr">{lead.phone}</span></p>}
+                {lead.email && <p className="text-sm text-slate-600 flex items-center gap-2"><Mail className="shrink-0 h-4 w-4" aria-hidden /> {lead.email}</p>}
+                {lead.service_interest && <p className="text-sm text-slate-600 flex items-center gap-2"><Target className="shrink-0 h-4 w-4" aria-hidden /> {lead.service_interest}</p>}
+                {lead.campaign_name && <p className="text-sm text-slate-600 flex items-center gap-2"><Megaphone className="shrink-0 h-4 w-4" aria-hidden /> {lead.campaign_name}</p>}
                 <p className="text-xs text-slate-400">{timeAgo(lead.created_at)}</p>
             </div>
 
@@ -172,7 +173,7 @@ export default function AdminLeadsPage() {
                 <button onClick={() => router.push("/admin")} className="text-slate-500 hover:text-slate-800 text-sm font-medium flex items-center gap-1">
                     {tx("← ניהול")}
                 </button>
-                <h1 className="text-lg font-bold text-slate-800 flex-1">{tx("📥 לידים — כל הסטודיואים")}</h1>
+                <h1 className="text-lg font-bold text-slate-800 flex-1">{tx("לידים — כל הסטודיואים")}</h1>
                 <span className="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded-full font-medium">{visible.length}{tx(" לידים")}</span>
             </div>
 
@@ -205,7 +206,7 @@ export default function AdminLeadsPage() {
                         <div className="flex justify-center py-20"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-sky-600" /></div>
                     ) : visible.length === 0 ? (
                         <div className="text-center py-20 text-slate-400">
-                            <div className="text-4xl mb-3">📭</div>
+                            <MailOpen className="mb-3 mx-auto text-ink-subtle shrink-0 h-10 w-10" aria-hidden />
                             <p>{tx("אין לידים להצגה")}</p>
                         </div>
                     ) : (
@@ -242,7 +243,7 @@ export default function AdminLeadsPage() {
                 {/* Empty state when nothing selected */}
                 {!selected && !loading && visible.length > 0 && (
                     <div className="hidden md:flex flex-1 items-center justify-center text-slate-300 flex-col gap-3">
-                        <div className="text-5xl">👈</div>
+                        <Hand className="mx-auto text-ink-subtle shrink-0 h-12 w-12" aria-hidden />
                         <p className="text-sm">{tx("בחר ליד לצפייה")}</p>
                     </div>
                 )}

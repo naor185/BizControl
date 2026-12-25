@@ -43,8 +43,8 @@ const OPTION_STYLE = { background: "#1e1b4b", color: "#fff" };
 // separate tab labels would just be the identical screen rendered twice.
 type Tab = "overview" | "modules" | "addons" | "preview" | "compare" | "audit";
 const TABS: { id: Tab; label: string }[] = [
-    { id: "overview", label: tx("📋 סקירה ותמחור") },
-    { id: "modules", label: tx("🧩 מודולים ומכסות") },
+    { id: "overview", label: tx("סקירה ותמחור") },
+    { id: "modules", label: tx("מודולים ומכסות") },
     { id: "addons", label: "➕ Add-ons" },
     { id: "preview", label: "👁️ Preview" },
     { id: "compare", label: "⚖️ Compare" },
@@ -139,7 +139,7 @@ export default function PlansCenterPage() {
             <div style={{ maxWidth: 1400, margin: "0 auto" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginBottom: "1.5rem" }}>
                     <a href="/admin" style={{ color: "#a78bfa", textDecoration: "none", fontSize: "0.9rem" }}>{tx("← חזרה לאדמין")}</a>
-                    <h1 style={{ fontSize: "1.8rem", fontWeight: 800, margin: 0 }}>{tx("🎛️ מרכז ניהול מסלולים")}</h1>
+                    <h1 style={{ fontSize: "1.8rem", fontWeight: 800, margin: 0 }}>{tx("מרכז ניהול מסלולים")}</h1>
                     <a href="/admin/packages" style={{ marginInlineStart: "auto", color: "#a78bfa", textDecoration: "none", fontSize: "0.85rem" }}>{tx("עורך חבילות (גריד מלא) ←")}</a>
                 </div>
 
@@ -152,7 +152,7 @@ export default function PlansCenterPage() {
                                 return (
                                     <div key={d.plan_id} onClick={() => setSelectedId(d.plan_id)}
                                         style={{ ...s.card, cursor: "pointer", borderColor: selectedId === d.plan_id ? p.color : "rgba(255,255,255,.1)" }}>
-                                        <div style={{ color: p.color, fontWeight: 700, fontSize: "0.9rem", marginBottom: "0.5rem" }}>{p.icon} {d.display_name}</div>
+                                        <div style={{ color: p.color, fontWeight: 700, fontSize: "0.9rem", marginBottom: "0.5rem" }}><p.icon className="inline h-4 w-4 me-1 align-[-3px]" aria-hidden />{d.display_name}</div>
                                         <div style={{ fontSize: "1.4rem", fontWeight: 800 }}>{d.active_count} <span style={{ fontSize: "0.7rem", color: "#94a3b8", fontWeight: 400 }}>{tx("עסקים פעילים")}</span></div>
                                         <div style={{ fontSize: "0.75rem", color: "#4ade80", marginTop: "0.25rem" }}>MRR: {cents(d.mrr_cents)}</div>
                                         <div style={{ display: "flex", gap: "0.75rem", marginTop: "0.5rem", fontSize: "0.7rem", color: "#94a3b8" }}>
@@ -209,11 +209,11 @@ export default function PlansCenterPage() {
                                     return (
                                         <div key={p.id} onClick={() => { setSelectedId(p.id); setTab("overview"); }}
                                             style={{ padding: "0.6rem 0.7rem", borderRadius: 10, cursor: "pointer", marginBottom: "0.3rem", background: selectedId === p.id ? "rgba(167,139,250,.15)" : "transparent", border: selectedId === p.id ? `1px solid ${meta.color}` : "1px solid transparent" }}>
-                                            <div style={{ fontWeight: 600, fontSize: "0.85rem" }}>{meta.icon} {p.display_name}</div>
+                                            <div style={{ fontWeight: 600, fontSize: "0.85rem" }}><meta.icon className="inline h-3.5 w-3.5 me-1 align-[-2px]" aria-hidden />{p.display_name}</div>
                                             <div style={{ fontSize: "0.7rem", color: "#64748b", display: "flex", gap: "0.4rem", marginTop: "0.2rem" }}>
                                                 <span>{p.active_subscriptions_count}{tx(" עסקים")}</span>
-                                                {!p.is_visible && <span style={{ color: "#94a3b8" }}>{tx("🙈 מוסתר")}</span>}
-                                                {!p.is_purchasable && <span style={{ color: "#94a3b8" }}>{tx("🚫 לא לרכישה")}</span>}
+                                                {!p.is_visible && <span style={{ color: "#94a3b8" }}>{tx("מוסתר")}</span>}
+                                                {!p.is_purchasable && <span style={{ color: "#94a3b8" }}>{tx("לא לרכישה")}</span>}
                                             </div>
                                         </div>
                                     );
@@ -316,13 +316,13 @@ function OverviewTab({ plan, onSaved, onDuplicate, onDelete, onTogglePublish }: 
                 <span style={{ fontWeight: 700 }}>{plan.id}</span>
                 <div style={{ display: "flex", gap: "0.5rem" }}>
                     <button onClick={onTogglePublish} style={{ background: "rgba(255,255,255,.08)", color: "#cbd5e1", border: "none", borderRadius: 8, padding: "0.35rem 0.8rem", fontSize: "0.75rem", cursor: "pointer" }}>
-                        {plan.is_visible ? tx("🙈 הסתר") : tx("📢 פרסם")}
+                        {plan.is_visible ? tx("הסתר") : tx("פרסם")}
                     </button>
                     <button onClick={onDuplicate} style={{ background: "rgba(255,255,255,.08)", color: "#cbd5e1", border: "none", borderRadius: 8, padding: "0.35rem 0.8rem", fontSize: "0.75rem", cursor: "pointer" }}>{tx("⧉ שכפל")}</button>
                     <button onClick={onDelete} disabled={plan.active_subscriptions_count > 0}
                         title={plan.active_subscriptions_count > 0 ? tx("לא ניתן למחוק — יש מנויים פעילים") : ""}
                         style={{ background: "rgba(239,68,68,.15)", color: "#f87171", border: "none", borderRadius: 8, padding: "0.35rem 0.8rem", fontSize: "0.75rem", cursor: plan.active_subscriptions_count > 0 ? "not-allowed" : "pointer", opacity: plan.active_subscriptions_count > 0 ? 0.5 : 1 }}>
-                        {tx("🗑️ מחק")}
+                        {tx("מחק")}
                     </button>
                 </div>
             </div>
@@ -352,7 +352,7 @@ function OverviewTab({ plan, onSaved, onDuplicate, onDelete, onTogglePublish }: 
             </div>
 
             <button onClick={save} disabled={saving} style={{ marginTop: "1rem", background: "#a78bfa", border: "none", borderRadius: 10, padding: "0.6rem 1.5rem", color: "#1e1b4b", fontWeight: 700, cursor: "pointer", opacity: saving ? 0.6 : 1 }}>
-                {saving ? tx("שומר...") : tx("💾 שמור שינויים")}
+                {saving ? tx("שומר...") : tx("שמור שינויים")}
             </button>
         </div>
     );
@@ -429,7 +429,7 @@ function AddonsTab({ plan }: { plan: PlanRecord }) {
                             <div style={{ fontSize: "0.7rem", color: "#94a3b8" }}>
                                 {cents(addon.price_cents, addon.currency)} · {BILLING_TYPE_LABELS[addon.billing_type] || addon.billing_type} · {addon.active_studio_count} {tx("עסקים פעילים")}
                                 {addon.applies_to_all_plans && tx(" · כל המסלולים")}
-                                {!addon.is_visible && tx(" · 🙈 מוסתר")}
+                                {!addon.is_visible && tx(" · מוסתר")}
                             </div>
                         </div>
                         <button onClick={() => setExpandedId(expandedId === addon.id ? null : addon.id)}
@@ -545,10 +545,10 @@ function AddonEditor({ addon, onChanged }: { addon: AddonRecord; onChanged: () =
             </div>
 
             <div style={{ display: "flex", gap: "0.5rem", marginBottom: "1rem" }}>
-                <button onClick={save} disabled={saving} style={{ background: "#a78bfa", border: "none", borderRadius: 8, padding: "0.4rem 1rem", color: "#1e1b4b", fontWeight: 700, fontSize: "0.8rem", cursor: "pointer" }}>{tx("💾 שמור")}</button>
-                <button onClick={togglePublish} style={{ background: "rgba(255,255,255,.08)", color: "#cbd5e1", border: "none", borderRadius: 8, padding: "0.4rem 1rem", fontSize: "0.8rem", cursor: "pointer" }}>{form.is_visible ? tx("🙈 הסתר") : tx("📢 פרסם")}</button>
+                <button onClick={save} disabled={saving} style={{ background: "#a78bfa", border: "none", borderRadius: 8, padding: "0.4rem 1rem", color: "#1e1b4b", fontWeight: 700, fontSize: "0.8rem", cursor: "pointer" }}>{tx("שמור")}</button>
+                <button onClick={togglePublish} style={{ background: "rgba(255,255,255,.08)", color: "#cbd5e1", border: "none", borderRadius: 8, padding: "0.4rem 1rem", fontSize: "0.8rem", cursor: "pointer" }}>{form.is_visible ? tx("הסתר") : tx("פרסם")}</button>
                 <button onClick={duplicate} style={{ background: "rgba(255,255,255,.08)", color: "#cbd5e1", border: "none", borderRadius: 8, padding: "0.4rem 1rem", fontSize: "0.8rem", cursor: "pointer" }}>{tx("⧉ שכפל")}</button>
-                <button onClick={remove} disabled={addon.active_studio_count > 0} style={{ background: "rgba(239,68,68,.15)", color: "#f87171", border: "none", borderRadius: 8, padding: "0.4rem 1rem", fontSize: "0.8rem", cursor: addon.active_studio_count > 0 ? "not-allowed" : "pointer", opacity: addon.active_studio_count > 0 ? 0.5 : 1 }}>{tx("🗑️ מחק")}</button>
+                <button onClick={remove} disabled={addon.active_studio_count > 0} style={{ background: "rgba(239,68,68,.15)", color: "#f87171", border: "none", borderRadius: 8, padding: "0.4rem 1rem", fontSize: "0.8rem", cursor: addon.active_studio_count > 0 ? "not-allowed" : "pointer", opacity: addon.active_studio_count > 0 ? 0.5 : 1 }}>{tx("מחק")}</button>
             </div>
 
             <div style={{ fontSize: "0.78rem", fontWeight: 700, color: "#a78bfa", marginBottom: "0.5rem" }}>{tx("מה ה-Add-on מעניק")}</div>
@@ -613,7 +613,7 @@ function PreviewTab({ plan }: { plan: PlanRecord }) {
                     {studios.map(st => <option key={st.id} value={st.id} style={OPTION_STYLE}>{st.name} ({st.subscription_plan})</option>)}
                 </select>
                 <button onClick={() => run(null)} disabled={!studioId || loading} style={{ background: "#a78bfa", border: "none", borderRadius: 8, padding: "0.5rem 1.2rem", color: "#1e1b4b", fontWeight: 700, cursor: "pointer", opacity: loading ? 0.6 : 1 }}>
-                    {loading ? "..." : tx("👁️ תצוגה מקדימה")}
+                    {loading ? "..." : tx("תצוגה מקדימה")}
                 </button>
             </div>
 

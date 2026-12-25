@@ -23,12 +23,12 @@ const ON_EXCEED_LABELS: Record<string, string> = {
 };
 
 const CATEGORY_LABELS: Record<string, string> = {
-    core: tx("🏗️ ליבה"),
-    communication: tx("💬 תקשורת"),
+    core: tx("ליבה"),
+    communication: tx("תקשורת"),
     ai: "🤖 AI",
     marketplace: "🌐 Marketplace",
-    advanced: tx("⚡ מתקדם"),
-    finance: tx("💰 פיננסים"),
+    advanced: tx("מתקדם"),
+    finance: tx("פיננסים"),
 };
 
 const CATEGORY_ORDER = ["core", "communication", "ai", "marketplace", "advanced", "finance"];
@@ -216,7 +216,7 @@ export default function ModulesAdminPage() {
             <div style={{ maxWidth: 900, margin: "0 auto" }}>
                 <div style={s.header}>
                     <a href="/admin" style={s.backBtn}>{tx("← חזרה לאדמין")}</a>
-                    <h1 style={s.title}>{tx("🧩 ניהול מודולים")}</h1>
+                    <h1 style={s.title}>{tx("ניהול מודולים")}</h1>
                 </div>
 
                 {err && <div style={{ background: "rgba(239,68,68,.15)", border: "1px solid rgba(239,68,68,.3)", borderRadius: 12, padding: "0.75rem 1rem", color: "#fca5a5", marginBottom: "1rem" }}>{err}</div>}
@@ -267,7 +267,7 @@ export default function ModulesAdminPage() {
 
                                 {/* Add-ons */}
                                 <div style={s.card}>
-                                    <div style={s.label}>{tx("➕ Add-ons פעילים")}</div>
+                                    <div style={s.label}>{tx("Add-ons פעילים")}</div>
                                     {studioAddons.length === 0 && (
                                         <div style={{ color: "#64748b", fontSize: "0.82rem", marginBottom: "0.75rem" }}>{tx("אין Add-ons פעילים לעסק זה")}</div>
                                     )}
@@ -348,7 +348,7 @@ export default function ModulesAdminPage() {
                                                                 minWidth: 70,
                                                             }}
                                                         >
-                                                            {saving === m.id ? "..." : enabled ? tx("✅ פעיל") : tx("❌ כבוי")}
+                                                            {saving === m.id ? "..." : enabled ? tx("פעיל") : tx("כבוי")}
                                                         </button>
                                                     </div>
                                                     {expandedQuotaModId === qKey && (
@@ -385,13 +385,13 @@ export default function ModulesAdminPage() {
                                                             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: "0.5rem" }}>
                                                                 <button onClick={() => saveQuotaOverride(qKey)} disabled={savingQuota === qKey}
                                                                     style={{ fontSize: "0.75rem", background: "#a78bfa", border: "none", borderRadius: 8, color: "#1e1b4b", padding: "0.35rem 0.9rem", cursor: "pointer", fontWeight: 700, opacity: savingQuota === qKey ? 0.6 : 1 }}>
-                                                                    {savingQuota === qKey ? "..." : tx("💾 שמור Override")}
+                                                                    {savingQuota === qKey ? "..." : tx("שמור Override")}
                                                                 </button>
                                                                 <label style={{ display: "flex", alignItems: "center", gap: "0.4rem", fontSize: "0.72rem", color: q.is_locked ? "#f87171" : "#94a3b8", cursor: "pointer" }}
                                                                     title={tx("נעילה = החלטת Super Admin סופית — שום Add-on לא יוכל לעקוף אותה")}>
                                                                     <input type="checkbox" checked={!!q.is_locked} disabled={savingQuota === qKey}
                                                                         onChange={e => saveLock(qKey, e.target.checked)} />
-                                                                    {tx("🔒 נעול (חוסם גם Add-ons)")}
+                                                                    {tx("נעול (חוסם גם Add-ons)")}
                                                                 </label>
                                                             </div>
                                                         </div>

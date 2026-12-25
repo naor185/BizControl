@@ -80,7 +80,7 @@ export default function InvoiceScansAdminPage() {
                 {/* Header */}
                 <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginBottom: "2rem" }}>
                     <a href="/admin" style={{ color: "#a78bfa", textDecoration: "none", fontSize: "0.9rem" }}>{tx("← חזרה לאדמין")}</a>
-                    <h1 style={{ color: "#fff", fontSize: "1.8rem", fontWeight: 700, margin: 0 }}>{tx("📄 ניהול סריקות AI")}</h1>
+                    <h1 style={{ color: "#fff", fontSize: "1.8rem", fontWeight: 700, margin: 0 }}>{tx("ניהול סריקות AI")}</h1>
                 </div>
 
                 {err && (
@@ -133,7 +133,7 @@ export default function InvoiceScansAdminPage() {
                                                     color: row.enabled ? "#4ade80" : "#64748b",
                                                 }}
                                             >
-                                                {saving === row.studio_id ? "..." : row.enabled ? tx("✅ פעיל") : tx("❌ כבוי")}
+                                                {saving === row.studio_id ? "..." : row.enabled ? tx("פעיל") : tx("כבוי")}
                                             </button>
                                         </td>
                                         <td style={{ padding: "0.75rem 1rem" }}>

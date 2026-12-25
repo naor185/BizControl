@@ -14,6 +14,7 @@ import { apiFetch, getToken, setToken } from "@/lib/api";
 import PasswordInput from "@/components/PasswordInput";
 
 import { tx, intl } from "@/lib/i18n";
+import { BellRing, Briefcase, CalendarDays, ChartColumn, Compass, CreditCard, Flag, Gift, Hourglass, Megaphone, MessageCircle, Package, Palette, Phone, Settings, ShoppingCart, Tag, Target, TrendingUp, UserCog, Users, Wrench, type LucideIcon } from "lucide-react";
 type StudioDetail = {
     id: string;
     name: string;
@@ -77,13 +78,13 @@ type LeadAnalytics = {
 };
 
 const SOURCE_LABELS: Record<string, string> = {
-    whatsapp: "💬 WhatsApp", instagram: "📸 Instagram", facebook: "👍 Facebook", manual: tx("✏️ ידני"),
+    whatsapp: "💬 WhatsApp", instagram: "📸 Instagram", facebook: "👍 Facebook", manual: tx("ידני"),
 };
 
-const FEATURE_LABELS: Record<string, { label: string; desc: string; icon: string }> = {
-    ai_auto_tag:          { label: "AI Auto-Tag",         desc: tx("תיוג אוטומטי של לידים לפי תוכן ההודעה"),            icon: "🏷" },
-    lead_attribution:     { label: "Lead Attribution",    desc: tx("מעקב מלא: מודעה → ליד → תור → הכנסה"),              icon: "🎯" },
-    voice:                { label: "BizControl Voice",    desc: tx("מודול טלפוניה, לוג שיחות ושיוך ללקוחות"),           icon: "📞" },
+const FEATURE_LABELS: Record<string, { label: string; desc: string; icon: LucideIcon }> = {
+    ai_auto_tag:          { label: "AI Auto-Tag",         desc: tx("תיוג אוטומטי של לידים לפי תוכן ההודעה"),            icon: Tag },
+    lead_attribution:     { label: "Lead Attribution",    desc: tx("מעקב מלא: מודעה → ליד → תור → הכנסה"),              icon: Target },
+    voice:                { label: "BizControl Voice",    desc: tx("מודול טלפוניה, לוג שיחות ושיוך ללקוחות"),           icon: Phone },
 };
 
 const PLAN_LABELS: Record<string, { label: string; color: string }> = {
@@ -364,13 +365,13 @@ export default function StudioDetailPage() {
                 {/* KPI row */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     {[
-                        { label: tx("לקוחות"), value: detail.client_count, icon: "👥" },
-                        { label: tx("תורים החודש"), value: detail.appointment_count_month, icon: "📅" },
-                        { label: tx("תורים סה״כ"), value: detail.appointment_count_total, icon: "📊" },
-                        { label: tx("משתמשים"), value: detail.user_count, icon: "🧑‍💼" },
+                        { label: tx("לקוחות"), value: detail.client_count, icon: Users },
+                        { label: tx("תורים החודש"), value: detail.appointment_count_month, icon: CalendarDays },
+                        { label: tx("תורים סה״כ"), value: detail.appointment_count_total, icon: ChartColumn },
+                        { label: tx("משתמשים"), value: detail.user_count, icon: UserCog },
                     ].map(k => (
                         <div key={k.label} className="bg-white rounded-2xl p-4 text-center shadow-sm border border-gray-100">
-                            <div className="text-2xl mb-1">{k.icon}</div>
+                            <k.icon className="mx-auto h-6 w-6 mb-1 text-ink-subtle" aria-hidden />
                             <div className="text-2xl font-bold text-gray-900">{k.value}</div>
                             <div className="text-xs text-gray-400 mt-0.5">{k.label}</div>
                         </div>
@@ -405,7 +406,7 @@ export default function StudioDetailPage() {
                             onClick={() => setExtendModal(true)}
                             className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700 transition-colors"
                         >
-                            {tx("⏳ הארך תוכנית")}
+                            {tx("הארך תוכנית")}
                         </button>
                         <button
                             onClick={handleImpersonate}
@@ -418,13 +419,13 @@ export default function StudioDetailPage() {
                             onClick={handleToggleActive}
                             className={`flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl transition-colors ${detail.is_active ? "bg-amber-100 text-amber-700 hover:bg-amber-200" : "bg-green-100 text-green-700 hover:bg-green-200"}`}
                         >
-                            {detail.is_active ? tx("⏸ השהה") : tx("▶ הפעל")}
+                            {detail.is_active ? tx("השהה") : tx("▶ הפעל")}
                         </button>
                         <button
                             onClick={handleDelete}
                             className="flex items-center gap-2 px-4 py-2 bg-red-50 text-red-600 text-sm font-semibold rounded-xl hover:bg-red-100 transition-colors"
                         >
-                            {tx("🗑 מחק סטודיו")}
+                            {tx("מחק סטודיו")}
                         </button>
                         <button
                             onClick={handleDeleteAllClients}
@@ -450,7 +451,7 @@ export default function StudioDetailPage() {
                 {settings && (
                     <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                         <div className="px-4 py-3 border-b border-gray-50 flex items-center gap-2">
-                            <span className="text-base">⚙️</span>
+                            <Settings className="shrink-0 h-4 w-4" aria-hidden />
                             <h2 className="text-sm font-semibold text-gray-700">{tx("הגדרות פלטפורמה")}</h2>
                             <span className="text-xs text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full font-medium">{tx("רק לסופר-אדמין")}</span>
                         </div>
@@ -521,7 +522,7 @@ export default function StudioDetailPage() {
                 {settings && (
                     <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                         <div className="px-4 py-3 border-b border-gray-50 flex items-center gap-2">
-                            <span className="text-base">💬</span>
+                            <MessageCircle className="shrink-0 h-4 w-4" aria-hidden />
                             <h2 className="text-sm font-semibold text-gray-700">WhatsApp — Green API</h2>
                             {settings.whatsapp_provider === "green_api" && settings.whatsapp_instance_id && (
                                 <span className="text-xs text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full font-medium">{tx("מחובר")}</span>
@@ -595,30 +596,30 @@ export default function StudioDetailPage() {
                 {/* Nav Management */}
                 <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                     <div className="px-4 py-3 border-b border-gray-50 flex items-center gap-2">
-                        <span className="text-base">🧭</span>
+                        <Compass className="shrink-0 h-4 w-4" aria-hidden />
                         <h2 className="text-sm font-semibold text-gray-700">{tx("ניהול תפריט — כפתורי ניווט")}</h2>
                         <span className="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full font-medium ms-auto">{tx("סופר-אדמין")}</span>
                     </div>
                     <div className="divide-y divide-gray-50">
                         {([
-                            { id: "calendar",     label: tx("יומן תורים"),      icon: "📅", section: tx("ראשי") },
-                            { id: "pos",          label: tx("קופה"),             icon: "🛒", section: tx("ראשי") },
-                            { id: "crm",          label: tx("לקוחות"),           icon: "👥", section: tx("ראשי") },
-                            { id: "broadcasts",   label: tx("תפוצות"),           icon: "📢", section: tx("ראשי") },
-                            { id: "analytics",    label: tx("אנליטיקות"),       icon: "📈", section: tx("ראשי") },
-                            { id: "services",     label: tx("שירותים"),          icon: "🛎️", section: tx("ניהול") },
-                            { id: "wait_list",    label: tx("רשימת המתנה"),     icon: "⏳", section: tx("ניהול") },
-                            { id: "products",     label: tx("מוצרים"),           icon: "📦", section: tx("ניהול") },
-                            { id: "expenses",     label: tx("הוצאות"),           icon: "💼", section: tx("ניהול") },
-                            { id: "obligations",  label: tx("התחייבויות"),      icon: "💳", section: tx("ניהול") },
-                            { id: "employee_mgmt",label: tx("צוות"),             icon: "🎨", section: tx("ניהול") },
-                            { id: "customer_club",label: tx("מועדון לקוחות"),   icon: "🎁", section: tx("ניהול") },
+                            { id: "calendar",     label: tx("יומן תורים"),      icon: CalendarDays, section: tx("ראשי") },
+                            { id: "pos",          label: tx("קופה"),             icon: ShoppingCart, section: tx("ראשי") },
+                            { id: "crm",          label: tx("לקוחות"),           icon: Users, section: tx("ראשי") },
+                            { id: "broadcasts",   label: tx("תפוצות"),           icon: Megaphone, section: tx("ראשי") },
+                            { id: "analytics",    label: tx("אנליטיקות"),       icon: TrendingUp, section: tx("ראשי") },
+                            { id: "services",     label: tx("שירותים"),          icon: BellRing, section: tx("ניהול") },
+                            { id: "wait_list",    label: tx("רשימת המתנה"),     icon: Hourglass, section: tx("ניהול") },
+                            { id: "products",     label: tx("מוצרים"),           icon: Package, section: tx("ניהול") },
+                            { id: "expenses",     label: tx("הוצאות"),           icon: Briefcase, section: tx("ניהול") },
+                            { id: "obligations",  label: tx("התחייבויות"),      icon: CreditCard, section: tx("ניהול") },
+                            { id: "employee_mgmt",label: tx("צוות"),             icon: Palette, section: tx("ניהול") },
+                            { id: "customer_club",label: tx("מועדון לקוחות"),   icon: Gift, section: tx("ניהול") },
                         ] as const).map(item => {
                             const enabled = navModules[item.id] !== false;
                             const saving = togglingNav === item.id;
                             return (
                                 <div key={item.id} className="px-4 py-2.5 flex items-center gap-3">
-                                    <span className="text-base w-6 text-center">{item.icon}</span>
+                                    <item.icon className="h-4 w-6 shrink-0" aria-hidden />
                                     <div className="flex-1 min-w-0">
                                         <p className="text-sm font-medium text-gray-900">{item.label}</p>
                                         <p className="text-[10px] text-gray-400">{item.section}</p>
@@ -648,7 +649,7 @@ export default function StudioDetailPage() {
                 {/* Feature Flags */}
                 <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                     <div className="px-4 py-3 border-b border-gray-50 flex items-center gap-2">
-                        <span className="text-base">🚩</span>
+                        <Flag className="shrink-0 h-4 w-4" aria-hidden />
                         <h2 className="text-sm font-semibold text-gray-700">{tx("Feature Flags — שליטה בתכונות")}</h2>
                         <span className="text-xs text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full font-medium">{tx("מיושן — עבור ל\"ניהול מודולים\"")}</span>
                         <span className="text-xs text-red-600 bg-red-50 px-2 py-0.5 rounded-full font-medium ms-auto">{tx("סופר-אדמין בלבד")}</span>
@@ -669,7 +670,7 @@ export default function StudioDetailPage() {
                                 const toggling = togglingFeature === f.feature;
                                 return (
                                     <div key={f.feature} className="px-4 py-3 flex items-center gap-3">
-                                        <span className="text-lg">{meta?.icon ?? "🔧"}</span>
+                                        {(() => { const I = meta?.icon ?? Wrench; return <I className="h-5 w-5 shrink-0" aria-hidden />; })()}
                                         <div className="flex-1 min-w-0">
                                             <p className="text-sm font-medium text-gray-900">{meta?.label ?? f.feature}</p>
                                             <p className="text-xs text-gray-400 truncate">{meta?.desc ?? ""}</p>
@@ -691,7 +692,7 @@ export default function StudioDetailPage() {
                 {analytics && analytics.total_leads > 0 && (
                     <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                         <div className="px-4 py-3 border-b border-gray-50 flex items-center gap-2">
-                            <span className="text-base">📊</span>
+                            <ChartColumn className="shrink-0 h-4 w-4" aria-hidden />
                             <h2 className="text-sm font-semibold text-gray-700">{tx("אנליטיקס לידים וקמפיינים")}</h2>
                         </div>
                         <div className="p-4 space-y-4">

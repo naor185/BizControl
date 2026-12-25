@@ -24,9 +24,9 @@ type Business = {
 type BusinessTypeRow = { business_type: string; display_name: string; osm_tag: string | null; is_active: boolean };
 
 const CLAIM_STATUS_LABELS: Record<string, string> = {
-    unclaimed: tx("⚪ לא נתבע"),
-    pending: tx("🟡 אימות בתהליך"),
-    claimed: tx("🟢 נתבע"),
+    unclaimed: tx("לא נתבע"),
+    pending: tx("אימות בתהליך"),
+    claimed: tx("נתבע"),
 };
 
 export default function BusinessImportPage() {
@@ -154,7 +154,7 @@ export default function BusinessImportPage() {
         <div style={{ maxWidth: 1000, margin: "0 auto", padding: "2rem 1.25rem", fontFamily: "system-ui,sans-serif" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginBottom: "2rem" }}>
                 <button onClick={() => router.back()} style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 8, padding: "0.4rem 0.8rem", cursor: "pointer", color: "#64748b" }}>{tx("← חזור")}</button>
-                <h1 style={{ fontWeight: 900, fontSize: "1.4rem", color: "#0f172a", margin: 0 }}>{tx("🗺️ ייבוא עסקים — BizFind")}</h1>
+                <h1 style={{ fontWeight: 900, fontSize: "1.4rem", color: "#0f172a", margin: 0 }}>{tx("ייבוא עסקים — BizFind")}</h1>
             </div>
 
             {/* Import form */}
@@ -216,7 +216,7 @@ export default function BusinessImportPage() {
                 {error && <div style={{ marginTop: "1rem", color: "#dc2626", fontSize: "0.85rem", fontWeight: 600 }}>{error}</div>}
                 {result && (
                     <div style={{ marginTop: "1rem", background: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: 10, padding: "0.85rem 1rem", fontSize: "0.85rem", color: "#166534", fontWeight: 600 }}>
-                        {tx("✅ נמצאו")} {result.found}{tx(" עסקים — נוצרו ")}{result.created}{tx(" חדשים, ")}{result.skipped} {tx("כבר היו קיימים.")}
+                        {tx("נמצאו")} {result.found}{tx(" עסקים — נוצרו ")}{result.created}{tx(" חדשים, ")}{result.skipped} {tx("כבר היו קיימים.")}
                     </div>
                 )}
             </div>
@@ -238,9 +238,9 @@ export default function BusinessImportPage() {
                             style={{ border: "1.5px solid #e2e8f0", borderRadius: 8, padding: "0.4rem 0.7rem", fontSize: "0.82rem" }}
                         >
                             <option value="">{tx("כל הסטטוסים")}</option>
-                            <option value="unclaimed">{tx("⚪ לא נתבע")}</option>
-                            <option value="pending">{tx("🟡 אימות בתהליך")}</option>
-                            <option value="claimed">{tx("🟢 נתבע")}</option>
+                            <option value="unclaimed">{tx("לא נתבע")}</option>
+                            <option value="pending">{tx("אימות בתהליך")}</option>
+                            <option value="claimed">{tx("נתבע")}</option>
                         </select>
                     </div>
                 </div>
@@ -250,7 +250,7 @@ export default function BusinessImportPage() {
                         <span style={{ fontSize: "0.82rem", color: "#991b1b", fontWeight: 600 }}>{selected.size}{tx(" נבחרו")}</span>
                         <button type="button" onClick={deleteSelected} disabled={deleting}
                             style={{ background: "#dc2626", color: "#fff", border: "none", borderRadius: 8, padding: "0.35rem 0.85rem", fontSize: "0.8rem", fontWeight: 700, cursor: deleting ? "not-allowed" : "pointer" }}>
-                            {deleting ? tx("מוחק...") : tx("🗑️ מחק נבחרים")}
+                            {deleting ? tx("מוחק...") : tx("מחק נבחרים")}
                         </button>
                         <button type="button" onClick={() => setSelected(new Set())}
                             style={{ background: "none", border: "none", color: "#991b1b", fontSize: "0.8rem", cursor: "pointer", textDecoration: "underline" }}>
@@ -300,7 +300,7 @@ export default function BusinessImportPage() {
                                                     style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 7, padding: "0.2rem 0.55rem", fontSize: "0.72rem", color: "#64748b", cursor: rematchingId === b.id ? "not-allowed" : "pointer" }}
                                                     title={tx("אם התמונה/דירוג שגויים — נקה את ההתאמה לגוגל ותאולץ התאמה מחדש בכניסה הבאה")}
                                                 >
-                                                    {rematchingId === b.id ? "..." : tx("🔄 גוגל")}
+                                                    {rematchingId === b.id ? "..." : tx("גוגל")}
                                                 </button>
                                             )}
                                         </td>

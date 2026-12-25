@@ -4,6 +4,7 @@ import { apiFetch } from "@/lib/api";
 import { toast } from "@/lib/toast";
 
 import { tx } from "@/lib/i18n";
+import { Database, Gift, Package, Palette, Rocket, Shield, Trophy, Zap, type LucideIcon } from "lucide-react";
 export interface Module { id: string; name: string; category: string; parent_module_id?: string | null; }
 export interface PlanQuota { limit_value: number | null; period_type: string; on_exceed_action: string; auto_increase_by: number | null; }
 export interface PackageData {
@@ -21,25 +22,25 @@ const ON_EXCEED_LABELS: Record<string, string> = {
     paid_overage: tx("חריגה בתשלום"), auto_increase: tx("הגדלה אוטומטית"), custom: tx("אחר (עתידי)"),
 };
 
-export const PLAN_LABELS: Record<string, { label: string; color: string; icon: string }> = {
-    trial:         { label: "Trial",       color: "#22c55e", icon: "🎁" },
-    free:          { label: "Free",        color: "#64748b", icon: "🆓" },
-    bizfind_basic: { label: "BizFind Basic (retired)", color: "#94a3b8", icon: "🗄️" },
-    bizfind_pro:   { label: "BizFind Pro (retired)",   color: "#94a3b8", icon: "🗄️" },
-    starter:       { label: "Starter",     color: "#0ea5e9", icon: "🚀" },
-    pro:           { label: "Pro",         color: "#7c3aed", icon: "⚡" },
-    studio:        { label: "Studio",      color: "#db2777", icon: "🎨" },
-    enterprise:    { label: "Enterprise",  color: "#f59e0b", icon: "🏆" },
-    platform:      { label: "Platform",    color: "#ef4444", icon: "🛡️" },
+export const PLAN_LABELS: Record<string, { label: string; color: string; icon: LucideIcon }> = {
+    trial:         { label: "Trial",       color: "#22c55e", icon: Gift },
+    free:          { label: "Free",        color: "#64748b", icon: Gift },
+    bizfind_basic: { label: "BizFind Basic (retired)", color: "#94a3b8", icon: Database },
+    bizfind_pro:   { label: "BizFind Pro (retired)",   color: "#94a3b8", icon: Database },
+    starter:       { label: "Starter",     color: "#0ea5e9", icon: Rocket },
+    pro:           { label: "Pro",         color: "#7c3aed", icon: Zap },
+    studio:        { label: "Studio",      color: "#db2777", icon: Palette },
+    enterprise:    { label: "Enterprise",  color: "#f59e0b", icon: Trophy },
+    platform:      { label: "Platform",    color: "#ef4444", icon: Shield },
 };
 export function planMeta(plan: string) {
-    return PLAN_LABELS[plan] || { label: plan, color: "#7c3aed", icon: "📦" };
+    return PLAN_LABELS[plan] || { label: plan, color: "#7c3aed", icon: Package };
 }
 
 const CAT_ORDER = ["core","communication","ai","marketplace","advanced","finance"];
 const CAT_LABELS: Record<string, string> = {
-    core: tx("🏗️ ליבה"), communication: tx("💬 תקשורת"), ai: "🤖 AI",
-    marketplace: "🌐 Marketplace", advanced: tx("⚡ מתקדם"), finance: tx("💰 פיננסים"),
+    core: tx("ליבה"), communication: tx("תקשורת"), ai: "🤖 AI",
+    marketplace: "🌐 Marketplace", advanced: tx("מתקדם"), finance: tx("פיננסים"),
 };
 
 interface Props {
@@ -160,7 +161,7 @@ export default function ModuleTreeEditor({ planFilter, showSearch = false }: Pro
                 <input
                     value={search}
                     onChange={e => setSearch(e.target.value)}
-                    placeholder={tx("🔍 חיפוש מודול...")}
+                    placeholder={tx("חיפוש מודול...")}
                     style={{ width: "100%", maxWidth: 320, marginBottom: "1rem", background: "rgba(255,255,255,.06)", border: "1px solid rgba(255,255,255,.15)", borderRadius: 10, padding: "0.55rem 0.9rem", color: "#e2e8f0", fontSize: "0.85rem" }}
                 />
             )}
@@ -172,7 +173,7 @@ export default function ModuleTreeEditor({ planFilter, showSearch = false }: Pro
                             const p = planMeta(plan);
                             return (
                                 <th key={plan} style={{ padding: "1rem", textAlign: "center", color: p.color, minWidth: 120 }}>
-                                    {p.icon} {p.label}
+                                    <p.icon className="inline h-3.5 w-3.5 me-1 align-[-2px]" aria-hidden />{p.label}
                                 </th>
                             );
                         })}
@@ -227,7 +228,7 @@ export default function ModuleTreeEditor({ planFilter, showSearch = false }: Pro
                                                     const p = planMeta(plan);
                                                     return (
                                                         <div key={plan} style={{ background: "rgba(255,255,255,.04)", borderRadius: 10, padding: "0.6rem 0.75rem", minWidth: 220 }}>
-                                                            <div style={{ color: p.color, fontSize: "0.75rem", fontWeight: 700, marginBottom: "0.4rem" }}>{p.icon} {p.label}</div>
+                                                            <div style={{ color: p.color, fontSize: "0.75rem", fontWeight: 700, marginBottom: "0.4rem" }}><p.icon className="inline h-3.5 w-3.5 me-1 align-[-2px]" aria-hidden />{p.label}</div>
                                                             <div style={{ display: "flex", gap: "0.4rem", marginBottom: "0.4rem" }}>
                                                                 <select value={qv.period_type} onChange={e => setQuotaField(plan, mod.id, "period_type", e.target.value)}
                                                                     style={{ flex: 1, fontSize: "0.75rem", background: "#1e1b4b", color: "#e2e8f0", border: "1px solid rgba(255,255,255,.15)", borderRadius: 6, padding: "0.25rem", colorScheme: "dark" }}>
@@ -245,7 +246,7 @@ export default function ModuleTreeEditor({ planFilter, showSearch = false }: Pro
                                                             </select>
                                                             <button onClick={() => saveQuota(plan, mod.id)} disabled={savingQuota === key}
                                                                 style={{ width: "100%", fontSize: "0.75rem", background: p.color, border: "none", borderRadius: 6, color: "#fff", padding: "0.3rem", cursor: "pointer", opacity: savingQuota === key ? 0.6 : 1 }}>
-                                                                {savingQuota === key ? "..." : tx("💾 שמור מכסה")}
+                                                                {savingQuota === key ? "..." : tx("שמור מכסה")}
                                                             </button>
                                                         </div>
                                                     );
@@ -274,7 +275,7 @@ export default function ModuleTreeEditor({ planFilter, showSearch = false }: Pro
                                             fontWeight: 600, fontSize: "0.8rem", opacity: saving === plan ? 0.6 : 1,
                                         }}
                                     >
-                                        {saving === plan ? "..." : tx("💾 שמור")}
+                                        {saving === plan ? "..." : tx("שמור")}
                                     </button>
                                 </td>
                             );
