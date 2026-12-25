@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from fastapi import Depends, HTTPException
+from fastapi import Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
@@ -12,6 +12,7 @@ from app.models.studio import Studio
 bearer = HTTPBearer(auto_error=False)
 
 def get_current_user(
+    request: Request,
     creds: HTTPAuthorizationCredentials = Depends(bearer),
     db: Session = Depends(get_db),
 ) -> User:
@@ -38,6 +39,11 @@ def get_current_user(
     if issued_before(payload, user.password_changed_at):       # signed in before the password was changed
         raise HTTPException(status_code=401, detail="Password changed")
     user.impersonated_by = payload.get("impersonated_by")     # the superadmin, signed in as the business (support)
+
+    # a superadmin without two-step sign-in reaches only the sign-in routes, where it is set up (core/superadmin_2fa)
+    from app.core import superadmin_2fa
+    if superadmin_2fa.needs_setup(user) and not request.url.path.startswith(superadmin_2fa.ALLOWED_PREFIX):
+        raise HTTPException(status_code=403, detail=superadmin_2fa.REQUIRED)
 
     # Plan enforcement — superadmin and platform studio are always exempt
     if user.role != "superadmin":

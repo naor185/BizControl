@@ -24,6 +24,10 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+# The superadmin's two-step rule (app/core/superadmin_2fa) is on by default everywhere; the tests that play a superadmin
+# don't set it up, so it is off here — tests/test_superadmin_2fa.py turns it on to check the rule itself.
+os.environ["SUPERADMIN_REQUIRE_2FA"] = "0"
+
 TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL", "postgresql://bizcontrol:bizcontrol@localhost:5433/bizcontrol_test")
 _host = urlparse(TEST_DATABASE_URL).hostname
 if _host not in ("localhost", "127.0.0.1", "::1"):

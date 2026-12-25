@@ -273,6 +273,10 @@ _PLATFORM_FOOTER = (
 
 def send_whatsapp_message(to_phone: str, body: str, settings=None, db: Session | None = None, media_url: str | None = None,
                           footer: bool = True) -> None:
+    # the superadmin stopped WhatsApp (services/kill_switches) — a direct send is refused with a clear reason
+    from app.services import kill_switches
+    if kill_switches.is_stopped(db, "whatsapp"):
+        raise kill_switches.Stopped(kill_switches.REFUSED)
     provider = getattr(settings, "whatsapp_provider", None) if settings else None
     if provider != "green_api":     # Green API is the only WhatsApp (the Meta connection was removed, 2026-11-07) —
         provider = None             # anything else left in a business's settings sends from the platform's number
@@ -331,9 +335,18 @@ def process_due_jobs(db: Session, limit: int = 20) -> int:
     # holding every message until the calendar day rolls over to Sunday.
     is_shabbat = now_israel.weekday() == 5 and now_israel.hour < 21  # Saturday, before 21:00
 
+    # The superadmin's emergency stops (services/kill_switches): the whole queue waits, or only its WhatsApp — the jobs
+    # stay pending and go out when the switch is back; e-mail and push are not held up behind waiting WhatsApp jobs.
+    from app.services import kill_switches
+    if kill_switches.is_stopped(db, "messages"):
+        return 0
+    filters = [MessageJob.status == "pending", MessageJob.scheduled_at <= now]
+    if kill_switches.is_stopped(db, "whatsapp"):
+        filters.append(MessageJob.channel != "whatsapp")
+
     stmt = (
         select(MessageJob)
-        .where(MessageJob.status == "pending", MessageJob.scheduled_at <= now)
+        .where(*filters)
         .order_by(MessageJob.scheduled_at.asc())
         .limit(limit)
         .with_for_update(skip_locked=True)

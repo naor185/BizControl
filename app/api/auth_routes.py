@@ -17,6 +17,7 @@ from app.core.database import get_db
 from app.core.limiter import limiter
 from app.core.security import TokenError, create_access_token, create_refresh_token, decode_token, create_set_password_token, validate_password_strength, JWT_SECRET, JWT_ALG
 from app.core.auth_deps import get_current_user
+from app.core import superadmin_2fa as _superadmin_2fa
 from app.core.permissions import require_roles, Perms, may_do, MANAGER_PERMISSIONS, WORKERS, worker_permissions
 from app.models.studio import Studio
 from app.models.user import User
@@ -648,6 +649,8 @@ def me(current_user: User = Depends(get_current_user), db: Session = Depends(get
         "studio_id": str(current_user.studio_id),
         "studio_name": studio.name if studio else None,
         "totp_enabled": bool(current_user.totp_secret),
+        # a superadmin without two-step sign-in sees only its setup (core/superadmin_2fa)
+        "needs_2fa_setup": _superadmin_2fa.needs_setup(current_user),
         "email_verified": bool(current_user.email_verified),
         # a business that signed up from 2026-12-03 on: nothing but the code screen until it's verified (services/email_verify)
         "must_verify_email": bool(current_user.email_verify_required and not current_user.email_verified),
@@ -823,6 +826,8 @@ class TwoFADisableIn(BaseModel):
 def disable_2fa(payload: TwoFADisableIn, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     if not current_user.totp_secret:
         raise HTTPException(status_code=400, detail="אימות דו-שלבי לא מופעל")
+    if current_user.role == "superadmin" and _superadmin_2fa.enforced():
+        raise HTTPException(status_code=400, detail="לסופר אדמין אימות דו-שלבי הוא חובה — אי אפשר לכבות אותו")
     totp = pyotp.TOTP(current_user.totp_secret)
     if not totp.verify(payload.code.strip(), valid_window=1):
         raise HTTPException(status_code=400, detail="קוד שגוי")

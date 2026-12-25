@@ -14,6 +14,7 @@ import LandingPageTemplate from "@/components/LandingPageTemplate";
 import BizFindStoreLinks from "@/components/admin/BizFindStoreLinks";
 import BizFindDesign from "@/components/admin/BizFindDesign";
 import BizFindHero from "@/components/admin/BizFindHero";
+import KillSwitches from "@/components/admin/KillSwitches";
 import { AlarmClock, Bell, Building2, CalendarDays, ChartColumn, CircleCheck, CreditCard, Crown, Database, Download, Flag, FlaskConical, Import, Inbox, Mail, MessageCircle, Package, Palette, Puzzle, ScanText, ScrollText, Search, Settings, Sparkles, Tags, Target, Trash2, TriangleAlert, Users, type LucideIcon } from "lucide-react";
 
 import { tx, intl } from "@/lib/i18n";
@@ -1171,6 +1172,8 @@ export default function AdminPage() {
                 {/* BizControl's settings — the businesses' system (owner, 2026-10-13: two areas, BizControl and BizFind) */}
                 {tab === "bizcontrol" && (
                     <div className="max-w-2xl space-y-6">
+                        {/* ══ EMERGENCY STOPS (services/kill_switches) ══ */}
+                        <KillSwitches />
                         {/* ══ GLOBAL DESIGN SYSTEM CARD ══ */}
                         <div className="bg-white/5 border border-white/10 rounded-2xl p-6 space-y-5">
                             <div className="flex items-center gap-3">

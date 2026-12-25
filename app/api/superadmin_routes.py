@@ -1271,6 +1271,30 @@ def update_platform_settings(
     return _platform_settings_out(settings)
 
 
+# ── Emergency stops (services/kill_switches — the commercial plan, phase 0, S05) ──────────────────────────────
+
+class KillSwitchIn(BaseModel):
+    stopped: bool
+
+
+@router.get("/kill-switches")
+def get_kill_switches(admin: User = Depends(require_superadmin), db: Session = Depends(get_db)):
+    from app.services import kill_switches
+    return kill_switches.states(db)
+
+
+@router.put("/kill-switches/{name}")
+def put_kill_switch(name: str, payload: KillSwitchIn, admin: User = Depends(require_superadmin), db: Session = Depends(get_db)):
+    """Stop or restore one flow — logged with who and when (the superadmin's action log)."""
+    from app.services import kill_switches
+    if name not in kill_switches.SWITCHES:
+        raise HTTPException(status_code=404, detail="מתג לא קיים")
+    kill_switches.set_stopped(db, name, payload.stopped)
+    _audit(db, admin, "kill_switch_stop" if payload.stopped else "kill_switch_restore", details={"switch": name})
+    db.commit()
+    return kill_switches.states(db)
+
+
 # ── BizFind System Settings (platform_config) ─────────────────────────────────
 
 def _cfg_get(db: Session, key: str) -> str | None:

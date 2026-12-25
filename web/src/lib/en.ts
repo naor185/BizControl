@@ -5939,4 +5939,30 @@ export const EN: Record<string, string> = {
     "חסרים פרמטרים": "Settings missing",
     "חיפוש מודול...": "Search modules...",
     "שמור מכסה": "Save quota",
+
+    // ── superadmin — emergency stops ──
+    "לעצור את השליחה? ההודעות יחכו בתור ויישלחו כשתחזיר.": "Stop sending? The messages will wait in the queue and go out when you turn it back on.",
+    "השליחה נעצרה": "Sending stopped",
+    "השליחה חזרה": "Sending is back on",
+    "לא נשמר — נסה שוב": "Not saved — try again",
+    "מתגי עצירה": "Emergency stops",
+    "לתקלה: עוצרים מיד, בלי העלאה. שום הודעה לא הולכת לאיבוד — היא מחכה בתור. קודי כניסה לא נעצרים.": "For an incident: stop at once, without a deploy. No message is lost — it waits in the queue. Login codes are never stopped.",
+    "לא נטען — נסה לרענן": "Didn't load — try refreshing",
+    "כל ההודעות": "All messages",
+    "WhatsApp בלבד": "WhatsApp only",
+    "עצור": "Stopped",
+    "שונה לאחרונה:": "Last changed:",
+    "החזרת השליחה": "Turn sending back on",
+    "עצירה": "Stop",
+    "כל ההודעות (התור): אוטומציות, תזכורות, קבלות, תפוצות והתראות — מחכות בתור עד שמחזירים": "All messages (the queue): automations, reminders, receipts, broadcasts and push — they wait in the queue until it's turned back on",
+    "WhatsApp בלבד, בכל מקום — האימייל וההתראות ממשיכים": "WhatsApp only, everywhere — e-mail and push go on",
+
+    // ── superadmin — two-step sign-in ──
+    "אימות דו-שלבי לסופר אדמין": "Two-step sign-in for the superadmin",
+    "חובה לפני הכניסה — פעם אחת, כדקה.": "Required before you continue — once, about a minute.",
+    "צריך אפליקציית אימות בטלפון — Google Authenticator או Authy. אחרי ההפעלה, בכל כניסה יתבקש קוד מהאפליקציה.": "You need an authenticator app on your phone — Google Authenticator or Authy. After this, every sign-in asks for a code from the app.",
+    "הפעלת אימות דו-שלבי": "Turn on two-step sign-in",
+    "קוד QR להפעלת אימות דו-שלבי": "QR code to turn on two-step sign-in",
+    "או הכנס ידנית: ": "Or enter it by hand: ",
+    "איבדת את הטלפון? אפשר לאפס רק דרך שינוי חד-פעמי בשרת, באישור הבעלים.": "Lost your phone? It can only be reset by a one-time change on the server, with the owner's approval.",
 };
