@@ -7,6 +7,10 @@ const extra = [
  { ...APPOINTMENTS[10], id: "dot-demo-2", client_name: "דניאל דמו", starts_at: "2026-12-14T11:00:00+02:00", ends_at: "2026-12-14T12:30:00+02:00" },
  { ...APPOINTMENTS[11], id: "dot-demo-3", client_name: "מיה דמו", starts_at: "2026-12-14T11:30:00+02:00", ends_at: "2026-12-14T13:00:00+02:00" },
 ];
+const sameStart = [
+ {...extra[0],id:"dot-same-1",client_name:"דן",starts_at:"2026-12-18T10:00:00+02:00",ends_at:"2026-12-18T12:00:00+02:00"},
+ {...extra[1],id:"dot-same-2",client_name:"רון",starts_at:"2026-12-18T10:00:00+02:00",ends_at:"2026-12-18T11:30:00+02:00"},
+];
 const extraTasks = Array.from({length: 3}, (_,i) => ({...TASKS[0], id: "dot-task-"+i, date:"2026-12-19", title:["נוכחות צוות","תזכורת בוקר","ניקיון סטודיו"][i], recurrence_type:"none", is_recurring:false}));
 for (const [width,height] of [[390,844],[430,932],[1440,900]]) {
  test("calendar mobile refinement "+width, async ({page,context}, info) => {
@@ -15,7 +19,7 @@ for (const [width,height] of [[390,844],[430,932],[1440,900]]) {
   const wall=await prepare(context,"owner");watch(page,wall);
   await page.route(/\/api\/appointments\?/, async r => {
    if (r.request().method() !== "GET") return r.abort();
-   await r.fulfill({json:[...APPOINTMENTS,...extra]});
+   await r.fulfill({json:[...APPOINTMENTS,...extra,...sameStart]});
   });
   await page.route(/\/api\/tasks\?/, async r => {
    if (r.request().method() !== "GET") return r.abort();
@@ -30,24 +34,25 @@ for (const [width,height] of [[390,844],[430,932],[1440,900]]) {
   expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
   expect(await page.locator(".fc").getAttribute("class")).toContain("fc-direction-rtl");
   if(process.env.DOT_BASELINE!=="1" && width<768){
-   const stack=page.locator("[data-stacked-appointments]").filter({has:page.locator("[data-stacked-appointment='dot-demo-1']")});
-   await expect(stack).toBeVisible();
-   const cards=stack.locator("button[data-stacked-appointment]");
-   await expect(cards).toHaveCount(3);
-   const rects=await cards.evaluateAll(els=>els.map(e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,bottom:r.bottom,bg:getComputedStyle(e).backgroundColor}}));
-   for(let i=0;i<rects.length;i++){
-    expect(rects[i].width).toBeGreaterThan(30);
-    expect(rects[i].height).toBeGreaterThanOrEqual(43);
-    if(i) { expect(rects[i].y).toBeGreaterThanOrEqual(rects[i-1].bottom-1); expect(Math.abs(rects[i].x-rects[0].x)).toBeLessThan(2); }
-   }
-   await expect(page.locator("[data-overlap-picker]")).toHaveCount(0);
-   for (const id of ["dot-demo-1","dot-demo-2","dot-demo-3"]){
-    const card=stack.locator("[data-stacked-appointment='"+id+"']");
-    await expect(card).toBeVisible();
-    const label=await card.getAttribute("aria-label");
-    await card.click();
-    // Read the expected full client name from the fixture's accessible label.
-    await expect(page.getByRole("heading",{name:(label||"").split(" · ")[0],exact:true})).toBeVisible();
+   const located=(id:string)=>page.locator("[data-layered-appointment='"+id+"']");
+   for(const event of [...extra,...sameStart]) await expect(located(event.id)).toBeVisible();
+   const [first,second,third,one,two]=await Promise.all([...extra,...sameStart].map(e=>located(e.id).locator("xpath=ancestor::a[contains(@class,'fc-timegrid-event')]").boundingBox()));
+   const step=(await page.locator(".fc-timegrid-slot[data-time='10:30:00']").first().boundingBox())!.y-(await page.locator(".fc-timegrid-slot[data-time='10:00:00']").first().boundingBox())!.y;
+   expect(Math.abs(second!.y-first!.y-2*step)).toBeLessThan(3);
+   expect(Math.abs(third!.y-second!.y-step)).toBeLessThan(3);
+   expect(Math.abs(first!.height-8*step)).toBeLessThan(4);
+   expect(Math.abs(second!.height-3*step)).toBeLessThan(4);
+   expect(second!.width).toBeGreaterThan(first!.width*.65);
+   expect(Math.abs(second!.x-first!.x)>1 || Math.abs(second!.width-first!.width)>1).toBeTruthy();
+   expect(Math.abs(one!.y-two!.y)).toBeLessThan(2);
+   expect(Math.abs(one!.height-4*step)).toBeLessThan(4);
+   expect(Math.abs(two!.height-3*step)).toBeLessThan(4);
+   expect(Math.abs(one!.x-two!.x)).toBeGreaterThan(one!.width*.8);
+   expect(Math.abs(one!.width-two!.width)).toBeLessThan(3);
+   await expect(page.locator("[data-overlap-picker],[data-stacked-appointments]")).toHaveCount(0);
+   for (const e of [...extra,...sameStart]) {
+    await located(e.id).click({position:{x:5,y:5}});
+    await expect(page.getByRole("heading",{name:e.client_name,exact:true})).toBeVisible();
     await page.keyboard.press("Escape");
    }
    const more=page.locator(".fc-daygrid-more-link").first();
@@ -55,7 +60,7 @@ for (const [width,height] of [[390,844],[430,932],[1440,900]]) {
    await expect(page.locator(".fc-popover")).toBeVisible();
    await page.keyboard.press("Escape");
   }
-  if(width>=768) expect(await page.locator("[data-stacked-appointments]").count()).toBe(0);
+  if(width>=768) expect(await page.locator("[data-layered-appointment]").count()).toBe(0);
   expect(wall.blocked).toEqual([]);expect(wall.pageErrors).toEqual([]);
  });
 }

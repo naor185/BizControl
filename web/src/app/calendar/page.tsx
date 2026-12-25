@@ -14,7 +14,7 @@ import PaymentModal from "@/components/PaymentModal";
 import DepositConfirmModal, { type DepositToConfirm } from "@/components/DepositConfirmModal";
 import { statusMeta } from "@/lib/appointment-status";
 import AppointmentCard, { startOfTimeText } from "@/components/AppointmentCard";
-import OverlapCard, { mobileOverlapEvents, mobileStackSlotHeight, type OverlapMember } from "@/components/calendar/OverlapCard";
+import { mobileOverlapLayout, MobileLayeredCard } from "@/components/calendar/OverlapCard";
 import CalendarToolbar, { type CalendarView } from "@/components/calendar/CalendarToolbar";
 import { DayHeader, EventShell } from "@/components/calendar/look";
 import HealthDeclarations from "@/components/health/HealthDeclarations";
@@ -707,9 +707,8 @@ function Calendar() {
             });
     }, [appointments, clients, filterArtistNames, filterTreatments, filterStatuses]);
 
-    // Mobile week: overlapping appointments remain separate visible cards within a display-only time span.
-    const gridEvents = useMemo(() => isMobile && viewType === "timeGridWeek" ? mobileOverlapEvents(events) : events, [events, isMobile, viewType]);
-    const mobileSlotHeight = useMemo(() => mobileStackSlotHeight(gridEvents), [gridEvents]);
+    // All appointments retain their actual event dates and IDs; only horizontal placement changes in the mobile week.
+    const mobileLayout = useMemo(() => isMobile && viewType === "timeGridWeek" ? mobileOverlapLayout(events) : { events, css: "" }, [events, isMobile, viewType]);
 
     // how many appointments each day has — the ones on screen (the filters as they are), for the day's header
     const apptCountByDay = useMemo(() => {
@@ -836,7 +835,6 @@ function Calendar() {
         // Block spurious click that fires right after a touch drag completes
         if (isDraggingEvent.current) return;
         const app = clickInfo.event.extendedProps;
-        if (Array.isArray(app.overlapMembers)) return; // individual card handles the click
         if (app.isClass) {
             setOpenClassId(app.sessionId);
             return;
@@ -1701,7 +1699,8 @@ function Calendar() {
 
                     @media (max-width: 768px) {
                         /* Bigger slots — comfortable finger tap */
-                        .fc-timegrid-slot { height: ${mobileSlotHeight}px !important; }
+                        .fc-timegrid-slot { height: 2.5rem !important; }
+                        ${mobileLayout.css}
                         /* Readable time labels */
                         .fc-timegrid-slot-label { font-size: 0.72rem !important; color: var(--foreground-muted) !important; font-weight: 600 !important; }
                         /* The hours and "כל היום" on the right side of their column; "כל היום" smaller, its row thin —
@@ -1890,7 +1889,7 @@ function Calendar() {
                             // a phone: a day's header opens that day's list (the owner's mockup) — the week stays the default
                             navLinks={isMobile}
                             navLinkDayClick={(date: Date) => calendarRef.current?.getApi().changeView("timeGridDay", date)}
-                            events={[...gridEvents, ...classEvents, ...holidayEvents, ...taskEvents]}
+                            events={[...mobileLayout.events, ...classEvents, ...holidayEvents, ...taskEvents]}
                             select={handleDateSelect}
                             eventClick={handleEventClick}
                             eventDragStart={() => { isDraggingEvent.current = true; }}
@@ -1910,7 +1909,7 @@ function Calendar() {
                                 // textColor (#0369a1) while tasks set white; AppointmentCard's
                                 // hardcoded text-white silently broke holiday's own color.
                                 const inMonth = arg.view.type === "dayGridMonth";
-                                if (p.overlapMembers) return <OverlapCard members={p.overlapMembers as OverlapMember[]} onSelect={m => handleEventClick({event:{extendedProps:m.extendedProps}})} />;
+                                if (p.mobileLayered && isMobile && arg.view.type === "timeGridWeek") return <MobileLayeredCard eventId={arg.event.id} timeText={arg.timeText} p={p} />;
                                 if (isMobile && arg.view.type === "timeGridWeek" && arg.event.allDay && (p.isTask || p.isHoliday)) {
                                     const label = p.isHoliday ? arg.event.title : p.title;
                                     return <div title={label} className="bc-all-day-label w-full truncate px-0.5 py-px text-[10px] font-semibold leading-tight text-center" style={p.isTask ? {backgroundColor:"#e8eeea",color:"#243c34",borderRadius:4}:undefined}>{label}</div>;
