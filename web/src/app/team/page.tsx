@@ -1,7 +1,7 @@
 "use client";
 import PickerBox from "@/components/ui/picker-box";
 import { toast } from "@/lib/toast";
-import { BarChart3, Briefcase, Crown, User, CircleHelp, CalendarClock, CalendarRange, ClipboardList, Inbox, Target, Users, Wallet } from "lucide-react";
+import { BarChart3, Briefcase, CalendarClock, CalendarRange, CircleHelp, ClipboardList, Crown, Inbox, Target, TriangleAlert, User, Users, Wallet } from "lucide-react";
 import { useTerms } from "@/lib/useTerms";
 
 import { Suspense, useEffect, useState } from "react";
@@ -297,8 +297,8 @@ function TeamCenter() {
                     {/* Header */}
                     <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                         <div>
-                            <h1 className="text-3xl font-black text-slate-800 tracking-tight">{tx("מרכז העובדים")}</h1>
-                            <p className="mt-2 text-slate-500 max-w-xl leading-relaxed">
+                            <h1 className="text-3xl font-black text-ink tracking-tight">{tx("מרכז העובדים")}</h1>
+                            <p className="mt-2 text-ink-muted max-w-xl leading-relaxed">
                                 {tx("מי בעבודה היום, הצוות והרשאות, שעון הנוכחות, שעות ושכר.")}
                             </p>
                         </div>
@@ -306,7 +306,7 @@ function TeamCenter() {
                             <button
                                 onClick={openCreateModal}
                                 disabled={seats?.left === 0}
-                                className="flex items-center justify-center gap-2 bg-sky-600 text-white px-5 py-2.5 rounded-xl font-bold shadow-lg shadow-sky-600/20 hover:bg-sky-700 hover:-translate-y-0.5 transition-all w-full md:w-auto disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:bg-sky-600"
+                                className="flex items-center justify-center gap-2 bg-brand text-on-brand px-5 py-2.5 rounded-control font-bold shadow-lg shadow-sky-600/20 hover:bg-brand-hover hover:-translate-y-0.5 transition-all w-full md:w-auto disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:bg-brand"
                             >
                                 <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
@@ -314,7 +314,7 @@ function TeamCenter() {
                                 {tx("הוסף איש צוות")}
                             </button>
                             {seats?.limit != null && (
-                                <p className={`text-xs ${seats.left === 0 ? "text-amber-700 font-semibold" : "text-slate-500"}`}>
+                                <p className={`text-xs ${seats.left === 0 ? "text-warning font-semibold" : "text-ink-muted"}`}>
                                     {seats.used}{tx(" מתוך ")}{seats.limit} {tx("אנשי צוות במסלול (כולל בעל העסק)")}
                                     {seats.left === 0 && !isNativeApp() && <> · <a href="/billing" className="underline">{tx("שדרוג מסלול")}</a></>}
                                 </p>
@@ -322,10 +322,10 @@ function TeamCenter() {
                         </div>}
                     </div>
 
-                    <div role="tablist" aria-label={tx("מרכז העובדים")} className="flex gap-1 rounded-2xl bg-white p-1 border border-slate-200/70 shadow-sm w-full md:w-fit max-w-full overflow-x-auto">
+                    <div role="tablist" aria-label={tx("מרכז העובדים")} className="flex gap-1 rounded-card bg-white p-1 border border-line/70 shadow-raised w-full md:w-fit max-w-full overflow-x-auto">
                         {TABS.filter(t => t.id !== "pay" || seesPay).map(t => (
                             <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
-                                className={`flex-1 md:flex-none shrink-0 inline-flex items-center justify-center gap-1.5 min-h-11 px-2.5 md:px-4 whitespace-nowrap rounded-xl text-sm font-bold transition ${tab === t.id ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-50"}`}>
+                                className={`flex-1 md:flex-none shrink-0 inline-flex items-center justify-center gap-1.5 min-h-11 px-2.5 md:px-4 whitespace-nowrap rounded-control text-sm font-bold transition ${tab === t.id ? "bg-ink text-white" : "text-ink-muted hover:bg-surface-muted"}`}>
                                 <t.icon className="w-4 h-4 hidden sm:block" aria-hidden /> {t.label}
                             </button>
                         ))}
@@ -343,24 +343,24 @@ function TeamCenter() {
                     <ClockCode />
 
                     {err && (
-                        <div className="bg-red-50 text-red-600 p-4 rounded-2xl border border-red-100 flex items-center gap-3">
-                            <span className="text-xl">⚠️</span>
+                        <div className="bg-danger-soft text-danger p-4 rounded-card border border-danger/25 flex items-center gap-3">
+                            <TriangleAlert className="shrink-0 h-5 w-5" aria-hidden />
                             <p className="font-medium text-sm">{err}</p>
                         </div>
                     )}
 
                     {/* Artists List */}
-                    <div className="bg-white rounded-3xl shadow-xl shadow-slate-200/40 border border-slate-100 overflow-hidden">
+                    <div className="bg-white rounded-dialog shadow-overlay shadow-slate-200/40 border border-line overflow-hidden">
                         {loading ? (
                             <div className="p-12 flex flex-col justify-center items-center">
-                                <div className="animate-spin w-10 h-10 border-4 border-slate-800 border-t-transparent rounded-full mb-4"></div>
-                                <p className="text-slate-500 font-medium">{tx("טוען נתוני צוות...")}</p>
+                                <div className="animate-spin w-10 h-10 border-4 border-ink-subtle border-t-transparent rounded-full mb-4"></div>
+                                <p className="text-ink-muted font-medium">{tx("טוען נתוני צוות...")}</p>
                             </div>
                         ) : (
                             <div className="overflow-x-auto">
                                 <table className="w-full text-start border-collapse">
                                     <thead>
-                                        <tr className="bg-slate-50/80 border-b border-slate-100 text-slate-500 text-sm">
+                                        <tr className="bg-surface-muted/80 border-b border-line text-ink-muted text-sm">
                                             <th className="p-4 font-semibold w-16 text-center">{tx("צבע ביומן")}</th>
                                             <th className="p-4 font-semibold">{tx("שם תצוגה")}</th>
                                             <th className="p-4 font-semibold">{tx("אימייל (כניסה)")}</th>
@@ -370,25 +370,25 @@ function TeamCenter() {
                                             <th className="p-4 font-semibold text-center">{tx("פעולות")}</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-slate-50">
+                                    <tbody className="divide-y divide-line">
                                         {artists.map(artist => (
-                                            <tr key={artist.id} className="hover:bg-slate-50/50 transition-colors group">
+                                            <tr key={artist.id} className="hover:bg-surface-muted/50 transition-colors group">
                                                 <td className="p-4">
                                                     <div className="flex justify-center">
                                                         <div
-                                                            className="w-8 h-8 rounded-full shadow-sm ring-1 ring-black/5"
+                                                            className="w-8 h-8 rounded-full shadow-raised ring-1 ring-ink/5"
                                                             style={{ backgroundColor: artist.calendar_color || "#3b82f6" }}
                                                         ></div>
                                                     </div>
                                                 </td>
-                                                <td className="p-4 font-medium text-slate-800">{artist.display_name}</td>
-                                                <td className="p-4 text-slate-500" dir="ltr">{artist.email || "—"}</td>
+                                                <td className="p-4 font-medium text-ink">{artist.display_name}</td>
+                                                <td className="p-4 text-ink-muted" dir="ltr">{artist.email || "—"}</td>
                                                 <td className="p-4">
                                                     <span className={`px-2.5 py-1 text-xs font-bold rounded-full ${
-                                                        artist.role === "owner"  ? "bg-purple-100 text-purple-700" :
-                                                        artist.role === "admin"  ? "bg-blue-100 text-blue-700" :
-                                                        artist.role === "staff"  ? "bg-orange-100 text-orange-700" :
-                                                                                   "bg-emerald-100 text-emerald-700"
+                                                        artist.role === "owner"  ? "bg-brand-soft-strong text-brand-text" :
+                                                        artist.role === "admin"  ? "bg-brand-soft-strong text-brand-text" :
+                                                        artist.role === "staff"  ? "bg-warning-soft text-warning" :
+                                                                                   "bg-success-soft text-success"
                                                     }`}>
                                                         {artist.role === "owner"  ? tx("בעלים") :
                                                          artist.role === "admin"  ? tx("סגן מנהל") :
@@ -397,27 +397,27 @@ function TeamCenter() {
                                                     </span>
                                                 </td>
                                                 <td className="p-4">
-                                                    <div className="text-xs font-medium text-slate-600">
+                                                    <div className="text-xs font-medium text-ink-muted">
                                                         {artist.pay_type === "hourly" ? tx("שעתי: ₪{0}/ש", { 0: artist.hourly_rate }) :
                                                          artist.pay_type === "commission" ? tx("עמלה: {0}%", { 0: artist.commission_rate }) :
                                                          artist.pay_type === "global" ? tx("גלובלי: ₪{0}/חודש", { 0: artist.global_salary }) :
                                                          tx("ללא שכר")}
                                                     </div>
                                                     {classesOn && classPaySummary(artist) && (
-                                                        <div className="text-[11px] text-slate-500 mt-0.5">{classPaySummary(artist)}</div>
+                                                        <div className="text-[11px] text-ink-muted mt-0.5">{classPaySummary(artist)}</div>
                                                     )}
                                                 </td>
                                                 <td className="p-4 text-center">
                                                     {artist.is_active ?
-                                                        <span className="text-emerald-500 w-full flex justify-center"><svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg></span> :
-                                                        <span className="text-slate-300 w-full flex justify-center"><svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg></span>
+                                                        <span className="text-success w-full flex justify-center"><svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg></span> :
+                                                        <span className="text-ink-subtle w-full flex justify-center"><svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg></span>
                                                     }
                                                 </td>
                                                 <td className="p-4">
                                                     <div className="flex items-center justify-center gap-2">
                                                         <button
                                                             onClick={() => openEditModal(artist)}
-                                                            className="p-2 text-slate-400 hover:text-blue-500 hover:bg-blue-50 rounded-xl transition-colors"
+                                                            className="p-2 text-ink-subtle hover:text-brand-text hover:bg-brand-soft rounded-control transition-colors"
                                                             title={tx("ערוך")}
                                                         >
                                                             <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -427,7 +427,7 @@ function TeamCenter() {
                                                         {artist.role !== 'owner' && (
                                                             <button
                                                                 onClick={() => setSessionsFor({ id: artist.id, name: artist.display_name })}
-                                                                className="p-2 text-slate-400 hover:text-sky-500 hover:bg-sky-50 rounded-xl transition-colors"
+                                                                className="p-2 text-ink-subtle hover:text-brand-text hover:bg-brand-soft rounded-control transition-colors"
                                                                 title={tx("מכשירים מחוברים")}
                                                             >
                                                                 <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -439,7 +439,7 @@ function TeamCenter() {
                                                         {artist.role !== 'owner' && (
                                                             <button
                                                                 onClick={() => setDeletingUserId(artist.id)}
-                                                                className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-colors"
+                                                                className="p-2 text-ink-subtle hover:text-danger hover:bg-danger-soft rounded-control transition-colors"
                                                                 title={tx("מחק")}
                                                             >
                                                                 <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -453,7 +453,7 @@ function TeamCenter() {
                                         ))}
                                         {artists.length === 0 && !loading && (
                                             <tr>
-                                                <td colSpan={6} className="p-8 text-center text-slate-500">
+                                                <td colSpan={6} className="p-8 text-center text-ink-muted">
                                                     {tx("לא נמצאו חברי צוות במערכת.")}
                                                 </td>
                                             </tr>
@@ -470,28 +470,28 @@ function TeamCenter() {
 
                 {/* Create/Edit Modal */}
                 {isModalOpen && (
-                    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-                        <div className="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col max-h-[90dvh]">
-                            <div className="bg-slate-50 border-b border-slate-100 p-5 flex items-center justify-between shrink-0">
-                                <h3 className="text-xl font-bold text-slate-800">{editingUserId ? tx("עריכת איש צוות") : tx("הוספת איש צוות")}</h3>
-                                <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600 p-2 hover:bg-white rounded-full transition-colors">✕</button>
+                    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+                        <div className="bg-white rounded-dialog w-full max-w-md shadow-overlay overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col max-h-[90dvh]">
+                            <div className="bg-surface-muted border-b border-line p-5 flex items-center justify-between shrink-0">
+                                <h3 className="text-xl font-bold text-ink">{editingUserId ? tx("עריכת איש צוות") : tx("הוספת איש צוות")}</h3>
+                                <button onClick={() => setIsModalOpen(false)} className="text-ink-subtle hover:text-ink-muted p-2 hover:bg-white rounded-full transition-colors">✕</button>
                             </div>
 
                             <div className="p-6 space-y-4 overflow-y-auto">
                                 <div>
-                                    <label className="block text-sm font-semibold text-slate-700 mb-1">{tx("שם תצוגה (מופיע ללקוחות)")}</label>
+                                    <label className="block text-sm font-semibold text-ink mb-1">{tx("שם תצוגה (מופיע ללקוחות)")}</label>
                                     <input
                                         type="text"
                                         value={displayName}
                                         onChange={e => setDisplayName(e.target.value)}
-                                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 outline-none focus:ring-2 focus:ring-sky-600"
+                                        className="w-full bg-surface-muted border border-line rounded-control px-4 py-2 outline-none focus:ring-2 focus:ring-brand-text"
                                         placeholder={tx("שם תצוגה")}
                                     />
                                 </div>
 
                                 {/* their own portfolio — sent in the messages about their appointments (crud/automation._portfolio) */}
                                 <div>
-                                    <label htmlFor="portfolio_link" className="block text-sm font-semibold text-slate-700 mb-1">{tx("קישור לתיק עבודות (לא חובה)")}</label>
+                                    <label htmlFor="portfolio_link" className="block text-sm font-semibold text-ink mb-1">{tx("קישור לתיק עבודות (לא חובה)")}</label>
                                     <input
                                         id="portfolio_link"
                                         type="url"
@@ -499,10 +499,10 @@ function TeamCenter() {
                                         dir="ltr"
                                         value={portfolioLink}
                                         onChange={e => setPortfolioLink(e.target.value)}
-                                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 outline-none focus:ring-2 focus:ring-sky-600"
+                                        className="w-full bg-surface-muted border border-line rounded-control px-4 py-2 outline-none focus:ring-2 focus:ring-brand-text"
                                         placeholder="https://instagram.com/..."
                                     />
-                                    <p className="text-xs text-slate-500 mt-1">
+                                    <p className="text-xs text-ink-muted mt-1">
                                         {editingOwner
                                             ? tx("נשלח ללקוחות בהודעות על התורים שלך. ריק — יישלח הקישור של העסק מההגדרות.")
                                             : tx("נשלח ללקוחות בהודעות על התורים של העובד. ריק — לא יישלח תיק עבודות.")}
@@ -511,7 +511,7 @@ function TeamCenter() {
 
                                 {/* Role selector — not on the owner's own row; only the owner makes someone a manager */}
                                 {!editingOwner && <div>
-                                    <label className="block text-sm font-semibold text-slate-700 mb-2">{tx("תפקיד")}</label>
+                                    <label className="block text-sm font-semibold text-ink mb-2">{tx("תפקיד")}</label>
                                     <div className="grid grid-cols-2 gap-2">
                                         {([
                                             { value: "artist", icon: Briefcase, label: terms.staff, desc: tx("גישה ליומן שלהם בלבד") },
@@ -523,15 +523,15 @@ function TeamCenter() {
                                                 type="button"
                                                 onClick={() => setRole(opt.value)}
                                                 className={[
-                                                    "flex flex-col items-start gap-0.5 p-3 rounded-xl border-2 text-start transition-all",
+                                                    "flex flex-col items-start gap-0.5 p-3 rounded-control border-2 text-start transition-all",
                                                     role === opt.value
-                                                        ? "border-slate-900 bg-slate-900 text-white"
-                                                        : "border-slate-200 bg-white text-slate-700 hover:border-slate-400",
+                                                        ? "border-ink-subtle bg-ink text-white"
+                                                        : "border-line bg-white text-ink hover:border-line-strong",
                                                 ].join(" ")}
                                             >
                                                 <opt.icon className="w-4 h-4 mb-0.5" />
                                                 <span className="text-sm font-bold">{opt.label}</span>
-                                                <span className={`text-[11px] ${role === opt.value ? "text-slate-300" : "text-slate-400"}`}>{opt.desc}</span>
+                                                <span className={`text-[11px] ${role === opt.value ? "text-ink-subtle" : "text-ink-subtle"}`}>{opt.desc}</span>
                                             </button>
                                         ))}
                                     </div>
@@ -549,37 +549,37 @@ function TeamCenter() {
                                 )}
 
                                 <div>
-                                    <label className="block text-sm font-semibold text-slate-700 mb-1">{tx("צבע ביומן")}</label>
-                                    <p className="text-xs text-slate-500 mb-2">{tx("בחר צבע שבו יופיעו התורים של איש צוות זה ביומן.")}</p>
+                                    <label className="block text-sm font-semibold text-ink mb-1">{tx("צבע ביומן")}</label>
+                                    <p className="text-xs text-ink-muted mb-2">{tx("בחר צבע שבו יופיעו התורים של איש צוות זה ביומן.")}</p>
                                     <div className="flex flex-wrap gap-3">
                                         {COLOR_PRESETS.map(color => (
                                             <button
                                                 key={color}
                                                 type="button"
                                                 onClick={() => setCalendarColor(color)}
-                                                className={`w-10 h-10 rounded-full shadow-sm ring-2 ring-offset-2 transition-all ${calendarColor === color ? 'ring-slate-800 scale-110' : 'ring-transparent hover:scale-105'}`}
+                                                className={`w-10 h-10 rounded-full shadow-raised ring-2 ring-offset-2 transition-all ${calendarColor === color ? 'ring-ink-subtle scale-110' : 'ring-transparent hover:scale-105'}`}
                                                 style={{ backgroundColor: color }}
                                             />
                                         ))}
                                     </div>
                                 </div>
 
-                                <div className="pt-4 border-t border-slate-100">
-                                    <label className="block text-sm font-semibold text-slate-700 mb-1">{tx("הגדרות שכר (Payroll)")}</label>
+                                <div className="pt-4 border-t border-line">
+                                    <label className="block text-sm font-semibold text-ink mb-1">{tx("הגדרות שכר (Payroll)")}</label>
                                     <div className="flex gap-2 mb-3">
                                         {([
-                                            { value: "hourly",     label: tx("⏱️ שעתי") },
-                                            { value: "commission", label: tx("📊 עמלה") },
-                                            { value: "global",     label: tx("💼 גלובלי") },
+                                            { value: "hourly",     label: tx("שעתי") },
+                                            { value: "commission", label: tx("עמלה") },
+                                            { value: "global",     label: tx("גלובלי") },
                                         ] as const).map((t) => (
                                             <button
                                                 key={t.value}
                                                 type="button"
                                                 onClick={() => setPayType(t.value)}
-                                                className={`flex-1 py-2 text-xs font-bold rounded-xl border transition-all ${
+                                                className={`flex-1 py-2 text-xs font-bold rounded-control border transition-all ${
                                                     payType === t.value
-                                                    ? 'bg-sky-600 text-white border-sky-600 shadow-md'
-                                                    : 'bg-white text-slate-500 border-slate-200 hover:border-slate-300'
+                                                    ? 'bg-brand text-on-brand border-brand-text shadow-md'
+                                                    : 'bg-white text-ink-muted border-line hover:border-line-strong'
                                                 }`}
                                             >
                                                 {t.label}
@@ -589,31 +589,31 @@ function TeamCenter() {
 
                                     {payType === "hourly" && (
                                         <div className="animate-in slide-in-from-top-2 duration-200">
-                                            <label className="block text-xs font-bold text-slate-500 mb-1">{tx("תעריף שעה (₪)")}</label>
+                                            <label className="block text-xs font-bold text-ink-muted mb-1">{tx("תעריף שעה (₪)")}</label>
                                             <input
                                                 type="number"
                                                 value={hourlyRate}
                                                 onChange={e => setHourlyRate(e.target.value === "" ? "" : Number(e.target.value))}
-                                                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 outline-none focus:ring-2 focus:ring-sky-600"
+                                                className="w-full bg-surface-muted border border-line rounded-control px-4 py-2 outline-none focus:ring-2 focus:ring-brand-text"
                                                 placeholder={tx("₪ לשעה")}
                                             />
-                                            <label htmlFor="work_start" className="block text-xs font-bold text-slate-500 mt-3 mb-1">{tx("שעת התחלה קבועה (לא חובה)")}</label>
+                                            <label htmlFor="work_start" className="block text-xs font-bold text-ink-muted mt-3 mb-1">{tx("שעת התחלה קבועה (לא חובה)")}</label>
                                             <div className="flex items-center gap-2">
-                                                <PickerBox type="time" label={tx("שעת התחלה קבועה (לא חובה)")} value={workStart} onChange={v => setWorkStart(v)} className="w-32 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-sky-600" />
-                                                {workStart && <button type="button" onClick={() => setWorkStart("")} className="text-xs font-semibold text-slate-500 underline">{tx("בלי")}</button>}
+                                                <PickerBox type="time" label={tx("שעת התחלה קבועה (לא חובה)")} value={workStart} onChange={v => setWorkStart(v)} className="w-32 bg-surface-muted border border-line rounded-control px-3 py-2 outline-none focus:ring-2 focus:ring-brand-text" />
+                                                {workStart && <button type="button" onClick={() => setWorkStart("")} className="text-xs font-semibold text-ink-muted underline">{tx("בלי")}</button>}
                                             </div>
-                                            <p className="text-xs text-slate-500 mt-1">{tx("בימים בלי משמרת בסידור: כניסה לפני השעה הזו נספרת מהשעה הזו.")}</p>
+                                            <p className="text-xs text-ink-muted mt-1">{tx("בימים בלי משמרת בסידור: כניסה לפני השעה הזו נספרת מהשעה הזו.")}</p>
                                         </div>
                                     )}
 
                                     {payType === "commission" && (
                                         <div className="animate-in slide-in-from-top-2 duration-200">
-                                            <label className="block text-xs font-bold text-slate-500 mb-1">{tx("אחוז עמלה מהכנסות (%)")}</label>
+                                            <label className="block text-xs font-bold text-ink-muted mb-1">{tx("אחוז עמלה מהכנסות (%)")}</label>
                                             <input
                                                 type="number"
                                                 value={commissionRate}
                                                 onChange={e => setCommissionRate(e.target.value === "" ? "" : Number(e.target.value))}
-                                                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 outline-none focus:ring-2 focus:ring-sky-600"
+                                                className="w-full bg-surface-muted border border-line rounded-control px-4 py-2 outline-none focus:ring-2 focus:ring-brand-text"
                                                 placeholder={tx("% עמלה")}
                                             />
                                         </div>
@@ -621,13 +621,13 @@ function TeamCenter() {
 
                                     {payType === "global" && (
                                         <div className="animate-in slide-in-from-top-2 duration-200">
-                                            <label className="block text-xs font-bold text-slate-500 mb-1">{tx("שכר חודשי קבוע (₪)")}</label>
-                                            <p className="text-[11px] text-slate-400 mb-1.5">{tx("שכר גלובלי — סכום קבוע לחודש ללא קשר לשעות. נדרשת נוכחות לצורך מעקב.")}</p>
+                                            <label className="block text-xs font-bold text-ink-muted mb-1">{tx("שכר חודשי קבוע (₪)")}</label>
+                                            <p className="text-[11px] text-ink-subtle mb-1.5">{tx("שכר גלובלי — סכום קבוע לחודש ללא קשר לשעות. נדרשת נוכחות לצורך מעקב.")}</p>
                                             <input
                                                 type="number"
                                                 value={globalSalary}
                                                 onChange={e => setGlobalSalary(e.target.value === "" ? "" : Number(e.target.value))}
-                                                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 outline-none focus:ring-2 focus:ring-sky-600"
+                                                className="w-full bg-surface-muted border border-line rounded-control px-4 py-2 outline-none focus:ring-2 focus:ring-brand-text"
                                                 placeholder={tx("₪ לחודש")}
                                             />
                                         </div>
@@ -636,21 +636,21 @@ function TeamCenter() {
 
                                 {classesOn && <ClassPaySection value={classPay} onChange={setClassPay} />}
 
-                                <div className="pt-4 border-t border-slate-100">
+                                <div className="pt-4 border-t border-line">
                                     {/* What this e-mail is — whose, who signs in with it, what they see (the owner, 2026-10-12): a tap
                                         on the "?" opens it (a phone has no hover), a pointer over it too */}
                                     <div className="flex items-center gap-1.5 mb-1">
-                                        <label htmlFor="staff-email" className="text-sm font-semibold text-slate-700">{tx("אימייל (לכניסה למערכת)")}</label>
+                                        <label htmlFor="staff-email" className="text-sm font-semibold text-ink">{tx("אימייל (לכניסה למערכת)")}</label>
                                         <button type="button" aria-label={tx("מה זה המייל הזה?")} aria-expanded={emailHelp} aria-controls="staff-email-help"
                                             onClick={() => setEmailHelp(v => !v)}
                                             onMouseEnter={() => { if (window.matchMedia("(hover: hover)").matches) setEmailHelp(true); }}
                                             onMouseLeave={() => { if (window.matchMedia("(hover: hover)").matches) setEmailHelp(false); }}
-                                            className="w-7 h-7 -my-1 flex items-center justify-center rounded-full text-slate-400 hover:text-sky-700 hover:bg-sky-50">
+                                            className="w-7 h-7 -my-1 flex items-center justify-center rounded-full text-ink-subtle hover:text-brand-text hover:bg-brand-soft">
                                             <CircleHelp className="w-4 h-4" aria-hidden />
                                         </button>
                                     </div>
                                     {emailHelp && (
-                                        <div id="staff-email-help" role="note" className="mb-2 rounded-xl border border-sky-100 bg-sky-50 p-3 text-xs leading-relaxed text-slate-700 space-y-1.5">
+                                        <div id="staff-email-help" role="note" className="mb-2 rounded-control border border-brand/25 bg-brand-soft p-3 text-xs leading-relaxed text-ink space-y-1.5">
                                             <p>{tx("זה המייל ")}<b>{tx("של העובד/ת")}</b>{tx(" — איתו הוא/היא נכנס/ת ל-BizControl, באפליקציה או באתר, עם הסיסמה שבוחרים כאן. לכל עובד מייל משלו, לא המייל של העסק.")}</p>
                                             <p className="font-semibold">{tx("מה רואים ביומן:")}</p>
                                             <ul className="space-y-1">
@@ -659,7 +659,7 @@ function TeamCenter() {
                                                     ["staff", tx("איש/אשת צוות"), tx("רק את התורים שלו/ה — לא את של האחרים, ובלי ניהול העסק.")],
                                                     ["admin", tx("סגן מנהל"), tx("את כל היומן — התורים של כולם — ואת כל הניהול.")],
                                                 ] as const).map(([r, name, what]) => (
-                                                    <li key={r} className={role === r ? "font-bold text-slate-900" : ""}>
+                                                    <li key={r} className={role === r ? "font-bold text-ink" : ""}>
                                                         {role === r ? "◂ " : "• "}<b>{name}</b>: {what}
                                                     </li>
                                                 ))}
@@ -674,30 +674,30 @@ function TeamCenter() {
                                         disabled={!!editingUserId}
                                         dir="ltr"
                                         autoComplete="off"
-                                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 outline-none focus:ring-2 focus:ring-sky-600 disabled:opacity-50"
+                                        className="w-full bg-surface-muted border border-line rounded-control px-4 py-2 outline-none focus:ring-2 focus:ring-brand-text disabled:opacity-50"
                                         placeholder="user@example.com"
                                     />
-                                    {editingUserId && <p className="text-xs text-slate-500 mt-1">{tx("לא ניתן לשנות אימייל למשתמש קיים.")}</p>}
+                                    {editingUserId && <p className="text-xs text-ink-muted mt-1">{tx("לא ניתן לשנות אימייל למשתמש קיים.")}</p>}
                                 </div>
 
                                 {editingOwner ? (
-                                    <p className="text-sm text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3">
-                                        {tx("את הסיסמה שלך משנים ב")}<a href="/automation?tab=account" className="font-semibold text-sky-700 underline">{tx("הגדרות ← החשבון שלי")}</a>{tx(", עם הסיסמה הנוכחית — כך אף אחד לא משנה אותה ממסך פתוח.")}
+                                    <p className="text-sm text-ink-muted bg-surface-muted border border-line rounded-control px-4 py-3">
+                                        {tx("את הסיסמה שלך משנים ב")}<a href="/automation?tab=account" className="font-semibold text-brand-text underline">{tx("הגדרות ← החשבון שלי")}</a>{tx(", עם הסיסמה הנוכחית — כך אף אחד לא משנה אותה ממסך פתוח.")}
                                     </p>
                                 ) : <div>
-                                    <label className="block text-sm font-semibold text-slate-700 mb-1">{tx("סיסמה ")}{editingUserId ? tx("(השאר ריק כדי לא לשנות)") : ''}</label>
+                                    <label className="block text-sm font-semibold text-ink mb-1">{tx("סיסמה ")}{editingUserId ? tx("(השאר ריק כדי לא לשנות)") : ''}</label>
                                     <PasswordInput
                                         value={password}
                                         onChange={e => setPassword(e.target.value)}
                                         dir="ltr"
                                         autoComplete="new-password"
-                                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 outline-none focus:ring-2 focus:ring-sky-600"
+                                        className="w-full bg-surface-muted border border-line rounded-control px-4 py-2 outline-none focus:ring-2 focus:ring-brand-text"
                                         placeholder="••••••••"
                                     />
                                 </div>}
 
                                 {editingUserId && (
-                                    <label className="flex items-center gap-3 pt-4 border-t border-slate-100 cursor-pointer group">
+                                    <label className="flex items-center gap-3 pt-4 border-t border-line cursor-pointer group">
                                         <div className="relative flex items-center">
                                             <input
                                                 type="checkbox"
@@ -705,19 +705,19 @@ function TeamCenter() {
                                                 onChange={e => setIsActive(e.target.checked)}
                                                 className="sr-only"
                                             />
-                                            <div className={`w-11 h-6 rounded-full transition-colors ${isActive ? 'bg-emerald-500' : 'bg-slate-300'}`}></div>
-                                            <div className={`absolute top-1 bg-white w-4 h-4 rounded-full transition-all shadow-sm ${isActive ? 'end-1' : 'end-6'}`}></div>
+                                            <div className={`w-11 h-6 rounded-full transition-colors ${isActive ? 'bg-success' : 'bg-line-strong'}`}></div>
+                                            <div className={`absolute top-1 bg-white w-4 h-4 rounded-full transition-all shadow-raised ${isActive ? 'end-1' : 'end-6'}`}></div>
                                         </div>
-                                        <div className="text-sm font-semibold text-slate-700 group-hover:text-slate-900 transition-colors">
+                                        <div className="text-sm font-semibold text-ink group-hover:text-ink transition-colors">
                                             {tx("משתמש פעיל (מורשה להתחבר)")}
                                         </div>
                                     </label>
                                 )}
                             </div>
 
-                            <div className="bg-slate-50 p-5 flex justify-end gap-3 shrink-0 rounded-b-3xl">
-                                <button onClick={() => setIsModalOpen(false)} className="px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-200 rounded-xl transition-colors">{tx("ביטול")}</button>
-                                <button onClick={handleSave} className="px-6 py-2.5 text-sm font-bold text-white bg-sky-600 shadow-lg shadow-sky-600/20 hover:bg-sky-700 rounded-xl transition-all">
+                            <div className="bg-surface-muted p-5 flex justify-end gap-3 shrink-0 rounded-b-dialog">
+                                <button onClick={() => setIsModalOpen(false)} className="px-5 py-2.5 text-sm font-bold text-ink-muted hover:bg-line rounded-control transition-colors">{tx("ביטול")}</button>
+                                <button onClick={handleSave} className="px-6 py-2.5 text-sm font-bold text-on-brand bg-brand shadow-lg shadow-sky-600/20 hover:bg-brand-hover rounded-control transition-all">
                                     {tx("שמור שינויים")}
                                 </button>
                             </div>
@@ -727,20 +727,20 @@ function TeamCenter() {
 
                 {/* Delete Modal */}
                 {deletingUserId && (
-                    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-                        <div className="bg-white rounded-3xl w-full max-w-sm shadow-xl p-6 text-center animate-in zoom-in-95 duration-200">
-                            <div className="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+                        <div className="bg-white rounded-dialog w-full max-w-sm shadow-overlay p-6 text-center animate-in zoom-in-95 duration-200">
+                            <div className="w-16 h-16 bg-danger-soft text-danger rounded-full flex items-center justify-center mx-auto mb-4">
                                 <svg xmlns="http://www.w3.org/2000/svg" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                 </svg>
                             </div>
-                            <h3 className="text-xl font-bold text-slate-800 mb-2">{tx("הסרת איש צוות")}</h3>
-                            <p className="text-sm text-slate-500 mb-6">{tx("האם אתה בטוח שברצונך להסיר איש צוות זה מהמערכת? פעולה זו תמנע ממנו להתחבר.")}</p>
+                            <h3 className="text-xl font-bold text-ink mb-2">{tx("הסרת איש צוות")}</h3>
+                            <p className="text-sm text-ink-muted mb-6">{tx("האם אתה בטוח שברצונך להסיר איש צוות זה מהמערכת? פעולה זו תמנע ממנו להתחבר.")}</p>
                             <div className="flex justify-center gap-3">
-                                <button onClick={() => setDeletingUserId(null)} className="px-5 py-2.5 text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
+                                <button onClick={() => setDeletingUserId(null)} className="px-5 py-2.5 text-sm font-bold text-ink-muted bg-surface-muted hover:bg-line rounded-control transition-colors">
                                     {tx("ביטול")}
                                 </button>
-                                <button onClick={handleDelete} className="px-5 py-2.5 text-sm font-bold text-white bg-red-600 hover:bg-red-700 shadow-lg ring-1 ring-red-700 rounded-xl transition-colors">
+                                <button onClick={handleDelete} className="px-5 py-2.5 text-sm font-bold text-white bg-danger hover:bg-danger/90 shadow-lg ring-1 ring-danger rounded-control transition-colors">
                                     {tx("כן, הסר")}
                                 </button>
                             </div>
@@ -765,24 +765,24 @@ function ClassPaySection({ value: v, onChange }: { value: ClassPay; onChange: (v
     const set = (patch: Partial<ClassPay>) => onChange({ ...v, ...patch });
     const money = (label: string, key: "class_pay_per_class" | "class_pay_per_participant" | "class_pay_minimum", hint?: string) => (
         <div>
-            <label htmlFor={key} className="block text-xs font-bold text-slate-500 mb-1">{label}</label>
-            {hint && <p className="text-[11px] text-slate-400 mb-1">{hint}</p>}
+            <label htmlFor={key} className="block text-xs font-bold text-ink-muted mb-1">{label}</label>
+            {hint && <p className="text-[11px] text-ink-subtle mb-1">{hint}</p>}
             <input id={key} type="number" min={0} inputMode="decimal" dir="ltr" value={v[key] || ""}
                 onChange={e => set({ [key]: e.target.value === "" ? 0 : Math.max(0, Number(e.target.value)) })}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 outline-none focus:ring-2 focus:ring-sky-600" placeholder="₪" />
+                className="w-full bg-surface-muted border border-line rounded-control px-4 py-2 outline-none focus:ring-2 focus:ring-brand-text" placeholder="₪" />
         </div>
     );
     const byParticipant = v.class_pay_mode === "per_participant" || v.class_pay_mode === "both";
     return (
-        <div className="pt-4 border-t border-slate-100">
-            <p className="block text-sm font-semibold text-slate-700 mb-1" id="class-pay-label">{tx("תשלום על שיעורים קבוצתיים")}</p>
-            <p className="text-[11px] text-slate-400 mb-2">{tx("בנוסף לשכר הרגיל. נספרים שיעורים שכבר התקיימו ושהוא/היא העביר/ה — גם כמחליף/ה.")}</p>
+        <div className="pt-4 border-t border-line">
+            <p className="block text-sm font-semibold text-ink mb-1" id="class-pay-label">{tx("תשלום על שיעורים קבוצתיים")}</p>
+            <p className="text-[11px] text-ink-subtle mb-2">{tx("בנוסף לשכר הרגיל. נספרים שיעורים שכבר התקיימו ושהוא/היא העביר/ה — גם כמחליף/ה.")}</p>
             <div role="radiogroup" aria-labelledby="class-pay-label" className="flex flex-wrap gap-2 mb-3">
                 {CLASS_PAY_MODES.map(m => (
                     <button key={m.value} type="button" role="radio" aria-checked={v.class_pay_mode === m.value}
                         onClick={() => set({ class_pay_mode: m.value })}
-                        className={`min-h-9 px-3 text-xs font-bold rounded-xl border transition-all ${v.class_pay_mode === m.value
-                            ? "bg-sky-600 text-white border-sky-600 shadow-md" : "bg-white text-slate-500 border-slate-200 hover:border-slate-300"}`}>
+                        className={`min-h-9 px-3 text-xs font-bold rounded-control border transition-all ${v.class_pay_mode === m.value
+                            ? "bg-brand text-on-brand border-brand-text shadow-md" : "bg-white text-ink-muted border-line hover:border-line-strong"}`}>
                         {m.label}
                     </button>
                 ))}
@@ -794,22 +794,22 @@ function ClassPaySection({ value: v, onChange }: { value: ClassPay; onChange: (v
                     {v.class_pay_mode === "per_participant" && money(tx("מינימום לשיעור (₪)"), "class_pay_minimum", tx("לא חובה — כשהגיעו מעט משתתפים"))}
                     {v.class_pay_mode === "percent" && (
                         <div className="sm:col-span-2">
-                            <label htmlFor="class_pay_percent" className="block text-xs font-bold text-slate-500 mb-1">{tx("אחוז מהתשלומים על כניסות בודדות לשיעור (%)")}</label>
-                            <p className="text-[11px] text-slate-400 mb-1">{tx("תשלום על מנוי לא שייך לשיעור אחד, ולכן לא נספר. גם חיוב על ביטול מאוחר לא.")}</p>
+                            <label htmlFor="class_pay_percent" className="block text-xs font-bold text-ink-muted mb-1">{tx("אחוז מהתשלומים על כניסות בודדות לשיעור (%)")}</label>
+                            <p className="text-[11px] text-ink-subtle mb-1">{tx("תשלום על מנוי לא שייך לשיעור אחד, ולכן לא נספר. גם חיוב על ביטול מאוחר לא.")}</p>
                             <input id="class_pay_percent" type="number" min={0} max={100} inputMode="decimal" dir="ltr" value={v.class_pay_percent || ""}
                                 onChange={e => set({ class_pay_percent: e.target.value === "" ? 0 : Math.min(100, Math.max(0, Number(e.target.value))) })}
-                                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 outline-none focus:ring-2 focus:ring-sky-600" placeholder="%" />
+                                className="w-full bg-surface-muted border border-line rounded-control px-4 py-2 outline-none focus:ring-2 focus:ring-brand-text" placeholder="%" />
                         </div>
                     )}
                     {byParticipant && (
                         <div className="sm:col-span-2">
-                            <p className="block text-xs font-bold text-slate-500 mb-1" id="class-pay-counts">{tx("איך סופרים משתתפים")}</p>
+                            <p className="block text-xs font-bold text-ink-muted mb-1" id="class-pay-counts">{tx("איך סופרים משתתפים")}</p>
                             <div role="radiogroup" aria-labelledby="class-pay-counts" className="flex flex-wrap gap-2">
                                 {([["attended", tx("מי שסומן/ה שהגיע/ה")], ["booked", tx("כל מי שנרשם/ה (גם בלי סימון)")]] as const).map(([val, label]) => (
                                     <button key={val} type="button" role="radio" aria-checked={v.class_pay_counts === val}
                                         onClick={() => set({ class_pay_counts: val })}
-                                        className={`min-h-9 px-3 text-xs font-semibold rounded-xl border ${v.class_pay_counts === val
-                                            ? "border-sky-600 bg-sky-50 text-sky-800" : "border-slate-200 text-slate-500"}`}>
+                                        className={`min-h-9 px-3 text-xs font-semibold rounded-control border ${v.class_pay_counts === val
+                                            ? "border-brand-text bg-brand-soft text-brand-text" : "border-line text-ink-muted"}`}>
                                         {label}
                                     </button>
                                 ))}

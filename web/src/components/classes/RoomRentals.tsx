@@ -19,8 +19,8 @@ import { tx, intl } from "@/lib/i18n";
 // room's rule, waived by the owner or a manager), a new rental, a regular renter's weekly series (the taken dates
 // shown first), a package of hours, and the month renter by renter. The server decides every price and rule.
 
-const field = "w-full min-h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400";
-const label = "block text-xs font-semibold text-slate-600";
+const field = "w-full min-h-11 rounded-control border border-line bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-text";
+const label = "block text-xs font-semibold text-ink-muted";
 const DURATIONS = [60, 90, 120, 180];
 
 export default function RoomRentals({ rooms, terms, canOverride }: { rooms: Room[]; terms: Terms; canOverride: boolean }) {
@@ -61,7 +61,7 @@ export default function RoomRentals({ rooms, terms, canOverride }: { rooms: Room
     };
 
     if (renting.length === 0) {
-        return <p className="text-sm text-slate-500 bg-white border border-slate-200 rounded-2xl px-5 py-8 text-center max-w-2xl">
+        return <p className="text-sm text-ink-muted bg-white border border-line rounded-card px-5 py-8 text-center max-w-2xl">
             {tx("אף חדר עוד לא מושכר. בלשונית \"חדרים\" — \"השכרה\" ליד החדר: מחיר, מינימום שעות, הנחה לשוכר קבוע, חבילת שעות ומדיניות ביטול.")}
         </p>;
     }
@@ -70,45 +70,45 @@ export default function RoomRentals({ rooms, terms, canOverride }: { rooms: Room
     return (
         <div className="space-y-5">
             <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={() => setSheet("rent")} className="inline-flex items-center gap-2 min-h-11 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">
+                <button type="button" onClick={() => setSheet("rent")} className="inline-flex items-center gap-2 min-h-11 px-4 rounded-control bg-brand hover:bg-brand-hover text-on-brand text-sm font-bold">
                     <Plus className="w-4 h-4" aria-hidden /> {tx("השכרה חדשה")}
                 </button>
-                <button type="button" onClick={() => setSheet("series")} className="inline-flex items-center gap-2 min-h-11 px-4 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:border-indigo-400">
+                <button type="button" onClick={() => setSheet("series")} className="inline-flex items-center gap-2 min-h-11 px-4 rounded-control border border-line text-sm font-semibold text-ink hover:border-brand-text">
                     <Repeat className="w-4 h-4" aria-hidden /> {tx("שוכר/ת קבוע/ה")}
                 </button>
                 {renting.some(r => r.rental_package_hours) && (
-                    <button type="button" onClick={() => setSheet("package")} className="inline-flex items-center gap-2 min-h-11 px-4 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:border-indigo-400">
+                    <button type="button" onClick={() => setSheet("package")} className="inline-flex items-center gap-2 min-h-11 px-4 rounded-control border border-line text-sm font-semibold text-ink hover:border-brand-text">
                         <Package className="w-4 h-4" aria-hidden /> {tx("חבילת שעות")}
                     </button>
                 )}
             </div>
 
             <section className="space-y-2">
-                <h3 className="text-sm font-bold text-slate-800">{tx("השבועיים הקרובים")}</h3>
-                {list === null ? <Loader2 className="w-5 h-5 text-indigo-500 animate-spin" aria-label={tx("טוען")} /> : list.length === 0 ? (
-                    <p className="text-sm text-slate-500">{tx("אין השכרות.")}</p>
+                <h3 className="text-sm font-bold text-ink">{tx("השבועיים הקרובים")}</h3>
+                {list === null ? <Loader2 className="w-5 h-5 text-brand-text animate-spin" aria-label={tx("טוען")} /> : list.length === 0 ? (
+                    <p className="text-sm text-ink-muted">{tx("אין השכרות.")}</p>
                 ) : days.map(day => (
                     <div key={day} className="space-y-1">
-                        <p className="text-xs font-semibold text-slate-500">{tx("יום ")}{DAY_LONG[new Date(`${day}T12:00:00Z`).getUTCDay()]} {ilDate(`${day}T12:00:00Z`)}</p>
-                        <ul className="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100">
+                        <p className="text-xs font-semibold text-ink-muted">{tx("יום ")}{DAY_LONG[new Date(`${day}T12:00:00Z`).getUTCDay()]} {ilDate(`${day}T12:00:00Z`)}</p>
+                        <ul className="bg-white rounded-control border border-line divide-y divide-line">
                             {list.filter(r => ilDay(r.starts_at) === day).map(r => (
                                 <li key={r.id} className="px-3 py-2 flex items-center gap-2 min-h-12">
-                                    <span dir="ltr" className="text-sm font-bold tabular-nums text-slate-900 w-24 shrink-0 text-page-start">{ilTime(r.starts_at)}–{ilTime(r.ends_at)}</span>
+                                    <span dir="ltr" className="text-sm font-bold tabular-nums text-ink w-24 shrink-0 text-page-start">{ilTime(r.starts_at)}–{ilTime(r.ends_at)}</span>
                                     <div className="min-w-0 flex-1">
-                                        <p className="text-sm text-slate-900 truncate">{r.renter} · {r.room_name}</p>
-                                        <p className="text-[11px] text-slate-500">
+                                        <p className="text-sm text-ink truncate">{r.renter} · {r.room_name}</p>
+                                        <p className="text-[11px] text-ink-muted">
                                             {r.status === "late_canceled" ? tx("ביטול מאוחר · חיוב {0}", { 0: shekels(r.fee_cents) }) : r.from_package ? tx("מחבילת השעות") : shekels(r.price_cents)}
                                             {r.series_id ? tx(" · קבוע") : ""}
-                                            {r.paid_cents > 0 && <span className="text-emerald-700">{tx(" · שולם ")}{shekels(r.paid_cents)}</span>}
+                                            {r.paid_cents > 0 && <span className="text-success">{tx(" · שולם ")}{shekels(r.paid_cents)}</span>}
                                         </p>
                                     </div>
                                     {r.charge_cents > r.paid_cents && (
                                         <button type="button" onClick={() => { setCancelling(null); setPaying(r); }}
-                                            className="min-h-9 px-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shrink-0">{tx("תשלום")}</button>
+                                            className="min-h-9 px-2 rounded-control text-xs font-semibold bg-success hover:bg-success/90 text-white shrink-0">{tx("תשלום")}</button>
                                     )}
                                     {r.status === "booked" && (
                                         <button type="button" onClick={() => { setPaying(null); setCancelling(r); }} aria-label={tx("ביטול ההשכרה של {0}", { 0: r.renter })}
-                                            className="w-9 h-9 flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-700 shrink-0">
+                                            className="w-9 h-9 flex items-center justify-center rounded-control text-ink-subtle hover:text-danger shrink-0">
                                             <X className="w-4 h-4" aria-hidden />
                                         </button>
                                     )}
@@ -119,7 +119,7 @@ export default function RoomRentals({ rooms, terms, canOverride }: { rooms: Room
                 ))}
                 {paying && (
                     <div className="space-y-1 max-w-md">
-                        <p className="text-xs font-semibold text-slate-600">{tx("תשלום על ההשכרה: ")}{paying.renter}</p>
+                        <p className="text-xs font-semibold text-ink-muted">{tx("תשלום על ההשכרה: ")}{paying.renter}</p>
                         <PayForm defaultAmountCents={paying.charge_cents - paying.paid_cents} busy={busy} onCancel={() => setPaying(null)} clientId={paying.client_id}
                             onPay={async p => { if (await post(`/api/classes/rentals/${paying.id}/payments`, p, tx("התשלום נרשם"))) setPaying(null); }} />
                     </div>
@@ -132,8 +132,8 @@ export default function RoomRentals({ rooms, terms, canOverride }: { rooms: Room
 
             {series.length > 0 && (
                 <section className="space-y-2">
-                    <h3 className="text-sm font-bold text-slate-800">{tx("שוכרים קבועים")}</h3>
-                    <ul className="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100 max-w-2xl">
+                    <h3 className="text-sm font-bold text-ink">{tx("שוכרים קבועים")}</h3>
+                    <ul className="bg-white rounded-control border border-line divide-y divide-line max-w-2xl">
                         {series.map(s => <SeriesRow key={s.id} s={s} room={rooms.find(r => r.id === s.room_id)} busy={busy}
                             onStop={cancelComing => post(`/api/classes/rental-series/${s.id}/stop`, { cancel_coming: cancelComing }, tx("ההשכרה הקבועה הופסקה"))} />)}
                     </ul>
@@ -142,24 +142,24 @@ export default function RoomRentals({ rooms, terms, canOverride }: { rooms: Room
 
             <section className="space-y-2">
                 <div className="flex items-center gap-3">
-                    <h3 className="text-sm font-bold text-slate-800">{tx("החודש לפי שוכר")}</h3>
-                    <PickerBox type="month" label={tx("החודש לפי שוכר")} value={month} onChange={v => setMonth(v)} className="w-44 min-h-10 rounded-lg border border-slate-200 px-2 text-sm" />
+                    <h3 className="text-sm font-bold text-ink">{tx("החודש לפי שוכר")}</h3>
+                    <PickerBox type="month" label={tx("החודש לפי שוכר")} value={month} onChange={v => setMonth(v)} className="w-44 min-h-10 rounded-control border border-line px-2 text-sm" />
                 </div>
-                {summary === null ? null : summary.length === 0 ? <p className="text-sm text-slate-500">{tx("אין השכרות בחודש הזה.")}</p> : (
-                    <div className="overflow-x-auto bg-white rounded-xl border border-slate-200">
+                {summary === null ? null : summary.length === 0 ? <p className="text-sm text-ink-muted">{tx("אין השכרות בחודש הזה.")}</p> : (
+                    <div className="overflow-x-auto bg-white rounded-control border border-line">
                         <table className="w-full text-sm text-start">
-                            <thead className="bg-slate-50 text-xs text-slate-500">
+                            <thead className="bg-surface-muted text-xs text-ink-muted">
                                 <tr>{[tx("שוכר/ת"), tx("השכרות"), tx("שעות"), tx("חויב"), tx("שולם"), tx("נותר לשלם"), tx("שעות בחבילה")].map(h => <th key={h} className="px-3 py-2 font-semibold">{h}</th>)}</tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-100 tabular-nums">
+                            <tbody className="divide-y divide-line tabular-nums">
                                 {summary.map(x => (
                                     <tr key={x.client_id}>
-                                        <td className="px-3 py-2 font-semibold text-slate-900">{x.full_name}</td>
+                                        <td className="px-3 py-2 font-semibold text-ink">{x.full_name}</td>
                                         <td className="px-3 py-2">{x.rentals}</td>
                                         <td className="px-3 py-2">{(x.minutes / 60).toLocaleString(intl(), { maximumFractionDigits: 1 })}</td>
                                         <td className="px-3 py-2">{shekels(x.charged)}</td>
-                                        <td className="px-3 py-2 text-emerald-700">{shekels(x.paid)}</td>
-                                        <td className={`px-3 py-2 ${x.due > 0 ? "text-rose-700 font-semibold" : "text-slate-400"}`}>{shekels(x.due)}</td>
+                                        <td className="px-3 py-2 text-success">{shekels(x.paid)}</td>
+                                        <td className={`px-3 py-2 ${x.due > 0 ? "text-danger font-semibold" : "text-ink-subtle"}`}>{shekels(x.due)}</td>
                                         <td className="px-3 py-2">{x.package_minutes_left ? (x.package_minutes_left / 60).toLocaleString(intl(), { maximumFractionDigits: 1 }) : "—"}</td>
                                     </tr>
                                 ))}
@@ -179,16 +179,16 @@ export default function RoomRentals({ rooms, terms, canOverride }: { rooms: Room
 function CancelRental({ r, canWaive, busy, onBack, onConfirm }: { r: Rental; canWaive: boolean; busy: boolean; onBack: () => void; onConfirm: (waive: boolean) => void }) {
     const [waive, setWaive] = useState(false);
     return (
-        <div className="rounded-xl border border-rose-200 bg-rose-50/60 p-3 space-y-2 max-w-md">
-            <p className="text-sm text-slate-800">{tx("לבטל את ההשכרה של ")}{r.renter} ({r.room_name}, <span dir="ltr">{ilTime(r.starts_at)}</span>{tx(")? תישלח הודעה. ביטול מאוחר מחויב לפי כללי החדר.")}</p>
+        <div className="rounded-control border border-danger/25 bg-danger-soft/60 p-3 space-y-2 max-w-md">
+            <p className="text-sm text-ink">{tx("לבטל את ההשכרה של ")}{r.renter} ({r.room_name}, <span dir="ltr">{ilTime(r.starts_at)}</span>{tx(")? תישלח הודעה. ביטול מאוחר מחויב לפי כללי החדר.")}</p>
             {canWaive && (
-                <label className="flex items-center gap-2 text-sm text-slate-700">
+                <label className="flex items-center gap-2 text-sm text-ink">
                     <input type="checkbox" checked={waive} onChange={e => setWaive(e.target.checked)} /> {tx("בלי חיוב, גם אם מאוחר")}
                 </label>
             )}
             <div className="flex gap-2">
-                <button type="button" disabled={busy} onClick={() => onConfirm(waive)} className="min-h-11 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold disabled:opacity-40">{tx("לבטל את ההשכרה")}</button>
-                <button type="button" onClick={onBack} className="min-h-11 px-3 text-sm text-slate-600">{tx("חזרה")}</button>
+                <button type="button" disabled={busy} onClick={() => onConfirm(waive)} className="min-h-11 px-4 rounded-control bg-danger hover:bg-danger/90 text-white text-sm font-bold disabled:opacity-40">{tx("לבטל את ההשכרה")}</button>
+                <button type="button" onClick={onBack} className="min-h-11 px-3 text-sm text-ink-muted">{tx("חזרה")}</button>
             </div>
         </div>
     );
@@ -200,20 +200,20 @@ function SeriesRow({ s, room, busy, onStop }: { s: RentalSeries; room?: Room; bu
     return (
         <li className="px-3 py-2 space-y-2">
             <div className="flex items-center gap-2 min-h-10">
-                <p className="flex-1 text-sm text-slate-900">
+                <p className="flex-1 text-sm text-ink">
                     {s.renter} · {room?.name ?? ""}{tx(" · יום ")}{DAY_LONG[s.weekday]} <span dir="ltr">{s.start_time}</span> · {s.duration_minutes / 60} {tx("שעות")}
                     {s.ends_on ? tx(" · עד {0}", { 0: ilDate(`${s.ends_on}T12:00:00Z`) }) : ""}
                 </p>
-                {!stopping && <button type="button" onClick={() => setStopping(true)} className="min-h-9 px-2 text-xs font-semibold text-rose-700">{tx("הפסקה")}</button>}
+                {!stopping && <button type="button" onClick={() => setStopping(true)} className="min-h-9 px-2 text-xs font-semibold text-danger">{tx("הפסקה")}</button>}
             </div>
             {stopping && (
                 <div className="flex flex-wrap items-center gap-2">
-                    <label className="flex items-center gap-2 text-xs text-slate-700">
+                    <label className="flex items-center gap-2 text-xs text-ink">
                         <input type="checkbox" checked={cancelComing} onChange={e => setCancelComing(e.target.checked)} /> {tx("לבטל גם את ההשכרות הקרובות (בלי חיוב)")}
                     </label>
                     <button type="button" disabled={busy} onClick={async () => { if (await onStop(cancelComing)) setStopping(false); }}
-                        className="min-h-9 px-3 rounded-lg bg-rose-600 text-white text-xs font-bold">{tx("להפסיק")}</button>
-                    <button type="button" onClick={() => setStopping(false)} className="min-h-9 px-2 text-xs text-slate-600">{tx("חזרה")}</button>
+                        className="min-h-9 px-3 rounded-control bg-danger text-white text-xs font-bold">{tx("להפסיק")}</button>
+                    <button type="button" onClick={() => setStopping(false)} className="min-h-9 px-2 text-xs text-ink-muted">{tx("חזרה")}</button>
                 </div>
             )}
         </li>
@@ -222,9 +222,9 @@ function SeriesRow({ s, room, busy, onStop }: { s: RentalSeries; room?: Room; bu
 
 function RenterPick({ terms, who, setWho }: { terms: Terms; who: FoundClient | null; setWho: (c: FoundClient | null) => void }) {
     return who ? (
-        <div className="flex items-center justify-between rounded-xl border border-slate-200 px-3 min-h-11">
-            <span className="text-sm font-semibold text-slate-900">{who.full_name}</span>
-            <button type="button" onClick={() => setWho(null)} aria-label={tx("החלפת השוכר/ת")} className="w-9 h-9 flex items-center justify-center text-slate-400"><X className="w-4 h-4" aria-hidden /></button>
+        <div className="flex items-center justify-between rounded-control border border-line px-3 min-h-11">
+            <span className="text-sm font-semibold text-ink">{who.full_name}</span>
+            <button type="button" onClick={() => setWho(null)} aria-label={tx("החלפת השוכר/ת")} className="w-9 h-9 flex items-center justify-center text-ink-subtle"><X className="w-4 h-4" aria-hidden /></button>
         </div>
     ) : (
         <div>
@@ -251,13 +251,13 @@ function Duration({ minutes, setMinutes }: { minutes: number; setMinutes: (m: nu
             <div className="mt-1 flex flex-wrap items-center gap-2">
                 {DURATIONS.map(m => (
                     <button key={m} type="button" aria-pressed={minutes === m} onClick={() => setMinutes(m)}
-                        className={`min-h-10 px-3 rounded-xl border text-sm ${minutes === m ? "border-indigo-500 bg-indigo-50 text-indigo-800 font-semibold" : "border-slate-200 text-slate-700"}`}>
+                        className={`min-h-10 px-3 rounded-control border text-sm ${minutes === m ? "border-brand-text bg-brand-soft text-brand-text font-semibold" : "border-line text-ink"}`}>
                         {m === 60 ? tx("שעה") : tx("{0} שעות", { 0: m / 60 })}
                     </button>
                 ))}
                 <input type="number" min={15} step={15} value={minutes} dir="ltr" aria-label={tx("דקות")} onChange={e => setMinutes(Number(e.target.value) || 60)}
-                    className="w-20 min-h-10 rounded-lg border border-slate-200 text-center tabular-nums" />
-                <span className="text-xs text-slate-500">{tx("דקות")}</span>
+                    className="w-20 min-h-10 rounded-control border border-line text-center tabular-nums" />
+                <span className="text-xs text-ink-muted">{tx("דקות")}</span>
             </div>
         </div>
     );
@@ -286,7 +286,7 @@ function RentSheet({ rooms, terms, onClose, onDone }: { rooms: Room[]; terms: Te
     };
     return (
         <BottomSheet open onClose={onClose} title={tx("השכרה חדשה")} className="sm:max-w-lg"
-            footer={<button type="button" onClick={save} disabled={busy || !who} className="w-full min-h-11 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white text-sm font-bold">{tx("השכרה")}</button>}>
+            footer={<button type="button" onClick={save} disabled={busy || !who} className="w-full min-h-11 rounded-control bg-brand hover:bg-brand-hover disabled:opacity-40 text-on-brand text-sm font-bold">{tx("השכרה")}</button>}>
             <div className="px-5 py-4 space-y-4 overflow-y-auto min-h-0">
                 <RenterPick terms={terms} who={who} setWho={setWho} />
                 <RoomPick rooms={rooms} roomId={roomId} setRoomId={setRoomId} />
@@ -296,7 +296,7 @@ function RentSheet({ rooms, terms, onClose, onDone }: { rooms: Room[]; terms: Te
                 </div>
                 <Duration minutes={minutes} setMinutes={setMinutes} />
                 <label className={label}>{tx("הערה")}<input value={note} onChange={e => setNote(e.target.value)} maxLength={300} className={`${field} mt-1`} /></label>
-                <p className="text-xs text-slate-500">{tx("המחיר לפי כללי החדר (ומחבילת השעות של השוכר/ת, אם יש). חדר תפוס — המערכת תגיד עם מה.")}</p>
+                <p className="text-xs text-ink-muted">{tx("המחיר לפי כללי החדר (ומחבילת השעות של השוכר/ת, אם יש). חדר תפוס — המערכת תגיד עם מה.")}</p>
             </div>
         </BottomSheet>
     );
@@ -334,7 +334,7 @@ function SeriesSheet({ rooms, terms, onClose, onDone }: { rooms: Room[]; terms: 
     const reset = () => setTaken(null);
     return (
         <BottomSheet open onClose={onClose} title={tx("שוכר/ת קבוע/ה — כל שבוע")} className="sm:max-w-lg"
-            footer={<button type="button" onClick={run} disabled={busy || !who} className="w-full min-h-11 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white text-sm font-bold">
+            footer={<button type="button" onClick={run} disabled={busy || !who} className="w-full min-h-11 rounded-control bg-brand hover:bg-brand-hover disabled:opacity-40 text-on-brand text-sm font-bold">
                 {taken === null ? tx("בדיקת תאריכים") : tx("לקבוע את ההשכרות")}</button>}>
             <div className="px-5 py-4 space-y-4 overflow-y-auto min-h-0">
                 <RenterPick terms={terms} who={who} setWho={c => { setWho(c); reset(); }} />
@@ -344,7 +344,7 @@ function SeriesSheet({ rooms, terms, onClose, onDone }: { rooms: Room[]; terms: 
                     <div className="mt-1 flex flex-wrap gap-1.5">
                         {DAY_LONG.map((d, i) => (
                             <button key={d} type="button" aria-pressed={weekday === i} onClick={() => { setWeekday(i); reset(); }}
-                                className={`min-h-10 px-3 rounded-xl border text-sm ${weekday === i ? "border-indigo-500 bg-indigo-50 text-indigo-800 font-semibold" : "border-slate-200 text-slate-700"}`}>{d}</button>
+                                className={`min-h-10 px-3 rounded-control border text-sm ${weekday === i ? "border-brand-text bg-brand-soft text-brand-text font-semibold" : "border-line text-ink"}`}>{d}</button>
                         ))}
                     </div>
                 </div>
@@ -355,11 +355,11 @@ function SeriesSheet({ rooms, terms, onClose, onDone }: { rooms: Room[]; terms: 
                     <label className={label}>{tx("עד תאריך (לא חובה)")}<PickerBox type="date" label={tx("עד תאריך")} value={until} onChange={v => { setUntil(v); reset(); }} className={cn(`${field} mt-1`, "text-start")} /></label>
                 </div>
                 {taken !== null && (
-                    <p className={`text-sm rounded-xl px-3 py-2 ${taken.length ? "bg-amber-50 text-amber-900" : "bg-emerald-50 text-emerald-800"}`}>
+                    <p className={`text-sm rounded-control px-3 py-2 ${taken.length ? "bg-warning-soft text-warning" : "bg-success-soft text-success"}`}>
                         {taken.length ? tx("החדר תפוס בתאריכים: {0} — הם ידולגו.", { 0: taken.map(d => ilDate(`${d}T12:00:00Z`)).join(", ") }) : tx("החדר פנוי בכל השבועות הקרובים.")}
                     </p>
                 )}
-                <p className="text-xs text-slate-500">{tx("ההשכרות נקבעות מראש לשבועות הקרובים ומתחדשות לבד, במחיר עם ההנחה לשוכר קבוע שבכללי החדר.")}</p>
+                <p className="text-xs text-ink-muted">{tx("ההשכרות נקבעות מראש לשבועות הקרובים ומתחדשות לבד, במחיר עם ההנחה לשוכר קבוע שבכללי החדר.")}</p>
             </div>
         </BottomSheet>
     );
@@ -398,12 +398,12 @@ function PackageSheet({ rooms, terms, onClose, onDone }: { rooms: Room[]; terms:
     };
     return (
         <BottomSheet open onClose={sold ? onDone : onClose} title={tx("חבילת שעות")} className="sm:max-w-lg"
-            footer={sold ? undefined : <button type="button" onClick={sell} disabled={busy || !who} className="w-full min-h-11 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white text-sm font-bold">
+            footer={sold ? undefined : <button type="button" onClick={sell} disabled={busy || !who} className="w-full min-h-11 rounded-control bg-brand hover:bg-brand-hover disabled:opacity-40 text-on-brand text-sm font-bold">
                 {room ? tx("מכירה: {0} שעות ב-{1}", { 0: room.rental_package_hours, 1: shekels(room.rental_package_cents) }) : tx("מכירה")}</button>}>
             <div className="px-5 py-4 space-y-4 overflow-y-auto min-h-0">
                 {sold ? (
                     <>
-                        <p className="text-sm text-slate-700">{tx("החבילה של ")}{who?.full_name}{tx(" נמכרה. ההשכרות שלו/ה בחדר הזה יורדות ממנה לפני כל מחיר.")}</p>
+                        <p className="text-sm text-ink">{tx("החבילה של ")}{who?.full_name}{tx(" נמכרה. ההשכרות שלו/ה בחדר הזה יורדות ממנה לפני כל מחיר.")}</p>
                         <PayForm defaultAmountCents={sold.price_cents} busy={busy} onCancel={onDone} onPay={pay} clientId={who?.id} />
                     </>
                 ) : (

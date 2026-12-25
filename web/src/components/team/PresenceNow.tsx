@@ -43,26 +43,26 @@ export function PresenceList({ entries, empty = tx("אף אחד לא במשמר�
         const t = setInterval(() => setNow(Date.now()), 30000);
         return () => clearInterval(t);
     }, []);
-    if (entries.length === 0) return <p className="px-4 py-3 text-sm text-slate-500">{empty}</p>;
+    if (entries.length === 0) return <p className="px-4 py-3 text-sm text-ink-muted">{empty}</p>;
     const sorted = [...entries].sort((a, b) => a.clocked_in_at.localeCompare(b.clocked_in_at));    // longest on shift first
     return (
-        <ul className="divide-y divide-slate-100">
+        <ul className="divide-y divide-line">
             {sorted.map(p => {
                 const since = new Date(p.clocked_in_at);
                 const minutes = workedMinutes(p.clocked_in_at, now, p.break_minutes, p.on_break_since);
                 return (
                     <li key={p.user_id} className="flex items-center gap-3 px-4 py-2.5">
-                        <span className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-sm font-bold text-emerald-700 shrink-0" aria-hidden>
+                        <span className="w-8 h-8 rounded-full bg-success-soft flex items-center justify-center text-sm font-bold text-success shrink-0" aria-hidden>
                             {p.user_name.charAt(0)}
                         </span>
                         <span className="flex-1 min-w-0">
-                            <span className="block text-sm font-semibold text-slate-800 truncate">{p.user_name}</span>
-                            <span className="block text-xs text-slate-500">
+                            <span className="block text-sm font-semibold text-ink truncate">{p.user_name}</span>
+                            <span className="block text-xs text-ink-muted">
                                 {tx("כניסה ב-")}{since.toLocaleTimeString(intl(), { hour: "2-digit", minute: "2-digit" })}
-                                {p.on_break_since && <span className="ms-1.5 font-semibold text-amber-700">{tx("· בהפסקה מ-")}{new Date(p.on_break_since).toLocaleTimeString(intl(), { hour: "2-digit", minute: "2-digit" })}</span>}
+                                {p.on_break_since && <span className="ms-1.5 font-semibold text-warning">{tx("· בהפסקה מ-")}{new Date(p.on_break_since).toLocaleTimeString(intl(), { hour: "2-digit", minute: "2-digit" })}</span>}
                             </span>
                         </span>
-                        <span className="text-sm font-bold tabular-nums text-emerald-700 shrink-0">{fmtDuration(minutes)}</span>
+                        <span className="text-sm font-bold tabular-nums text-success shrink-0">{fmtDuration(minutes)}</span>
                     </li>
                 );
             })}

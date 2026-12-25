@@ -8,6 +8,7 @@ import ClientsTabs from "@/components/ClientsTabs";
 import { apiFetch } from "@/lib/api";
 
 import { tx, intl } from "@/lib/i18n";
+import { Bell } from "lucide-react";
 type Reason = "link" | "whatsapp" | "owner" | "unknown" | "no_consent";
 type Row = {
     client_id: string;
@@ -19,11 +20,11 @@ type Row = {
 };
 
 const REASON: Record<Reason, { label: string; cls: string }> = {
-    link: { label: tx("🔗 לחץ/ה על קישור ההסרה"), cls: "bg-rose-50 text-rose-700 border-rose-100" },
-    whatsapp: { label: tx("💬 ענה/תה \"הסר\" בוואטסאפ"), cls: "bg-rose-50 text-rose-700 border-rose-100" },
-    unknown: { label: tx("הוסר/ה — לפני שהמערכת שמרה איך"), cls: "bg-slate-50 text-slate-600 border-slate-200" },
-    owner: { label: tx("✋ כובה בכרטיס הלקוח"), cls: "bg-amber-50 text-amber-700 border-amber-100" },
-    no_consent: { label: tx("לא אישר/ה בהרשמה"), cls: "bg-slate-50 text-slate-500 border-slate-200" },
+    link: { label: tx("לחץ/ה על קישור ההסרה"), cls: "bg-danger-soft text-danger border-danger/25" },
+    whatsapp: { label: tx("ענה/תה \"הסר\" בוואטסאפ"), cls: "bg-danger-soft text-danger border-danger/25" },
+    unknown: { label: tx("הוסר/ה — לפני שהמערכת שמרה איך"), cls: "bg-surface-muted text-ink-muted border-line" },
+    owner: { label: tx("כובה בכרטיס הלקוח"), cls: "bg-warning-soft text-warning border-warning/25" },
+    no_consent: { label: tx("לא אישר/ה בהרשמה"), cls: "bg-surface-muted text-ink-muted border-line" },
 };
 
 const GROUPS: { id: string; label: string; reasons: Reason[] }[] = [
@@ -58,25 +59,25 @@ export default function MarketingOptoutsPage() {
                 <div className="space-y-5 animate-page-in">
                     <ClientsTabs />
 
-                    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-                        <div className="p-5 border-b border-slate-100">
-                            <h2 className="font-bold text-slate-800">{tx("🔕 לא מקבלים הודעות שיווקיות")}</h2>
-                            <p className="text-sm text-slate-500 mt-1 leading-relaxed">
+                    <div className="bg-white rounded-card border border-line shadow-raised overflow-hidden">
+                        <div className="p-5 border-b border-line">
+                            <h2 className="font-bold text-ink">{tx("לא מקבלים הודעות שיווקיות")}</h2>
+                            <p className="text-sm text-ink-muted mt-1 leading-relaxed">
                                 {tx("לקוחות שביקשו להסיר את עצמם (בקישור ההסרה או בתשובת \"הסר\" בוואטסאפ), שכיבית להם בכרטיס, או שלא אישרו בהרשמה. הם לא מקבלים תפוצות, הזמנות למועדון וקופוני יום הולדת — אבל אישורי תור, תזכורות וקבלות ממשיכים להגיע אליהם.")}
                             </p>
-                            <p className="text-xs text-slate-400 mt-2">{tx("לקוח שביקש לחזור לקבל הודעות: פותחים את כרטיס הלקוח ומדליקים את המתג \"הודעות שיווקיות\".")}</p>
+                            <p className="text-xs text-ink-subtle mt-2">{tx("לקוח שביקש לחזור לקבל הודעות: פותחים את כרטיס הלקוח ומדליקים את המתג \"הודעות שיווקיות\".")}</p>
                         </div>
 
-                        <div className="p-4 border-b border-slate-100 flex flex-col sm:flex-row gap-3">
+                        <div className="p-4 border-b border-line flex flex-col sm:flex-row gap-3">
                             <input type="text" placeholder={tx("חיפוש לפי שם או טלפון...")} value={search} onChange={e => setSearch(e.target.value)}
-                                className="flex-1 rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-300" />
+                                className="flex-1 rounded-control border border-line px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-danger/25" />
                             <div className="flex gap-2 flex-wrap">
                                 {GROUPS.map(g => {
                                     const count = (rows || []).filter(r => g.reasons.includes(r.reason)).length;
                                     return (
                                         <button key={g.id} type="button" onClick={() => setGroup(g.id)}
-                                            className={`px-3.5 py-2 rounded-xl text-sm font-medium border transition-colors whitespace-nowrap ${group === g.id ? "bg-rose-500 text-white border-rose-500" : "bg-white text-slate-600 border-slate-200 hover:bg-rose-50"}`}>
-                                            {g.label} <span className={group === g.id ? "text-rose-100" : "text-slate-400"}>({count})</span>
+                                            className={`px-3.5 py-2 rounded-control text-sm font-medium border transition-colors whitespace-nowrap ${group === g.id ? "bg-danger text-white border-danger" : "bg-white text-ink-muted border-line hover:bg-danger-soft"}`}>
+                                            {g.label} <span className={group === g.id ? "text-rose-100" : "text-ink-subtle"}>({count})</span>
                                         </button>
                                     );
                                 })}
@@ -84,40 +85,40 @@ export default function MarketingOptoutsPage() {
                         </div>
 
                         {error ? (
-                            <div className="py-12 text-center text-red-500 text-sm">{error}</div>
+                            <div className="py-12 text-center text-danger text-sm">{error}</div>
                         ) : rows === null ? (
-                            <div className="flex justify-center py-12"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-rose-500" /></div>
+                            <div className="flex justify-center py-12"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-danger" /></div>
                         ) : shown.length === 0 ? (
-                            <div className="py-14 text-center text-slate-400 text-sm">
-                                <div className="text-4xl mb-2">🔔</div>
+                            <div className="py-14 text-center text-ink-subtle text-sm">
+                                <Bell className="mb-2 mx-auto text-ink-subtle shrink-0 h-10 w-10" aria-hidden />
                                 {group === "asked" ? tx("אף לקוח לא ביקש להסיר את עצמו") : tx("אין לקוחות ברשימה הזו")}
                             </div>
                         ) : (
                             <div className="overflow-x-auto">
                                 <table className="w-full text-sm">
                                     <thead>
-                                        <tr className="bg-slate-50 border-b border-slate-100 text-xs text-slate-500 font-semibold">
+                                        <tr className="bg-surface-muted border-b border-line text-xs text-ink-muted font-semibold">
                                             <th className="text-start px-5 py-3">{tx("שם")}</th>
                                             <th className="text-start px-5 py-3 hidden sm:table-cell">{tx("טלפון")}</th>
                                             <th className="text-start px-5 py-3">{tx("איך")}</th>
                                             <th className="text-start px-5 py-3">{tx("מתי")}</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-slate-50">
+                                    <tbody className="divide-y divide-line">
                                         {shown.map(r => (
-                                            <tr key={r.client_id} className="hover:bg-slate-50 transition-colors">
+                                            <tr key={r.client_id} className="hover:bg-surface-muted transition-colors">
                                                 <td className="px-5 py-3.5">
-                                                    <Link href={`/clients/${r.client_id}`} className="font-medium text-slate-800 hover:text-rose-600">
+                                                    <Link href={`/clients/${r.client_id}`} className="font-medium text-ink hover:text-danger">
                                                         {r.full_name}
                                                     </Link>
-                                                    {r.is_club_member && <span className="ms-1.5 text-[10px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full font-bold">{tx("👑 מועדון")}</span>}
-                                                    <div className="text-xs text-slate-400 sm:hidden" dir="ltr">{r.phone}</div>
+                                                    {r.is_club_member && <span className="ms-1.5 text-[10px] bg-warning-soft text-warning px-1.5 py-0.5 rounded-full font-bold">{tx("מועדון")}</span>}
+                                                    <div className="text-xs text-ink-subtle sm:hidden" dir="ltr">{r.phone}</div>
                                                 </td>
-                                                <td className="px-5 py-3.5 text-slate-500 hidden sm:table-cell" dir="ltr">{r.phone || "—"}</td>
+                                                <td className="px-5 py-3.5 text-ink-muted hidden sm:table-cell" dir="ltr">{r.phone || "—"}</td>
                                                 <td className="px-5 py-3.5">
                                                     <span className={`inline-block text-xs font-medium px-2.5 py-0.5 rounded-full border ${REASON[r.reason].cls}`}>{REASON[r.reason].label}</span>
                                                 </td>
-                                                <td className="px-5 py-3.5 text-slate-500 text-xs whitespace-nowrap">
+                                                <td className="px-5 py-3.5 text-ink-muted text-xs whitespace-nowrap">
                                                     {r.opted_out_at ? new Date(r.opted_out_at).toLocaleDateString(intl()) : "—"}
                                                 </td>
                                             </tr>

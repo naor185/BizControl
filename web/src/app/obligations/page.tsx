@@ -8,6 +8,7 @@ import { apiFetch } from "@/lib/api";
 import { toast } from "@/lib/toast";
 
 import { intl, tx } from "@/lib/i18n";
+import { ArrowDownLeft, ArrowUpRight, Bell, CalendarDays, CreditCard, Pencil, Trash2 } from "lucide-react";
 type Obligation = {
     id: string;
     title: string;
@@ -32,8 +33,8 @@ const fmt = (cents: number) =>
     (cents / 100).toLocaleString(intl(), { style: "currency", currency: "ILS", maximumFractionDigits: 0 });
 
 const DIRECTION_COLORS = {
-    incoming: { bg: "bg-emerald-50", border: "border-emerald-300", badge: "bg-emerald-100 text-emerald-700", label: tx("מגיע לי"), icon: "⬅️" },
-    outgoing: { bg: "bg-orange-50", border: "border-orange-300", badge: "bg-orange-100 text-orange-700", label: tx("אני חייב"), icon: "➡️" },
+    incoming: { bg: "bg-success-soft", border: "border-success/25", badge: "bg-success-soft text-success", label: tx("מגיע לי"), icon: ArrowDownLeft },
+    outgoing: { bg: "bg-warning-soft", border: "border-warning/25", badge: "bg-warning-soft text-warning", label: tx("אני חייב"), icon: ArrowUpRight },
 };
 
 const PRESET_COLORS = ["#f97316", "#10b981", "#3b82f6", "#8b5cf6", "#ec4899", "#ef4444", "#eab308", "#06b6d4"];
@@ -42,8 +43,8 @@ const PRESET_COLORS = ["#f97316", "#10b981", "#3b82f6", "#8b5cf6", "#ec4899", "#
 function DayPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
     return (
         <div>
-            <label className="text-xs font-semibold text-slate-600 mb-1 block">
-                {tx("יום בחודש לתשלום")} <span className="text-rose-500">*</span>
+            <label className="text-xs font-semibold text-ink-muted mb-1 block">
+                {tx("יום בחודש לתשלום")} <span className="text-danger">*</span>
             </label>
             <div className="grid grid-cols-7 gap-1">
                 {Array.from({ length: 28 }, (_, i) => String(i + 1)).map(d => (
@@ -51,15 +52,15 @@ function DayPicker({ value, onChange }: { value: string; onChange: (v: string) =
                         key={d}
                         type="button"
                         onClick={() => onChange(d)}
-                        className={`h-8 rounded-lg text-xs font-bold transition-all ${value === d
-                            ? "bg-slate-800 text-white"
-                            : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
+                        className={`h-8 rounded-control text-xs font-bold transition-all ${value === d
+                            ? "bg-ink text-white"
+                            : "bg-surface-muted text-ink-muted hover:bg-line"}`}
                     >
                         {d}
                     </button>
                 ))}
             </div>
-            {!value && <p className="text-xs text-rose-500 mt-1">{tx("יש לבחור יום")}</p>}
+            {!value && <p className="text-xs text-danger mt-1">{tx("יש לבחור יום")}</p>}
         </div>
     );
 }
@@ -127,9 +128,9 @@ function ObligationForm({
     };
 
     return (
-        <div className="bg-white border border-slate-200 rounded-2xl shadow-lg p-5 space-y-4">
-            <div className="text-base font-bold text-slate-800">
-                {isEdit ? tx("✏️ עריכת התחייבות") : tx("הוסף התחייבות חדשה")}
+        <div className="bg-white border border-line rounded-card shadow-lg p-5 space-y-4">
+            <div className="text-base font-bold text-ink">
+                {isEdit ? tx("עריכת התחייבות") : tx("הוסף התחייבות חדשה")}
             </div>
 
             {/* Direction toggle — only for new */}
@@ -137,10 +138,10 @@ function ObligationForm({
                 <div className="flex gap-2">
                     {(["outgoing", "incoming"] as const).map(d => (
                         <button type="button" key={d} onClick={() => setDirection(d)}
-                            className={`flex-1 py-2 rounded-xl text-sm font-bold border-2 transition-all ${direction === d
-                                ? d === "outgoing" ? "bg-orange-500 text-white border-orange-500" : "bg-emerald-500 text-white border-emerald-500"
-                                : "bg-white text-slate-600 border-slate-200"}`}>
-                            {d === "outgoing" ? tx("➡️ אני חייב") : tx("⬅️ מגיע לי")}
+                            className={`flex-1 py-2 rounded-control text-sm font-bold border-2 transition-all ${direction === d
+                                ? d === "outgoing" ? "bg-warning text-white border-warning" : "bg-success text-white border-success"
+                                : "bg-white text-ink-muted border-line"}`}>
+                            {d === "outgoing" ? tx("אני חייב") : tx("מגיע לי")}
                         </button>
                     ))}
                 </div>
@@ -148,29 +149,29 @@ function ObligationForm({
 
             <div className="grid grid-cols-2 gap-3">
                 <div className="col-span-2">
-                    <label className="text-xs font-semibold text-slate-600 mb-1 block">{tx("שם ההתחייבות *")}</label>
+                    <label className="text-xs font-semibold text-ink-muted mb-1 block">{tx("שם ההתחייבות *")}</label>
                     <input value={title} onChange={e => setTitle(e.target.value)} placeholder={tx("למשל: \"הלוואה מהבנק\"")}
-                        className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400" />
+                        className="w-full border border-line rounded-control px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-line-strong" />
                 </div>
                 <div className="col-span-2">
-                    <label className="text-xs font-semibold text-slate-600 mb-1 block">{tx("צד שני (אופציונלי)")}</label>
+                    <label className="text-xs font-semibold text-ink-muted mb-1 block">{tx("צד שני (אופציונלי)")}</label>
                     <input value={counterparty} onChange={e => setCounterparty(e.target.value)} placeholder={tx("שם אדם / חברה")}
-                        className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400" />
+                        className="w-full border border-line rounded-control px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-line-strong" />
                 </div>
                 <div>
-                    <label className="text-xs font-semibold text-slate-600 mb-1 block">{tx("סכום כולל (₪) *")}</label>
+                    <label className="text-xs font-semibold text-ink-muted mb-1 block">{tx("סכום כולל (₪) *")}</label>
                     <input type="number" value={totalAmount} onChange={e => setTotalAmount(e.target.value)} placeholder="100000"
-                        className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400" />
+                        className="w-full border border-line rounded-control px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-line-strong" />
                 </div>
                 <div>
-                    <label className="text-xs font-semibold text-slate-600 mb-1 block">{tx("תשלום חודשי (₪) *")}</label>
+                    <label className="text-xs font-semibold text-ink-muted mb-1 block">{tx("תשלום חודשי (₪) *")}</label>
                     <input type="number" value={monthlyPayment} onChange={e => setMonthlyPayment(e.target.value)} placeholder="5000"
-                        className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400" />
+                        className="w-full border border-line rounded-control px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-line-strong" />
                 </div>
                 {!isEdit && (
                     <div className="col-span-2">
-                        <label className="text-xs font-semibold text-slate-600 mb-1 block">{tx("תאריך התחלה")}</label>
-                        <PickerBox type="date" label={tx("תאריך התחלה")} value={startDate} onChange={v => setStartDate(v)} className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400 text-start" />
+                        <label className="text-xs font-semibold text-ink-muted mb-1 block">{tx("תאריך התחלה")}</label>
+                        <PickerBox type="date" label={tx("תאריך התחלה")} value={startDate} onChange={v => setStartDate(v)} className="w-full border border-line rounded-control px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-line-strong text-start" />
                     </div>
                 )}
             </div>
@@ -180,15 +181,15 @@ function ObligationForm({
 
             {/* Preview */}
             {predictedMonths && dayOfMonth && totalAmount && (
-                <div className="bg-blue-50 rounded-xl px-4 py-3 text-sm text-blue-700 border border-blue-100 space-y-1">
-                    <div>📅 <strong>{predictedMonths}{tx(" חודשים")}</strong>{tx(" של תשלומים, כל ")}<strong>{dayOfMonth}</strong>{tx(" לחודש")}</div>
-                    <div>{tx("💰 סכום כולל לתשלום: ")}<strong>₪{parseFloat(totalAmount).toLocaleString(intl())}</strong></div>
+                <div className="bg-brand-soft rounded-control px-4 py-3 text-sm text-brand-text border border-brand/25 space-y-1">
+                    <div className="flex items-center gap-1.5"><CalendarDays className="h-3.5 w-3.5 shrink-0" aria-hidden /><span><strong>{predictedMonths}{tx(" חודשים")}</strong>{tx(" של תשלומים, כל ")}<strong>{dayOfMonth}</strong>{tx(" לחודש")}</span></div>
+                    <div>{tx("סכום כולל לתשלום: ")}<strong>₪{parseFloat(totalAmount).toLocaleString(intl())}</strong></div>
                     {(() => {
                         const totalCents = Math.round(parseFloat(totalAmount) * 100);
                         const monthlyCents = Math.round(parseFloat(monthlyPayment) * 100);
                         const remainder = totalCents % monthlyCents;
                         return remainder > 0 ? (
-                            <div className="text-xs text-blue-500">
+                            <div className="text-xs text-brand-text">
                                 {tx("התשלום האחרון:")} <strong>₪{(remainder / 100).toLocaleString(intl())}</strong> {tx("(שארית)")}
                             </div>
                         ) : null;
@@ -198,29 +199,29 @@ function ObligationForm({
 
             {/* Color */}
             <div>
-                <label className="text-xs font-semibold text-slate-600 mb-2 block">{tx("צבע ביומן")}</label>
+                <label className="text-xs font-semibold text-ink-muted mb-2 block">{tx("צבע ביומן")}</label>
                 <div className="flex gap-2 flex-wrap">
                     {PRESET_COLORS.map(c => (
                         <button type="button" key={c} onClick={() => setColor(c)}
                             style={{ backgroundColor: c }}
-                            className={`w-7 h-7 rounded-full transition-all ${color === c ? "ring-2 ring-offset-2 ring-slate-400 scale-110" : "hover:scale-105"}`} />
+                            className={`w-7 h-7 rounded-full transition-all ${color === c ? "ring-2 ring-offset-2 ring-line-strong scale-110" : "hover:scale-105"}`} />
                     ))}
                 </div>
             </div>
 
             <div>
-                <label className="text-xs font-semibold text-slate-600 mb-1 block">{tx("הערות")}</label>
+                <label className="text-xs font-semibold text-ink-muted mb-1 block">{tx("הערות")}</label>
                 <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2}
-                    className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400 resize-none" />
+                    className="w-full border border-line rounded-control px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-line-strong resize-none" />
             </div>
 
             <div className="flex gap-2 pt-1">
                 <button type="button" onClick={handleSave} disabled={saving}
-                    className="flex-1 bg-slate-900 text-white font-bold py-2.5 rounded-xl text-sm hover:bg-slate-700 disabled:opacity-50 transition-colors">
+                    className="flex-1 bg-ink text-white font-bold py-2.5 rounded-control text-sm hover:bg-ink-muted disabled:opacity-50 transition-colors">
                     {saving ? tx("שומר...") : isEdit ? tx("✓ שמור שינויים") : tx("✓ שמור + סמן ביומן")}
                 </button>
                 <button type="button" onClick={onCancel}
-                    className="px-5 border border-slate-200 rounded-xl text-sm text-slate-600 hover:bg-slate-50">
+                    className="px-5 border border-line rounded-control text-sm text-ink-muted hover:bg-surface-muted">
                     {tx("ביטול")}
                 </button>
             </div>
@@ -397,28 +398,28 @@ export default function ObligationsPage() {
 
                     {/* Due-date alert banner */}
                     {overdueAlerts.length > 0 && (
-                        <div className="bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 space-y-2 shadow-sm">
+                        <div className="bg-warning-soft border-2 border-warning rounded-card p-4 space-y-2 shadow-raised">
                             <div className="flex items-center gap-2 mb-1">
-                                <span className="text-xl">🔔</span>
-                                <span className="font-bold text-amber-800 text-sm">
+                                <Bell className="shrink-0 h-5 w-5" aria-hidden />
+                                <span className="font-bold text-warning text-sm">
                                     {overdueAlerts.length === 1
                                         ? tx("יש לך התחייבות לתשלום החודש שעדיין לא שולמה")
                                         : tx("יש לך {0} התחייבויות לתשלום החודש שעדיין לא שולמו", { 0: overdueAlerts.length })}
                                 </span>
                             </div>
                             {overdueAlerts.map(ob => (
-                                <div key={ob.id} className="flex items-center justify-between gap-3 bg-white rounded-xl px-3 py-2 border border-amber-200">
+                                <div key={ob.id} className="flex items-center justify-between gap-3 bg-white rounded-control px-3 py-2 border border-warning/25">
                                     <div>
-                                        <span className="font-semibold text-slate-800 text-sm">{ob.title}</span>
-                                        <span className="text-xs text-slate-500 ms-2">{tx("• יום ")}{ob.day_of_month}{tx(" לחודש • ")}{fmt(ob.monthly_payment_cents)}</span>
+                                        <span className="font-semibold text-ink text-sm">{ob.title}</span>
+                                        <span className="text-xs text-ink-muted ms-2">{tx("• יום ")}{ob.day_of_month}{tx(" לחודש • ")}{fmt(ob.monthly_payment_cents)}</span>
                                     </div>
                                     <div className="flex gap-2 shrink-0">
                                         <button type="button" onClick={() => dismissAlert(ob.id)}
-                                            className="text-xs px-3 py-1.5 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50">
+                                            className="text-xs px-3 py-1.5 rounded-control border border-line text-ink-muted hover:bg-surface-muted">
                                             {tx("אחר כך")}
                                         </button>
                                         <button type="button" onClick={() => openPayPopup(ob)}
-                                            className="text-xs px-3 py-1.5 rounded-lg bg-amber-500 text-white font-bold hover:bg-amber-600">
+                                            className="text-xs px-3 py-1.5 rounded-control bg-warning text-white font-bold hover:bg-warning/90">
                                             {tx("שלם עכשיו")}
                                         </button>
                                     </div>
@@ -430,12 +431,12 @@ export default function ObligationsPage() {
                     {/* Header */}
                     <div className="flex items-center justify-between">
                         <div>
-                            <h1 className="text-2xl font-black text-slate-800">{tx("💳 התחייבויות פיננסיות")}</h1>
-                            <p className="text-sm text-slate-500 mt-0.5">{tx("מעקב הלוואות, חובות וגבייה — מסומן אוטומטית ביומן")}</p>
+                            <h1 className="text-2xl font-black text-ink">{tx("התחייבויות פיננסיות")}</h1>
+                            <p className="text-sm text-ink-muted mt-0.5">{tx("מעקב הלוואות, חובות וגבייה — מסומן אוטומטית ביומן")}</p>
                         </div>
                         {!showForm && !editingOb && (
                             <button type="button" onClick={() => setShowForm(true)}
-                                className="bg-slate-900 text-white font-bold px-4 py-2.5 rounded-xl text-sm hover:bg-slate-700 transition-colors shadow">
+                                className="bg-ink text-white font-bold px-4 py-2.5 rounded-control text-sm hover:bg-ink-muted transition-colors shadow">
                                 {tx("+ הוסף התחייבות")}
                             </button>
                         )}
@@ -444,15 +445,15 @@ export default function ObligationsPage() {
                     {/* Summary cards */}
                     {!loading && active.length > 0 && (
                         <div className="grid grid-cols-2 gap-3">
-                            <div className="bg-orange-50 border border-orange-200 rounded-2xl p-4">
-                                <div className="text-xs text-orange-600 font-semibold mb-1">{tx("אני חייב (נשאר)")}</div>
-                                <div className="text-xl font-black text-orange-700" dir="ltr">
+                            <div className="bg-warning-soft border border-warning/25 rounded-card p-4">
+                                <div className="text-xs text-warning font-semibold mb-1">{tx("אני חייב (נשאר)")}</div>
+                                <div className="text-xl font-black text-warning" dir="ltr">
                                     {fmt(active.filter(o => o.direction === "outgoing").reduce((s, o) => s + o.amount_remaining_cents, 0))}
                                 </div>
                             </div>
-                            <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
-                                <div className="text-xs text-emerald-600 font-semibold mb-1">{tx("מגיע לי (נשאר)")}</div>
-                                <div className="text-xl font-black text-emerald-700" dir="ltr">
+                            <div className="bg-success-soft border border-success/25 rounded-card p-4">
+                                <div className="text-xs text-success font-semibold mb-1">{tx("מגיע לי (נשאר)")}</div>
+                                <div className="text-xl font-black text-success" dir="ltr">
                                     {fmt(active.filter(o => o.direction === "incoming").reduce((s, o) => s + o.amount_remaining_cents, 0))}
                                 </div>
                             </div>
@@ -482,12 +483,12 @@ export default function ObligationsPage() {
                         />
                     )}
 
-                    {loading && <div className="text-center py-16 text-slate-400">{tx("טוען...")}</div>}
+                    {loading && <div className="text-center py-16 text-ink-subtle">{tx("טוען...")}</div>}
 
                     {/* Active obligations */}
                     {!loading && active.length > 0 && (
                         <div className="space-y-3">
-                            <div className="text-xs font-bold text-slate-500 uppercase tracking-wider px-1">{tx("פעילות")}</div>
+                            <div className="text-xs font-bold text-ink-muted uppercase tracking-wider px-1">{tx("פעילות")}</div>
                             {active.map(ob => (
                                 <ObligationCard key={ob.id} ob={ob}
                                     onMarkPaid={openPayPopup}
@@ -502,7 +503,7 @@ export default function ObligationsPage() {
                     {/* Completed */}
                     {!loading && completed.length > 0 && (
                         <div className="space-y-3">
-                            <div className="text-xs font-bold text-slate-400 uppercase tracking-wider px-1">{tx("הושלמו ✓")}</div>
+                            <div className="text-xs font-bold text-ink-subtle uppercase tracking-wider px-1">{tx("הושלמו ✓")}</div>
                             {completed.map(ob => (
                                 <ObligationCard key={ob.id} ob={ob}
                                     onMarkPaid={openPayPopup}
@@ -516,22 +517,22 @@ export default function ObligationsPage() {
 
                     {/* Empty */}
                     {!loading && obligations.length === 0 && !showForm && (
-                        <div className="text-center py-20 text-slate-400">
-                            <div className="text-5xl mb-3">💳</div>
-                            <div className="font-semibold text-slate-500 mb-1">{tx("אין התחייבויות עדיין")}</div>
+                        <div className="text-center py-20 text-ink-subtle">
+                            <CreditCard className="mb-3 mx-auto text-ink-subtle shrink-0 h-12 w-12" aria-hidden />
+                            <div className="font-semibold text-ink-muted mb-1">{tx("אין התחייבויות עדיין")}</div>
                             <div className="text-sm">{tx("הוסף הלוואה, חוב או גבייה ותראה אותם ביומן")}</div>
                         </div>
                     )}
 
                     {/* Pay popup */}
                     {payPopup && (
-                        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4" onClick={() => setPayPopup(null)}>
-                            <div className="bg-white rounded-2xl shadow-xl p-6 max-w-sm w-full text-start" onClick={e => e.stopPropagation()}>
-                                <div className="text-lg font-bold text-slate-800 mb-1">{tx("✓ סמן תשלום")}</div>
-                                <div className="text-sm text-slate-500 mb-4">{payPopup.title}</div>
-                                <label htmlFor="pay-amount-input" className="text-xs font-semibold text-slate-600 mb-1 block">
+                        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/50 p-4" onClick={() => setPayPopup(null)}>
+                            <div className="bg-white rounded-card shadow-overlay p-6 max-w-sm w-full text-start" onClick={e => e.stopPropagation()}>
+                                <div className="text-lg font-bold text-ink mb-1">{tx("✓ סמן תשלום")}</div>
+                                <div className="text-sm text-ink-muted mb-4">{payPopup.title}</div>
+                                <label htmlFor="pay-amount-input" className="text-xs font-semibold text-ink-muted mb-1 block">
                                     {tx("סכום ששולם (₪)")}
-                                    <span className="text-slate-400 font-normal ms-1">{tx("— ברירת מחדל: ")}{payPopup.defaultAmount.toLocaleString(intl())}</span>
+                                    <span className="text-ink-subtle font-normal ms-1">{tx("— ברירת מחדל: ")}{payPopup.defaultAmount.toLocaleString(intl())}</span>
                                 </label>
                                 <input
                                     id="pay-amount-input"
@@ -541,15 +542,15 @@ export default function ObligationsPage() {
                                     onKeyDown={e => e.key === "Enter" && submitPayPopup()}
                                     placeholder={String(payPopup.defaultAmount)}
                                     autoFocus
-                                    className="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-base font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-400 mb-4"
+                                    className="w-full border border-line rounded-control px-3 py-2.5 text-base font-bold text-ink focus:outline-none focus:ring-2 focus:ring-line-strong mb-4"
                                 />
                                 <div className="flex gap-2">
                                     <button type="button" onClick={() => setPayPopup(null)}
-                                        className="flex-1 border border-slate-200 rounded-xl py-2.5 text-sm text-slate-600 hover:bg-slate-50">
+                                        className="flex-1 border border-line rounded-control py-2.5 text-sm text-ink-muted hover:bg-surface-muted">
                                         {tx("ביטול")}
                                     </button>
                                     <button type="button" onClick={submitPayPopup} disabled={markingId === payPopup.id}
-                                        className="flex-1 bg-slate-900 text-white font-bold py-2.5 rounded-xl text-sm hover:bg-slate-700 disabled:opacity-50">
+                                        className="flex-1 bg-ink text-white font-bold py-2.5 rounded-control text-sm hover:bg-ink-muted disabled:opacity-50">
                                         {markingId === payPopup.id ? tx("שומר...") : tx("✓ אשר תשלום")}
                                     </button>
                                 </div>
@@ -559,14 +560,14 @@ export default function ObligationsPage() {
 
                     {/* Delete confirm */}
                     {deletingId && (
-                        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4" onClick={() => setDeletingId(null)}>
-                            <div className="bg-white rounded-2xl shadow-xl p-6 max-w-sm w-full text-center" onClick={e => e.stopPropagation()}>
-                                <div className="text-4xl mb-3">🗑️</div>
-                                <div className="font-bold text-slate-800 mb-2">{tx("מחיקת התחייבות")}</div>
-                                <p className="text-sm text-slate-500 mb-5">{tx("הרשומה והאירוע ביומן יימחקו. לא ניתן לשחזר.")}</p>
+                        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/50 p-4" onClick={() => setDeletingId(null)}>
+                            <div className="bg-white rounded-card shadow-overlay p-6 max-w-sm w-full text-center" onClick={e => e.stopPropagation()}>
+                                <Trash2 className="mb-3 mx-auto text-ink-subtle shrink-0 h-10 w-10" aria-hidden />
+                                <div className="font-bold text-ink mb-2">{tx("מחיקת התחייבות")}</div>
+                                <p className="text-sm text-ink-muted mb-5">{tx("הרשומה והאירוע ביומן יימחקו. לא ניתן לשחזר.")}</p>
                                 <div className="flex gap-2">
-                                    <button type="button" onClick={() => setDeletingId(null)} className="flex-1 border border-slate-200 rounded-xl py-2 text-sm text-slate-600">{tx("ביטול")}</button>
-                                    <button type="button" onClick={() => handleDelete(deletingId)} className="flex-1 bg-red-600 text-white rounded-xl py-2 text-sm font-bold">{tx("מחק")}</button>
+                                    <button type="button" onClick={() => setDeletingId(null)} className="flex-1 border border-line rounded-control py-2 text-sm text-ink-muted">{tx("ביטול")}</button>
+                                    <button type="button" onClick={() => handleDelete(deletingId)} className="flex-1 bg-danger text-white rounded-control py-2 text-sm font-bold">{tx("מחק")}</button>
                                 </div>
                             </div>
                         </div>
@@ -594,21 +595,21 @@ function MonthlyCashflow({ rows }: { rows: CashflowRow[] }) {
     })();
 
     return (
-        <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
-            <div className="px-4 py-3 bg-slate-50 border-b border-slate-100">
-                <div className="text-sm font-bold text-slate-700">{tx("📊 תזרים חודשי — יציאות ולכניסות")}</div>
-                <div className="text-xs text-slate-400 mt-0.5">{tx("לפי כל ההתחייבויות הפעילות")}</div>
+        <div className="bg-white border border-line rounded-card overflow-hidden shadow-raised">
+            <div className="px-4 py-3 bg-surface-muted border-b border-line">
+                <div className="text-sm font-bold text-ink">{tx("תזרים חודשי — יציאות ולכניסות")}</div>
+                <div className="text-xs text-ink-subtle mt-0.5">{tx("לפי כל ההתחייבויות הפעילות")}</div>
             </div>
 
             {/* Column headers */}
-            <div className="grid grid-cols-4 gap-2 px-4 py-2 text-[10px] font-bold text-slate-400 uppercase border-b border-slate-100">
+            <div className="grid grid-cols-4 gap-2 px-4 py-2 text-[10px] font-bold text-ink-subtle uppercase border-b border-line">
                 <div>{tx("חודש")}</div>
-                <div className="text-center text-orange-500">{tx("יוצא ➡️")}</div>
-                <div className="text-center text-emerald-500">{tx("⬅️ נכנס")}</div>
+                <div className="text-center text-warning">{tx("יוצא")}</div>
+                <div className="text-center text-success">{tx("נכנס")}</div>
                 <div className="text-center">{tx("מאזן")}</div>
             </div>
 
-            <div className="divide-y divide-slate-50">
+            <div className="divide-y divide-line">
                 {rows.map(row => {
                     const isCurrent = row.key === nowKey;
                     const isPast = row.key < nowKey;
@@ -618,30 +619,30 @@ function MonthlyCashflow({ rows }: { rows: CashflowRow[] }) {
                             <button
                                 type="button"
                                 onClick={() => setExpanded(isOpen ? null : row.key)}
-                                className={`w-full grid grid-cols-4 gap-2 px-4 py-2.5 text-start transition-colors hover:bg-slate-50 ${isCurrent ? "bg-blue-50" : ""}`}
+                                className={`w-full grid grid-cols-4 gap-2 px-4 py-2.5 text-start transition-colors hover:bg-surface-muted ${isCurrent ? "bg-brand-soft" : ""}`}
                             >
-                                <div className={`text-xs font-semibold ${isPast ? "text-slate-400" : isCurrent ? "text-blue-700 font-bold" : "text-slate-700"}`}>
-                                    {isCurrent && <span className="inline-block w-1.5 h-1.5 rounded-full bg-blue-500 me-1 mb-0.5" />}
+                                <div className={`text-xs font-semibold ${isPast ? "text-ink-subtle" : isCurrent ? "text-brand-text font-bold" : "text-ink"}`}>
+                                    {isCurrent && <span className="inline-block w-1.5 h-1.5 rounded-full bg-brand me-1 mb-0.5" />}
                                     {row.label}
                                 </div>
-                                <div className="text-center text-xs font-bold text-orange-600" dir="ltr">
+                                <div className="text-center text-xs font-bold text-warning" dir="ltr">
                                     {row.out > 0 ? `−${fmt(row.out)}` : "—"}
                                 </div>
-                                <div className="text-center text-xs font-bold text-emerald-600" dir="ltr">
+                                <div className="text-center text-xs font-bold text-success" dir="ltr">
                                     {row.inflow > 0 ? `+${fmt(row.inflow)}` : "—"}
                                 </div>
-                                <div className={`text-center text-xs font-black ${row.net >= 0 ? "text-emerald-700" : "text-rose-600"}`} dir="ltr">
+                                <div className={`text-center text-xs font-black ${row.net >= 0 ? "text-success" : "text-danger"}`} dir="ltr">
                                     {row.net >= 0 ? "+" : ""}{fmt(row.net)}
                                 </div>
                             </button>
 
                             {/* Breakdown per obligation */}
                             {isOpen && (
-                                <div className="bg-slate-50 px-4 py-2 space-y-1 border-t border-slate-100">
+                                <div className="bg-surface-muted px-4 py-2 space-y-1 border-t border-line">
                                     {row.items.map((item, i) => (
-                                        <div key={i} className="flex justify-between text-xs text-slate-600">
-                                            <span className={item.direction === "outgoing" ? "text-orange-600" : "text-emerald-600"}>
-                                                {item.direction === "outgoing" ? "➡️" : "⬅️"} {item.title}
+                                        <div key={i} className="flex justify-between text-xs text-ink-muted">
+                                            <span className={item.direction === "outgoing" ? "text-warning" : "text-success"}>
+                                                {item.direction === "outgoing" ? <ArrowUpRight className="inline h-3.5 w-3.5 me-1 align-[-2px]" aria-hidden /> : <ArrowDownLeft className="inline h-3.5 w-3.5 me-1 align-[-2px]" aria-hidden />}{item.title}
                                             </span>
                                             <span className="font-bold" dir="ltr">{fmt(item.amount)}</span>
                                         </div>
@@ -654,15 +655,15 @@ function MonthlyCashflow({ rows }: { rows: CashflowRow[] }) {
             </div>
 
             {/* Footer total */}
-            <div className="grid grid-cols-4 gap-2 px-4 py-3 bg-slate-50 border-t border-slate-200">
-                <div className="text-xs font-bold text-slate-600">{tx("סה״כ כולל")}</div>
-                <div className="text-center text-xs font-black text-orange-700" dir="ltr">
+            <div className="grid grid-cols-4 gap-2 px-4 py-3 bg-surface-muted border-t border-line">
+                <div className="text-xs font-bold text-ink-muted">{tx("סה״כ כולל")}</div>
+                <div className="text-center text-xs font-black text-warning" dir="ltr">
                     −{fmt(rows.reduce((s, r) => s + r.out, 0))}
                 </div>
-                <div className="text-center text-xs font-black text-emerald-700" dir="ltr">
+                <div className="text-center text-xs font-black text-success" dir="ltr">
                     +{fmt(rows.reduce((s, r) => s + r.inflow, 0))}
                 </div>
-                <div className={`text-center text-xs font-black ${rows.reduce((s, r) => s + r.net, 0) >= 0 ? "text-emerald-700" : "text-rose-600"}`} dir="ltr">
+                <div className={`text-center text-xs font-black ${rows.reduce((s, r) => s + r.net, 0) >= 0 ? "text-success" : "text-danger"}`} dir="ltr">
                     {fmt(rows.reduce((s, r) => s + r.net, 0))}
                 </div>
             </div>
@@ -684,26 +685,26 @@ function ObligationCard({ ob, onMarkPaid, onUnmark, onEdit, onDelete, markingId 
     const busy = markingId === ob.id;
 
     return (
-        <div className={`rounded-2xl border-2 p-4 ${d.bg} ${d.border} ${isCompleted ? "opacity-60" : ""}`}>
+        <div className={`rounded-card border-2 p-4 ${d.bg} ${d.border} ${isCompleted ? "opacity-60" : ""}`}>
             <div className="flex items-start justify-between gap-3 mb-3">
                 <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${d.badge}`}>{d.icon} {d.label}</span>
-                        {isCompleted && <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">{tx("✓ הושלם")}</span>}
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-0.5 ${d.badge}`}><d.icon className="h-3 w-3" aria-hidden />{d.label}</span>
+                        {isCompleted && <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-surface-muted text-ink-muted">{tx("✓ הושלם")}</span>}
                         <div className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: ob.color }} />
                     </div>
-                    <div className="font-bold text-slate-800 text-base mt-1">{ob.title}</div>
-                    {ob.counterparty && <div className="text-xs text-slate-500 mt-0.5">{ob.counterparty}</div>}
+                    <div className="font-bold text-ink text-base mt-1">{ob.title}</div>
+                    {ob.counterparty && <div className="text-xs text-ink-muted mt-0.5">{ob.counterparty}</div>}
                 </div>
                 <div className="flex gap-1 shrink-0">
-                    <button type="button" onClick={onEdit} className="text-slate-400 hover:text-blue-500 transition-colors text-sm px-1.5" title={tx("ערוך")}>✏️</button>
-                    <button type="button" onClick={() => onDelete(ob.id)} className="text-slate-300 hover:text-red-400 transition-colors text-xl leading-none px-1" title={tx("מחק")}>×</button>
+                    <button type="button" onClick={onEdit} className="text-ink-subtle hover:text-brand-text transition-colors text-sm px-1.5" title={tx("ערוך")} aria-label={tx("ערוך")}><Pencil className="h-3.5 w-3.5" aria-hidden /></button>
+                    <button type="button" onClick={() => onDelete(ob.id)} className="text-ink-subtle hover:text-danger transition-colors text-xl leading-none px-1" title={tx("מחק")}>×</button>
                 </div>
             </div>
 
             {/* Progress bar */}
             <div className="mb-3">
-                <div className="flex justify-between text-xs text-slate-500 mb-1">
+                <div className="flex justify-between text-xs text-ink-muted mb-1">
                     <span>{ob.months_paid}{tx(" מתוך ")}{ob.months_total}{tx(" חודשים שולמו")}</span>
                     <span className="font-bold">{pct}%</span>
                 </div>
@@ -715,43 +716,43 @@ function ObligationCard({ ob, onMarkPaid, onUnmark, onEdit, onDelete, markingId 
 
             {/* Amounts grid */}
             <div className="grid grid-cols-3 gap-2 mb-3">
-                <div className="bg-white/70 rounded-xl p-2.5 text-center">
-                    <div className="text-[10px] text-slate-500 font-medium">{tx("סה״כ")}</div>
-                    <div className="text-sm font-black text-slate-800" dir="ltr">{fmt(ob.total_amount_cents)}</div>
+                <div className="bg-white/70 rounded-control p-2.5 text-center">
+                    <div className="text-[10px] text-ink-muted font-medium">{tx("סה״כ")}</div>
+                    <div className="text-sm font-black text-ink" dir="ltr">{fmt(ob.total_amount_cents)}</div>
                 </div>
-                <div className="bg-white/70 rounded-xl p-2.5 text-center">
-                    <div className="text-[10px] text-slate-500 font-medium">{tx("שולם")}</div>
-                    <div className="text-sm font-black text-emerald-700" dir="ltr">{fmt(ob.amount_paid_cents)}</div>
+                <div className="bg-white/70 rounded-control p-2.5 text-center">
+                    <div className="text-[10px] text-ink-muted font-medium">{tx("שולם")}</div>
+                    <div className="text-sm font-black text-success" dir="ltr">{fmt(ob.amount_paid_cents)}</div>
                 </div>
-                <div className="bg-white/70 rounded-xl p-2.5 text-center">
-                    <div className="text-[10px] text-slate-500 font-medium">{tx("נשאר")}</div>
-                    <div className="text-sm font-black text-slate-800" dir="ltr">{fmt(ob.amount_remaining_cents)}</div>
+                <div className="bg-white/70 rounded-control p-2.5 text-center">
+                    <div className="text-[10px] text-ink-muted font-medium">{tx("נשאר")}</div>
+                    <div className="text-sm font-black text-ink" dir="ltr">{fmt(ob.amount_remaining_cents)}</div>
                 </div>
             </div>
 
             {/* Footer */}
             <div className="flex items-center justify-between gap-2">
-                <div className="text-xs text-slate-500">
-                    {tx("📅 כל")} <strong>{ob.day_of_month}</strong>{tx(" לחודש • ")}{fmt(ob.monthly_payment_cents)}{tx("/חודש")}
+                <div className="text-xs text-ink-muted">
+                    {tx("כל")} <strong>{ob.day_of_month}</strong>{tx(" לחודש • ")}{fmt(ob.monthly_payment_cents)}{tx("/חודש")}
                     {ob.months_remaining > 0 && <>{tx(" • עוד ")}<strong>{ob.months_remaining}</strong>{tx(" חודשים")}</>}
                 </div>
                 {!isCompleted && (
                     <div className="flex gap-1.5 shrink-0">
                         {ob.months_paid > 0 && (
                             <button type="button" onClick={() => onUnmark(ob.id)} disabled={busy}
-                                className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 disabled:opacity-50 transition-colors" title={tx("בטל תשלום אחרון")}>
+                                className="text-xs px-2.5 py-1.5 rounded-control border border-line bg-white text-ink-muted hover:bg-surface-muted disabled:opacity-50 transition-colors" title={tx("בטל תשלום אחרון")}>
                                 ↩
                             </button>
                         )}
                         <button type="button" onClick={() => onMarkPaid(ob)} disabled={busy}
-                            className="text-xs px-3 py-1.5 rounded-lg bg-slate-800 text-white font-bold hover:bg-slate-700 disabled:opacity-50 transition-colors">
+                            className="text-xs px-3 py-1.5 rounded-control bg-ink text-white font-bold hover:bg-ink-muted disabled:opacity-50 transition-colors">
                             {busy ? "..." : tx("✓ שולם")}
                         </button>
                     </div>
                 )}
             </div>
 
-            {ob.notes && <div className="mt-2 text-xs text-slate-500 italic">{ob.notes}</div>}
+            {ob.notes && <div className="mt-2 text-xs text-ink-muted italic">{ob.notes}</div>}
         </div>
     );
 }

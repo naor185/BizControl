@@ -31,10 +31,10 @@ interface Report {
 }
 
 const STATE: Record<State, { label: string; cls: string }> = {
-    active:  { label: tx("פעיל"),       cls: "bg-emerald-100 text-emerald-700" },
-    stopped: { label: tx("הופסק"),      cls: "bg-slate-200 text-slate-600" },
-    expired: { label: tx("פג תוקף"),    cls: "bg-amber-100 text-amber-700" },
-    used_up: { label: tx("נוצל עד הסוף"), cls: "bg-violet-100 text-violet-700" },
+    active:  { label: tx("פעיל"),       cls: "bg-success-soft text-success" },
+    stopped: { label: tx("הופסק"),      cls: "bg-line text-ink-muted" },
+    expired: { label: tx("פג תוקף"),    cls: "bg-warning-soft text-warning" },
+    used_up: { label: tx("נוצל עד הסוף"), cls: "bg-brand-soft-strong text-brand-text" },
 };
 const PERCENTS = [5, 10, 15, 20, 25, 30];
 const SOURCES = [tx("אינסטגרם"), tx("פייסבוק"), tx("טיקטוק"), tx("וואטסאפ"), tx("גוגל"), tx("פלאייר"), tx("משפיען/ית"), tx("לקוח ממליץ")];
@@ -57,8 +57,8 @@ export default function CouponsPanel() {
         catch (e) { toast.error(e instanceof Error ? e.message : tx("הפעולה נכשלה")); }
     };
 
-    if (error) return <p className="text-sm text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3">{error.includes("רק לבעלים") ? tx("הקופונים — לבעלים או למנהל.") : error}</p>;
-    if (!data) return <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 text-violet-600 animate-spin" aria-label={tx("טוען")} /></div>;
+    if (error) return <p className="text-sm text-ink-muted bg-surface-muted border border-line rounded-control px-4 py-3">{error.includes("רק לבעלים") ? tx("הקופונים — לבעלים או למנהל.") : error}</p>;
+    if (!data) return <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 text-brand-text animate-spin" aria-label={tx("טוען")} /></div>;
 
     const linkFor = (code: string) => (BIZFIND_URL && data.studio_slug ? `${BIZFIND_URL}/b/${data.studio_slug}?c=${encodeURIComponent(code)}` : null);
     const active = data.coupons.filter(c => c.state === "active").length;
@@ -74,24 +74,24 @@ export default function CouponsPanel() {
                     { label: tx("הנחה שניתנה"), value: ils(data.totals.discount_cents) },
                     { label: tx("כניסות מהקישורים"), value: data.totals.clicks },
                 ].map(({ label, value }) => (
-                    <div key={label} className="bg-white rounded-xl border border-slate-100 shadow-sm p-4">
-                        <div className="text-xl font-black text-slate-800 tabular-nums">{value}</div>
-                        <div className="text-xs text-slate-400 mt-0.5">{label}</div>
+                    <div key={label} className="bg-white rounded-control border border-line shadow-raised p-4">
+                        <div className="text-xl font-black text-ink tabular-nums">{value}</div>
+                        <div className="text-xs text-ink-subtle mt-0.5">{label}</div>
                     </div>
                 ))}
             </div>
 
             <div className="flex items-center gap-2 flex-wrap">
                 <button type="button" onClick={() => setEditing("new")}
-                    className="inline-flex items-center gap-1.5 bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm px-4 py-2 rounded-xl">
+                    className="inline-flex items-center gap-1.5 bg-brand hover:bg-brand-hover text-on-brand font-bold text-sm px-4 py-2 rounded-control">
                     <Plus className="w-4 h-4" aria-hidden /> {tx("קופון חדש")}
                 </button>
-                <p className="text-xs text-slate-400">{tx("הקוד מוקלד בקופה או במסך התשלום של תור — ההנחה יורדת והשימוש נרשם כאן.")}</p>
+                <p className="text-xs text-ink-subtle">{tx("הקוד מוקלד בקופה או במסך התשלום של תור — ההנחה יורדת והשימוש נרשם כאן.")}</p>
             </div>
 
             {/* The coupons */}
             {data.coupons.length === 0 && !data.birthday.issued ? (
-                <div className="text-center py-14 text-slate-400">
+                <div className="text-center py-14 text-ink-subtle">
                     <Ticket className="w-10 h-10 mx-auto mb-3" strokeWidth={1.5} aria-hidden />
                     <div>{tx("אין קופונים עדיין — צרו קופון ראשון, למשל SUMMER10")}</div>
                 </div>
@@ -101,29 +101,29 @@ export default function CouponsPanel() {
                         const st = STATE[c.state];
                         const url = linkFor(c.code);
                         return (
-                            <div key={c.id} className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 space-y-3">
+                            <div key={c.id} className="bg-white rounded-card border border-line shadow-raised p-4 space-y-3">
                                 <div className="flex flex-col sm:flex-row sm:items-start gap-3">
                                     <div className="flex-1 min-w-0">
                                         <div className="flex items-center gap-2 flex-wrap">
-                                            <code className="text-base font-black text-violet-700 bg-violet-50 px-2 py-0.5 rounded-lg" dir="ltr">{c.code}</code>
-                                            <span className="text-lg font-black text-slate-800">{c.discount_percent}%</span>
+                                            <code className="text-base font-black text-brand-text bg-brand-soft px-2 py-0.5 rounded-control" dir="ltr">{c.code}</code>
+                                            <span className="text-lg font-black text-ink">{c.discount_percent}%</span>
                                             <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${st.cls}`}>{st.label}</span>
                                         </div>
                                         <div className="flex gap-1.5 flex-wrap mt-2 text-xs">
-                                            {c.category && <span className="inline-flex items-center gap-1 bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full"><Tag className="w-3 h-3" aria-hidden />{c.category}</span>}
-                                            {c.source && <span className="bg-sky-50 text-sky-700 px-2 py-0.5 rounded-full">{tx("מקור: ")}{c.source}</span>}
-                                            {!!c.min_amount_cents && <span className="bg-amber-50 text-amber-800 px-2 py-0.5 rounded-full">{tx("מ-{0} ₪ ומעלה", { 0: (c.min_amount_cents / 100).toLocaleString(intl()) })}</span>}
-                                            {c.once_per_client && <span className="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">{tx("פעם אחת ללקוח")}</span>}
-                                            {c.expires_on && <span className="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">{tx("עד ")}{new Date(c.expires_on).toLocaleDateString(intl())}</span>}
+                                            {c.category && <span className="inline-flex items-center gap-1 bg-surface-muted text-ink-muted px-2 py-0.5 rounded-full"><Tag className="w-3 h-3" aria-hidden />{c.category}</span>}
+                                            {c.source && <span className="bg-brand-soft text-brand-text px-2 py-0.5 rounded-full">{tx("מקור: ")}{c.source}</span>}
+                                            {!!c.min_amount_cents && <span className="bg-warning-soft text-warning px-2 py-0.5 rounded-full">{tx("מ-{0} ₪ ומעלה", { 0: (c.min_amount_cents / 100).toLocaleString(intl()) })}</span>}
+                                            {c.once_per_client && <span className="bg-surface-muted text-ink-muted px-2 py-0.5 rounded-full">{tx("פעם אחת ללקוח")}</span>}
+                                            {c.expires_on && <span className="bg-surface-muted text-ink-muted px-2 py-0.5 rounded-full">{tx("עד ")}{new Date(c.expires_on).toLocaleDateString(intl())}</span>}
                                         </div>
-                                        {c.note && <p className="text-xs text-slate-500 mt-1.5">{c.note}</p>}
+                                        {c.note && <p className="text-xs text-ink-muted mt-1.5">{c.note}</p>}
                                     </div>
-                                    <dl className="grid grid-cols-4 gap-x-3 gap-y-0.5 text-center text-xs text-slate-400 bg-slate-50 rounded-xl px-2 py-2 sm:bg-transparent sm:p-0">
+                                    <dl className="grid grid-cols-4 gap-x-3 gap-y-0.5 text-center text-xs text-ink-subtle bg-surface-muted rounded-control px-2 py-2 sm:bg-transparent sm:p-0">
                                         <dt>{tx("שימושים")}</dt><dt>{tx("כניסות")}</dt><dt>{tx("נכנס")}</dt><dt>{tx("הנחה")}</dt>
-                                        <dd className="text-sm font-bold text-slate-800 tabular-nums">{c.max_uses != null ? tx("{0} מתוך {1}", { 0: c.uses, 1: c.max_uses }) : c.uses}</dd>
-                                        <dd className="text-sm font-bold text-slate-800 tabular-nums">{c.clicks}</dd>
-                                        <dd className="text-sm font-bold text-emerald-700 tabular-nums">{ils(c.paid_cents)}</dd>
-                                        <dd className="text-sm font-bold text-rose-600 tabular-nums">{ils(c.discount_cents)}</dd>
+                                        <dd className="text-sm font-bold text-ink tabular-nums">{c.max_uses != null ? tx("{0} מתוך {1}", { 0: c.uses, 1: c.max_uses }) : c.uses}</dd>
+                                        <dd className="text-sm font-bold text-ink tabular-nums">{c.clicks}</dd>
+                                        <dd className="text-sm font-bold text-success tabular-nums">{ils(c.paid_cents)}</dd>
+                                        <dd className="text-sm font-bold text-danger tabular-nums">{ils(c.discount_cents)}</dd>
                                     </dl>
                                 </div>
                                 <div className="flex flex-wrap gap-2">
@@ -140,28 +140,28 @@ export default function CouponsPanel() {
                                 </div>
                                 {linkOf === c.id && (
                                     url ? (
-                                        <div className="border-t border-slate-100 pt-3">
-                                            <p className="text-xs text-slate-500 mb-2">{tx("מי שנכנס בקישור רואה את דף העסק ב-BizFind עם הקופון (")}{c.discount_percent}{tx("% הנחה) — וכל כניסה נספרת כאן.")}</p>
+                                        <div className="border-t border-line pt-3">
+                                            <p className="text-xs text-ink-muted mb-2">{tx("מי שנכנס בקישור רואה את דף העסק ב-BizFind עם הקופון (")}{c.discount_percent}{tx("% הנחה) — וכל כניסה נספרת כאן.")}</p>
                                             <ShareLink url={url} whatsappText={tx("קופון {0} — {1}% הנחה:", { 0: c.code, 1: c.discount_percent })}
                                                 printTitle={tx("{0}% הנחה", { 0: c.discount_percent })} printLine={tx("קוד קופון: {0} · סורקים ומציגים בקופה", { 0: c.code })} />
                                         </div>
-                                    ) : <p className="text-sm text-amber-900 bg-amber-50 rounded-xl px-3 py-2">{tx("כתובת BizFind לא מוגדרת במערכת — פנו לתמיכה של BizControl.")}</p>
+                                    ) : <p className="text-sm text-warning bg-warning-soft rounded-control px-3 py-2">{tx("כתובת BizFind לא מוגדרת במערכת — פנו לתמיכה של BizControl.")}</p>
                                 )}
                             </div>
                         );
                     })}
                     {data.birthday.issued > 0 && (
-                        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 flex flex-col sm:flex-row sm:items-center gap-3">
-                            <Cake className="w-6 h-6 text-pink-500 hidden sm:block" aria-hidden />
+                        <div className="bg-white rounded-card border border-line shadow-raised p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+                            <Cake className="w-6 h-6 text-brand-text hidden sm:block" aria-hidden />
                             <div className="flex-1 min-w-0">
-                                <div className="font-bold text-slate-800 flex items-center gap-1.5"><Cake className="w-4 h-4 text-pink-500 sm:hidden" aria-hidden />{tx("קופוני יום הולדת")}</div>
-                                <div className="text-xs text-slate-400">{tx("המערכת יוצרת אחד לכל לקוח ביום ההולדת · ")}{data.birthday.issued}{tx(" נוצרו · ")}{data.birthday.active}{tx(" עוד פעילים")}</div>
+                                <div className="font-bold text-ink flex items-center gap-1.5"><Cake className="w-4 h-4 text-brand-text sm:hidden" aria-hidden />{tx("קופוני יום הולדת")}</div>
+                                <div className="text-xs text-ink-subtle">{tx("המערכת יוצרת אחד לכל לקוח ביום ההולדת · ")}{data.birthday.issued}{tx(" נוצרו · ")}{data.birthday.active}{tx(" עוד פעילים")}</div>
                             </div>
-                            <dl className="grid grid-cols-3 gap-x-3 gap-y-0.5 text-center text-xs text-slate-400 bg-slate-50 rounded-xl px-2 py-2 sm:bg-transparent sm:p-0">
+                            <dl className="grid grid-cols-3 gap-x-3 gap-y-0.5 text-center text-xs text-ink-subtle bg-surface-muted rounded-control px-2 py-2 sm:bg-transparent sm:p-0">
                                 <dt>{tx("שימושים")}</dt><dt>{tx("נכנס")}</dt><dt>{tx("הנחה")}</dt>
-                                <dd className="text-sm font-bold text-slate-800 tabular-nums">{data.birthday.uses}</dd>
-                                <dd className="text-sm font-bold text-emerald-700 tabular-nums">{ils(data.birthday.paid_cents)}</dd>
-                                <dd className="text-sm font-bold text-rose-600 tabular-nums">{ils(data.birthday.discount_cents)}</dd>
+                                <dd className="text-sm font-bold text-ink tabular-nums">{data.birthday.uses}</dd>
+                                <dd className="text-sm font-bold text-success tabular-nums">{ils(data.birthday.paid_cents)}</dd>
+                                <dd className="text-sm font-bold text-danger tabular-nums">{ils(data.birthday.discount_cents)}</dd>
                             </dl>
                         </div>
                     )}
@@ -187,7 +187,7 @@ export default function CouponsPanel() {
 function SmallBtn({ onClick, icon: Icon, children, danger }: { onClick: () => void; icon: typeof Plus; children: React.ReactNode; danger?: boolean }) {
     return (
         <button type="button" onClick={onClick}
-            className={`inline-flex items-center gap-1.5 min-h-9 px-3 rounded-xl border text-sm font-semibold ${danger ? "border-rose-200 text-rose-600 hover:bg-rose-50" : "border-slate-200 text-slate-700 hover:border-slate-400"}`}>
+            className={`inline-flex items-center gap-1.5 min-h-9 px-3 rounded-control border text-sm font-semibold ${danger ? "border-danger/25 text-danger hover:bg-danger-soft" : "border-line text-ink hover:border-line-strong"}`}>
             <Icon className="w-4 h-4" aria-hidden /> {children}
         </button>
     );
@@ -195,19 +195,19 @@ function SmallBtn({ onClick, icon: Icon, children, danger }: { onClick: () => vo
 
 function GroupTable({ title, rows }: { title: string; rows: GroupRow[] }) {
     return (
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-            <h3 className="font-bold text-slate-800 px-4 pt-3 pb-2">{title}</h3>
+        <div className="bg-white rounded-card border border-line shadow-raised overflow-hidden">
+            <h3 className="font-bold text-ink px-4 pt-3 pb-2">{title}</h3>
             <div className="overflow-x-auto">
                 <table className="w-full text-sm text-start min-w-[22rem]">
-                    <thead><tr className="bg-slate-50 text-slate-500 text-xs"><th className="px-4 py-2">{tx("שם")}</th><th className="px-2 py-2 text-center">{tx("קופונים")}</th><th className="px-2 py-2 text-center">{tx("שימושים")}</th><th className="px-2 py-2 text-center">{tx("נכנס")}</th><th className="px-2 py-2 text-center">{tx("הנחה")}</th></tr></thead>
-                    <tbody className="divide-y divide-slate-50">
+                    <thead><tr className="bg-surface-muted text-ink-muted text-xs"><th className="px-4 py-2">{tx("שם")}</th><th className="px-2 py-2 text-center">{tx("קופונים")}</th><th className="px-2 py-2 text-center">{tx("שימושים")}</th><th className="px-2 py-2 text-center">{tx("נכנס")}</th><th className="px-2 py-2 text-center">{tx("הנחה")}</th></tr></thead>
+                    <tbody className="divide-y divide-line">
                         {rows.map(r => (
                             <tr key={r.name}>
-                                <td className="px-4 py-2 font-semibold text-slate-700">{r.name}</td>
+                                <td className="px-4 py-2 font-semibold text-ink">{r.name}</td>
                                 <td className="px-2 py-2 text-center tabular-nums">{r.coupons}</td>
                                 <td className="px-2 py-2 text-center tabular-nums">{r.uses}</td>
-                                <td className="px-2 py-2 text-center tabular-nums text-emerald-700 font-bold">{ils(r.paid_cents)}</td>
-                                <td className="px-2 py-2 text-center tabular-nums text-rose-600">{ils(r.discount_cents)}</td>
+                                <td className="px-2 py-2 text-center tabular-nums text-success font-bold">{ils(r.paid_cents)}</td>
+                                <td className="px-2 py-2 text-center tabular-nums text-danger">{ils(r.discount_cents)}</td>
                             </tr>
                         ))}
                     </tbody>
@@ -255,34 +255,34 @@ function CouponSheet({ coupon, categories, onClose, onSaved }: { coupon: CouponR
         }
     };
 
-    const chip = (on: boolean) => `min-h-9 px-3 rounded-xl border text-sm font-semibold ${on ? "bg-violet-600 border-violet-600 text-white" : "border-slate-200 text-slate-700 hover:border-slate-400"}`;
-    const input = "w-full border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-violet-300";
-    const label = "block text-xs font-bold text-slate-500 mb-1.5";
+    const chip = (on: boolean) => `min-h-9 px-3 rounded-control border text-sm font-semibold ${on ? "bg-brand border-brand-text text-on-brand" : "border-line text-ink hover:border-line-strong"}`;
+    const input = "w-full border border-line rounded-control px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand/25";
+    const label = "block text-xs font-bold text-ink-muted mb-1.5";
     const validCode = /^[A-Z0-9][A-Z0-9_-]{2,31}$/.test(code);
 
     return (
-        <div className="fixed inset-0 z-[60] bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={e => e.target === e.currentTarget && onClose()}>
-            <div className="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92dvh] overflow-auto p-5 space-y-4">
+        <div className="fixed inset-0 z-[60] bg-ink/50 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={e => e.target === e.currentTarget && onClose()}>
+            <div className="bg-white w-full sm:max-w-lg rounded-t-dialog sm:rounded-dialog shadow-overlay max-h-[92dvh] overflow-auto p-5 space-y-4">
                 <div className="flex items-center justify-between">
                     <h2 className="text-lg font-black">{coupon ? tx("עריכת קופון {0}", { 0: coupon.code }) : tx("קופון חדש")}</h2>
-                    <button type="button" onClick={onClose} aria-label={tx("סגירה")} className="text-slate-400 hover:text-slate-600"><X className="w-5 h-5" /></button>
+                    <button type="button" onClick={onClose} aria-label={tx("סגירה")} className="text-ink-subtle hover:text-ink-muted"><X className="w-5 h-5" /></button>
                 </div>
 
                 <div>
                     <label className={label}>{tx("הקוד (אתם בוחרים — באנגלית וספרות)")}</label>
                     <input value={code} disabled={!!coupon} onChange={e => setCode(e.target.value.toUpperCase().replace(/\s/g, ""))} dir="ltr" placeholder="SUMMER10" maxLength={32}
-                        className={`${input} font-mono font-bold tracking-wider disabled:bg-slate-50 disabled:text-slate-500`} />
-                    {coupon && <p className="text-xs text-slate-400 mt-1">{tx("הקוד לא משתנה — הקישור שלו כבר בחוץ.")}</p>}
-                    {!coupon && code && !validCode && <p className="text-xs text-rose-600 mt-1">{tx("3 עד 32 תווים: אותיות באנגלית, ספרות, מקף או קו תחתון")}</p>}
+                        className={`${input} font-mono font-bold tracking-wider disabled:bg-surface-muted disabled:text-ink-muted`} />
+                    {coupon && <p className="text-xs text-ink-subtle mt-1">{tx("הקוד לא משתנה — הקישור שלו כבר בחוץ.")}</p>}
+                    {!coupon && code && !validCode && <p className="text-xs text-danger mt-1">{tx("3 עד 32 תווים: אותיות באנגלית, ספרות, מקף או קו תחתון")}</p>}
                 </div>
 
                 <div>
                     <label className={label}>{tx("אחוז הנחה")}</label>
                     <div className="flex flex-wrap gap-2 items-center">
                         {PERCENTS.map(p => <button key={p} type="button" onClick={() => setPercent(p)} className={chip(percent === p)}>{p}%</button>)}
-                        <span className="inline-flex items-center gap-1 text-sm text-slate-500">{tx("אחר:")}
+                        <span className="inline-flex items-center gap-1 text-sm text-ink-muted">{tx("אחר:")}
                             <input type="number" min={1} max={100} value={percent} onChange={e => setPercent(Math.max(1, Math.min(100, Number(e.target.value) || 1)))}
-                                className="w-16 border border-slate-200 rounded-lg px-2 py-1.5 text-sm" /> %
+                                className="w-16 border border-line rounded-control px-2 py-1.5 text-sm" /> %
                         </span>
                     </div>
                 </div>
@@ -306,22 +306,22 @@ function CouponSheet({ coupon, categories, onClose, onSaved }: { coupon: CouponR
                     <label className={label}>{tx("סכום מינימום — הקופון חל רק מהסכום הזה ומעלה")}</label>
                     <div className="flex items-center gap-2">
                         <input type="number" min={0} step={1} inputMode="decimal" value={minShekels} onChange={e => setMinShekels(e.target.value)}
-                            className="w-32 border border-slate-200 rounded-xl px-3 py-2 text-sm tabular-nums" placeholder={tx("ללא")} />
-                        <span className="text-sm text-slate-500">₪</span>
+                            className="w-32 border border-line rounded-control px-3 py-2 text-sm tabular-nums" placeholder={tx("ללא")} />
+                        <span className="text-sm text-ink-muted">₪</span>
                     </div>
-                    <p className="text-xs text-slate-400 mt-1">{tx("ריק — חל על כל סכום. בקופה ובתשלום, מתחת לסכום הקוד לא יתקבל.")}</p>
+                    <p className="text-xs text-ink-subtle mt-1">{tx("ריק — חל על כל סכום. בקופה ובתשלום, מתחת לסכום הקוד לא יתקבל.")}</p>
                 </div>
 
                 <div>
                     <label className={label}>{tx("כמה פעמים אפשר להשתמש")}</label>
                     <div className="flex flex-wrap gap-2 items-center">
                         {USES.map(u => <button key={String(u)} type="button" onClick={() => setMaxUses(u)} className={chip(maxUses === u)}>{u == null ? tx("ללא הגבלה") : u}</button>)}
-                        <span className="inline-flex items-center gap-1 text-sm text-slate-500">{tx("אחר:")}
+                        <span className="inline-flex items-center gap-1 text-sm text-ink-muted">{tx("אחר:")}
                             <input type="number" min={1} value={maxUses ?? ""} onChange={e => setMaxUses(e.target.value ? Math.max(1, Number(e.target.value)) : null)}
-                                className="w-20 border border-slate-200 rounded-lg px-2 py-1.5 text-sm" />
+                                className="w-20 border border-line rounded-control px-2 py-1.5 text-sm" />
                         </span>
                     </div>
-                    <label className="flex items-center gap-2 mt-2.5 text-sm text-slate-700 cursor-pointer">
+                    <label className="flex items-center gap-2 mt-2.5 text-sm text-ink cursor-pointer">
                         <input type="checkbox" checked={once} onChange={e => setOnce(e.target.checked)} className="w-4 h-4 accent-violet-600" />
                         {tx("פעם אחת לכל לקוח (בקופה צריך לבחור לקוח)")}
                     </label>
@@ -333,7 +333,7 @@ function CouponSheet({ coupon, categories, onClose, onSaved }: { coupon: CouponR
                         {([[tx("ללא"), ""], [tx("שבוע"), addDays(7)], [tx("חודש"), addDays(30)], [tx("3 חודשים"), addDays(90)]] as const).map(([l, v]) => (
                             <button key={l} type="button" onClick={() => setExpires(v)} className={chip(expires === v)}>{l}</button>
                         ))}
-                        <PickerBox type="date" label={tx("תוקף הקופון")} value={expires} onChange={v => setExpires(v)} className="border border-slate-200 rounded-lg px-2 py-1.5 text-sm text-start" />
+                        <PickerBox type="date" label={tx("תוקף הקופון")} value={expires} onChange={v => setExpires(v)} className="border border-line rounded-control px-2 py-1.5 text-sm text-start" />
                     </div>
                 </div>
 
@@ -343,7 +343,7 @@ function CouponSheet({ coupon, categories, onClose, onSaved }: { coupon: CouponR
                 </div>
 
                 <button type="button" onClick={save} disabled={busy || (!coupon && !validCode)}
-                    className="w-full inline-flex items-center justify-center gap-2 min-h-12 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white font-bold disabled:opacity-40">
+                    className="w-full inline-flex items-center justify-center gap-2 min-h-12 rounded-card bg-brand hover:bg-brand-hover text-on-brand font-bold disabled:opacity-40">
                     {busy && <Loader2 className="w-4 h-4 animate-spin" aria-hidden />} {coupon ? tx("שמירה") : tx("יצירת הקופון")}
                 </button>
             </div>

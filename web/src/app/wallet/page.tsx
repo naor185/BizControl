@@ -46,7 +46,7 @@ function PremiumCardPreview({ d, studioName, studioLogoUrl }: { d: Design; studi
     return (
         <div className="w-full max-w-85 mx-auto" style={{ perspective: "1000px" }}>
             <div
-                className="relative w-full rounded-3xl overflow-hidden select-none"
+                className="relative w-full rounded-dialog overflow-hidden select-none"
                 style={{
                     aspectRatio: "1.586 / 1",
                     background: `linear-gradient(135deg, ${bg} 0%, ${bg}ee 60%, ${accent}22 100%)`,
@@ -92,11 +92,11 @@ function PremiumCardPreview({ d, studioName, studioLogoUrl }: { d: Design; studi
                         {/* Logo / Studio initial */}
                         {(d.logo_url || studioLogoUrl) ? (
                             <img src={d.logo_url || studioLogoUrl!} alt="logo"
-                                className="h-9 w-9 rounded-xl object-cover"
+                                className="h-9 w-9 rounded-control object-cover"
                                 style={{ boxShadow: `0 4px 12px ${accent}44` }} />
                         ) : (
                             <div
-                                className="h-9 w-9 rounded-xl flex items-center justify-center font-black text-base"
+                                className="h-9 w-9 rounded-control flex items-center justify-center font-black text-base"
                                 style={{
                                     background: `linear-gradient(135deg, ${accent}55, ${accent}22)`,
                                     border: `1px solid ${accent}55`,
@@ -141,7 +141,7 @@ function PremiumCardPreview({ d, studioName, studioLogoUrl }: { d: Design; studi
 
                         {/* QR placeholder */}
                         {d.show_barcode && (
-                            <div className="shrink-0 rounded-xl overflow-hidden p-1.5 bg-white/10 backdrop-blur-sm border border-white/10">
+                            <div className="shrink-0 rounded-control overflow-hidden p-1.5 bg-white/10 backdrop-blur-sm border border-white/10">
                                 <svg viewBox="0 0 100 100" className="w-12 h-12" fill={d.text_color} opacity="0.75">
                                     <rect x="8" y="8" width="28" height="28" rx="4" />
                                     <rect x="64" y="8" width="28" height="28" rx="4" />
@@ -170,21 +170,21 @@ function PremiumCardPreview({ d, studioName, studioLogoUrl }: { d: Design; studi
 
 function StatusPill({ configured, label }: { configured: boolean; label: string }) {
     return (
-        <div className="flex items-center gap-3 p-4 rounded-2xl border"
+        <div className="flex items-center gap-3 p-4 rounded-card border"
             style={{
                 background: configured ? "rgba(16,185,129,0.06)" : "rgba(248,250,252,0.5)",
                 borderColor: configured ? "rgba(16,185,129,0.2)" : "rgba(226,232,240,1)",
             }}>
-            <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-lg font-black ${configured ? "bg-emerald-100 text-emerald-600" : "bg-slate-100 text-slate-400"}`}>
+            <div className={`w-8 h-8 rounded-control flex items-center justify-center text-lg font-black ${configured ? "bg-success-soft text-success" : "bg-surface-muted text-ink-subtle"}`}>
                 {configured ? "✓" : "○"}
             </div>
             <div className="flex-1">
-                <div className="text-sm font-bold text-slate-800">{label}</div>
-                <div className={`text-xs font-semibold mt-0.5 ${configured ? "text-emerald-600" : "text-amber-600"}`}>
+                <div className="text-sm font-bold text-ink">{label}</div>
+                <div className={`text-xs font-semibold mt-0.5 ${configured ? "text-success" : "text-warning"}`}>
                     {configured ? tx("מחובר ומוכן") : tx("ממתין להגדרת מערכת")}
                 </div>
             </div>
-            <span className={`text-[11px] font-black px-2.5 py-1 rounded-full ${configured ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>
+            <span className={`text-[11px] font-black px-2.5 py-1 rounded-full ${configured ? "bg-success-soft text-success" : "bg-warning-soft text-warning"}`}>
                 {configured ? tx("פעיל") : tx("לא פעיל")}
             </span>
         </div>
@@ -244,45 +244,45 @@ export default function WalletDesignerPage() {
                     <div className="space-y-6">
 
                         {/* Wallet Status */}
-                        <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm space-y-3">
-                            <h3 className="font-bold text-slate-800 text-base">{tx("סטטוס Wallet")}</h3>
+                        <div className="bg-white rounded-dialog border border-line p-6 shadow-raised space-y-3">
+                            <h3 className="font-bold text-ink text-base">{tx("סטטוס Wallet")}</h3>
                             <StatusPill configured={walletStatus.apple_configured} label="Apple Wallet" />
                             <StatusPill configured={walletStatus.google_configured} label="Google Wallet" />
                             {(!walletStatus.apple_configured || !walletStatus.google_configured) && (
-                                <p className="text-xs text-slate-400 pt-1 leading-relaxed">
+                                <p className="text-xs text-ink-subtle pt-1 leading-relaxed">
                                     {tx("כפתורי Wallet יופיעו אוטומטית בפורטל הלקוח כאשר מנהל המערכת יסיים את ההגדרה הטכנית.")}
                                 </p>
                             )}
                         </div>
 
                         {/* Card texts */}
-                        <div className="bg-white rounded-3xl border border-slate-100 p-6 space-y-4 shadow-sm">
-                            <h3 className="font-bold text-slate-800 text-base">{tx("טקסטים על הכרטיס")}</h3>
+                        <div className="bg-white rounded-dialog border border-line p-6 space-y-4 shadow-raised">
+                            <h3 className="font-bold text-ink text-base">{tx("טקסטים על הכרטיס")}</h3>
                             <div>
-                                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">{tx("שם על הכרטיס")}</label>
+                                <label className="block text-xs font-bold text-ink-muted uppercase tracking-wide mb-1.5">{tx("שם על הכרטיס")}</label>
                                 <input
                                     type="text"
                                     value={design.card_title || ""}
                                     onChange={e => update("card_title", e.target.value || null)}
                                     placeholder={studioName}
-                                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-400 transition"
+                                    className="w-full bg-surface-muted border border-line rounded-control px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-brand-text transition"
                                 />
                             </div>
                             <div>
-                                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">{tx("תיאור קצר (אופציונלי)")}</label>
+                                <label className="block text-xs font-bold text-ink-muted uppercase tracking-wide mb-1.5">{tx("תיאור קצר (אופציונלי)")}</label>
                                 <input
                                     type="text"
                                     value={design.card_description || ""}
                                     onChange={e => update("card_description", e.target.value || null)}
                                     placeholder={tx("הצטרף/י למועדון ותיהנה מהטבות")}
-                                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-400 transition"
+                                    className="w-full bg-surface-muted border border-line rounded-control px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-brand-text transition"
                                 />
                             </div>
                         </div>
 
                         {/* Colors */}
-                        <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm">
-                            <h3 className="font-bold text-slate-800 text-base mb-4">{tx("צבעים")}</h3>
+                        <div className="bg-white rounded-dialog border border-line p-6 shadow-raised">
+                            <h3 className="font-bold text-ink text-base mb-4">{tx("צבעים")}</h3>
                             <div className="grid grid-cols-2 gap-4">
                                 {([
                                     ["background_color", tx("רקע")],
@@ -293,7 +293,7 @@ export default function WalletDesignerPage() {
                                     <label key={key} className="flex items-center gap-3 cursor-pointer group">
                                         <div className="relative">
                                             <div
-                                                className="w-10 h-10 rounded-xl border-2 border-slate-200 group-hover:border-indigo-400 transition-colors shadow-sm"
+                                                className="w-10 h-10 rounded-control border-2 border-line group-hover:border-brand-text transition-colors shadow-raised"
                                                 style={{ background: design[key] as string }}
                                             />
                                             <input
@@ -303,23 +303,23 @@ export default function WalletDesignerPage() {
                                                 className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
                                             />
                                         </div>
-                                        <span className="text-sm font-medium text-slate-700">{label}</span>
+                                        <span className="text-sm font-medium text-ink">{label}</span>
                                     </label>
                                 ))}
                             </div>
                         </div>
 
                         {/* Fields visibility */}
-                        <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm">
-                            <h3 className="font-bold text-slate-800 text-base mb-4">{tx("שדות להצגה בכרטיס")}</h3>
+                        <div className="bg-white rounded-dialog border border-line p-6 shadow-raised">
+                            <h3 className="font-bold text-ink text-base mb-4">{tx("שדות להצגה בכרטיס")}</h3>
                             <div className="space-y-3">
                                 {([
                                     ["show_points", tx("הצג נקודות")],
                                     ["show_barcode", tx("הצג QR Code")],
                                 ] as [keyof Design, string][]).map(([key, label]) => (
                                     <div key={key} className="flex items-center justify-between py-1">
-                                        <span className="text-sm font-medium text-slate-700">{label}</span>
-                                        <Switch checked={!!design[key]} onChange={v => update(key, v)} onColor="bg-indigo-600" label={label} />
+                                        <span className="text-sm font-medium text-ink">{label}</span>
+                                        <Switch checked={!!design[key]} onChange={v => update(key, v)} onColor="bg-brand" label={label} />
                                     </div>
                                 ))}
                             </div>
@@ -328,17 +328,17 @@ export default function WalletDesignerPage() {
                         <button
                             onClick={handleSave}
                             disabled={saving}
-                            className="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl shadow-lg transition-all disabled:opacity-50 text-base"
+                            className="w-full py-4 bg-brand hover:bg-brand-hover text-on-brand font-bold rounded-card shadow-lg transition-all disabled:opacity-50 text-base"
                         >
-                            {saving ? tx("שומר...") : saved ? tx("✅ נשמר בהצלחה!") : tx("שמור עיצוב")}
+                            {saving ? tx("שומר...") : saved ? tx("נשמר בהצלחה!") : tx("שמור עיצוב")}
                         </button>
                     </div>
 
                     {/* ── Live Preview ── */}
                     <div className="lg:sticky lg:top-6 flex flex-col items-center gap-5">
-                        <div className="text-xs text-slate-500 font-bold uppercase tracking-widest">{tx("תצוגה מקדימה חיה")}</div>
+                        <div className="text-xs text-ink-muted font-bold uppercase tracking-widest">{tx("תצוגה מקדימה חיה")}</div>
                         <PremiumCardPreview d={design} studioName={studioName} studioLogoUrl={studioLogoUrl} />
-                        <p className="text-[11px] text-slate-400 text-center max-w-70 leading-relaxed">
+                        <p className="text-[11px] text-ink-subtle text-center max-w-70 leading-relaxed">
                             {tx("כרטיס זה יוצג ללקוחות בפורטל האישי. כפתורי Apple Wallet ו-Google Wallet יופיעו אוטומטית כשהשירות יהיה פעיל.")}
                         </p>
                     </div>

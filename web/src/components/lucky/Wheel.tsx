@@ -212,7 +212,7 @@ const Wheel = forwardRef<WheelHandle, Props>(function Wheel({ labels, onTick, re
     return (
         <div className="flex w-full flex-col items-center gap-2">
             <div ref={pointed} aria-hidden dir="auto" style={{ visibility: "hidden" }}
-                className="h-12 max-w-full truncate rounded-full leading-[2.875rem] border border-amber-300/50 bg-black/35 px-6 text-xl font-black text-amber-100 backdrop-blur sm:text-2xl" />
+                className="h-12 max-w-full truncate rounded-full leading-[2.875rem] border border-warning/15 bg-ink/35 px-6 text-xl font-black text-amber-100 backdrop-blur sm:text-2xl" />
             <div ref={box} className="relative aspect-square w-full">
                 <canvas ref={canvas} className="absolute inset-0 h-full w-full" aria-hidden />
             </div>

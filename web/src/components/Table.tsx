@@ -6,9 +6,9 @@ export default function Table({
     rows: Record<string, any>[];
 }) {
     return (
-        <div className="overflow-x-auto rounded-2xl border bg-white shadow-sm">
+        <div className="overflow-x-auto rounded-card border bg-white shadow-raised">
             <table className="w-full text-sm">
-                <thead className="bg-zinc-50 text-zinc-600">
+                <thead className="bg-surface-muted text-ink-muted">
                     <tr>
                         {columns.map((c) => (
                             <th key={c.key} className="px-4 py-3 text-right font-medium">

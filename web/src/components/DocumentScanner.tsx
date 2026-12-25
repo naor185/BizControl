@@ -12,6 +12,7 @@
  */
 import { useRef, useState, useEffect, useCallback } from "react";
 
+import { Camera, Loader2 } from "lucide-react";
 import { tx } from "@/lib/i18n";
 interface Props {
     onCapture: (file: File) => void;
@@ -145,7 +146,7 @@ export default function DocumentScanner({ onCapture, onClose }: Props) {
     return (
         <div style={{
             position: "fixed", inset: 0, height: "100dvh", zIndex: 9999,
-            background: "#000", display: "flex", flexDirection: "column",
+            background: "var(--foreground)", display: "flex", flexDirection: "column",
             overflowY: "auto",
         }}>
             {/* Hidden canvas for processing */}
@@ -160,12 +161,12 @@ export default function DocumentScanner({ onCapture, onClose }: Props) {
                 <button onClick={onClose} style={btnStyle}>{tx("✕ ביטול")}</button>
                 <span style={{ color: "#fff", fontSize: "0.95rem", fontWeight: 600 }}>
                     {phase === "loading" ? tx("מפעיל מצלמה...") :
-                     phase === "processing" ? tx("⏳ מעבד תמונה...") :
-                     phase === "preview" ? tx("תצוגה מקדימה") : tx("📄 סרוק מסמך")}
+                     phase === "processing" ? tx("מעבד תמונה...") :
+                     phase === "preview" ? tx("תצוגה מקדימה") : tx("סרוק מסמך")}
                 </span>
                 {phase === "live" && (
                     <button onClick={toggleTorch} style={btnStyle}>
-                        {torchOn ? tx("🔦 כבה") : tx("🔦 הדלק")}
+                        {torchOn ? tx("כבה") : tx("הדלק")}
                     </button>
                 )}
                 {phase !== "live" && <div style={{ width: 60 }} />}
@@ -189,7 +190,7 @@ export default function DocumentScanner({ onCapture, onClose }: Props) {
                     <img
                         src={previewUrl}
                         alt="scan preview"
-                        style={{ width: "100%", height: "100%", objectFit: "contain", background: "#111" }}
+                        style={{ width: "100%", height: "100%", objectFit: "contain", background: "var(--foreground)" }}
                     />
                 )}
 
@@ -197,7 +198,7 @@ export default function DocumentScanner({ onCapture, onClose }: Props) {
                 {phase === "processing" && (
                     <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0,0,0,.8)" }}>
                         <div style={{ textAlign: "center", color: "#fff" }}>
-                            <div style={{ fontSize: "3rem", marginBottom: "1rem" }}>⚙️</div>
+                            <Loader2 className="mx-auto mb-4 h-12 w-12 animate-spin motion-reduce:animate-none" aria-hidden />
                             <div style={{ fontSize: "1rem" }}>{tx("משפר איכות לסריקה...")}</div>
                         </div>
                     </div>
@@ -226,7 +227,7 @@ export default function DocumentScanner({ onCapture, onClose }: Props) {
             }}>
                 {phase === "live" && (
                     <>
-                        <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "#94a3b8", fontSize: "0.8rem", cursor: "pointer" }}>
+                        <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "var(--foreground-subtle)", fontSize: "0.8rem", cursor: "pointer" }}>
                             <input type="checkbox" checked={autoCapture} onChange={e => setAutoCapture(e.target.checked)} />
                             {tx("צילום אוטומטי")}
                         </label>
@@ -234,13 +235,13 @@ export default function DocumentScanner({ onCapture, onClose }: Props) {
                             onClick={capture}
                             style={{
                                 width: 72, height: 72, borderRadius: "50%",
-                                background: "#fff", border: "4px solid #a78bfa",
+                                background: "var(--surface)", border: "4px solid color-mix(in srgb, var(--primary) 25%, var(--surface))",
                                 cursor: "pointer", fontSize: "1.8rem",
                                 display: "flex", alignItems: "center", justifyContent: "center",
-                                boxShadow: "0 0 20px rgba(167,139,250,.5)",
+                                boxShadow: "0 0 20px color-mix(in srgb, var(--primary) 50%, transparent)",
                             }}
                         >
-                            📷
+                            <Camera className="h-7 w-7" aria-hidden />
                         </button>
                     </>
                 )}
@@ -248,23 +249,23 @@ export default function DocumentScanner({ onCapture, onClose }: Props) {
                 {phase === "preview" && (
                     <>
                         <button onClick={retake} style={{ ...btnStyle, background: "rgba(255,255,255,.15)", padding: "0.75rem 1.5rem", borderRadius: 12 }}>
-                            {tx("🔄 צלם שוב")}
+                            {tx("צלם שוב")}
                         </button>
                         <button
                             onClick={confirmCapture}
                             style={{
-                                background: "linear-gradient(135deg,#a78bfa,#7c3aed)",
+                                background: "var(--primary)",
                                 color: "#fff", border: "none", borderRadius: 12,
                                 padding: "0.75rem 2rem", fontWeight: 700, fontSize: "1rem", cursor: "pointer",
                             }}
                         >
-                            {tx("✅ אשר וסרוק עם AI")}
+                            {tx("אשר וסרוק עם AI")}
                         </button>
                     </>
                 )}
 
                 {(phase === "loading" || phase === "processing") && (
-                    <div style={{ color: "#64748b", fontSize: "0.9rem" }}>...</div>
+                    <div style={{ color: "var(--foreground-muted)", fontSize: "0.9rem" }}>...</div>
                 )}
             </div>
         </div>
@@ -292,7 +293,7 @@ function DocumentGuide() {
             {[
                 [8, 15], [92 - 6, 15], [8, 85 - 4], [92 - 6, 85 - 4]
             ].map(([cx, cy], i) => (
-                <g key={i} transform={`translate(${cx},${cy})`} stroke="#a78bfa" strokeWidth="0.8" fill="none">
+                <g key={i} transform={`translate(${cx},${cy})`} stroke="var(--primary)" strokeWidth="0.8" fill="none">
                     {i === 0 && <><line x1="0" y1="4" x2="0" y2="0" /><line x1="0" y1="0" x2="4" y2="0" /></>}
                     {i === 1 && <><line x1="2" y1="4" x2="2" y2="0" /><line x1="-2" y1="0" x2="2" y2="0" /></>}
                     {i === 2 && <><line x1="0" y1="0" x2="0" y2="4" /><line x1="0" y1="4" x2="4" y2="4" /></>}
@@ -302,7 +303,7 @@ function DocumentGuide() {
 
             {/* Guide rectangle */}
             <rect x="8" y="15" width="84" height="70" rx="1"
-                stroke="#a78bfa" strokeWidth="0.5" fill="none"
+                stroke="var(--primary)" strokeWidth="0.5" fill="none"
                 strokeDasharray="2,2" />
         </svg>
     );

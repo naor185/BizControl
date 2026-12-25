@@ -29,10 +29,10 @@ function monthName(m: Month) {
 }
 const ils = (n: number) => `₪${Number(n || 0).toLocaleString(intl(), { maximumFractionDigits: 2 })}`;
 const PAY_TYPE: Record<PayrollItem["pay_type"], { label: string; cls: string }> = {
-    hourly: { label: tx("שעתי"), cls: "bg-blue-50 text-blue-700" },
-    commission: { label: tx("עמלות"), cls: "bg-purple-50 text-purple-700" },
-    global: { label: tx("משכורת קבועה"), cls: "bg-teal-50 text-teal-700" },
-    none: { label: tx("ללא שכר מוגדר"), cls: "bg-slate-100 text-slate-500" },
+    hourly: { label: tx("שעתי"), cls: "bg-brand-soft text-brand-text" },
+    commission: { label: tx("עמלות"), cls: "bg-brand-soft text-brand-text" },
+    global: { label: tx("משכורת קבועה"), cls: "bg-success-soft text-success" },
+    none: { label: tx("ללא שכר מוגדר"), cls: "bg-surface-muted text-ink-muted" },
 };
 
 function MonthStepper({ value, onChange, max }: { value: Month; onChange: (m: Month) => void; max: Month }) {
@@ -40,12 +40,12 @@ function MonthStepper({ value, onChange, max }: { value: Month; onChange: (m: Mo
     return (
         <div className="flex items-center justify-between gap-2">
             <button type="button" onClick={() => onChange(shift(value, -1))} aria-label={tx("החודש הקודם")}
-                className="w-11 h-11 flex items-center justify-center rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700">
+                className="w-11 h-11 flex items-center justify-center rounded-control border border-line bg-white hover:bg-surface-muted text-ink">
                 <ChevronRight className="ltr:-scale-x-100 w-5 h-5" aria-hidden />
             </button>
-            <div className="text-lg font-black text-slate-900">{monthName(value)}</div>
+            <div className="text-lg font-black text-ink">{monthName(value)}</div>
             <button type="button" onClick={() => onChange(shift(value, 1))} disabled={atMax} aria-label={tx("החודש הבא")}
-                className="w-11 h-11 flex items-center justify-center rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 disabled:opacity-30">
+                className="w-11 h-11 flex items-center justify-center rounded-control border border-line bg-white hover:bg-surface-muted text-ink disabled:opacity-30">
                 <ChevronLeft className="ltr:-scale-x-100 w-5 h-5" aria-hidden />
             </button>
         </div>
@@ -76,21 +76,21 @@ export default function PayrollPanel() {
     return (
         <>
                 <div className="max-w-3xl mx-auto space-y-4">
-                    <div className="bg-white p-3 rounded-2xl border border-slate-100 shadow-sm">
+                    <div className="bg-white p-3 rounded-card border border-line shadow-raised">
                         <MonthStepper value={month} onChange={setMonth} max={today} />
                     </div>
 
                     {loading ? (
-                        <div className="h-48 bg-slate-100 animate-pulse rounded-2xl" />
+                        <div className="h-48 bg-surface-muted animate-pulse rounded-card" />
                     ) : !payroll ? null : (
                         <>
-                            <div className="bg-zinc-900 text-white p-5 rounded-2xl shadow-lg flex items-center justify-between gap-3">
+                            <div className="bg-ink text-white p-5 rounded-card shadow-lg flex items-center justify-between gap-3">
                                 <div>
-                                    <div className="text-zinc-400 text-sm font-semibold">{tx("סה״כ שכר לתשלום החודש")}</div>
+                                    <div className="text-ink-subtle text-sm font-semibold">{tx("סה״כ שכר לתשלום החודש")}</div>
                                     <div className="text-3xl font-black mt-0.5 tabular-nums">{ils(payroll.grand_total)}</div>
                                 </div>
                                 <button type="button" onClick={downloadAll} disabled={pdfLoading}
-                                    className="shrink-0 inline-flex items-center gap-1.5 min-h-11 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-sm font-bold disabled:opacity-50">
+                                    className="shrink-0 inline-flex items-center gap-1.5 min-h-11 px-4 rounded-control bg-white/10 hover:bg-white/20 text-sm font-bold disabled:opacity-50">
                                     <FileDown className="w-4 h-4" aria-hidden /> {pdfLoading ? tx("מוריד...") : tx("PDF לכולם")}
                                 </button>
                             </div>
@@ -98,23 +98,23 @@ export default function PayrollPanel() {
                             <AccountantCard month={month} />
 
                             {payroll.items.length === 0 ? (
-                                <p className="text-center text-slate-400 py-10">{tx("אין עובדים להציג")}</p>
+                                <p className="text-center text-ink-subtle py-10">{tx("אין עובדים להציג")}</p>
                             ) : (
                                 <ul className="space-y-2" aria-label={tx("העובדים")}>
                                     {payroll.items.map(item => (
                                         <li key={item.user_id}>
                                             <button type="button" onClick={() => setWorker(item)}
-                                                className="w-full text-start bg-white rounded-2xl border border-slate-100 shadow-sm p-4 flex items-center gap-3 hover:border-slate-300 transition-colors">
+                                                className="w-full text-start bg-white rounded-card border border-line shadow-raised p-4 flex items-center gap-3 hover:border-line-strong transition-colors">
                                                 <div className="flex-1 min-w-0">
-                                                    <div className="font-bold text-slate-900 truncate">{item.display_name}</div>
-                                                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-500">
+                                                    <div className="font-bold text-ink truncate">{item.display_name}</div>
+                                                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-muted">
                                                         <span className={`px-2 py-0.5 rounded-md text-xs font-bold ${PAY_TYPE[item.pay_type].cls}`}>{PAY_TYPE[item.pay_type].label}</span>
                                                         <span className="tabular-nums">{item.total_hours.toFixed(1)}{tx(" שעות")}</span>
                                                         {item.commission_pay > 0 && <span className="tabular-nums">{tx("עמלות ")}{ils(item.commission_pay)}</span>}
                                                     </div>
                                                 </div>
-                                                <div className="text-lg font-black text-emerald-600 tabular-nums">{ils(item.total_pay)}</div>
-                                                <ChevronLeft className="ltr:-scale-x-100 w-5 h-5 text-slate-300 shrink-0" aria-hidden />
+                                                <div className="text-lg font-black text-success tabular-nums">{ils(item.total_pay)}</div>
+                                                <ChevronLeft className="ltr:-scale-x-100 w-5 h-5 text-ink-subtle shrink-0" aria-hidden />
                                             </button>
                                         </li>
                                     ))}
@@ -156,26 +156,26 @@ function WorkerSheet({ worker, from, onClose }: { worker: PayrollItem; from: Mon
     return (
         <BottomSheet open onClose={onClose} title={worker.display_name}>
             <div className="space-y-2">
-                <p className="text-sm text-slate-500 mb-1">{tx("השכר ב-")}{MONTHS}{tx(" החודשים האחרונים — לחיצה על חודש מציגה איך חושב הסכום.")}</p>
+                <p className="text-sm text-ink-muted mb-1">{tx("השכר ב-")}{MONTHS}{tx(" החודשים האחרונים — לחיצה על חודש מציגה איך חושב הסכום.")}</p>
                 {!rows ? (
-                    <div className="h-40 bg-slate-100 animate-pulse rounded-xl" />
+                    <div className="h-40 bg-surface-muted animate-pulse rounded-control" />
                 ) : rows.map(({ m, item }) => {
                     const key = `${m.year}-${m.month}`;
                     const expanded = open === key;
                     return (
-                        <div key={key} className="rounded-xl border border-slate-200 overflow-hidden">
+                        <div key={key} className="rounded-control border border-line overflow-hidden">
                             <button type="button" onClick={() => setOpen(expanded ? "" : key)} aria-expanded={expanded}
-                                className="w-full flex items-center justify-between gap-3 px-4 min-h-12 bg-white hover:bg-slate-50 text-start">
-                                <span className="font-bold text-slate-800">{monthName(m)}</span>
+                                className="w-full flex items-center justify-between gap-3 px-4 min-h-12 bg-white hover:bg-surface-muted text-start">
+                                <span className="font-bold text-ink">{monthName(m)}</span>
                                 <span className="flex items-center gap-2">
-                                    <span className="font-black text-emerald-600 tabular-nums">{ils(item?.total_pay ?? 0)}</span>
-                                    <ChevronLeft className={`w-4 h-4 text-slate-400 transition-transform ${expanded ? "-rotate-90" : ""}`} aria-hidden />
+                                    <span className="font-black text-success tabular-nums">{ils(item?.total_pay ?? 0)}</span>
+                                    <ChevronLeft className={`w-4 h-4 text-ink-subtle transition-transform ${expanded ? "-rotate-90" : ""}`} aria-hidden />
                                 </span>
                             </button>
                             {expanded && (
-                                <div className="px-4 pb-4 pt-1 bg-slate-50 text-sm">
-                                    {!item ? <p className="text-slate-500 py-2">{tx("אין נתונים לחודש הזה.")}</p> : (
-                                        <dl className="divide-y divide-slate-200">
+                                <div className="px-4 pb-4 pt-1 bg-surface-muted text-sm">
+                                    {!item ? <p className="text-ink-muted py-2">{tx("אין נתונים לחודש הזה.")}</p> : (
+                                        <dl className="divide-y divide-line">
                                             <Row label={tx("סוג שכר")} value={PAY_TYPE[item.pay_type].label} />
                                             <Row label={tx("שעות עבודה")} value={`${item.total_hours.toFixed(1)}`} />
                                             {item.pay_type === "hourly" && <Row label={tx("שכר לפי שעות ({0} לשעה)", { 0: ils(item.hourly_rate) })} value={ils(item.hourly_pay)} />}
@@ -187,7 +187,7 @@ function WorkerSheet({ worker, from, onClose }: { worker: PayrollItem; from: Mon
                                     )}
                                     {item && (
                                         <button type="button" onClick={() => pdf(m)} disabled={pdfFor === key}
-                                            className="mt-3 w-full inline-flex items-center justify-center gap-1.5 min-h-11 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-50">
+                                            className="mt-3 w-full inline-flex items-center justify-center gap-1.5 min-h-11 rounded-control border border-line-strong bg-white text-sm font-bold text-ink hover:bg-line/70 disabled:opacity-50">
                                             <FileDown className="w-4 h-4" aria-hidden /> {pdfFor === key ? tx("מוריד...") : tx("סיכום שכר PDF — כל המשמרות")}
                                         </button>
                                     )}
@@ -197,7 +197,7 @@ function WorkerSheet({ worker, from, onClose }: { worker: PayrollItem; from: Mon
                         </div>
                     );
                 })}
-                <p className="flex items-center gap-1.5 text-xs text-slate-400 pt-2"><Wallet className="w-3.5 h-3.5" aria-hidden />{tx(" סוג השכר והתעריפים נקבעים בעריכת העובד/ת במסך הצוות.")}</p>
+                <p className="flex items-center gap-1.5 text-xs text-ink-subtle pt-2"><Wallet className="w-3.5 h-3.5" aria-hidden />{tx(" סוג השכר והתעריפים נקבעים בעריכת העובד/ת במסך הצוות.")}</p>
             </div>
         </BottomSheet>
     );
@@ -206,8 +206,8 @@ function WorkerSheet({ worker, from, onClose }: { worker: PayrollItem; from: Mon
 function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
     return (
         <div className="flex items-center justify-between gap-3 py-2">
-            <dt className={strong ? "font-bold text-slate-900" : "text-slate-600"}>{label}</dt>
-            <dd className={`tabular-nums ${strong ? "font-black text-emerald-700 text-base" : "font-semibold text-slate-800"}`}>{value}</dd>
+            <dt className={strong ? "font-bold text-ink" : "text-ink-muted"}>{label}</dt>
+            <dd className={`tabular-nums ${strong ? "font-black text-success text-base" : "font-semibold text-ink"}`}>{value}</dd>
         </div>
     );
 }
@@ -263,56 +263,56 @@ function Shifts({ userId, month, onChange }: { userId: string; month: Month; onC
 
     return (
         <div className="mt-4">
-            <div className="font-bold text-slate-800 mb-2">{tx("משמרות")}</div>
-            {!shifts ? <div className="h-16 bg-slate-100 animate-pulse rounded-lg" /> : shifts.length === 0 && !draft ? (
-                <p className="text-slate-500 mb-2">{tx("אין משמרות בחודש הזה.")}</p>
+            <div className="font-bold text-ink mb-2">{tx("משמרות")}</div>
+            {!shifts ? <div className="h-16 bg-surface-muted animate-pulse rounded-control" /> : shifts.length === 0 && !draft ? (
+                <p className="text-ink-muted mb-2">{tx("אין משמרות בחודש הזה.")}</p>
             ) : (
-                <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white mb-2">
+                <ul className="divide-y divide-line rounded-control border border-line bg-white mb-2">
                     {shifts.map(sh => (
                         <li key={sh.id} className="flex items-center gap-2 px-3 py-2">
                             <div className="flex-1 min-w-0">
-                                <div className="font-semibold text-slate-800">
+                                <div className="font-semibold text-ink">
                                     {new Date(sh.start_time).toLocaleDateString(intl(), { weekday: "short", day: "numeric", month: "numeric" })}
-                                    {sh.fixed && <span className="ms-2 text-[11px] font-bold text-amber-700 bg-amber-50 rounded-full px-1.5 py-0.5">{tx("תוקן ידנית")}</span>}
+                                    {sh.fixed && <span className="ms-2 text-[11px] font-bold text-warning bg-warning-soft rounded-full px-1.5 py-0.5">{tx("תוקן ידנית")}</span>}
                                 </div>
-                                <div className="text-slate-500 tabular-nums">
+                                <div className="text-ink-muted tabular-nums">
                                     {hhmm(sh.start_time)}–{sh.end_time ? hhmm(sh.end_time) : tx("עדיין בעבודה")}
                                     {sh.paid_from && <>{tx(" · נספר מ-")}{hhmm(sh.paid_from)}</>}
                                     {!!sh.break_minutes && <>{tx(" · הפסקות ")}{sh.break_minutes}{tx(" דק׳")}</>}
-                                    {sh.on_break_since && <span className="text-amber-700 font-semibold">{tx(" · בהפסקה מ-")}{hhmm(sh.on_break_since)}</span>}
+                                    {sh.on_break_since && <span className="text-warning font-semibold">{tx(" · בהפסקה מ-")}{hhmm(sh.on_break_since)}</span>}
                                     {sh.hours != null && <> · {sh.hours.toFixed(1)}{tx(" שעות")}</>}
                                 </div>
                             </div>
-                            <button type="button" onClick={() => edit(sh)} aria-label={tx("תיקון המשמרת")} className="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500"><Pencil className="w-4 h-4" aria-hidden /></button>
-                            <button type="button" onClick={() => remove(sh)} aria-label={tx("מחיקת המשמרת")} className="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-rose-50 text-rose-500"><Trash2 className="w-4 h-4" aria-hidden /></button>
+                            <button type="button" onClick={() => edit(sh)} aria-label={tx("תיקון המשמרת")} className="w-10 h-10 flex items-center justify-center rounded-control hover:bg-line/70 text-ink-muted"><Pencil className="w-4 h-4" aria-hidden /></button>
+                            <button type="button" onClick={() => remove(sh)} aria-label={tx("מחיקת המשמרת")} className="w-10 h-10 flex items-center justify-center rounded-control hover:bg-danger-soft text-danger"><Trash2 className="w-4 h-4" aria-hidden /></button>
                         </li>
                     ))}
                 </ul>
             )}
             {draft ? (
-                <div className="rounded-xl border border-sky-200 bg-white p-3 space-y-2">
-                    <div className="font-semibold text-slate-800">{draft.id ? tx("תיקון משמרת") : tx("משמרת שנשכחה")}</div>
+                <div className="rounded-control border border-brand/25 bg-white p-3 space-y-2">
+                    <div className="font-semibold text-ink">{draft.id ? tx("תיקון משמרת") : tx("משמרת שנשכחה")}</div>
                     <PickerBox type="date" label={tx("יום המשמרת")} value={draft.date} max={today} clearable={false}
-                        onChange={v => setDraft(d => d && { ...d, date: v })} className="rounded-lg border border-slate-200 px-3 py-2.5" />
+                        onChange={v => setDraft(d => d && { ...d, date: v })} className="rounded-control border border-line px-3 py-2.5" />
                     <div className="grid grid-cols-2 gap-2">
-                        <div className="min-w-0"><div className="text-xs text-slate-500 mb-1">{tx("כניסה")}</div>
-                            <PickerBox type="time" label={tx("שעת כניסה")} value={draft.start} onChange={v => setDraft(d => d && { ...d, start: v })} className="rounded-lg border border-slate-200 px-2 py-2.5 font-semibold" /></div>
-                        <div className="min-w-0"><div className="text-xs text-slate-500 mb-1">{tx("יציאה (ריק = עדיין בעבודה)")}</div>
-                            <PickerBox type="time" label={tx("שעת יציאה")} value={draft.end} onChange={v => setDraft(d => d && { ...d, end: v })} className="rounded-lg border border-slate-200 px-2 py-2.5 font-semibold" /></div>
+                        <div className="min-w-0"><div className="text-xs text-ink-muted mb-1">{tx("כניסה")}</div>
+                            <PickerBox type="time" label={tx("שעת כניסה")} value={draft.start} onChange={v => setDraft(d => d && { ...d, start: v })} className="rounded-control border border-line px-2 py-2.5 font-semibold" /></div>
+                        <div className="min-w-0"><div className="text-xs text-ink-muted mb-1">{tx("יציאה (ריק = עדיין בעבודה)")}</div>
+                            <PickerBox type="time" label={tx("שעת יציאה")} value={draft.end} onChange={v => setDraft(d => d && { ...d, end: v })} className="rounded-control border border-line px-2 py-2.5 font-semibold" /></div>
                     </div>
-                    <label className="flex items-center gap-2 text-sm text-slate-600">{tx("הפסקות")}
+                    <label className="flex items-center gap-2 text-sm text-ink-muted">{tx("הפסקות")}
                         <input type="number" inputMode="numeric" min={0} max={720} value={draft.brk} placeholder="0"
                             onChange={e => setDraft(d => d && { ...d, brk: e.target.value })}
-                            className="w-20 rounded-lg border border-slate-200 px-2 py-2 text-center tabular-nums" />{tx(" דקות (לא נספרות)")}</label>
+                            className="w-20 rounded-control border border-line px-2 py-2 text-center tabular-nums" />{tx(" דקות (לא נספרות)")}</label>
                     <div className="flex gap-2 pt-1">
                         <button type="button" onClick={save} disabled={saving || !draft.date || !draft.start}
-                            className="flex-1 min-h-11 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold disabled:opacity-50">{saving ? tx("שומר...") : tx("שמירה")}</button>
-                        <button type="button" onClick={() => setDraft(null)} className="min-h-11 px-4 rounded-xl border border-slate-200 text-slate-700 font-semibold">{tx("ביטול")}</button>
+                            className="flex-1 min-h-11 rounded-control bg-brand hover:bg-brand-hover text-on-brand font-bold disabled:opacity-50">{saving ? tx("שומר...") : tx("שמירה")}</button>
+                        <button type="button" onClick={() => setDraft(null)} className="min-h-11 px-4 rounded-control border border-line text-ink font-semibold">{tx("ביטול")}</button>
                     </div>
                 </div>
             ) : (
                 <button type="button" onClick={() => setDraft({ date: newDate, start: "09:00", end: "17:00", brk: "" })}
-                    className="w-full inline-flex items-center justify-center gap-1.5 min-h-11 rounded-xl border border-dashed border-slate-300 bg-white text-sm font-bold text-slate-700 hover:bg-slate-100">
+                    className="w-full inline-flex items-center justify-center gap-1.5 min-h-11 rounded-control border border-dashed border-line-strong bg-white text-sm font-bold text-ink hover:bg-line/70">
                     <Plus className="w-4 h-4" aria-hidden /> {tx("הוספת משמרת שנשכחה")}
                 </button>
             )}

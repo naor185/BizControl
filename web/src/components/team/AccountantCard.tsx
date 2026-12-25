@@ -38,30 +38,30 @@ export default function AccountantCard({ month }: { month: { year: number; month
 
     if (!acc) return null;
     return (
-        <section className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 space-y-3" aria-labelledby="to-accountant">
+        <section className="bg-white rounded-card border border-line shadow-raised p-4 space-y-3" aria-labelledby="to-accountant">
             <div>
-                <h2 id="to-accountant" className="font-bold text-slate-900">{tx("לרואה החשבון")}</h2>
-                <p className="text-sm text-slate-600 mt-0.5 leading-relaxed">
+                <h2 id="to-accountant" className="font-bold text-ink">{tx("לרואה החשבון")}</h2>
+                <p className="text-sm text-ink-muted mt-0.5 leading-relaxed">
                     {tx("דוח השכר של הצוות (PDF) וכל המשמרות של החודש בקובץ לאקסל — תאריך, כניסה, יציאה ושעות לכל עובד/ת. סיכום מהמערכת, לא תלוש רשמי: את הניכויים מכין רואה החשבון.")}
                 </p>
             </div>
             {acc.email ? (
                 <>
                     <button type="button" onClick={send} disabled={sending}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold disabled:opacity-60">
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-control bg-brand hover:bg-brand-hover text-on-brand text-sm font-bold disabled:opacity-60">
                         {sending ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden /> : <Send className="w-4 h-4" aria-hidden />}
                         {tx("שליחת")} {MONTHS[month.month - 1]}{tx(" ל-")}<bdi dir="ltr">{acc.email}</bdi>
                     </button>
                     <div className="flex items-center gap-3 pt-1">
-                        <p id="acc-auto" className="flex-1 text-sm text-slate-700">
+                        <p id="acc-auto" className="flex-1 text-sm text-ink">
                             {tx("לשלוח לבד בראשון לכל חודש את החודש שעבר")}
-                            {acc.auto && acc.last_auto && <span className="block text-xs text-slate-500">{tx("נשלח לאחרונה: ")}{acc.last_auto.split("-").reverse().join("/")}</span>}
+                            {acc.auto && acc.last_auto && <span className="block text-xs text-ink-muted">{tx("נשלח לאחרונה: ")}{acc.last_auto.split("-").reverse().join("/")}</span>}
                         </p>
                         <Switch checked={acc.auto} labelledBy="acc-auto" onChange={setAuto} />
                     </div>
                 </>
             ) : (
-                <p className="text-sm text-amber-900 bg-amber-50 border border-amber-100 rounded-xl px-3 py-2">
+                <p className="text-sm text-warning bg-warning-soft border border-warning/25 rounded-control px-3 py-2">
                     {tx("עוד לא הוגדר מייל של רואה החשבון — מגדירים אותו ב")}<a href="/automation?tab=finance" className="font-semibold underline">{tx("הגדרות ← פיננסים ותשלומים")}</a>.
                 </p>
             )}

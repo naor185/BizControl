@@ -21,11 +21,11 @@ const hhmm = (iso: string) => new Date(iso).toLocaleTimeString(intl(), { hour: "
 
 function Card({ title, icon, tone, children, count }: { title: string; icon: React.ReactNode; tone: string; children: React.ReactNode; count: number }) {
     return (
-        <section className="bg-white rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden">
-            <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-2">
+        <section className="bg-white rounded-card border border-line/70 shadow-raised overflow-hidden">
+            <div className="px-4 py-3 border-b border-line flex items-center gap-2">
                 <span className={tone} aria-hidden>{icon}</span>
-                <h3 className="flex-1 font-bold text-slate-800">{title}</h3>
-                <span className="text-sm font-bold tabular-nums text-slate-500">{count}</span>
+                <h3 className="flex-1 font-bold text-ink">{title}</h3>
+                <span className="text-sm font-bold tabular-nums text-ink-muted">{count}</span>
             </div>
             {children}
         </section>
@@ -49,44 +49,44 @@ export default function TodayPanel() {
         return () => { alive = false; clearInterval(timer); };
     }, []);
 
-    if (!t) return <div className="h-40 bg-white/60 animate-pulse rounded-2xl" />;
+    if (!t) return <div className="h-40 bg-white/60 animate-pulse rounded-card" />;
     const row = "flex items-center gap-3 px-4 py-2.5";
     return (
         <div className="space-y-4">
         {waiting > 0 && (
-            <Link href="/team?tab=requests" className="flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-amber-900 font-semibold">
+            <Link href="/team?tab=requests" className="flex items-center gap-3 rounded-card border border-warning/25 bg-warning-soft px-4 py-3 text-warning font-semibold">
                 <Inbox className="w-5 h-5 shrink-0" aria-hidden /> {waiting === 1 ? tx("בקשה אחת מחכה לאישור שלך") : tx("{0} בקשות מחכות לאישור שלך", { 0: waiting })}
             </Link>
         )}
         <div className="grid gap-4 md:grid-cols-3">
-            <Card title={tx("בעבודה עכשיו")} icon={<Users className="w-5 h-5" />} tone="text-emerald-600" count={t.working.length}>
-                {t.working.length === 0 ? <p className="px-4 py-3 text-sm text-slate-500">{tx("אף אחד לא במשמרת עכשיו")}</p> : (
-                    <ul className="divide-y divide-slate-100">{t.working.map(w => (
+            <Card title={tx("בעבודה עכשיו")} icon={<Users className="w-5 h-5" />} tone="text-success" count={t.working.length}>
+                {t.working.length === 0 ? <p className="px-4 py-3 text-sm text-ink-muted">{tx("אף אחד לא במשמרת עכשיו")}</p> : (
+                    <ul className="divide-y divide-line">{t.working.map(w => (
                         <li key={w.user_id} className={row}>
-                            <span className="flex-1 min-w-0"><b className="block text-sm text-slate-800 truncate">{w.name}</b>
-                                <span className="text-xs text-slate-500">{tx("כניסה ב-")}{hhmm(w.since)}
-                                    {w.on_break_since && <span className="ms-1.5 font-semibold text-amber-700">{tx("· בהפסקה מ-")}{hhmm(w.on_break_since)}</span>}</span></span>
-                            <span className="text-sm font-bold tabular-nums text-emerald-700">{fmtDuration(workedMinutes(w.since, now, w.break_minutes, w.on_break_since))}</span>
+                            <span className="flex-1 min-w-0"><b className="block text-sm text-ink truncate">{w.name}</b>
+                                <span className="text-xs text-ink-muted">{tx("כניסה ב-")}{hhmm(w.since)}
+                                    {w.on_break_since && <span className="ms-1.5 font-semibold text-warning">{tx("· בהפסקה מ-")}{hhmm(w.on_break_since)}</span>}</span></span>
+                            <span className="text-sm font-bold tabular-nums text-success">{fmtDuration(workedMinutes(w.since, now, w.break_minutes, w.on_break_since))}</span>
                         </li>))}</ul>
                 )}
             </Card>
-            <Card title={tx("עוד לא החתימו")} icon={<AlarmClock className="w-5 h-5" />} tone="text-amber-600" count={t.missing.length}>
-                {t.missing.length === 0 ? <p className="px-4 py-3 text-sm text-slate-500">{tx("כל מי שיש לו משמרת או תורים היום כבר החתים")}</p> : (
-                    <ul className="divide-y divide-slate-100">{t.missing.map(m => (
+            <Card title={tx("עוד לא החתימו")} icon={<AlarmClock className="w-5 h-5" />} tone="text-warning" count={t.missing.length}>
+                {t.missing.length === 0 ? <p className="px-4 py-3 text-sm text-ink-muted">{tx("כל מי שיש לו משמרת או תורים היום כבר החתים")}</p> : (
+                    <ul className="divide-y divide-line">{t.missing.map(m => (
                         <li key={m.user_id} className={row}>
-                            <b className="flex-1 min-w-0 text-sm text-slate-800 truncate">{m.name}</b>
-                            <span className="text-end text-xs text-amber-700 font-semibold">{m.kind === "shift" ? tx("משמרת") : tx("תור ראשון")}{tx(" ב-")}{hhmm(m.first_at)}
-                                {m.late_min ? <span className="block text-rose-700">{tx("איחור ")}{m.late_min}{tx(" דק׳")}</span> : null}</span>
+                            <b className="flex-1 min-w-0 text-sm text-ink truncate">{m.name}</b>
+                            <span className="text-end text-xs text-warning font-semibold">{m.kind === "shift" ? tx("משמרת") : tx("תור ראשון")}{tx(" ב-")}{hhmm(m.first_at)}
+                                {m.late_min ? <span className="block text-danger">{tx("איחור ")}{m.late_min}{tx(" דק׳")}</span> : null}</span>
                         </li>))}</ul>
                 )}
             </Card>
-            <Card title={tx("סיימו היום")} icon={<CircleCheck className="w-5 h-5" />} tone="text-sky-600" count={t.done.length}>
-                {t.done.length === 0 ? <p className="px-4 py-3 text-sm text-slate-500">{tx("עוד אין משמרות שהסתיימו היום")}</p> : (
-                    <ul className="divide-y divide-slate-100">{t.done.map((d, i) => (
+            <Card title={tx("סיימו היום")} icon={<CircleCheck className="w-5 h-5" />} tone="text-brand-text" count={t.done.length}>
+                {t.done.length === 0 ? <p className="px-4 py-3 text-sm text-ink-muted">{tx("עוד אין משמרות שהסתיימו היום")}</p> : (
+                    <ul className="divide-y divide-line">{t.done.map((d, i) => (
                         <li key={`${d.user_id}-${i}`} className={row}>
-                            <span className="flex-1 min-w-0"><b className="block text-sm text-slate-800 truncate">{d.name}</b>
-                                <span className="text-xs text-slate-500 tabular-nums">{hhmm(d.start)}–{hhmm(d.end)}</span></span>
-                            <span className="text-sm font-bold tabular-nums text-slate-700">{d.hours.toFixed(1)}{tx(" שע׳")}</span>
+                            <span className="flex-1 min-w-0"><b className="block text-sm text-ink truncate">{d.name}</b>
+                                <span className="text-xs text-ink-muted tabular-nums">{hhmm(d.start)}–{hhmm(d.end)}</span></span>
+                            <span className="text-sm font-bold tabular-nums text-ink">{d.hours.toFixed(1)}{tx(" שע׳")}</span>
                         </li>))}</ul>
                 )}
             </Card>

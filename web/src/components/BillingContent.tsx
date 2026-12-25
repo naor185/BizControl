@@ -87,7 +87,7 @@ export default function BillingContent() {
         }
     }
 
-    if (loading) return <div className="h-40 bg-slate-50 animate-pulse rounded-2xl" />;
+    if (loading) return <div className="h-40 bg-surface-muted animate-pulse rounded-card" />;
 
     const isTrial = status?.plan === "trial";
     const days = status?.plan_expires_at ? Math.ceil((new Date(status.plan_expires_at).getTime() - now) / 86_400_000) : null;
@@ -97,20 +97,20 @@ export default function BillingContent() {
     return (
         <div className="space-y-5">
             {notice === "success" && (
-                <div className="bg-emerald-50 text-emerald-700 rounded-xl px-4 py-3 text-sm">{tx("התשלום התקבל — המנוי מתעדכן ויופיע כאן בעוד רגע.")}</div>
+                <div className="bg-success-soft text-success rounded-control px-4 py-3 text-sm">{tx("התשלום התקבל — המנוי מתעדכן ויופיע כאן בעוד רגע.")}</div>
             )}
             {notice === "canceled" && (
-                <div className="bg-slate-100 text-slate-600 rounded-xl px-4 py-3 text-sm">{tx("הרכישה בוטלה. אפשר לנסות שוב בכל עת.")}</div>
+                <div className="bg-surface-muted text-ink-muted rounded-control px-4 py-3 text-sm">{tx("הרכישה בוטלה. אפשר לנסות שוב בכל עת.")}</div>
             )}
-            {error && <div className="bg-red-50 text-red-700 rounded-xl px-4 py-3 text-sm">{error}</div>}
+            {error && <div className="bg-danger-soft text-danger rounded-control px-4 py-3 text-sm">{error}</div>}
 
             {/* Current plan */}
             {status && (
-                <div className="bg-slate-50 border border-slate-100 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div className="bg-surface-muted border border-line rounded-card p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
-                        <div className="text-xs text-slate-400 mb-0.5">{tx("המנוי שלך")}</div>
-                        <div className="font-bold text-slate-800">{tx(studio?.plan_label ?? status.plan)}</div>
-                        <div className="text-sm text-slate-500 mt-0.5">
+                        <div className="text-xs text-ink-subtle mb-0.5">{tx("המנוי שלך")}</div>
+                        <div className="font-bold text-ink">{tx(studio?.plan_label ?? status.plan)}</div>
+                        <div className="text-sm text-ink-muted mt-0.5">
                             {status.plan_expires_at ? (
                                 days !== null && days < 0
                                     ? tx("פג תוקף ב-{0}", { 0: fmtDate(status.plan_expires_at) })
@@ -123,7 +123,7 @@ export default function BillingContent() {
                             <button
                                 onClick={() => go("/api/billing/portal", "portal")}
                                 disabled={redirecting === "portal"}
-                                className="text-sm underline text-slate-600 hover:text-black disabled:opacity-50"
+                                className="text-sm underline text-ink-muted hover:text-ink disabled:opacity-50"
                             >
                                 {redirecting === "portal" ? tx("מעבר...") : tx("נהל מנוי / ביטול")}
                             </button>
@@ -136,7 +136,7 @@ export default function BillingContent() {
 
             {/* the trial: renewing is open now, before it ends (the owner, 2026-10-15) */}
             {isTrial && !isNative && (
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-ink-muted">
                     {tx("אתה בתקופת ניסיון. אפשר לחדש כבר עכשיו, גם לפני שהיא נגמרת")}
                     {plans.some(p => p.purchasable_now) ? tx(" — בחר מנוי מהרשימה למטה.")
                         : warning ? "." : tx(": WhatsApp 052-8518805 או ncbilutattoo@gmail.com")}
@@ -145,16 +145,16 @@ export default function BillingContent() {
 
             {/* Close to the end and not renewing by itself: say plainly what happens if it lapses */}
             {warning && status && (
-                <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
-                    <div className="flex items-center gap-2 font-bold text-amber-900 text-sm mb-2">
+                <div className="rounded-card border border-warning/25 bg-warning-soft p-4">
+                    <div className="flex items-center gap-2 font-bold text-warning text-sm mb-2">
                         <TriangleAlert className="h-4 w-4 shrink-0" />
                         {tx("אם המנוי לא יחודש עד")} {fmtDate(status.plan_expires_at)}
                     </div>
-                    <ul className="list-disc list-inside space-y-1.5 text-sm text-amber-900/90 leading-relaxed marker:text-amber-400">
+                    <ul className="list-disc list-inside space-y-1.5 text-sm text-warning/90 leading-relaxed marker:text-warning">
                         {IF_NOT_RENEWED.map(line => <li key={line}>{tx(line)}</li>)}
                     </ul>
                     {!isNative && (
-                        <p className="text-sm text-amber-900 mt-3">{tx("לחידוש: WhatsApp 052-8518805 או ncbilutattoo@gmail.com")}</p>
+                        <p className="text-sm text-warning mt-3">{tx("לחידוש: WhatsApp 052-8518805 או ncbilutattoo@gmail.com")}</p>
                     )}
                 </div>
             )}
@@ -166,40 +166,40 @@ export default function BillingContent() {
                     const open = !!expanded[plan.key];
                     const shown = open ? plan.modules : plan.modules.slice(0, COLLAPSED_MODULES);
                     return (
-                        <div key={plan.key} className={`rounded-2xl border p-5 flex flex-col ${isCurrent ? "border-slate-900" : "border-slate-200"}`}>
+                        <div key={plan.key} className={`rounded-card border p-5 flex flex-col ${isCurrent ? "border-ink-subtle" : "border-line"}`}>
                             <div className="mb-3">
-                                <p className="font-bold text-slate-800">{tx(plan.label)}</p>
-                                <p className="text-3xl font-extrabold mt-1 text-slate-900">
+                                <p className="font-bold text-ink">{tx(plan.label)}</p>
+                                <p className="text-3xl font-extrabold mt-1 text-ink">
                                     ₪{plan.price_ils}
-                                    <span className="text-sm font-normal text-slate-500"> / {plan.period_days === 30 || plan.period_days === 31 ? tx("חודש") : tx("{0} ימים", { 0: plan.period_days })}</span>
+                                    <span className="text-sm font-normal text-ink-muted"> / {plan.period_days === 30 || plan.period_days === 31 ? tx("חודש") : tx("{0} ימים", { 0: plan.period_days })}</span>
                                 </p>
                             </div>
                             <ul className="space-y-1.5 mb-3 flex-1">
                                 {shown.map(m => (
-                                    <li key={m.name} className="flex items-start gap-2 text-sm text-slate-700">
-                                        <Check className="h-4 w-4 mt-0.5 shrink-0 text-emerald-600" />
-                                        <span>{tx(m.name)}{m.limit ? <span className="text-slate-400"> · {limitWords(m.limit)}</span> : null}</span>
+                                    <li key={m.name} className="flex items-start gap-2 text-sm text-ink">
+                                        <Check className="h-4 w-4 mt-0.5 shrink-0 text-success" />
+                                        <span>{tx(m.name)}{m.limit ? <span className="text-ink-subtle"> · {limitWords(m.limit)}</span> : null}</span>
                                     </li>
                                 ))}
                             </ul>
                             {plan.modules.length > COLLAPSED_MODULES && (
                                 <button
                                     onClick={() => setExpanded(e => ({ ...e, [plan.key]: !open }))}
-                                    className="flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-800 mb-4 w-fit"
+                                    className="flex items-center gap-1 text-xs font-semibold text-ink-muted hover:text-ink mb-4 w-fit"
                                 >
                                     <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
                                     {open ? tx("הצג פחות") : tx("הצג הכול ({0})", { 0: plan.modules.length })}
                                 </button>
                             )}
                             {isCurrent ? (
-                                <div className="w-full py-2.5 rounded-xl text-sm text-center text-slate-400 bg-slate-100">{tx("המנוי הנוכחי")}</div>
+                                <div className="w-full py-2.5 rounded-control text-sm text-center text-ink-subtle bg-surface-muted">{tx("המנוי הנוכחי")}</div>
                             ) : !plan.purchasable_now ? (
-                                <div className="w-full py-2.5 rounded-xl text-sm text-center text-slate-400 bg-slate-100">{tx("הרכישה טרם הופעלה")}</div>
+                                <div className="w-full py-2.5 rounded-control text-sm text-center text-ink-subtle bg-surface-muted">{tx("הרכישה טרם הופעלה")}</div>
                             ) : (
                                 <button
                                     onClick={() => go("/api/billing/checkout", plan.key, { plan: plan.key })}
                                     disabled={!!redirecting}
-                                    className="w-full py-2.5 rounded-xl font-semibold text-sm text-white disabled:opacity-50 transition-opacity hover:opacity-90"
+                                    className="w-full py-2.5 rounded-control font-semibold text-sm text-white disabled:opacity-50 transition-opacity hover:opacity-90"
                                     style={{ background: "var(--primary)" }}
                                 >
                                     {redirecting === plan.key ? tx("מעבר לתשלום...") : status?.has_active_subscription ? tx("שדרג / שנה מנוי") : tx("רכישת המנוי")}
@@ -210,9 +210,9 @@ export default function BillingContent() {
                 })}
             </div>}
 
-            <p className="text-center text-xs text-slate-400">
+            <p className="text-center text-xs text-ink-subtle">
                 {tx("תשלום חודשי ללא התחייבות — ביטול נכנס לתוקף בסוף החודש ששולם · תשלום שנתי — התחייבות לשנה ·")}{" "}
-                <a href={`${BIZFIND_URL}/billing-terms`} target="_blank" rel="noopener" className="underline hover:text-slate-600">{tx("תקנון ביטולים וחיובים")}</a>
+                <a href={`${BIZFIND_URL}/billing-terms`} target="_blank" rel="noopener" className="underline hover:text-ink-muted">{tx("תקנון ביטולים וחיובים")}</a>
             </p>
         </div>
     );

@@ -26,8 +26,8 @@ import { tx } from "@/lib/i18n";
 
 type Section = "memberships" | "types" | "fees";
 const STATUS_CLS: Record<string, string> = {
-    active: "text-emerald-800 bg-emerald-100", ending: "text-amber-800 bg-amber-100", pending: "text-sky-800 bg-sky-100",
-    frozen: "text-cyan-800 bg-cyan-100", expired: "text-slate-600 bg-slate-100", canceled: "text-slate-600 bg-slate-100",
+    active: "text-success bg-success-soft", ending: "text-warning bg-warning-soft", pending: "text-brand-text bg-brand-soft-strong",
+    frozen: "text-brand-text bg-brand-soft-strong", expired: "text-ink-muted bg-surface-muted", canceled: "text-ink-muted bg-surface-muted",
 };
 
 export default function ClassMemberships({ terms, canSell, canChange, canConfigure }: {
@@ -39,10 +39,10 @@ export default function ClassMemberships({ terms, canSell, canChange, canConfigu
     ];
     return (
         <div className="space-y-4">
-            <div role="tablist" className="inline-flex rounded-xl bg-white border border-slate-200 p-1">
+            <div role="tablist" className="inline-flex rounded-control bg-white border border-line p-1">
                 {sections.map(x => (
                     <button key={x.id} type="button" role="tab" aria-selected={section === x.id} onClick={() => setSection(x.id)}
-                        className={`px-3 min-h-9 rounded-lg text-sm font-medium ${section === x.id ? "bg-indigo-600 text-white" : "text-slate-600 hover:text-slate-900"}`}>
+                        className={`px-3 min-h-9 rounded-control text-sm font-medium ${section === x.id ? "bg-brand text-on-brand" : "text-ink-muted hover:text-ink"}`}>
                         {x.label}
                     </button>
                 ))}
@@ -59,12 +59,12 @@ function Balance({ m }: { m: MembershipRow }) {
         const pct = m.balance.total ? Math.max(0, Math.min(100, (m.balance.available / m.balance.total) * 100)) : 0;
         return (
             <div className="w-28">
-                <p className="text-xs text-slate-700 tabular-nums">{tx("נותרו ")}{m.balance.available}{tx(" מתוך ")}{m.balance.total}</p>
-                <div className="mt-1 h-1.5 rounded-full bg-slate-100 overflow-hidden"><div className="h-full bg-indigo-500" style={{ width: `${pct}%` }} /></div>
+                <p className="text-xs text-ink tabular-nums">{tx("נותרו ")}{m.balance.available}{tx(" מתוך ")}{m.balance.total}</p>
+                <div className="mt-1 h-1.5 rounded-full bg-surface-muted overflow-hidden"><div className="h-full bg-brand" style={{ width: `${pct}%` }} /></div>
             </div>
         );
     }
-    return <p className="text-xs text-slate-700">{m.kind === "weekly" ? tx("{0} בשבוע", { 0: m.weekly_limit }) : tx("ללא הגבלה")}</p>;
+    return <p className="text-xs text-ink">{m.kind === "weekly" ? tx("{0} בשבוע", { 0: m.weekly_limit }) : tx("ללא הגבלה")}</p>;
 }
 
 function MembershipList({ terms, canSell, canChange }: { terms: Terms; canSell: boolean; canChange: boolean }) {
@@ -83,26 +83,26 @@ function MembershipList({ terms, canSell, canChange }: { terms: Terms; canSell: 
             <div className="flex flex-wrap items-center gap-3">
                 {canSell && (
                     <button type="button" onClick={() => setSelling(true)}
-                        className="inline-flex items-center gap-2 min-h-11 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">
+                        className="inline-flex items-center gap-2 min-h-11 px-4 rounded-control bg-brand hover:bg-brand-hover text-on-brand text-sm font-bold">
                         <Plus className="w-4 h-4" aria-hidden /> {tx("מכירת מנוי")}
                     </button>
                 )}
-                <label className="flex items-center gap-2 text-sm text-slate-700">
+                <label className="flex items-center gap-2 text-sm text-ink">
                     <input type="checkbox" checked={all} onChange={e => setAll(e.target.checked)} /> {tx("גם מנויים שהסתיימו")}
                 </label>
             </div>
-            {rows === null ? <Loader2 className="w-6 h-6 text-indigo-500 animate-spin" aria-label={tx("טוען")} /> : rows.length === 0 ? (
-                <p className="text-sm text-slate-500 bg-white border border-slate-200 rounded-2xl px-5 py-8 text-center">{tx("אין מנויים עדיין.")}</p>
+            {rows === null ? <Loader2 className="w-6 h-6 text-brand-text animate-spin" aria-label={tx("טוען")} /> : rows.length === 0 ? (
+                <p className="text-sm text-ink-muted bg-white border border-line rounded-card px-5 py-8 text-center">{tx("אין מנויים עדיין.")}</p>
             ) : (
-                <ul className="bg-white rounded-2xl border border-slate-200/70 divide-y divide-slate-100">
+                <ul className="bg-white rounded-card border border-line/70 divide-y divide-line">
                     {rows.map(m => (
                         <li key={m.id}>
-                            <button type="button" onClick={() => setOpenId(m.id)} className="w-full text-start px-4 py-3 flex items-center gap-3 hover:bg-slate-50">
+                            <button type="button" onClick={() => setOpenId(m.id)} className="w-full text-start px-4 py-3 flex items-center gap-3 hover:bg-surface-muted">
                                 <div className="min-w-0 flex-1">
-                                    <p className="text-sm font-semibold text-slate-900 truncate">
+                                    <p className="text-sm font-semibold text-ink truncate">
                                         {m.client_name}{m.is_family && m.members.length > 1 ? ` + ${m.members.length - 1}` : ""}
                                     </p>
-                                    <p className="text-xs text-slate-500 truncate">{freezeLine(m) ?? `${m.name} · ${m.ends_on ? tx("עד {0}", { 0: fullDate(m.ends_on) }) : tx("ללא תאריך סיום")}`}</p>
+                                    <p className="text-xs text-ink-muted truncate">{freezeLine(m) ?? `${m.name} · ${m.ends_on ? tx("עד {0}", { 0: fullDate(m.ends_on) }) : tx("ללא תאריך סיום")}`}</p>
                                 </div>
                                 <Balance m={m} />
                                 <span className={`text-[11px] font-semibold rounded-full px-2 py-0.5 shrink-0 ${STATUS_CLS[m.status]}`}>{STATUS_LABEL[m.status]}</span>
@@ -117,8 +117,8 @@ function MembershipList({ terms, canSell, canChange }: { terms: Terms; canSell: 
     );
 }
 
-const field = "w-full min-h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400";
-const label = "block text-xs font-semibold text-slate-600";
+const field = "w-full min-h-11 rounded-control border border-line bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-text";
+const label = "block text-xs font-semibold text-ink-muted";
 
 function SellSheet({ terms, onClose, onDone }: { terms: Terms; onClose: () => void; onDone: () => void }) {
     const [types, setTypes] = useState<MembershipType[]>([]);
@@ -160,30 +160,30 @@ function SellSheet({ terms, onClose, onDone }: { terms: Terms; onClose: () => vo
         <BottomSheet open onClose={onClose} title={tx("מכירת מנוי")} className="sm:max-w-lg"
             footer={
                 <button type="button" onClick={sell} disabled={busy || !who || !type}
-                    className="w-full inline-flex items-center justify-center gap-2 min-h-11 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white text-sm font-bold">
+                    className="w-full inline-flex items-center justify-center gap-2 min-h-11 rounded-control bg-brand hover:bg-brand-hover disabled:opacity-40 text-on-brand text-sm font-bold">
                     {busy && <Loader2 className="w-4 h-4 animate-spin" aria-hidden />}
                     {who && type ? tx("מכירה: {0} ל{1}", { 0: type.name, 1: who.full_name }) : tx("מכירה")}
                 </button>
             }>
             <div className="px-5 py-4 space-y-4 overflow-y-auto min-h-0">
                 {who ? (
-                    <div className="flex items-center justify-between rounded-xl border border-slate-200 px-3 min-h-11">
-                        <span className="text-sm font-semibold text-slate-900">{who.full_name}</span>
-                        <button type="button" onClick={() => setWho(null)} aria-label={tx("החלפת לקוח")} className="w-9 h-9 flex items-center justify-center text-slate-400">
+                    <div className="flex items-center justify-between rounded-control border border-line px-3 min-h-11">
+                        <span className="text-sm font-semibold text-ink">{who.full_name}</span>
+                        <button type="button" onClick={() => setWho(null)} aria-label={tx("החלפת לקוח")} className="w-9 h-9 flex items-center justify-center text-ink-subtle">
                             <X className="w-4 h-4" aria-hidden />
                         </button>
                     </div>
                 ) : <ClientSearch terms={terms} onPick={setWho} />}
                 <fieldset>
                     <legend className={label}>{tx("סוג מנוי")}</legend>
-                    {types.length === 0 ? <p className="text-sm text-slate-500 mt-1">{tx("אין סוגי מנוי למכירה — הוסף בלשונית \"סוגי מנוי\".")}</p> : (
+                    {types.length === 0 ? <p className="text-sm text-ink-muted mt-1">{tx("אין סוגי מנוי למכירה — הוסף בלשונית \"סוגי מנוי\".")}</p> : (
                         <div className="mt-1 grid gap-2">
                             {types.map(t => (
                                 <button key={t.id} type="button" role="radio" aria-checked={typeId === t.id}
                                     onClick={() => { setTypeId(t.id); setMembers([]); }}
-                                    className={`text-start rounded-xl border px-3 py-2 ${typeId === t.id ? "border-indigo-500 bg-indigo-50" : "border-slate-200"}`}>
-                                    <span className="block text-sm font-semibold text-slate-900">{t.name}</span>
-                                    <span className="block text-xs text-slate-500 tabular-nums">{describeType(t)}</span>
+                                    className={`text-start rounded-control border px-3 py-2 ${typeId === t.id ? "border-brand-text bg-brand-soft" : "border-line"}`}>
+                                    <span className="block text-sm font-semibold text-ink">{t.name}</span>
+                                    <span className="block text-xs text-ink-muted tabular-nums">{describeType(t)}</span>
                                 </button>
                             ))}
                         </div>
@@ -201,7 +201,7 @@ function SellSheet({ terms, onClose, onDone }: { terms: Terms; onClose: () => vo
                 <label className={label}>{tx("הערה")}
                     <input value={notes} onChange={e => setNotes(e.target.value)} maxLength={500} className={`${field} mt-1`} />
                 </label>
-                <p className="text-xs text-slate-500">{tx("התשלום עצמו נרשם בנפרד — המערכת לא גובה כסף.")}</p>
+                <p className="text-xs text-ink-muted">{tx("התשלום עצמו נרשם בנפרד — המערכת לא גובה כסף.")}</p>
             </div>
         </BottomSheet>
     );
@@ -246,23 +246,23 @@ function MembershipSheet({ id, terms, canSell, canChange, onClose, onChanged }: 
 
     return (
         <BottomSheet open onClose={onClose} title={m ? `${m.name} — ${m.client_name}` : tx("מנוי")} className="sm:max-w-lg">
-            {!m ? <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 text-indigo-500 animate-spin" aria-label={tx("טוען")} /></div> : (
+            {!m ? <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 text-brand-text animate-spin" aria-label={tx("טוען")} /></div> : (
                 <div className="px-5 py-4 space-y-4 overflow-y-auto min-h-0 text-sm">
                     <div className="flex items-start justify-between gap-3">
                         <div className="space-y-1">
-                            <p className="text-slate-700">{m.kind_label} · <span dir="ltr">{fullDate(m.starts_on)} – {m.ends_on ? fullDate(m.ends_on) : "…"}</span>{m.ends_on ? "" : tx(" (ללא תאריך סיום)")}</p>
-                            {m.price_cents > 0 && <p className="text-slate-500 tabular-nums">{tx("מחיר: ")}{shekels(m.price_cents)}</p>}
-                            {m.notes && <p className="text-slate-500">{m.notes}</p>}
-                            {freezeLine(m) && <p className="text-cyan-800">{freezeLine(m)}</p>}
+                            <p className="text-ink">{m.kind_label} · <span dir="ltr">{fullDate(m.starts_on)} – {m.ends_on ? fullDate(m.ends_on) : "…"}</span>{m.ends_on ? "" : tx(" (ללא תאריך סיום)")}</p>
+                            {m.price_cents > 0 && <p className="text-ink-muted tabular-nums">{tx("מחיר: ")}{shekels(m.price_cents)}</p>}
+                            {m.notes && <p className="text-ink-muted">{m.notes}</p>}
+                            {freezeLine(m) && <p className="text-brand-text">{freezeLine(m)}</p>}
                         </div>
                         <span className={`text-[11px] font-semibold rounded-full px-2 py-0.5 ${STATUS_CLS[m.status]}`}>{STATUS_LABEL[m.status]}</span>
                     </div>
                     {m.kind === "punch" && m.balance && (
                         <div className="grid grid-cols-3 gap-2 text-center">
                             {([[tx("זמינות"), m.balance.available], [tx("שמורות"), m.balance.reserved], [tx("נוצלו"), m.balance.consumed]] as const).map(([k, v]) => (
-                                <div key={k} className="rounded-xl bg-slate-50 py-2">
-                                    <p className="text-lg font-bold text-slate-900 tabular-nums">{v}</p>
-                                    <p className="text-xs text-slate-500">{k}</p>
+                                <div key={k} className="rounded-control bg-surface-muted py-2">
+                                    <p className="text-lg font-bold text-ink tabular-nums">{v}</p>
+                                    <p className="text-xs text-ink-muted">{k}</p>
                                 </div>
                             ))}
                         </div>
@@ -272,14 +272,14 @@ function MembershipSheet({ id, terms, canSell, canChange, onClose, onChanged }: 
                             onAdd={clientId => act(`/api/classes/memberships/${m.id}/members`, { client_id: clientId }, tx("נוסף/ה למנוי"))}
                             onRemove={(clientId, name) => act(`/api/classes/memberships/${m.id}/members/${clientId}/remove`, {}, tx("{0} יצא/ה מהמנוי", { 0: name }))} />
                     )}
-                    <div className="flex items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2">
-                        <p className="text-slate-700 tabular-nums">
+                    <div className="flex items-center justify-between gap-2 rounded-control bg-surface-muted px-3 py-2">
+                        <p className="text-ink tabular-nums">
                             {tx("שולם")} {shekels(m.paid_cents)}{m.price_cents > 0 ? tx(" מתוך {0}", { 0: shekels(m.price_cents) }) : ""}
-                            {m.price_cents > m.paid_cents && <span className="text-rose-700">{tx(" · נותר ")}{shekels(m.price_cents - m.paid_cents)}</span>}
+                            {m.price_cents > m.paid_cents && <span className="text-danger">{tx(" · נותר ")}{shekels(m.price_cents - m.paid_cents)}</span>}
                         </p>
                         {canSell && !paying && (
                             <button type="button" onClick={() => setPaying(true)}
-                                className="min-h-9 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">{tx("רישום תשלום")}</button>
+                                className="min-h-9 px-3 rounded-control bg-success hover:bg-success/90 text-white text-xs font-bold">{tx("רישום תשלום")}</button>
                         )}
                     </div>
                     {paying && (
@@ -287,7 +287,7 @@ function MembershipSheet({ id, terms, canSell, canChange, onClose, onChanged }: 
                             onPay={p => act(`/api/classes/memberships/${m.id}/payments`, p, tx("התשלום נרשם"))} />
                     )}
                     {m.payments.length > 0 && (
-                        <ul className="text-xs text-slate-600 space-y-0.5">
+                        <ul className="text-xs text-ink-muted space-y-0.5">
                             {m.payments.map(p => (
                                 <li key={p.id} className="flex justify-between tabular-nums">
                                     <span>{shekels(p.amount_cents)} · {p.is_coupon ? tx("הנחת קופון") : methodLabel(p.method)}</span>
@@ -299,46 +299,46 @@ function MembershipSheet({ id, terms, canSell, canChange, onClose, onChanged }: 
                     <div className="flex flex-wrap gap-2">
                         {canSell && (
                             <button type="button" disabled={busy} onClick={() => act(`/api/classes/memberships/${m.id}/renew`, {}, tx("המנוי חודש — המנוי החדש מתחיל כשהנוכחי נגמר"))}
-                                className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:border-indigo-400">
+                                className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-control border border-line text-sm font-semibold text-ink hover:border-brand-text">
                                 <RefreshCw className="w-4 h-4" aria-hidden /> {tx("חידוש")}
                             </button>
                         )}
                         {canChange && m.kind === "punch" && !fixing && (
                             <button type="button" onClick={() => setFixing(true)}
-                                className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:border-indigo-400">
+                                className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-control border border-line text-sm font-semibold text-ink hover:border-brand-text">
                                 <PencilLine className="w-4 h-4" aria-hidden /> {tx("תיקון כניסות")}
                             </button>
                         )}
                     </div>
                     {fixing && (
-                        <div className="rounded-xl border border-slate-200 p-3 space-y-2">
+                        <div className="rounded-control border border-line p-3 space-y-2">
                             <div className="flex gap-2">
-                                <label className="text-xs text-slate-600">{tx("כניסות (+/-)")}
+                                <label className="text-xs text-ink-muted">{tx("כניסות (+/-)")}
                                     <input type="number" value={delta} onChange={e => setDelta(Number(e.target.value))} dir="ltr"
-                                        className="block mt-1 w-20 min-h-10 rounded-lg border border-slate-200 text-center tabular-nums" />
+                                        className="block mt-1 w-20 min-h-10 rounded-control border border-line text-center tabular-nums" />
                                 </label>
-                                <label className="text-xs text-slate-600 flex-1">{tx("סיבה")}
+                                <label className="text-xs text-ink-muted flex-1">{tx("סיבה")}
                                     <input value={reason} onChange={e => setReason(e.target.value)} maxLength={160} placeholder={tx("למשל: מתנה")}
-                                        className="block mt-1 w-full min-h-10 rounded-lg border border-slate-200 px-2" />
+                                        className="block mt-1 w-full min-h-10 rounded-control border border-line px-2" />
                                 </label>
                             </div>
                             <div className="flex gap-2">
                                 <button type="button" disabled={busy || !delta || !reason.trim()}
                                     onClick={() => act(`/api/classes/memberships/${m.id}/adjust`, { delta, reason }, tx("הכניסות תוקנו"))}
-                                    className="min-h-10 px-4 rounded-xl bg-indigo-600 text-white text-sm font-bold disabled:opacity-40">{tx("שמירה")}</button>
-                                <button type="button" onClick={() => setFixing(false)} className="min-h-10 px-3 text-sm text-slate-600">{tx("ביטול")}</button>
+                                    className="min-h-10 px-4 rounded-control bg-brand text-on-brand text-sm font-bold disabled:opacity-40">{tx("שמירה")}</button>
+                                <button type="button" onClick={() => setFixing(false)} className="min-h-10 px-3 text-sm text-ink-muted">{tx("ביטול")}</button>
                             </div>
                         </div>
                     )}
                     <MembershipChanges m={m} canChange={canChange} onDone={next => { setM(next); onChanged(); }} />
                     {m.kind === "punch" && m.entries.length > 0 && (
                         <div>
-                            <p className="text-xs font-semibold text-slate-500 mb-1">{tx("יומן הכניסות")}</p>
-                            <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200">
+                            <p className="text-xs font-semibold text-ink-muted mb-1">{tx("יומן הכניסות")}</p>
+                            <ul className="divide-y divide-line rounded-control border border-line">
                                 {[...m.entries].reverse().map((e, i) => (
                                     <li key={i} className="px-3 py-2 flex items-start justify-between gap-2">
-                                        <span className="text-slate-800">{ENTRY_TEXT(e)}</span>
-                                        <span className="text-xs text-slate-400 tabular-nums shrink-0" dir="ltr">{ilDate(e.at)} {ilTime(e.at)}</span>
+                                        <span className="text-ink">{ENTRY_TEXT(e)}</span>
+                                        <span className="text-xs text-ink-subtle tabular-nums shrink-0" dir="ltr">{ilDate(e.at)} {ilTime(e.at)}</span>
                                     </li>
                                 ))}
                             </ul>
@@ -346,12 +346,12 @@ function MembershipSheet({ id, terms, canSell, canChange, onClose, onChanged }: 
                     )}
                     {m.bookings.length > 0 && (
                         <div>
-                            <p className="text-xs font-semibold text-slate-500 mb-1">{tx("שיעורים")}</p>
-                            <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200">
+                            <p className="text-xs font-semibold text-ink-muted mb-1">{tx("שיעורים")}</p>
+                            <ul className="divide-y divide-line rounded-control border border-line">
                                 {m.bookings.map(b => (
                                     <li key={b.id} className="px-3 py-2 flex items-center justify-between gap-2">
-                                        <span className="text-slate-800">{b.class_name}</span>
-                                        <span className="text-xs text-slate-500 tabular-nums" dir="ltr">{ilDate(b.starts_at)} {ilTime(b.starts_at)}</span>
+                                        <span className="text-ink">{b.class_name}</span>
+                                        <span className="text-xs text-ink-muted tabular-nums" dir="ltr">{ilDate(b.starts_at)} {ilTime(b.starts_at)}</span>
                                     </li>
                                 ))}
                             </ul>
@@ -398,33 +398,33 @@ function Fees({ canWaive, canPay }: { canWaive: boolean; canPay: boolean }) {
         }
     };
 
-    if (fees === null) return <Loader2 className="w-6 h-6 text-indigo-500 animate-spin" aria-label={tx("טוען")} />;
+    if (fees === null) return <Loader2 className="w-6 h-6 text-brand-text animate-spin" aria-label={tx("טוען")} />;
     const total = fees.reduce((a, f) => a + f.amount_cents, 0);
     return (
         <div className="space-y-3">
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-ink-muted">
                 {tx("חיובים שנרשמו לפי כללי הביטול המאוחר ואי-ההגעה. הם נשמרים כחוב על הלקוח — המערכת לא גובה אותם.")}
-                {fees.length > 0 && <span className="font-semibold text-slate-900 tabular-nums">{tx(" סה״כ פתוח: ")}{shekels(total)}</span>}
+                {fees.length > 0 && <span className="font-semibold text-ink tabular-nums">{tx(" סה״כ פתוח: ")}{shekels(total)}</span>}
             </p>
             {fees.length === 0 ? (
-                <p className="text-sm text-slate-500 bg-white border border-slate-200 rounded-2xl px-5 py-8 text-center">{tx("אין חיובים פתוחים.")}</p>
+                <p className="text-sm text-ink-muted bg-white border border-line rounded-card px-5 py-8 text-center">{tx("אין חיובים פתוחים.")}</p>
             ) : (
-                <ul className="bg-white rounded-2xl border border-slate-200/70 divide-y divide-slate-100">
+                <ul className="bg-white rounded-card border border-line/70 divide-y divide-line">
                     {fees.map(f => (
                         <li key={f.id} className="px-4 py-3 space-y-2">
                             <div className="flex items-center gap-3">
                                 <div className="min-w-0 flex-1">
-                                    <p className="text-sm font-semibold text-slate-900 truncate">{f.client_name}</p>
-                                    <p className="text-xs text-slate-500 truncate">{f.reason}</p>
+                                    <p className="text-sm font-semibold text-ink truncate">{f.client_name}</p>
+                                    <p className="text-xs text-ink-muted truncate">{f.reason}</p>
                                 </div>
-                                <span className="text-sm font-bold text-rose-700 tabular-nums">{shekels(f.amount_cents)}</span>
+                                <span className="text-sm font-bold text-danger tabular-nums">{shekels(f.amount_cents)}</span>
                                 {canPay && paying !== f.id && waiving !== f.id && (
                                     <button type="button" onClick={() => setPaying(f.id)}
-                                        className="min-h-9 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">{tx("תשלום")}</button>
+                                        className="min-h-9 px-3 rounded-control bg-success hover:bg-success/90 text-white text-xs font-bold">{tx("תשלום")}</button>
                                 )}
                                 {canWaive && waiving !== f.id && paying !== f.id && (
                                     <button type="button" onClick={() => { setWaiving(f.id); setReason(""); }}
-                                        className="min-h-9 px-3 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:border-slate-400">{tx("מחילה")}</button>
+                                        className="min-h-9 px-3 rounded-control border border-line text-xs font-semibold text-ink hover:border-line-strong">{tx("מחילה")}</button>
                                 )}
                             </div>
                             {paying === f.id && (
@@ -434,10 +434,10 @@ function Fees({ canWaive, canPay }: { canWaive: boolean; canPay: boolean }) {
                             {waiving === f.id && (
                                 <div className="flex gap-2">
                                     <input value={reason} onChange={e => setReason(e.target.value)} maxLength={200} autoFocus placeholder={tx("סיבת המחילה")}
-                                        className="flex-1 min-h-10 rounded-lg border border-slate-200 px-2 text-sm" />
+                                        className="flex-1 min-h-10 rounded-control border border-line px-2 text-sm" />
                                     <button type="button" onClick={() => waive(f.id)} disabled={!reason.trim()}
-                                        className="min-h-10 px-3 rounded-lg bg-indigo-600 text-white text-sm font-bold disabled:opacity-40">{tx("מחילה")}</button>
-                                    <button type="button" onClick={() => setWaiving(null)} className="min-h-10 px-2 text-sm text-slate-600">{tx("ביטול")}</button>
+                                        className="min-h-10 px-3 rounded-control bg-brand text-on-brand text-sm font-bold disabled:opacity-40">{tx("מחילה")}</button>
+                                    <button type="button" onClick={() => setWaiving(null)} className="min-h-10 px-2 text-sm text-ink-muted">{tx("ביטול")}</button>
                                 </div>
                             )}
                         </li>

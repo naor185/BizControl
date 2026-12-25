@@ -9,6 +9,7 @@ import AppShell from "@/components/AppShell";
 import { apiFetch } from "@/lib/api";
 
 import { tx, intl } from "@/lib/i18n";
+import { CalendarPlus, MessageCircle, Phone, PhoneIncoming, PhoneOutgoing } from "lucide-react";
 type Call = {
     id: string;
     direction: "inbound" | "outbound";
@@ -31,9 +32,9 @@ type Call = {
 };
 
 const STATUS_META: Record<Call["status"], { label: string; color: string }> = {
-    answered:  { label: tx("נענתה"),     color: "bg-emerald-50 text-emerald-700" },
-    missed:    { label: tx("לא נענתה"),  color: "bg-red-50 text-red-600" },
-    voicemail: { label: tx("תא קולי"),   color: "bg-amber-50 text-amber-700" },
+    answered:  { label: tx("נענתה"),     color: "bg-success-soft text-success" },
+    missed:    { label: tx("לא נענתה"),  color: "bg-danger-soft text-danger" },
+    voicemail: { label: tx("תא קולי"),   color: "bg-warning-soft text-warning" },
 };
 
 const EMPTY_FORM = {
@@ -139,7 +140,7 @@ export default function CallsPage() {
                         <select
                             value={directionFilter}
                             onChange={e => setDirectionFilter(e.target.value as typeof directionFilter)}
-                            className="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white"
+                            className="border border-line rounded-control px-3 py-2 text-sm bg-white"
                         >
                             <option value="">{tx("כל הכיוונים")}</option>
                             <option value="inbound">{tx("נכנסות")}</option>
@@ -148,7 +149,7 @@ export default function CallsPage() {
                         <select
                             value={statusFilter}
                             onChange={e => setStatusFilter(e.target.value as typeof statusFilter)}
-                            className="border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white"
+                            className="border border-line rounded-control px-3 py-2 text-sm bg-white"
                         >
                             <option value="">{tx("כל הסטטוסים")}</option>
                             <option value="answered">{tx("נענתה")}</option>
@@ -158,7 +159,7 @@ export default function CallsPage() {
                         <div className="flex-1" />
                         <button
                             onClick={() => setShowLogModal(true)}
-                            className="bg-slate-900 text-white rounded-xl px-4 py-2 text-sm font-semibold hover:bg-slate-800 transition-colors"
+                            className="bg-ink text-white rounded-control px-4 py-2 text-sm font-semibold hover:bg-ink/90 transition-colors"
                         >
                             {tx("+ לוג שיחה")}
                         </button>
@@ -166,10 +167,10 @@ export default function CallsPage() {
 
                     {/* List */}
                     {loading ? (
-                        <div className="text-center text-slate-400 py-12">{tx("טוען...")}</div>
+                        <div className="text-center text-ink-subtle py-12">{tx("טוען...")}</div>
                     ) : calls.length === 0 ? (
-                        <div className="text-center text-slate-400 py-16 bg-white rounded-2xl border border-slate-100">
-                            <div className="text-3xl mb-2">📞</div>
+                        <div className="text-center text-ink-subtle py-16 bg-white rounded-card border border-line">
+                            <Phone className="mb-2 mx-auto text-ink-subtle shrink-0 h-8 w-8" aria-hidden />
                             {tx("אין שיחות רשומות עדיין")}
                         </div>
                     ) : (
@@ -181,28 +182,28 @@ export default function CallsPage() {
                                 const expanded = expandedId === call.id;
                                 const summary = call.ai_summary as Record<string, unknown> | null;
                                 return (
-                                    <div key={call.id} className="bg-white rounded-2xl border border-slate-100 p-4">
+                                    <div key={call.id} className="bg-white rounded-card border border-line p-4">
                                         <div className="flex items-center gap-3">
-                                            <div className="text-xl shrink-0">{call.direction === "inbound" ? "📥" : "📤"}</div>
+                                            {call.direction === "inbound" ? <PhoneIncoming className="h-5 w-5 shrink-0 text-success" aria-label={tx("נכנסת")} /> : <PhoneOutgoing className="h-5 w-5 shrink-0 text-brand-text" aria-label={tx("יוצאת")} />}
                                             <div className="flex-1 min-w-0">
                                                 <div className="flex items-center gap-2 flex-wrap">
-                                                    <span className="font-semibold text-slate-900">
+                                                    <span className="font-semibold text-ink">
                                                         {call.client_name || phone}
                                                     </span>
                                                     <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${meta.color}`}>
                                                         {meta.label}
                                                     </span>
                                                     {!call.client_id && (
-                                                        <span className="text-xs text-slate-400">{tx("לקוח לא מזוהה")}</span>
+                                                        <span className="text-xs text-ink-subtle">{tx("לקוח לא מזוהה")}</span>
                                                     )}
                                                 </div>
-                                                <div className="text-xs text-slate-400 mt-0.5">
+                                                <div className="text-xs text-ink-subtle mt-0.5">
                                                     {fmtTime(call.started_at)} · {fmtDuration(call.duration_seconds)}
                                                     {call.answered_by_name ? ` · ${call.answered_by_name}` : ""}
                                                     {call.quoted_price_cents ? tx(" · הוצע ₪{0}", { 0: (call.quoted_price_cents / 100).toFixed(0) }) : ""}
                                                 </div>
                                                 {call.notes && (
-                                                    <div className="text-sm text-slate-600 mt-1 truncate">{call.notes}</div>
+                                                    <div className="text-sm text-ink-muted mt-1 truncate">{call.notes}</div>
                                                 )}
                                             </div>
                                             <div className="flex items-center gap-1.5 shrink-0">
@@ -210,22 +211,22 @@ export default function CallsPage() {
                                                     href={waLink(phone)}
                                                     target="_blank"
                                                     rel="noreferrer"
-                                                    className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-emerald-50 text-emerald-600"
-                                                    title={tx("שלח וואטסאפ")}
+                                                    className="w-8 h-8 flex items-center justify-center rounded-control hover:bg-success-soft text-success"
+                                                    title={tx("שלח וואטסאפ")} aria-label={tx("שלח וואטסאפ")}
                                                 >
-                                                    📱
+                                                    <MessageCircle className="h-4 w-4" aria-hidden />
                                                 </a>
                                                 <button
                                                     onClick={() => createAppointment(call)}
-                                                    className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-sky-50 text-sky-600"
-                                                    title={tx("צור תור")}
+                                                    className="w-8 h-8 flex items-center justify-center rounded-control hover:bg-brand-soft text-brand-text"
+                                                    title={tx("צור תור")} aria-label={tx("צור תור")}
                                                 >
-                                                    📅
+                                                    <CalendarPlus className="h-4 w-4" aria-hidden />
                                                 </button>
                                                 {hasExtra && (
                                                     <button
                                                         onClick={() => setExpandedId(expanded ? null : call.id)}
-                                                        className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500"
+                                                        className="w-8 h-8 flex items-center justify-center rounded-control hover:bg-line/70 text-ink-muted"
                                                         title={tx("הקלטה, תמלול וסיכום AI")}
                                                     >
                                                         {expanded ? "▲" : "▼"}
@@ -235,13 +236,13 @@ export default function CallsPage() {
                                         </div>
 
                                         {expanded && hasExtra && (
-                                            <div className="mt-3 pt-3 border-t border-slate-100 space-y-3">
+                                            <div className="mt-3 pt-3 border-t border-line space-y-3">
                                                 {call.recording_url && (
                                                     <audio controls src={call.recording_url} className="w-full h-9" />
                                                 )}
                                                 {summary && (
-                                                    <div className="bg-violet-50 border border-violet-100 rounded-xl p-3 text-sm space-y-1">
-                                                        <div className="font-semibold text-violet-800 mb-1">{tx("🤖 סיכום AI")}</div>
+                                                    <div className="bg-brand-soft border border-brand/25 rounded-control p-3 text-sm space-y-1">
+                                                        <div className="font-semibold text-brand-text mb-1">{tx("סיכום AI")}</div>
                                                         {typeof summary.intent === "string" && <div><b>{tx("ביקש:")}</b> {summary.intent}</div>}
                                                         {typeof summary.offered === "string" && <div><b>{tx("הוצע:")}</b> {summary.offered}</div>}
                                                         {typeof summary.quoted_price_ils === "number" && <div><b>{tx("מחיר שהוצע:")}</b> ₪{summary.quoted_price_ils}</div>}
@@ -251,8 +252,8 @@ export default function CallsPage() {
                                                     </div>
                                                 )}
                                                 {call.transcript && (
-                                                    <details className="text-sm text-slate-600">
-                                                        <summary className="cursor-pointer font-medium text-slate-700">{tx("תמלול מלא")}</summary>
+                                                    <details className="text-sm text-ink-muted">
+                                                        <summary className="cursor-pointer font-medium text-ink">{tx("תמלול מלא")}</summary>
                                                         <p className="mt-2 whitespace-pre-wrap leading-relaxed">{call.transcript}</p>
                                                     </details>
                                                 )}
@@ -266,53 +267,53 @@ export default function CallsPage() {
                 </div>
 
                 {showLogModal && (
-                    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
-                        <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4">
-                            <h2 className="text-lg font-bold text-slate-900">{tx("לוג שיחה")}</h2>
+                    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/50 p-4">
+                        <div className="bg-white rounded-card shadow-overlay w-full max-w-md p-6 space-y-4">
+                            <h2 className="text-lg font-bold text-ink">{tx("לוג שיחה")}</h2>
 
                             <div className="flex gap-2">
                                 {(["inbound", "outbound"] as const).map(d => (
                                     <button
                                         key={d}
                                         onClick={() => setForm(f => ({ ...f, direction: d }))}
-                                        className={`flex-1 py-2 rounded-xl text-sm font-semibold border transition-colors ${
+                                        className={`flex-1 py-2 rounded-control text-sm font-semibold border transition-colors ${
                                             form.direction === d
-                                                ? "bg-slate-900 text-white border-slate-900"
-                                                : "bg-white text-slate-600 border-slate-200"
+                                                ? "bg-ink text-white border-ink-subtle"
+                                                : "bg-white text-ink-muted border-line"
                                         }`}
                                     >
-                                        {d === "inbound" ? tx("📥 נכנסת") : tx("📤 יוצאת")}
+                                        {d === "inbound" ? tx("נכנסת") : tx("יוצאת")}
                                     </button>
                                 ))}
                             </div>
 
                             <div>
-                                <label className="text-xs font-semibold text-slate-500 mb-1 block">{tx("מספר טלפון")}</label>
+                                <label className="text-xs font-semibold text-ink-muted mb-1 block">{tx("מספר טלפון")}</label>
                                 <input
                                     value={form.phone}
                                     onChange={e => setForm(f => ({ ...f, phone: e.target.value }))}
                                     placeholder="050-0000000"
-                                    className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"
+                                    className="w-full border border-line rounded-control px-3 py-2 text-sm"
                                 />
                             </div>
 
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label className="text-xs font-semibold text-slate-500 mb-1 block">{tx("משך (דקות)")}</label>
+                                    <label className="text-xs font-semibold text-ink-muted mb-1 block">{tx("משך (דקות)")}</label>
                                     <input
                                         type="number"
                                         value={form.duration_minutes}
                                         onChange={e => setForm(f => ({ ...f, duration_minutes: e.target.value }))}
                                         placeholder="5"
-                                        className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"
+                                        className="w-full border border-line rounded-control px-3 py-2 text-sm"
                                     />
                                 </div>
                                 <div>
-                                    <label className="text-xs font-semibold text-slate-500 mb-1 block">{tx("סטטוס")}</label>
+                                    <label className="text-xs font-semibold text-ink-muted mb-1 block">{tx("סטטוס")}</label>
                                     <select
                                         value={form.status}
                                         onChange={e => setForm(f => ({ ...f, status: e.target.value as Call["status"] }))}
-                                        className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"
+                                        className="w-full border border-line rounded-control px-3 py-2 text-sm"
                                     >
                                         <option value="answered">{tx("נענתה")}</option>
                                         <option value="missed">{tx("לא נענתה")}</option>
@@ -322,38 +323,38 @@ export default function CallsPage() {
                             </div>
 
                             <div>
-                                <label className="text-xs font-semibold text-slate-500 mb-1 block">{tx("מחיר שהוצע (₪, אופציונלי)")}</label>
+                                <label className="text-xs font-semibold text-ink-muted mb-1 block">{tx("מחיר שהוצע (₪, אופציונלי)")}</label>
                                 <input
                                     type="number"
                                     value={form.quoted_price}
                                     onChange={e => setForm(f => ({ ...f, quoted_price: e.target.value }))}
                                     placeholder="500"
-                                    className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"
+                                    className="w-full border border-line rounded-control px-3 py-2 text-sm"
                                 />
                             </div>
 
                             <div>
-                                <label className="text-xs font-semibold text-slate-500 mb-1 block">{tx("הערות")}</label>
+                                <label className="text-xs font-semibold text-ink-muted mb-1 block">{tx("הערות")}</label>
                                 <textarea
                                     value={form.notes}
                                     onChange={e => setForm(f => ({ ...f, notes: e.target.value }))}
                                     rows={3}
                                     placeholder={tx("מה הלקוח ביקש, מה סוכם...")}
-                                    className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm resize-none"
+                                    className="w-full border border-line rounded-control px-3 py-2 text-sm resize-none"
                                 />
                             </div>
 
                             <div className="flex gap-2 pt-2">
                                 <button
                                     onClick={() => { setShowLogModal(false); setForm(EMPTY_FORM); }}
-                                    className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold"
+                                    className="flex-1 py-2.5 rounded-control border border-line text-ink-muted text-sm font-semibold"
                                 >
                                     {tx("ביטול")}
                                 </button>
                                 <button
                                     onClick={submitLog}
                                     disabled={saving}
-                                    className="flex-1 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold disabled:opacity-50"
+                                    className="flex-1 py-2.5 rounded-control bg-ink text-white text-sm font-semibold disabled:opacity-50"
                                 >
                                     {saving ? tx("שומר...") : tx("שמור שיחה")}
                                 </button>

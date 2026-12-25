@@ -35,7 +35,7 @@ export default function PlanBar({ info }: { info: PlanInfo }) {
     return (
         <div
             data-tour="plan-bar"
-            className={`fixed inset-x-0 z-30 bottom-[calc(4rem+env(safe-area-inset-bottom,0px))] md:bottom-0 md:right-60 border-t text-white flex md:grid md:grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 pl-24 text-xs ${urgent ? "bg-rose-600 border-rose-700" : "bg-orange-600 border-orange-700"}`}
+            className={`fixed inset-x-0 z-30 bottom-[calc(4rem+env(safe-area-inset-bottom,0px))] md:bottom-0 md:right-60 border-t text-white flex md:grid md:grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 pl-24 text-xs ${urgent ? "bg-danger border-danger" : "bg-warning border-warning"}`}
             style={{ height: PLAN_BAR_HEIGHT }}
         >
             <span aria-hidden className="hidden md:block" />
@@ -44,7 +44,7 @@ export default function PlanBar({ info }: { info: PlanInfo }) {
                 {!isNative && (
                     <Link
                         href="/billing"
-                        className={`px-3 py-1 rounded-lg bg-white font-bold no-underline hover:bg-orange-50 ${urgent ? "text-rose-700" : "text-orange-700"}`}
+                        className={`px-3 py-1 rounded-control bg-white font-bold no-underline hover:bg-warning-soft ${urgent ? "text-danger" : "text-warning"}`}
                     >
                         {tx("חידוש מנוי")}
                     </Link>

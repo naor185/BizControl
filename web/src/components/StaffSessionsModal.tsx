@@ -38,30 +38,30 @@ export default function StaffSessionsModal({ userId, userName, onClose }: { user
     };
 
     return (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-200" onClick={onClose}>
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/50 backdrop-blur-sm p-4 animate-in fade-in duration-200" onClick={onClose}>
             <div
-                className="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col max-h-[90dvh]"
+                className="bg-white rounded-dialog w-full max-w-md shadow-overlay overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col max-h-[90dvh]"
                 onClick={e => e.stopPropagation()}
             >
-                <div className="bg-slate-50 border-b border-slate-100 p-5 flex items-center justify-between shrink-0">
+                <div className="bg-surface-muted border-b border-line p-5 flex items-center justify-between shrink-0">
                     <div>
-                        <h3 className="text-xl font-bold text-slate-800">{tx("📱 מכשירים מחוברים")}</h3>
-                        <p className="text-sm text-slate-500 mt-0.5">{userName}</p>
+                        <h3 className="text-xl font-bold text-ink">{tx("מכשירים מחוברים")}</h3>
+                        <p className="text-sm text-ink-muted mt-0.5">{userName}</p>
                     </div>
-                    <button onClick={onClose} className="text-slate-400 hover:text-slate-600 p-2 hover:bg-white rounded-full transition-colors">✕</button>
+                    <button onClick={onClose} className="text-ink-subtle hover:text-ink-muted p-2 hover:bg-white rounded-full transition-colors">✕</button>
                 </div>
 
                 <div className="p-6 space-y-2 overflow-y-auto">
                     {loading ? (
-                        <p className="text-sm text-slate-400">{tx("טוען...")}</p>
+                        <p className="text-sm text-ink-subtle">{tx("טוען...")}</p>
                     ) : sessions.length === 0 ? (
-                        <p className="text-sm text-slate-400">{tx("לא נמצאו מכשירים מחוברים")}</p>
+                        <p className="text-sm text-ink-subtle">{tx("לא נמצאו מכשירים מחוברים")}</p>
                     ) : (
                         sessions.map(s => (
-                            <div key={s.id} className="flex items-center justify-between gap-3 bg-slate-50 rounded-xl px-4 py-3 border border-slate-100">
+                            <div key={s.id} className="flex items-center justify-between gap-3 bg-surface-muted rounded-control px-4 py-3 border border-line">
                                 <div className="min-w-0">
-                                    <div className="text-sm font-semibold text-slate-700">{describeDevice(s.user_agent)}</div>
-                                    <div className="text-xs text-slate-400 mt-0.5">
+                                    <div className="text-sm font-semibold text-ink">{describeDevice(s.user_agent)}</div>
+                                    <div className="text-xs text-ink-subtle mt-0.5">
                                         {tx("מחובר מאז")} {formatSessionDate(s.session_started_at)}{tx(" · פעיל לאחרונה ")}{formatSessionDate(s.last_active_at)}
                                     </div>
                                 </div>
@@ -69,7 +69,7 @@ export default function StaffSessionsModal({ userId, userName, onClose }: { user
                                     type="button"
                                     onClick={() => revoke(s.id)}
                                     disabled={revokingId === s.id}
-                                    className="shrink-0 text-xs font-bold px-3 py-2 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 disabled:opacity-50 transition-colors"
+                                    className="shrink-0 text-xs font-bold px-3 py-2 rounded-control border border-danger/25 text-danger hover:bg-danger-soft disabled:opacity-50 transition-colors"
                                 >
                                     {revokingId === s.id ? "..." : tx("נתק מכשיר")}
                                 </button>

@@ -90,18 +90,18 @@ export default function ClassPolicies({ policies, canEdit, onSaved }: {
     return (
         <div className="space-y-4">
             {!canEdit && (
-                <p className="text-sm text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3">
+                <p className="text-sm text-ink-muted bg-surface-muted border border-line rounded-control px-4 py-3">
                     {tx("אפשר לראות את הכללים. שינוי — רק לבעלים או למנהל.")}
                 </p>
             )}
 
             {groups.map(g => (
-                <section key={g.title} className="bg-white rounded-2xl border border-slate-200/70 shadow-sm">
-                    <h3 className="flex items-center gap-2 px-5 pt-4 pb-2 text-base font-bold text-slate-800">
-                        <g.icon className="w-4.5 h-4.5 text-indigo-600" aria-hidden />
+                <section key={g.title} className="bg-white rounded-card border border-line/70 shadow-raised">
+                    <h3 className="flex items-center gap-2 px-5 pt-4 pb-2 text-base font-bold text-ink">
+                        <g.icon className="w-4.5 h-4.5 text-brand-text" aria-hidden />
                         {g.title}
                     </h3>
-                    <div className="divide-y divide-slate-100">
+                    <div className="divide-y divide-line">
                         {g.items.map(p => (
                             <PolicyRow key={p.key} policy={p} value={draft[p.key]} disabled={!canEdit || saving}
                                 onChange={v => setDraft(d => ({ ...d, [p.key]: v }))} />
@@ -112,16 +112,16 @@ export default function ClassPolicies({ policies, canEdit, onSaved }: {
 
             {canEdit && changed.length > 0 && (
                 <div className="fixed inset-x-3 z-40 bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] md:bottom-4 md:inset-x-auto md:left-1/2 md:-translate-x-1/2 md:w-[min(560px,calc(100%-2rem))]">
-                    <div className="flex items-center gap-3 bg-slate-900 text-white rounded-2xl px-4 py-3 shadow-xl">
+                    <div className="flex items-center gap-3 bg-ink text-white rounded-card px-4 py-3 shadow-overlay">
                         <span className="text-sm flex-1">
                             {changed.length === 1 ? tx("שינוי אחד לא נשמר") : tx("{0} שינויים לא נשמרו", { 0: changed.length })}
                         </span>
                         <button type="button" onClick={() => setDraft(Object.fromEntries(policies.map(p => [p.key, p.value])))}
-                            disabled={saving} className="text-sm text-slate-300 hover:text-white px-3 min-h-11">
+                            disabled={saving} className="text-sm text-ink-subtle hover:text-white px-3 min-h-11">
                             {tx("ביטול")}
                         </button>
                         <button type="button" onClick={save} disabled={saving || invalid}
-                            className="flex items-center gap-2 bg-indigo-500 hover:bg-indigo-400 disabled:opacity-50 text-sm font-bold px-4 rounded-xl min-h-11">
+                            className="flex items-center gap-2 bg-brand hover:bg-brand disabled:opacity-50 text-sm font-bold px-4 rounded-control min-h-11">
                             {saving && <Loader2 className="w-4 h-4 animate-spin" aria-hidden />}
                             {tx("שמור")}
                         </button>
@@ -142,13 +142,13 @@ function PolicyRow({ policy: p, value, disabled, onChange }: {
     return (
         <div className="px-5 py-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0 sm:max-w-[60%]">
-                <label id={`${id}-label`} htmlFor={p.kind === "int" ? id : undefined} className="block text-sm font-semibold text-slate-800">{p.label}</label>
-                {p.help && <p className="text-xs text-slate-500 mt-1 leading-relaxed">{p.help}</p>}
-                <p className="text-xs text-slate-400 mt-1 flex items-center gap-2 flex-wrap">
+                <label id={`${id}-label`} htmlFor={p.kind === "int" ? id : undefined} className="block text-sm font-semibold text-ink">{p.label}</label>
+                {p.help && <p className="text-xs text-ink-muted mt-1 leading-relaxed">{p.help}</p>}
+                <p className="text-xs text-ink-subtle mt-1 flex items-center gap-2 flex-wrap">
                     {atDefault ? <span>{tx("ברירת המחדל")}</span> : <span>{tx("ברירת המחדל: ")}{shown(p, p.default)}</span>}
                     {!atDefault && !disabled && (
                         <button type="button" onClick={() => onChange(p.default)}
-                            className="inline-flex items-center gap-1 text-indigo-600 hover:text-indigo-800 font-medium">
+                            className="inline-flex items-center gap-1 text-brand-text hover:text-brand-text font-medium">
                             <RotateCcw className="w-3 h-3" aria-hidden /> {tx("חזרה אליה")}
                         </button>
                     )}
@@ -164,7 +164,7 @@ function PolicyRow({ policy: p, value, disabled, onChange }: {
                                     const on = value === x.value;
                                     return (
                                         <button key={x.value} type="button" aria-pressed={on} disabled={disabled} onClick={() => onChange(x.value)}
-                                            className={`min-h-9 px-3 rounded-full border text-xs font-semibold transition-colors disabled:opacity-60 ${on ? "border-indigo-500 bg-indigo-50 text-indigo-800" : "border-slate-200 text-slate-600 hover:border-slate-300"}`}>
+                                            className={`min-h-9 px-3 rounded-full border text-xs font-semibold transition-colors disabled:opacity-60 ${on ? "border-brand-text bg-brand-soft text-brand-text" : "border-line text-ink-muted hover:border-line-strong"}`}>
                                             {x.label}
                                         </button>
                                     );
@@ -177,15 +177,15 @@ function PolicyRow({ policy: p, value, disabled, onChange }: {
                                 value={value === "" ? "" : String(value)}
                                 onChange={e => onChange(e.target.value === "" ? "" : Number(e.target.value))}
                                 aria-invalid={!!err}
-                                className={`w-20 text-center tabular-nums rounded-xl border px-2 min-h-11 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-400 disabled:bg-slate-50 disabled:text-slate-500 ${err ? "border-red-400" : "border-slate-200"}`} />
-                            <span className="text-sm text-slate-500">{p.unit}</span>
+                                className={`w-20 text-center tabular-nums rounded-control border px-2 min-h-11 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-text disabled:bg-surface-muted disabled:text-ink-muted ${err ? "border-danger" : "border-line"}`} />
+                            <span className="text-sm text-ink-muted">{p.unit}</span>
                         </div>
-                        {err && <p className="text-xs text-red-600 mt-1">{err}</p>}
+                        {err && <p className="text-xs text-danger mt-1">{err}</p>}
                     </div>
                 )}
 
                 {p.kind === "bool" && (
-                    <Switch id={id} labelledBy={`${id}-label`} checked={!!value} onChange={v => onChange(v)} disabled={disabled} onColor="bg-indigo-600" />
+                    <Switch id={id} labelledBy={`${id}-label`} checked={!!value} onChange={v => onChange(v)} disabled={disabled} onColor="bg-brand" />
                 )}
 
                 {p.kind === "choice" && (
@@ -196,9 +196,9 @@ function PolicyRow({ policy: p, value, disabled, onChange }: {
                             return (
                                 <button key={c.value} type="button" role="radio" aria-checked={on} disabled={disabled}
                                     onClick={() => onChange(c.value)}
-                                    className={`text-start rounded-xl border px-3 py-2 transition-colors disabled:opacity-60 ${on ? "border-indigo-500 bg-indigo-50" : "border-slate-200 hover:border-slate-300"}`}>
-                                    <span className={`block text-sm font-semibold ${on ? "text-indigo-800" : "text-slate-700"}`}>{title}</span>
-                                    {detail && <span className="block text-xs text-slate-500 mt-0.5">{detail}</span>}
+                                    className={`text-start rounded-control border px-3 py-2 transition-colors disabled:opacity-60 ${on ? "border-brand-text bg-brand-soft" : "border-line hover:border-line-strong"}`}>
+                                    <span className={`block text-sm font-semibold ${on ? "text-brand-text" : "text-ink"}`}>{title}</span>
+                                    {detail && <span className="block text-xs text-ink-muted mt-0.5">{detail}</span>}
                                 </button>
                             );
                         })}

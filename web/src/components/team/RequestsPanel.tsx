@@ -17,12 +17,12 @@ export type StaffRequest = {
 type Lists = { waiting?: StaffRequest[]; recent?: StaffRequest[] };
 
 export const STATUS: Record<string, { label: string; cls: string }> = {
-    waiting_colleague: { label: tx("מחכה לתשובת העמית/ה"), cls: "bg-slate-100 text-slate-600" },
-    waiting_owner: { label: tx("מחכה לאישור"), cls: "bg-amber-50 text-amber-800" },
-    approved: { label: tx("אושרה"), cls: "bg-emerald-50 text-emerald-700" },
-    rejected: { label: tx("לא אושרה"), cls: "bg-rose-50 text-rose-700" },
-    declined: { label: tx("העמית/ה לא הסכים/ה"), cls: "bg-rose-50 text-rose-700" },
-    canceled: { label: tx("בוטלה"), cls: "bg-slate-100 text-slate-500" },
+    waiting_colleague: { label: tx("מחכה לתשובת העמית/ה"), cls: "bg-surface-muted text-ink-muted" },
+    waiting_owner: { label: tx("מחכה לאישור"), cls: "bg-warning-soft text-warning" },
+    approved: { label: tx("אושרה"), cls: "bg-success-soft text-success" },
+    rejected: { label: tx("לא אושרה"), cls: "bg-danger-soft text-danger" },
+    declined: { label: tx("העמית/ה לא הסכים/ה"), cls: "bg-danger-soft text-danger" },
+    canceled: { label: tx("בוטלה"), cls: "bg-surface-muted text-ink-muted" },
 };
 export const KIND_ICON = { swap: ArrowLeftRight, vacation: Plane, sick: Stethoscope, other: Plane };
 
@@ -43,29 +43,29 @@ export default function RequestsPanel() {
         finally { setBusy(null); }
     };
 
-    if (!lists) return <div className="h-40 bg-white/60 animate-pulse rounded-2xl" />;
+    if (!lists) return <div className="h-40 bg-white/60 animate-pulse rounded-card" />;
     const waiting = lists.waiting ?? [];
     return (
         <div className="space-y-4">
-            <section className="bg-white rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden">
-                <h3 className="px-4 py-3 border-b border-slate-100 font-bold text-slate-800">{tx("מחכות לך (")}{waiting.filter(r => r.status === "waiting_owner").length})</h3>
-                {waiting.length === 0 ? <p className="px-4 py-3 text-sm text-slate-500">{tx("אין בקשות פתוחות.")}</p> : (
-                    <ul className="divide-y divide-slate-100">
+            <section className="bg-white rounded-card border border-line/70 shadow-raised overflow-hidden">
+                <h3 className="px-4 py-3 border-b border-line font-bold text-ink">{tx("מחכות לך (")}{waiting.filter(r => r.status === "waiting_owner").length})</h3>
+                {waiting.length === 0 ? <p className="px-4 py-3 text-sm text-ink-muted">{tx("אין בקשות פתוחות.")}</p> : (
+                    <ul className="divide-y divide-line">
                         {waiting.map(r => {
                             const Icon = KIND_ICON[r.kind];
                             return (
                                 <li key={r.id} className="px-4 py-3 space-y-2">
                                     <div className="flex items-start gap-2">
-                                        <Icon className="w-4 h-4 mt-1 text-slate-500 shrink-0" aria-hidden />
+                                        <Icon className="w-4 h-4 mt-1 text-ink-muted shrink-0" aria-hidden />
                                         <div className="flex-1 min-w-0">
-                                            <div className="font-semibold text-slate-800">
+                                            <div className="font-semibold text-ink">
                                                 {r.name}{r.kind === "swap" && <> ← {r.target_name}</>}
                                                 <span className={`ms-2 rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS[r.status]?.cls}`}>{STATUS[r.status]?.label}</span>
                                             </div>
-                                            <div className="text-sm text-slate-600">{r.summary}</div>
-                                            {r.note && <div className="text-xs text-slate-500">&quot;{r.note}&quot;</div>}
+                                            <div className="text-sm text-ink-muted">{r.summary}</div>
+                                            {r.note && <div className="text-xs text-ink-muted">&quot;{r.note}&quot;</div>}
                                             {r.shifts_during && r.shifts_during.length > 0 && (
-                                                <div className="mt-1 text-xs text-amber-800 bg-amber-50 rounded-lg px-2 py-1">
+                                                <div className="mt-1 text-xs text-warning bg-warning-soft rounded-control px-2 py-1">
                                                     {tx("יש לו/ה משמרות בימים האלה — כדאי להעביר אותן בסידור:")} {r.shifts_during.join(", ")}
                                                 </div>
                                             )}
@@ -74,13 +74,13 @@ export default function RequestsPanel() {
                                     {r.status === "waiting_owner" && (
                                         <div className="flex flex-wrap items-center gap-2">
                                             <input value={notes[r.id] ?? ""} onChange={e => setNotes({ ...notes, [r.id]: e.target.value })} maxLength={300}
-                                                placeholder={tx("מילה לעובד/ת (לא חובה)")} className="flex-1 min-w-[10rem] rounded-lg border border-slate-200 px-2 py-1.5 text-sm" />
+                                                placeholder={tx("מילה לעובד/ת (לא חובה)")} className="flex-1 min-w-[10rem] rounded-control border border-line px-2 py-1.5 text-sm" />
                                             <button type="button" disabled={busy === r.id} onClick={() => decide(r, true)}
-                                                className="inline-flex items-center gap-1 min-h-10 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold disabled:opacity-50">
+                                                className="inline-flex items-center gap-1 min-h-10 px-3 rounded-control bg-success hover:bg-success/90 text-white text-sm font-bold disabled:opacity-50">
                                                 <Check className="w-4 h-4" aria-hidden /> {tx("אישור")}
                                             </button>
                                             <button type="button" disabled={busy === r.id} onClick={() => decide(r, false)}
-                                                className="inline-flex items-center gap-1 min-h-10 px-3 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">
+                                                className="inline-flex items-center gap-1 min-h-10 px-3 rounded-control border border-line text-sm font-semibold text-ink hover:bg-surface-muted disabled:opacity-50">
                                                 <X className="w-4 h-4" aria-hidden /> {tx("לא מאשר/ת")}
                                             </button>
                                         </div>
@@ -92,13 +92,13 @@ export default function RequestsPanel() {
                 )}
             </section>
             {(lists.recent ?? []).length > 0 && (
-                <section className="bg-white rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden">
-                    <h3 className="px-4 py-3 border-b border-slate-100 font-bold text-slate-800">{tx("החודש האחרון")}</h3>
-                    <ul className="divide-y divide-slate-100">
+                <section className="bg-white rounded-card border border-line/70 shadow-raised overflow-hidden">
+                    <h3 className="px-4 py-3 border-b border-line font-bold text-ink">{tx("החודש האחרון")}</h3>
+                    <ul className="divide-y divide-line">
                         {(lists.recent ?? []).map(r => (
                             <li key={r.id} className="px-4 py-2.5 text-sm flex flex-wrap items-center gap-2">
-                                <b className="text-slate-800">{r.name}{r.kind === "swap" && <> ← {r.target_name}</>}</b>
-                                <span className="text-slate-600">{r.summary}</span>
+                                <b className="text-ink">{r.name}{r.kind === "swap" && <> ← {r.target_name}</>}</b>
+                                <span className="text-ink-muted">{r.summary}</span>
                                 <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS[r.status]?.cls}`}>{STATUS[r.status]?.label}</span>
                             </li>
                         ))}

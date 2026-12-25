@@ -43,12 +43,12 @@ export default function DeleteAccountSettings() {
     };
 
     return (
-        <div className="bg-white rounded-2xl border border-rose-100 shadow-sm p-6 mt-6">
+        <div className="bg-white rounded-card border border-danger/25 shadow-raised p-6 mt-6">
             <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-                <Trash2 className="w-6 h-6 text-rose-500 shrink-0 hidden sm:block" aria-hidden />
+                <Trash2 className="w-6 h-6 text-danger shrink-0 hidden sm:block" aria-hidden />
                 <div className="flex-1 min-w-0">
-                    <h3 className="font-bold text-slate-800 flex items-center gap-2"><Trash2 className="w-5 h-5 text-rose-500 sm:hidden" aria-hidden />{owner ? tx("מחיקת העסק והחשבון") : tx("מחיקת המשתמש שלי")}</h3>
-                    <p className="text-sm text-slate-500">
+                    <h3 className="font-bold text-ink flex items-center gap-2"><Trash2 className="w-5 h-5 text-danger sm:hidden" aria-hidden />{owner ? tx("מחיקת העסק והחשבון") : tx("מחיקת המשתמש שלי")}</h3>
+                    <p className="text-sm text-ink-muted">
                         {owner
                             ? tx("סוגר את העסק מיד — אף אחד בצוות לא יוכל להתחבר, והעסק יורד מ-BizFind. אחרי 30 יום כל הנתונים נמחקים לצמיתות: לקוחות, תורים, תשלומים וקבלות. עד אז אפשר לבטל דרך התמיכה.")
                             : tx("מוחק את פרטי הכניסה שלך (מייל, שם וסיסמה). התורים שעשית נשארים ברישומים של העסק.")}
@@ -56,34 +56,34 @@ export default function DeleteAccountSettings() {
                 </div>
                 {!open && !done && (
                     <button type="button" onClick={() => setOpen(true)}
-                        className="self-start sm:self-auto border border-rose-200 text-rose-600 text-sm font-semibold px-4 py-2.5 rounded-xl hover:bg-rose-50 whitespace-nowrap">
+                        className="self-start sm:self-auto border border-danger/25 text-danger text-sm font-semibold px-4 py-2.5 rounded-control hover:bg-danger-soft whitespace-nowrap">
                         {owner ? tx("מחיקת העסק") : tx("מחיקת המשתמש")}
                     </button>
                 )}
             </div>
 
             {done ? (
-                <p className="mt-4 text-sm font-semibold text-slate-800 bg-slate-50 rounded-xl px-4 py-3">{done}{tx(" מתנתקים…")}</p>
+                <p className="mt-4 text-sm font-semibold text-ink bg-surface-muted rounded-control px-4 py-3">{done}{tx(" מתנתקים…")}</p>
             ) : open && (
-                <div className="mt-4 space-y-3 rounded-xl bg-rose-50/60 border border-rose-100 p-4">
+                <div className="mt-4 space-y-3 rounded-control bg-danger-soft/60 border border-danger/25 p-4">
                     {owner && (
-                        <label className="block text-sm text-slate-700">
+                        <label className="block text-sm text-ink">
                             {tx("להמשך, הקלידו את שם העסק:")} <b>{me.studio_name}</b>
-                            <input value={name} onChange={e => setName(e.target.value)} className="block mt-1 w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white" />
+                            <input value={name} onChange={e => setName(e.target.value)} className="block mt-1 w-full border border-line rounded-control px-3 py-2 text-sm bg-white" />
                         </label>
                     )}
-                    <label className="block text-sm text-slate-700">
+                    <label className="block text-sm text-ink">
                         {tx("הסיסמה שלך")}
                         <input type="password" value={password} onChange={e => setPassword(e.target.value)} autoComplete="current-password" dir="ltr"
-                            className="block mt-1 w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white" />
+                            className="block mt-1 w-full border border-line rounded-control px-3 py-2 text-sm bg-white" />
                     </label>
-                    {error && <p className="text-sm text-rose-700">{error}</p>}
+                    {error && <p className="text-sm text-danger">{error}</p>}
                     <div className="flex gap-2">
                         <button type="button" onClick={remove} disabled={busy || !password || (owner && name.trim() !== (me.studio_name || "").trim())}
-                            className="inline-flex items-center gap-2 bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold px-5 py-2.5 rounded-xl disabled:opacity-40">
+                            className="inline-flex items-center gap-2 bg-danger hover:bg-danger/90 text-white text-sm font-bold px-5 py-2.5 rounded-control disabled:opacity-40">
                             {busy && <Loader2 className="w-4 h-4 animate-spin" aria-hidden />} {owner ? tx("מחיקת העסק לצמיתות") : tx("מחיקת המשתמש")}
                         </button>
-                        <button type="button" onClick={() => { setOpen(false); setPassword(""); setName(""); setError(null); }} className="text-sm text-slate-600 px-3">{tx("ביטול")}</button>
+                        <button type="button" onClick={() => { setOpen(false); setPassword(""); setName(""); setError(null); }} className="text-sm text-ink-muted px-3">{tx("ביטול")}</button>
                     </div>
                 </div>
             )}

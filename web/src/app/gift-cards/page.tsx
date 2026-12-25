@@ -7,7 +7,7 @@ import { useState, useEffect, useCallback } from "react";
 import AppShell from "@/components/AppShell";
 import RequireAuth from "@/components/RequireAuth";
 import { apiFetch } from "@/lib/api";
-import { Gift, Link2, Ticket } from "lucide-react";
+import { ChartColumn, CircleCheck, CreditCard, Gift, Hourglass, Link2, PartyPopper, Ticket } from "lucide-react";
 import ShareLink from "@/components/ShareLink";
 import CouponsPanel from "@/components/coupons/CouponsPanel";
 
@@ -35,11 +35,11 @@ interface GiftCard {
 }
 
 const STATUS: Record<string, { label: string; cls: string }> = {
-    active:          { label: tx("פעיל"),           cls: "bg-emerald-100 text-emerald-700" },
-    used:            { label: tx("נוצל"),           cls: "bg-slate-100 text-slate-500" },
-    canceled:        { label: tx("בוטל"),          cls: "bg-rose-100 text-rose-600" },
-    expired:         { label: tx("פג תוקף"),        cls: "bg-amber-100 text-amber-700" },
-    pending_payment: { label: tx("ממתין לתשלום"),  cls: "bg-amber-100 text-amber-700" },
+    active:          { label: tx("פעיל"),           cls: "bg-success-soft text-success" },
+    used:            { label: tx("נוצל"),           cls: "bg-surface-muted text-ink-muted" },
+    canceled:        { label: tx("בוטל"),          cls: "bg-danger-soft text-danger" },
+    expired:         { label: tx("פג תוקף"),        cls: "bg-warning-soft text-warning" },
+    pending_payment: { label: tx("ממתין לתשלום"),  cls: "bg-warning-soft text-warning" },
 };
 
 type Tab = "gift" | "coupons";
@@ -143,7 +143,7 @@ export default function GiftCardsPage() {
                     <div role="tablist" className="flex gap-2">
                         {([["gift", tx("גיפט קארד"), Gift], ["coupons", tx("קופונים"), Ticket]] as const).map(([id, label, Icon]) => (
                             <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => openTab(id)}
-                                className={`inline-flex items-center gap-2 min-h-11 px-5 rounded-xl text-sm font-bold border transition-colors ${tab === id ? "bg-slate-900 border-slate-900 text-white" : "bg-white border-slate-200 text-slate-600 hover:border-slate-400"}`}>
+                                className={`inline-flex items-center gap-2 min-h-11 px-5 rounded-control text-sm font-bold border transition-colors ${tab === id ? "bg-ink border-ink-subtle text-white" : "bg-white border-line text-ink-muted hover:border-line-strong"}`}>
                                 <Icon className="w-4 h-4" aria-hidden /> {label}
                             </button>
                         ))}
@@ -152,84 +152,84 @@ export default function GiftCardsPage() {
                     {tab === "coupons" ? <PlanLock module="coupons" feature={tx("קופונים")}><CouponsPanel /></PlanLock> : (<PlanLock module="gift_cards" feature={tx("גיפט קארד")}><>
 
                     {/* The link customers buy a gift card at */}
-                    <section className="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-5 space-y-3">
+                    <section className="bg-white rounded-card border border-line/70 shadow-raised p-5 space-y-3">
                         <div>
-                            <h3 className="flex items-center gap-2 text-base font-bold text-slate-800"><Link2 className="w-4.5 h-4.5 text-violet-600" aria-hidden />{tx("הקישור שלך למכירת גיפט קארד")}</h3>
-                            <p className="text-sm text-slate-500 mt-1">{tx("שולחים ללקוחות, שמים באינסטגרם או מדפיסים כקוד QR — הלקוח בוחר סכום וקונה. כל רכישה מופיעה כאן למטה לאישור התשלום.")}</p>
+                            <h3 className="flex items-center gap-2 text-base font-bold text-ink"><Link2 className="w-4.5 h-4.5 text-brand-text" aria-hidden />{tx("הקישור שלך למכירת גיפט קארד")}</h3>
+                            <p className="text-sm text-ink-muted mt-1">{tx("שולחים ללקוחות, שמים באינסטגרם או מדפיסים כקוד QR — הלקוח בוחר סכום וקונה. כל רכישה מופיעה כאן למטה לאישור התשלום.")}</p>
                         </div>
                         {!salesOn ? (
-                            <p className="text-sm text-amber-800 bg-amber-50 rounded-xl px-3 py-2">
+                            <p className="text-sm text-warning bg-warning-soft rounded-control px-3 py-2">
                                 {tx("מכירת גיפט קארד כבויה — דף הרכישה סגור. מפעילים בהגדרות, בכרטיס \"מכירת גיפט קארד\". כרטיסים שכבר נמכרו ממשיכים לעבוד.")}
                             </p>
                         ) : shopLink ? (
                             <ShareLink url={shopLink} whatsappText={tx("גיפט קארד — מתנה מושלמת, קונים כאן:")} printTitle={tx("גיפט קארד")} printLine={tx("סורקים וקונים מתנה")} />
-                        ) : <div className="h-10 rounded-xl bg-slate-100 animate-pulse" />}
+                        ) : <div className="h-10 rounded-control bg-surface-muted animate-pulse" />}
                     </section>
 
                     {/* Summary strip */}
                     <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                         {[
-                            { label: tx("ממתינות לאישור"), value: totals.pending, icon: "⏳", highlight: totals.pending > 0 },
-                            { label: tx("כרטיסים פעילים"), value: totals.active, icon: "🎁" },
-                            { label: tx("יתרה פתוחה"), value: `₪${totals.balance.toFixed(0)}`, icon: "💳" },
-                            { label: tx("סה״כ נוצל"), value: `₪${totals.used.toFixed(0)}`, icon: "✅" },
-                            { label: tx("סה״כ הונפק"), value: `₪${totals.issued.toFixed(0)}`, icon: "📊" },
-                        ].map(({ label, value, icon, highlight }) => (
-                            <div key={label} className={`bg-white rounded-xl border shadow-sm p-4 ${highlight ? "border-amber-300 ring-1 ring-amber-200" : "border-slate-100"}`}>
-                                <div className="text-xl mb-1">{icon}</div>
-                                <div className="text-xl font-black text-slate-800">{value}</div>
-                                <div className="text-xs text-slate-400 mt-0.5">{label}</div>
+                            { label: tx("ממתינות לאישור"), value: totals.pending, icon: Hourglass, highlight: totals.pending > 0 },
+                            { label: tx("כרטיסים פעילים"), value: totals.active, icon: Gift },
+                            { label: tx("יתרה פתוחה"), value: `₪${totals.balance.toFixed(0)}`, icon: CreditCard },
+                            { label: tx("סה״כ נוצל"), value: `₪${totals.used.toFixed(0)}`, icon: CircleCheck },
+                            { label: tx("סה״כ הונפק"), value: `₪${totals.issued.toFixed(0)}`, icon: ChartColumn },
+                        ].map(({ label, value, icon: Icon, highlight }) => (
+                            <div key={label} className={`bg-white rounded-control border shadow-raised p-4 ${highlight ? "border-warning/25 ring-1 ring-warning/25" : "border-line"}`}>
+                                <Icon className="h-5 w-5 mb-1 text-ink-subtle" aria-hidden />
+                                <div className="text-xl font-black text-ink">{value}</div>
+                                <div className="text-xs text-ink-subtle mt-0.5">{label}</div>
                             </div>
                         ))}
                     </div>
 
                     {pageViews && (
-                        <div className="text-xs text-slate-400 bg-white rounded-xl border border-slate-100 px-4 py-2.5 flex flex-wrap gap-x-4 gap-y-1">
-                            <span>{tx("👁️ ביקורים בדף הרכישה:")}</span>
-                            <span className="font-bold text-slate-600">{pageViews.last_7_days}{tx(" ב-7 ימים")}</span>
-                            <span className="font-bold text-slate-600">{pageViews.last_30_days}{tx(" ב-30 יום")}</span>
-                            <span className="font-bold text-slate-600">{pageViews.total}{tx(" סה״כ")}</span>
+                        <div className="text-xs text-ink-subtle bg-white rounded-control border border-line px-4 py-2.5 flex flex-wrap gap-x-4 gap-y-1">
+                            <span>{tx("ביקורים בדף הרכישה:")}</span>
+                            <span className="font-bold text-ink-muted">{pageViews.last_7_days}{tx(" ב-7 ימים")}</span>
+                            <span className="font-bold text-ink-muted">{pageViews.last_30_days}{tx(" ב-30 יום")}</span>
+                            <span className="font-bold text-ink-muted">{pageViews.total}{tx(" סה״כ")}</span>
                         </div>
                     )}
 
                     {/* Toolbar */}
                     <div className="flex gap-2 flex-wrap items-center">
                         <button type="button" onClick={() => setShowCreate(true)}
-                            className="bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm px-4 py-2 rounded-xl transition-colors">
+                            className="bg-brand hover:bg-brand-hover text-on-brand font-bold text-sm px-4 py-2 rounded-control transition-colors">
                             {tx("+ גיפט קארד חדש")}
                         </button>
                         <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)}
-                            className="text-sm border border-slate-200 rounded-xl px-3 py-2 outline-none">
+                            className="text-sm border border-line rounded-control px-3 py-2 outline-none">
                             <option value="">{tx("כל הסטטוסים")}</option>
                             <option value="pending_payment">{tx("ממתין לתשלום")}</option>
                             <option value="active">{tx("פעיל")}</option>
                             <option value="used">{tx("נוצל")}</option>
                             <option value="canceled">{tx("בוטל")}</option>
                         </select>
-                        <span className="text-xs text-slate-400 ms-auto">{cards.length}{tx(" כרטיסים")}</span>
+                        <span className="text-xs text-ink-subtle ms-auto">{cards.length}{tx(" כרטיסים")}</span>
                         <button type="button" onClick={cleanupOrphaned} disabled={cleaning}
                             title={tx("מסיר קבלות/רשומות הכנסה שנשארו מכרטיסים שכבר נמחקו")}
-                            className="text-xs text-slate-400 hover:text-slate-600 disabled:opacity-50 underline">
-                            {cleaning ? tx("מנקה...") : tx("🧹 נקה רשומות יתומות")}
+                            className="text-xs text-ink-subtle hover:text-ink-muted disabled:opacity-50 underline">
+                            {cleaning ? tx("מנקה...") : tx("נקה רשומות יתומות")}
                         </button>
                     </div>
 
                     {/* List */}
                     {loading ? (
                         <div className="flex justify-center py-16">
-                            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-violet-600" />
+                            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-brand-text" />
                         </div>
                     ) : cards.length === 0 ? (
-                        <div className="text-center py-16 text-slate-400">
-                            <div className="text-4xl mb-3">🎁</div>
+                        <div className="text-center py-16 text-ink-subtle">
+                            <Gift className="mb-3 mx-auto text-ink-subtle shrink-0 h-10 w-10" aria-hidden />
                             <div>{tx("אין גיפט קארד עדיין — שלחו את הקישור שלמעלה ללקוחות")}</div>
                         </div>
                     ) : (
-                        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                        <div className="bg-white rounded-card border border-line shadow-raised overflow-hidden">
                             <div className="overflow-x-auto">
                             <table className="min-w-[38rem] w-full text-start text-sm">
                                 <thead>
-                                    <tr className="bg-slate-50 text-slate-500 text-xs font-bold border-b">
+                                    <tr className="bg-surface-muted text-ink-muted text-xs font-bold border-b">
                                         <th className="px-4 py-3">{tx("קוד")}</th>
                                         <th className="px-4 py-3">{tx("נמען")}</th>
                                         <th className="px-4 py-3 text-center">{tx("סכום")}</th>
@@ -238,34 +238,34 @@ export default function GiftCardsPage() {
                                         <th className="px-4 py-3">{tx("תאריך")}</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-slate-50">
+                                <tbody className="divide-y divide-line">
                                     {cards.map(c => {
                                         const st = c.is_expired ? STATUS.expired : STATUS[c.status] || STATUS.active;
                                         return (
                                             <tr key={c.id} onClick={() => setSelected(c)}
-                                                className="hover:bg-slate-50/60 cursor-pointer transition-colors">
+                                                className="hover:bg-surface-muted/60 cursor-pointer transition-colors">
                                                 <td className="px-4 py-3">
-                                                    <code className="text-xs font-bold text-violet-700 bg-violet-50 px-2 py-0.5 rounded-lg">{c.code}</code>
+                                                    <code className="text-xs font-bold text-brand-text bg-brand-soft px-2 py-0.5 rounded-control">{c.code}</code>
                                                 </td>
                                                 <td className="px-4 py-3">
-                                                    <div className="font-semibold text-slate-800">{c.recipient_name}</div>
-                                                    {c.recipient_email && <div className="text-xs text-slate-400">{c.recipient_email}</div>}
+                                                    <div className="font-semibold text-ink">{c.recipient_name}</div>
+                                                    {c.recipient_email && <div className="text-xs text-ink-subtle">{c.recipient_email}</div>}
                                                 </td>
                                                 <td className="px-4 py-3 text-center font-bold">₪{c.amount_ils.toFixed(0)}</td>
                                                 <td className="px-4 py-3 text-center">
-                                                    <div className={`font-bold ${c.balance_ils > 0 ? "text-emerald-600" : "text-slate-400"}`}>
+                                                    <div className={`font-bold ${c.balance_ils > 0 ? "text-success" : "text-ink-subtle"}`}>
                                                         ₪{c.balance_ils.toFixed(0)}
                                                     </div>
                                                     {c.pct_used > 0 && (
-                                                        <div className="w-full bg-slate-100 rounded-full h-1.5 mt-1">
-                                                            <div className="bg-violet-500 h-1.5 rounded-full" style={{ width: `${c.pct_used}%` }} />
+                                                        <div className="w-full bg-surface-muted rounded-full h-1.5 mt-1">
+                                                            <div className="bg-brand h-1.5 rounded-full" style={{ width: `${c.pct_used}%` }} />
                                                         </div>
                                                     )}
                                                 </td>
                                                 <td className="px-4 py-3 text-center">
                                                     <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${st.cls}`}>{st.label}</span>
                                                 </td>
-                                                <td className="px-4 py-3 text-xs text-slate-400">
+                                                <td className="px-4 py-3 text-xs text-ink-subtle">
                                                     {new Date(c.created_at).toLocaleDateString(intl())}
                                                 </td>
                                             </tr>
@@ -332,29 +332,29 @@ function CreateModal({ onClose, onCreated }: { onClose: () => void; onCreated: (
     };
 
     return (
-        <div className="fixed inset-0 z-[60] bg-black/50 flex items-end sm:items-center justify-center p-4">
-            <div className="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-auto max-h-[95dvh]">
+        <div className="fixed inset-0 z-[60] bg-ink/50 flex items-end sm:items-center justify-center p-4">
+            <div className="bg-white rounded-dialog w-full max-w-md shadow-overlay overflow-auto max-h-[95dvh]">
                 <div className="p-6">
                     <div className="flex justify-between items-center mb-5">
-                        <h2 className="text-lg font-black">{tx("🎁 גיפט קארד חדש")}</h2>
+                        <h2 className="text-lg font-black">{tx("גיפט קארד חדש")}</h2>
                         <button type="button" onClick={created ? onCreated : onClose}
-                            className="text-slate-400 hover:text-slate-600 text-xl font-bold">×</button>
+                            className="text-ink-subtle hover:text-ink-muted text-xl font-bold">×</button>
                     </div>
 
                     {created ? (
                         <div className="text-center py-4">
-                            <div className="text-5xl mb-4">🎉</div>
+                            <PartyPopper className="mb-4 mx-auto text-ink-subtle shrink-0 h-12 w-12" aria-hidden />
                             <h3 className="text-lg font-black mb-2">{tx("הכרטיס נוצר בהצלחה!")}</h3>
-                            <div className="bg-violet-50 border-2 border-violet-200 rounded-2xl p-5 my-4">
-                                <div className="text-xs text-violet-500 uppercase tracking-widest mb-2">{tx("קוד המימוש")}</div>
-                                <div className="text-3xl font-black text-violet-700 tracking-widest font-mono">{created.code}</div>
-                                <div className="text-slate-500 text-sm mt-2">{tx("שווי: ₪")}{created.amount_ils.toFixed(0)}</div>
+                            <div className="bg-brand-soft border-2 border-brand/25 rounded-card p-5 my-4">
+                                <div className="text-xs text-brand-text uppercase tracking-widest mb-2">{tx("קוד המימוש")}</div>
+                                <div className="text-3xl font-black text-brand-text tracking-widest font-mono">{created.code}</div>
+                                <div className="text-ink-muted text-sm mt-2">{tx("שווי: ₪")}{created.amount_ils.toFixed(0)}</div>
                             </div>
                             {recipientEmail && (
-                                <p className="text-sm text-emerald-600 font-semibold">{tx("✅ נשלח למייל ")}{recipientEmail}</p>
+                                <p className="text-sm text-success font-semibold">{tx("נשלח למייל ")}{recipientEmail}</p>
                             )}
                             <button type="button" onClick={onCreated}
-                                className="mt-4 w-full bg-violet-600 text-white font-bold py-3 rounded-2xl">
+                                className="mt-4 w-full bg-brand text-on-brand font-bold py-3 rounded-card">
                                 {tx("סגור")}
                             </button>
                         </div>
@@ -391,10 +391,10 @@ function CreateModal({ onClose, onCreated }: { onClose: () => void; onCreated: (
                                 <label className={lbl}>{tx("תוקף עד (אופציונלי)")}</label>
                                 <PickerBox type="date" label={tx("תוקף")} value={expiresAt} onChange={v => setExpiresAt(v)} className={cn(inp, "text-start")} />
                             </div>
-                            {err && <p className="text-rose-600 text-sm">{err}</p>}
+                            {err && <p className="text-danger text-sm">{err}</p>}
                             <button type="button" onClick={submit} disabled={saving}
-                                className="w-full bg-violet-600 hover:bg-violet-700 disabled:opacity-60 text-white font-bold py-3 rounded-2xl transition-colors mt-2">
-                                {saving ? tx("יוצר...") : tx("✨ צור גיפט קארד")}
+                                className="w-full bg-brand hover:bg-brand-hover disabled:opacity-60 text-on-brand font-bold py-3 rounded-card transition-colors mt-2">
+                                {saving ? tx("יוצר...") : tx("צור גיפט קארד")}
                             </button>
                         </div>
                     )}
@@ -413,16 +413,16 @@ function DetailModal({ card, onClose, onCancel, onApprove, onDelete }: { card: G
     const [sendReceipt, setSendReceipt] = useState(true);
 
     return (
-        <div className="fixed inset-0 z-[60] bg-black/50 flex items-end sm:items-center justify-center p-4">
-            <div className="bg-white rounded-3xl w-full max-w-sm shadow-2xl overflow-auto max-h-[92dvh]">
+        <div className="fixed inset-0 z-[60] bg-ink/50 flex items-end sm:items-center justify-center p-4">
+            <div className="bg-white rounded-dialog w-full max-w-sm shadow-overlay overflow-auto max-h-[92dvh]">
                 <div className="p-6">
                     <div className="flex justify-between items-center mb-4">
                         <h2 className="text-base font-black">{tx("פרטי כרטיס")}</h2>
-                        <button type="button" onClick={onClose} className="text-slate-400 text-xl font-bold">×</button>
+                        <button type="button" onClick={onClose} className="text-ink-subtle text-xl font-bold">×</button>
                     </div>
 
-                    <div className="bg-violet-50 border border-violet-200 rounded-2xl p-4 text-center mb-4">
-                        <code className="text-xl font-black text-violet-700 tracking-widest">{card.code}</code>
+                    <div className="bg-brand-soft border border-brand/25 rounded-card p-4 text-center mb-4">
+                        <code className="text-xl font-black text-brand-text tracking-widest">{card.code}</code>
                         <div className="flex justify-center gap-2 mt-2">
                             <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${st.cls}`}>{st.label}</span>
                         </div>
@@ -434,7 +434,7 @@ function DetailModal({ card, onClose, onCancel, onApprove, onDelete }: { card: G
                         {card.recipient_phone && <Row label={tx("טלפון")} value={card.recipient_phone} />}
                         <Row label={tx("סכום מקורי")} value={`₪${card.amount_ils.toFixed(0)}`} />
                         {!!card.bonus_ils && card.bonus_ils > 0 && (
-                            <Row label={tx("כולל בונוס")} value={`₪${card.bonus_ils.toFixed(0)} 🎉`} />
+                            <Row label={tx("כולל בונוס")} value={`₪${card.bonus_ils.toFixed(0)}`} />
                         )}
                         <Row label={tx("יתרה")} value={`₪${card.balance_ils.toFixed(0)}`} bold />
                         <Row label={tx("נוצל")} value={`₪${card.used_ils.toFixed(0)}`} />
@@ -443,14 +443,14 @@ function DetailModal({ card, onClose, onCancel, onApprove, onDelete }: { card: G
                     </div>
 
                     {card.personal_message && (
-                        <div className="bg-slate-50 rounded-xl p-3 text-sm text-slate-600 italic mb-4">
+                        <div className="bg-surface-muted rounded-control p-3 text-sm text-ink-muted italic mb-4">
                             "{card.personal_message}"
                         </div>
                     )}
 
                     {isPending && (
-                        <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-4 space-y-2 text-sm">
-                            <div className="font-bold text-amber-700 mb-1">{tx("פרטי הקונה — הזמנה מהחנות הציבורית")}</div>
+                        <div className="bg-warning-soft border border-warning/25 rounded-control p-3 mb-4 space-y-2 text-sm">
+                            <div className="font-bold text-warning mb-1">{tx("פרטי הקונה — הזמנה מהחנות הציבורית")}</div>
                             {card.buyer_name && <Row label={tx("שם הקונה")} value={card.buyer_name} />}
                             {card.buyer_phone && <Row label={tx("טלפון הקונה")} value={card.buyer_phone} />}
                             {card.buyer_email && <Row label={tx("אימייל הקונה")} value={card.buyer_email} />}
@@ -463,30 +463,30 @@ function DetailModal({ card, onClose, onCancel, onApprove, onDelete }: { card: G
                             <button
                                 type="button"
                                 onClick={() => setSendReceipt(v => !v)}
-                                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl border transition-colors mb-2 ${sendReceipt ? "bg-sky-50 border-sky-200" : "bg-slate-50 border-slate-200"}`}
+                                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-control border transition-colors mb-2 ${sendReceipt ? "bg-brand-soft border-brand/25" : "bg-surface-muted border-line"}`}
                             >
-                                <span className={`text-xs font-bold ${sendReceipt ? "text-sky-700" : "text-slate-500"}`}>
-                                    {sendReceipt ? tx("📨 שלח קבלה ללקוח") : tx("🔕 לא לשלוח קבלה ללקוח")}
+                                <span className={`text-xs font-bold ${sendReceipt ? "text-brand-text" : "text-ink-muted"}`}>
+                                    {sendReceipt ? tx("שלח קבלה ללקוח") : tx("לא לשלוח קבלה ללקוח")}
                                 </span>
-                                <Switch as="span" size="sm" checked={sendReceipt} onColor="bg-sky-500" />
+                                <Switch as="span" size="sm" checked={sendReceipt} onColor="bg-brand" />
                             </button>
                             <button type="button" onClick={() => onApprove(sendReceipt)}
-                                className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm transition-colors mb-2">
-                                {tx("✅ אשר תשלום ושלח שובר")}
+                                className="w-full bg-success hover:bg-success/90 text-white font-bold py-2.5 rounded-control text-sm transition-colors mb-2">
+                                {tx("אשר תשלום ושלח שובר")}
                             </button>
                         </>
                     )}
 
                     {canCancel && (
                         <button type="button" onClick={onCancel}
-                            className="w-full bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold py-2.5 rounded-xl text-sm transition-colors mb-2">
+                            className="w-full bg-danger-soft hover:bg-danger/15 text-danger font-bold py-2.5 rounded-control text-sm transition-colors mb-2">
                             {isPending ? tx("דחה/בטל הזמנה") : tx("ביטול כרטיס")}
                         </button>
                     )}
 
                     <button type="button" onClick={onDelete}
-                        className="w-full text-rose-400 hover:text-rose-600 font-semibold py-2 rounded-xl text-xs transition-colors">
-                        {tx("🗑️ מחק לצמיתות (לניקוי בדיקות)")}
+                        className="w-full text-danger hover:text-danger font-semibold py-2 rounded-control text-xs transition-colors">
+                        {tx("מחק לצמיתות (לניקוי בדיקות)")}
                     </button>
                 </div>
             </div>
@@ -497,11 +497,11 @@ function DetailModal({ card, onClose, onCancel, onApprove, onDelete }: { card: G
 function Row({ label, value, bold }: { label: string; value: string; bold?: boolean }) {
     return (
         <div className="flex justify-between">
-            <span className="text-slate-400">{label}</span>
-            <span className={bold ? "font-bold text-emerald-700" : "text-slate-700"}>{value}</span>
+            <span className="text-ink-subtle">{label}</span>
+            <span className={bold ? "font-bold text-success" : "text-ink"}>{value}</span>
         </div>
     );
 }
 
-const lbl = "block text-xs font-semibold text-slate-500 mb-1";
-const inp = "w-full border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-violet-400";
+const lbl = "block text-xs font-semibold text-ink-muted mb-1";
+const inp = "w-full border border-line rounded-control px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand-text";

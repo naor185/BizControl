@@ -8,6 +8,7 @@ import { getProducts, deleteProduct, Product, apiFetch } from "@/lib/api";
 import ProductModal from "@/components/ProductModal";
 
 import { tx, intl } from "@/lib/i18n";
+import { ChartColumn, Package, Pencil, Search, X } from "lucide-react";
 export default function ProductsPage() {
     const [products, setProducts] = useState<Product[]>([]);
     const [loading, setLoading] = useState(true);
@@ -60,29 +61,29 @@ export default function ProductsPage() {
                     {/* Header Actions */}
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div className="relative flex-1 max-w-md">
-                            <span className="absolute inset-y-0 start-4 flex items-center text-slate-400">🔍</span>
+                            <span className="absolute inset-y-0 start-4 flex items-center text-ink-subtle"><Search className="h-4 w-4" aria-hidden /></span>
                             <input
                                 type="text"
                                 placeholder={tx("חפש מוצר או קטגוריה...")}
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
-                                className="w-full ps-12 pe-4 py-3 bg-white border border-slate-100 rounded-2xl shadow-sm focus:ring-2 focus:ring-indigo-500 outline-none transition-all font-medium"
+                                className="w-full ps-12 pe-4 py-3 bg-white border border-line rounded-card shadow-raised focus:ring-2 focus:ring-brand-text outline-none transition-all font-medium"
                             />
                         </div>
                         <div className="flex gap-2">
                             <button
                                 onClick={() => setShowHistory(!showHistory)}
-                                className={`px-6 py-3 rounded-2xl font-bold transition-all flex items-center gap-2 ${showHistory ? 'bg-slate-200 text-slate-700' : 'bg-white border border-slate-200 text-slate-600 shadow-sm hover:bg-slate-50'}`}
+                                className={`px-6 py-3 rounded-card font-bold transition-all flex items-center gap-2 ${showHistory ? 'bg-line text-ink' : 'bg-white border border-line text-ink-muted shadow-raised hover:bg-surface-muted'}`}
                             >
                                 <span>{showHistory ? tx("חזור לקטלוג") : tx("היסטוריית מכירות")}</span>
-                                <span>📊</span>
+                                <ChartColumn className="shrink-0 h-4 w-4" aria-hidden />
                             </button>
                             <button
                                 onClick={() => {
                                     setEditingProduct(null);
                                     setIsModalOpen(true);
                                 }}
-                                className="px-6 py-3 bg-zinc-900 text-white rounded-2xl font-bold shadow-lg hover:bg-zinc-800 transition-all flex items-center gap-2"
+                                className="px-6 py-3 bg-ink text-white rounded-card font-bold shadow-lg hover:bg-ink/90 transition-all flex items-center gap-2"
                             >
                                 <span>{tx("הוספת מוצר חדש")}</span>
                                 <span>+</span>
@@ -91,35 +92,35 @@ export default function ProductsPage() {
                     </div>
 
                     {showHistory ? (
-                        <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
-                            <div className="bg-slate-900 p-6 text-white">
+                        <div className="bg-white rounded-dialog border border-line shadow-raised overflow-hidden">
+                            <div className="bg-ink p-6 text-white">
                                 <h3 className="text-xl font-bold">{tx("היסטוריית מכירות מוצרים")}</h3>
-                                <p className="text-slate-400 text-sm mt-1">{tx("פירוט עסקאות ומכירת ציוד נלווה")}</p>
+                                <p className="text-ink-subtle text-sm mt-1">{tx("פירוט עסקאות ומכירת ציוד נלווה")}</p>
                             </div>
                             <div className="overflow-x-auto">
                                 <table className="w-full text-start">
                                     <thead>
-                                        <tr className="bg-slate-50 border-b border-slate-100">
-                                            <th className="px-6 py-4 text-xs font-black text-slate-400 uppercase tracking-widest">{tx("תאריך")}</th>
-                                            <th className="px-6 py-4 text-xs font-black text-slate-400 uppercase tracking-widest">{tx("מוצר")}</th>
-                                            <th className="px-6 py-4 text-xs font-black text-slate-400 uppercase tracking-widest">{tx("כמות")}</th>
-                                            <th className="px-6 py-4 text-xs font-black text-slate-400 uppercase tracking-widest">{tx("נמכר ע״י")}</th>
-                                            <th className="px-6 py-4 text-xs font-black text-slate-400 uppercase tracking-widest">{tx("סה״כ")}</th>
+                                        <tr className="bg-surface-muted border-b border-line">
+                                            <th className="px-6 py-4 text-xs font-black text-ink-subtle uppercase tracking-widest">{tx("תאריך")}</th>
+                                            <th className="px-6 py-4 text-xs font-black text-ink-subtle uppercase tracking-widest">{tx("מוצר")}</th>
+                                            <th className="px-6 py-4 text-xs font-black text-ink-subtle uppercase tracking-widest">{tx("כמות")}</th>
+                                            <th className="px-6 py-4 text-xs font-black text-ink-subtle uppercase tracking-widest">{tx("נמכר ע״י")}</th>
+                                            <th className="px-6 py-4 text-xs font-black text-ink-subtle uppercase tracking-widest">{tx("סה״כ")}</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-slate-50">
+                                    <tbody className="divide-y divide-line">
                                         {salesHistory.length === 0 ? (
                                             <tr>
-                                                <td colSpan={5} className="px-6 py-12 text-center text-slate-400">{tx("אין עדיין היסטוריית מכירות")}</td>
+                                                <td colSpan={5} className="px-6 py-12 text-center text-ink-subtle">{tx("אין עדיין היסטוריית מכירות")}</td>
                                             </tr>
                                         ) : (
                                             salesHistory.map((s) => (
-                                                <tr key={s.id} className="hover:bg-slate-50/50 transition-colors">
-                                                    <td className="px-6 py-4 text-sm font-medium text-slate-500">{new Date(s.created_at).toLocaleDateString(intl(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
-                                                    <td className="px-6 py-4 text-sm font-bold text-slate-800">{s.product_name}</td>
-                                                    <td className="px-6 py-4 text-sm font-bold text-slate-600">{s.quantity}</td>
-                                                    <td className="px-6 py-4 text-sm font-medium text-indigo-600">{s.sold_by_name || tx("מערכת")}</td>
-                                                    <td className="px-6 py-4 text-sm font-black text-slate-900" dir="ltr">₪{(s.total_price_cents / 100).toLocaleString()}</td>
+                                                <tr key={s.id} className="hover:bg-surface-muted/50 transition-colors">
+                                                    <td className="px-6 py-4 text-sm font-medium text-ink-muted">{new Date(s.created_at).toLocaleDateString(intl(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
+                                                    <td className="px-6 py-4 text-sm font-bold text-ink">{s.product_name}</td>
+                                                    <td className="px-6 py-4 text-sm font-bold text-ink-muted">{s.quantity}</td>
+                                                    <td className="px-6 py-4 text-sm font-medium text-brand-text">{s.sold_by_name || tx("מערכת")}</td>
+                                                    <td className="px-6 py-4 text-sm font-black text-ink" dir="ltr">₪{(s.total_price_cents / 100).toLocaleString()}</td>
                                                 </tr>
                                             ))
                                         )}
@@ -131,38 +132,38 @@ export default function ProductsPage() {
                         <>
                         {loading ? (
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                            {[1, 2, 3, 4].map(i => <div key={i} className="h-64 bg-slate-100 animate-pulse rounded-3xl" />)}
+                            {[1, 2, 3, 4].map(i => <div key={i} className="h-64 bg-surface-muted animate-pulse rounded-dialog" />)}
                         </div>
                     ) : filtered.length === 0 ? (
-                        <div className="text-center py-24 bg-white rounded-3xl border border-dashed border-slate-200">
-                            <div className="text-4xl mb-4">📦</div>
-                            <h3 className="text-xl font-bold text-slate-800">{tx("הקטלוג ריק")}</h3>
-                            <p className="text-slate-400 mt-2">{tx("הוסף מוצרים כמו תכשיטים, קרמים או ציוד נלווה כדי להתחיל לנהל מלאי")}</p>
+                        <div className="text-center py-24 bg-white rounded-dialog border border-dashed border-line">
+                            <Package className="mb-4 mx-auto text-ink-subtle shrink-0 h-10 w-10" aria-hidden />
+                            <h3 className="text-xl font-bold text-ink">{tx("הקטלוג ריק")}</h3>
+                            <p className="text-ink-subtle mt-2">{tx("הוסף מוצרים כמו תכשיטים, קרמים או ציוד נלווה כדי להתחיל לנהל מלאי")}</p>
                         </div>
                     ) : (
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                             {filtered.map((p) => (
-                                <div key={p.id} className="group bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-xl transition-all relative overflow-hidden flex flex-col">
+                                <div key={p.id} className="group bg-white rounded-dialog border border-line shadow-raised hover:shadow-overlay transition-all relative overflow-hidden flex flex-col">
                                     {/* Image */}
-                                    <div className="relative w-full h-40 bg-slate-100 shrink-0">
+                                    <div className="relative w-full h-40 bg-surface-muted shrink-0">
                                         {p.image_url ? (
                                             <img src={p.image_url} alt={p.name} className="w-full h-full object-cover" />
                                         ) : (
-                                            <div className="w-full h-full flex items-center justify-center text-4xl text-slate-300">📦</div>
+                                            <div className="w-full h-full flex items-center justify-center text-4xl text-ink-subtle"><Package className="h-10 w-10" aria-hidden /></div>
                                         )}
                                         <div className="absolute top-2 end-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                            <button type="button" onClick={() => { setEditingProduct(p); setIsModalOpen(true); }} className="p-1.5 bg-white/90 text-indigo-600 rounded-xl hover:bg-white shadow-sm text-sm">✏️</button>
-                                            <button type="button" onClick={() => handleDelete(p.id)} className="p-1.5 bg-white/90 text-rose-600 rounded-xl hover:bg-white shadow-sm text-sm">✕</button>
+                                            <button type="button" onClick={() => { setEditingProduct(p); setIsModalOpen(true); }} className="p-1.5 bg-white/90 text-brand-text rounded-control hover:bg-white shadow-raised text-sm" aria-label={tx("עריכה")}><Pencil className="h-4 w-4" aria-hidden /></button>
+                                            <button type="button" onClick={() => handleDelete(p.id)} className="p-1.5 bg-white/90 text-danger rounded-control hover:bg-white shadow-raised text-sm" aria-label={tx("מחק")}><X className="h-4 w-4" aria-hidden /></button>
                                         </div>
-                                        <span className="absolute top-2 start-2 px-2 py-0.5 bg-white/90 text-slate-500 text-[10px] font-black rounded-full">{p.category || tx("ללא קטגוריה")}</span>
+                                        <span className="absolute top-2 start-2 px-2 py-0.5 bg-white/90 text-ink-muted text-[10px] font-black rounded-full">{p.category || tx("ללא קטגוריה")}</span>
                                     </div>
 
                                     <div className="p-4 flex flex-col flex-1">
-                                        <h3 className="text-base font-bold text-slate-800 mb-0.5">{p.name}</h3>
-                                        <p className="text-xs text-slate-400 line-clamp-2 mb-3 flex-1">{p.description || ""}</p>
-                                        <div className="pt-3 border-t border-slate-50 flex items-center justify-between">
-                                            <div className="text-xl font-black text-slate-900" dir="ltr">₪{p.price.toLocaleString()}</div>
-                                            <div className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${p.stock_quantity > 0 ? 'text-emerald-600 bg-emerald-50' : 'text-rose-600 bg-rose-50'}`}>
+                                        <h3 className="text-base font-bold text-ink mb-0.5">{p.name}</h3>
+                                        <p className="text-xs text-ink-subtle line-clamp-2 mb-3 flex-1">{p.description || ""}</p>
+                                        <div className="pt-3 border-t border-line flex items-center justify-between">
+                                            <div className="text-xl font-black text-ink" dir="ltr">₪{p.price.toLocaleString()}</div>
+                                            <div className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${p.stock_quantity > 0 ? 'text-success bg-success-soft' : 'text-danger bg-danger-soft'}`}>
                                                 {p.stock_quantity > 0 ? tx("במלאי: {0}", { 0: p.stock_quantity }) : tx("אזל מהמלאי")}
                                             </div>
                                         </div>

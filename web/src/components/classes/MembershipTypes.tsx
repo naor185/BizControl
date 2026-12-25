@@ -43,29 +43,29 @@ export default function MembershipTypes({ canConfigure }: { canConfigure: boolea
         <div className="space-y-3">
             {canConfigure && (
                 <button type="button" onClick={() => setEditing("new")}
-                    className="inline-flex items-center gap-2 min-h-11 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">
+                    className="inline-flex items-center gap-2 min-h-11 px-4 rounded-control bg-brand hover:bg-brand-hover text-on-brand text-sm font-bold">
                     <Plus className="w-4 h-4" aria-hidden /> {tx("סוג מנוי חדש")}
                 </button>
             )}
-            {types === null ? <Loader2 className="w-6 h-6 text-indigo-500 animate-spin" aria-label={tx("טוען")} /> : types.length === 0 ? (
-                <p className="text-sm text-slate-500 bg-white border border-slate-200 rounded-2xl px-5 py-8 text-center">
+            {types === null ? <Loader2 className="w-6 h-6 text-brand-text animate-spin" aria-label={tx("טוען")} /> : types.length === 0 ? (
+                <p className="text-sm text-ink-muted bg-white border border-line rounded-card px-5 py-8 text-center">
                     {tx("עוד אין סוגי מנוי. למשל: חודשי ללא הגבלה, פעמיים בשבוע, כרטיסייה של 10 כניסות.")}
                 </p>
             ) : (
                 <ul className="grid gap-3 md:grid-cols-2">
                     {types.map(t => (
-                        <li key={t.id} className={`rounded-2xl border bg-white p-4 flex items-start justify-between gap-3 ${t.is_active ? "border-slate-200/70" : "border-slate-200 opacity-60"}`}>
+                        <li key={t.id} className={`rounded-card border bg-white p-4 flex items-start justify-between gap-3 ${t.is_active ? "border-line/70" : "border-line opacity-60"}`}>
                             <div className="min-w-0">
-                                <p className="text-base font-bold text-slate-900 truncate">{t.name}</p>
-                                <p className="text-xs text-indigo-800 mt-0.5">{t.kind_label}</p>
-                                <p className="text-sm text-slate-600 mt-1 tabular-nums">{describeType(t)}</p>
-                                {familyLine(t) && <p className="text-xs text-violet-800 mt-0.5">{familyLine(t)}</p>}
-                                {!t.covers_all && <p className="text-xs text-slate-500 mt-0.5">{tx("רק שיעורים נבחרים (")}{t.covered_templates.length})</p>}
-                                {!t.is_active && <p className="text-xs text-slate-500 mt-0.5">{tx("לא נמכר כרגע")}</p>}
+                                <p className="text-base font-bold text-ink truncate">{t.name}</p>
+                                <p className="text-xs text-brand-text mt-0.5">{t.kind_label}</p>
+                                <p className="text-sm text-ink-muted mt-1 tabular-nums">{describeType(t)}</p>
+                                {familyLine(t) && <p className="text-xs text-brand-text mt-0.5">{familyLine(t)}</p>}
+                                {!t.covers_all && <p className="text-xs text-ink-muted mt-0.5">{tx("רק שיעורים נבחרים (")}{t.covered_templates.length})</p>}
+                                {!t.is_active && <p className="text-xs text-ink-muted mt-0.5">{tx("לא נמכר כרגע")}</p>}
                             </div>
                             {canConfigure && (
                                 <button type="button" onClick={() => setEditing(t)} aria-label={tx("עריכת {0}", { 0: t.name })}
-                                    className="w-11 h-11 flex items-center justify-center rounded-xl text-slate-500 hover:text-indigo-700 shrink-0">
+                                    className="w-11 h-11 flex items-center justify-center rounded-control text-ink-muted hover:text-brand-text shrink-0">
                                     <PencilLine className="w-4 h-4" aria-hidden />
                                 </button>
                             )}
@@ -79,8 +79,8 @@ export default function MembershipTypes({ canConfigure }: { canConfigure: boolea
     );
 }
 
-const field = "w-full min-h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400";
-const label = "block text-xs font-semibold text-slate-600";
+const field = "w-full min-h-11 rounded-control border border-line bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-text";
+const label = "block text-xs font-semibold text-ink-muted";
 
 function TypeSheet({ t, templates, onClose, onSaved }: { t: MembershipType | null; templates: ClassTemplate[]; onClose: () => void; onSaved: () => void }) {
     const [f, setF] = useState({
@@ -126,7 +126,7 @@ function TypeSheet({ t, templates, onClose, onSaved }: { t: MembershipType | nul
         <BottomSheet open onClose={onClose} title={t ? tx("עריכה: {0}", { 0: t.name }) : tx("סוג מנוי חדש")} className="sm:max-w-lg"
             footer={
                 <button type="button" onClick={save} disabled={busy || !f.name.trim()}
-                    className="w-full inline-flex items-center justify-center gap-2 min-h-11 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white text-sm font-bold">
+                    className="w-full inline-flex items-center justify-center gap-2 min-h-11 rounded-control bg-brand hover:bg-brand-hover disabled:opacity-40 text-on-brand text-sm font-bold">
                     {busy && <Loader2 className="w-4 h-4 animate-spin" aria-hidden />} {tx("שמירה")}
                 </button>
             }>
@@ -139,9 +139,9 @@ function TypeSheet({ t, templates, onClose, onSaved }: { t: MembershipType | nul
                     <div className="mt-1 grid gap-2">
                         {KINDS.map(k => (
                             <button key={k.value} type="button" role="radio" aria-checked={f.kind === k.value} onClick={() => set({ kind: k.value })}
-                                className={`text-start rounded-xl border px-3 py-2 ${f.kind === k.value ? "border-indigo-500 bg-indigo-50" : "border-slate-200"}`}>
-                                <span className={`block text-sm font-semibold ${f.kind === k.value ? "text-indigo-800" : "text-slate-800"}`}>{k.label}</span>
-                                <span className="block text-xs text-slate-500">{k.hint}</span>
+                                className={`text-start rounded-control border px-3 py-2 ${f.kind === k.value ? "border-brand-text bg-brand-soft" : "border-line"}`}>
+                                <span className={`block text-sm font-semibold ${f.kind === k.value ? "text-brand-text" : "text-ink"}`}>{k.label}</span>
+                                <span className="block text-xs text-ink-muted">{k.hint}</span>
                             </button>
                         ))}
                     </div>
@@ -167,7 +167,7 @@ function TypeSheet({ t, templates, onClose, onSaved }: { t: MembershipType | nul
                     <div className="mt-1 flex gap-2">
                         {[true, false].map(all => (
                             <button key={String(all)} type="button" role="radio" aria-checked={f.covers_all === all} onClick={() => set({ covers_all: all })}
-                                className={`flex-1 min-h-11 rounded-xl border px-3 text-sm ${f.covers_all === all ? "border-indigo-500 bg-indigo-50 text-indigo-800 font-semibold" : "border-slate-200 text-slate-700"}`}>
+                                className={`flex-1 min-h-11 rounded-control border px-3 text-sm ${f.covers_all === all ? "border-brand-text bg-brand-soft text-brand-text font-semibold" : "border-line text-ink"}`}>
                                 {all ? tx("כל השיעורים") : tx("רק שיעורים נבחרים")}
                             </button>
                         ))}
@@ -175,48 +175,48 @@ function TypeSheet({ t, templates, onClose, onSaved }: { t: MembershipType | nul
                     {!f.covers_all && (
                         <div className="mt-2 grid gap-1">
                             {templates.map(tp => (
-                                <label key={tp.id} className="flex items-center gap-2 min-h-10 text-sm text-slate-800">
+                                <label key={tp.id} className="flex items-center gap-2 min-h-10 text-sm text-ink">
                                     <input type="checkbox" checked={f.covered_templates.includes(tp.id)}
                                         onChange={e => set({ covered_templates: e.target.checked ? [...f.covered_templates, tp.id] : f.covered_templates.filter(x => x !== tp.id) })} />
                                     {tp.name}
                                 </label>
                             ))}
-                            {templates.length === 0 && <p className="text-xs text-slate-500">{tx("עוד אין שיעורים קבועים.")}</p>}
+                            {templates.length === 0 && <p className="text-xs text-ink-muted">{tx("עוד אין שיעורים קבועים.")}</p>}
                         </div>
                     )}
                 </fieldset>
                 <FamilyOptions f={fam} kind={f.kind} set={p => setFam(v => ({ ...v, ...p }))} />
-                <fieldset className="rounded-xl border border-slate-200 p-3 space-y-2">
-                    <legend className="px-1 text-xs font-semibold text-slate-600">{tx("הקפאה")}</legend>
-                    <label className="flex items-center gap-2 text-sm text-slate-800">
+                <fieldset className="rounded-control border border-line p-3 space-y-2">
+                    <legend className="px-1 text-xs font-semibold text-ink-muted">{tx("הקפאה")}</legend>
+                    <label className="flex items-center gap-2 text-sm text-ink">
                         <input type="checkbox" checked={f.freeze_allowed} onChange={e => set({ freeze_allowed: e.target.checked })} /> {tx("מותר להקפיא")}
                     </label>
                     {f.freeze_allowed && (
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                             {([["freeze_max_days", tx("ימים בסך הכול")], ["freeze_min_days", tx("לפחות (ימים)")], ["freeze_max_count", tx("מספר הקפאות")], ["freeze_fee", tx("עמלה (₪)")]] as const).map(([k, text]) => (
-                                <label key={k} className="text-xs text-slate-600">{text}
+                                <label key={k} className="text-xs text-ink-muted">{text}
                                     <input type="number" min={k === "freeze_fee" ? 0 : 1} value={f[k]} placeholder={k === "freeze_fee" ? "0" : tx("ללא")} dir="ltr"
                                         onChange={e => set({ [k]: e.target.value === "" ? "" : Number(e.target.value) } as Partial<typeof f>)}
-                                        className="block mt-1 w-full min-h-10 rounded-lg border border-slate-200 text-center tabular-nums" />
+                                        className="block mt-1 w-full min-h-10 rounded-control border border-line text-center tabular-nums" />
                                 </label>
                             ))}
                         </div>
                     )}
-                    <p className="text-xs text-slate-500">{tx("תאריך חזרה חובה בכל הקפאה. העמלה נרשמת במנוי — לא נגבית.")}</p>
+                    <p className="text-xs text-ink-muted">{tx("תאריך חזרה חובה בכל הקפאה. העמלה נרשמת במנוי — לא נגבית.")}</p>
                 </fieldset>
-                <label className="flex items-center gap-2 text-sm text-slate-800">
+                <label className="flex items-center gap-2 text-sm text-ink">
                     <input type="checkbox" checked={f.is_active} onChange={e => set({ is_active: e.target.checked })} />
                     {tx("נמכר עכשיו")}
                 </label>
                 {t && (
-                    <div className="rounded-xl border border-slate-200">
+                    <div className="rounded-control border border-line">
                         <button type="button" onClick={() => setRulesOpen(o => !o)} aria-expanded={rulesOpen}
-                            className="w-full flex items-center justify-between gap-2 px-3 min-h-11 text-sm font-semibold text-slate-700">
+                            className="w-full flex items-center justify-between gap-2 px-3 min-h-11 text-sm font-semibold text-ink">
                             <span className="flex items-center gap-2"><Settings2 className="w-4 h-4" aria-hidden />{tx("ביטול מאוחר ואי-הגעה למנוי הזה")}</span>
                             <ChevronDown className={`w-4 h-4 transition-transform ${rulesOpen ? "rotate-180" : ""}`} aria-hidden />
                         </button>
                         {rulesOpen && (
-                            <div className="border-t border-slate-100 p-3">
+                            <div className="border-t border-line p-3">
                                 <PenaltyRules scopeType="membership_type" scopeId={t.id} canEdit
                                     emptyNote={tx("אין כללים למנוי הזה — חלים הכללים של העסק (או של השיעור, אם יש לו).")} />
                             </div>

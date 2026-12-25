@@ -6,6 +6,7 @@ import RequireAuth from "@/components/RequireAuth";
 import { apiFetch } from "@/lib/api";
 
 import { tx, intl } from "@/lib/i18n";
+import { AlarmClock, CircleCheck, CircleX, CreditCard, Gift, Heart, MailOpen, PartyPopper, Receipt, RefreshCw, type LucideIcon } from "lucide-react";
 interface StudioEmailSettings {
     reply_to_email?: string;
     business_signature?: string;
@@ -105,14 +106,14 @@ export default function StudioEmailSettingsPage() {
                 owner/admin gets straight to the settings content with no
                 tab bar at all (nothing to switch between). */}
             {isSuperadmin && (
-                <div className="flex gap-1 px-4 border-b border-slate-100 mb-5">
+                <div className="flex gap-1 px-4 border-b border-line mb-5">
                     {[
-                        { id: "settings", label: tx("⚙️ הגדרות") },
-                        { id: "logs",     label: tx("📋 היסטוריה") },
-                        { id: "stats",    label: tx("📊 סטטיסטיקות") },
+                        { id: "settings", label: tx("הגדרות") },
+                        { id: "logs",     label: tx("היסטוריה") },
+                        { id: "stats",    label: tx("סטטיסטיקות") },
                     ].map(t => (
                         <button key={t.id} type="button" onClick={() => setTab(t.id as any)}
-                            className={`px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors ${tab === t.id ? "border-slate-900 text-slate-900" : "border-transparent text-slate-400 hover:text-slate-600"}`}>
+                            className={`px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors ${tab === t.id ? "border-ink-subtle text-ink" : "border-transparent text-ink-subtle hover:text-ink-muted"}`}>
                             {t.label}
                         </button>
                     ))}
@@ -124,72 +125,72 @@ export default function StudioEmailSettingsPage() {
                 {tab === "settings" && !loading && (
                     <>
                         {/* How it works */}
-                        <div className="bg-blue-50 border border-blue-100 rounded-2xl p-4 text-sm text-blue-800">
+                        <div className="bg-brand-soft border border-brand/25 rounded-card p-4 text-sm text-brand-text">
                             <div className="font-bold mb-1">{tx("איך זה עובד?")}</div>
                             <div className="text-xs leading-relaxed">
                                 {tx("כל המיילים יוצאים מתשתית BizControl.")}<br />
                                 {tx("הלקוח רואה את")} <strong>{tx("שם העסק שלך")}</strong> {tx("ויכול להשיב ישירות אל כתובת ה-Reply-To שלך.")}
                             </div>
-                            <div className="mt-2 font-mono text-xs bg-white rounded-xl px-3 py-2 border border-blue-100">
-                                <span className="text-slate-400">From:</span> {tx("{שם העסק}")} via BizControl<br />
-                                <span className="text-slate-400">Reply-To:</span> {settings.reply_to_email || tx("כתובת שתגדיר")}
+                            <div className="mt-2 font-mono text-xs bg-white rounded-control px-3 py-2 border border-brand/25">
+                                <span className="text-ink-subtle">From:</span> {tx("{שם העסק}")} via BizControl<br />
+                                <span className="text-ink-subtle">Reply-To:</span> {settings.reply_to_email || tx("כתובת שתגדיר")}
                             </div>
                         </div>
 
                         {/* Reply-To */}
                         <div>
-                            <label className="block text-sm font-bold text-slate-700 mb-1.5">
+                            <label className="block text-sm font-bold text-ink mb-1.5">
                                 Reply-To Email
                             </label>
-                            <p className="text-xs text-slate-400 mb-2">{tx("כתובת שהלקוח יראה ויוכל להשיב אליה")}</p>
+                            <p className="text-xs text-ink-subtle mb-2">{tx("כתובת שהלקוח יראה ויוכל להשיב אליה")}</p>
                             <input
                                 value={settings.reply_to_email || ""}
                                 onChange={e => setSettings(p => ({ ...p, reply_to_email: e.target.value }))}
                                 type="email" dir="ltr"
                                 placeholder="studio@example.com"
-                                className="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-black/10 font-mono"
+                                className="w-full border border-line rounded-control px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ink/10 font-mono"
                             />
                         </div>
 
                         {/* Signature */}
                         <div>
-                            <label className="block text-sm font-bold text-slate-700 mb-1.5">
+                            <label className="block text-sm font-bold text-ink mb-1.5">
                                 {tx("חתימת עסק (אופציונלי)")}
                             </label>
-                            <p className="text-xs text-slate-400 mb-2">{tx("תופיע בתחתית כל מייל שנשלח מהעסק שלך")}</p>
+                            <p className="text-xs text-ink-subtle mb-2">{tx("תופיע בתחתית כל מייל שנשלח מהעסק שלך")}</p>
                             <textarea
                                 value={settings.business_signature || ""}
                                 onChange={e => setSettings(p => ({ ...p, business_signature: e.target.value }))}
                                 rows={5}
                                 placeholder={tx("בברכה,\nנועם כהן\n\nטלפון: 050-0000000\nכתובת: רחוב הגפן 12, חיפה")}
-                                className="w-full border border-slate-200 rounded-xl px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-black/10 resize-none"
+                                className="w-full border border-line rounded-control px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-ink/10 resize-none"
                             />
                         </div>
 
                         {/* Email Toggles */}
                         <div>
-                            <label className="block text-sm font-bold text-slate-700 mb-1.5">
+                            <label className="block text-sm font-bold text-ink mb-1.5">
                                 {tx("בקרת שליחת מיילים")}
                             </label>
-                            <p className="text-xs text-slate-400 mb-3">{tx("בחר אילו הודעות המערכת תשלח ללקוחות שלך במייל")}</p>
+                            <p className="text-xs text-ink-subtle mb-3">{tx("בחר אילו הודעות המערכת תשלח ללקוחות שלך במייל")}</p>
                             <div className="space-y-2">
                                 {([
-                                    { key: "email_confirmation_enabled",     icon: "✅", label: tx("אישור תור"),              desc: tx("כשנקבע תור חדש") },
-                                    { key: "email_reminder_enabled",         icon: "⏰", label: tx("תזכורות תור"),            desc: tx("יום לפני, 3 ימים, שבוע, ביום התור") },
-                                    { key: "email_deposit_approved_enabled", icon: "💳", label: tx("אישור מקדמה"),           desc: tx("כשאתה מאשר קבלת מקדמה") },
-                                    { key: "email_reschedule_enabled",       icon: "🔄", label: tx("שינוי מועד תור"),        desc: tx("כשתור מוזז לתאריך/שעה חדשים") },
-                                    { key: "email_cancel_enabled",           icon: "❌", label: tx("ביטול תור"),             desc: tx("כשתור מבוטל") },
-                                    { key: "email_post_payment_enabled",     icon: "🙏", label: tx("תודה אחרי תשלום"),      desc: tx("אחרי תשלום מלא, כולל טיפול אחרי") },
-                                    { key: "email_birthday_enabled",         icon: "🎉", label: tx("הטבת יום הולדת"),        desc: tx("קופון לחודש ההולדת לחברי מועדון") },
-                                    { key: "email_club_invite_enabled",      icon: "🎁", label: tx("הזמנה למועדון לקוחות"), desc: tx("ללקוחות שאינם חברי מועדון אחרי ביקור") },
-                                    { key: "email_receipt_enabled",          icon: "🧾", label: tx("קישור קבלה"),           desc: tx("אחרי כל תשלום — לינק לצפייה בקבלה") },
-                                ] as { key: keyof StudioEmailSettings; icon: string; label: string; desc: string }[]).map(t => (
-                                    <div key={t.key} className="flex items-center justify-between bg-slate-50 rounded-xl px-4 py-3 border border-slate-100">
+                                    { key: "email_confirmation_enabled",     icon: CircleCheck, label: tx("אישור תור"),              desc: tx("כשנקבע תור חדש") },
+                                    { key: "email_reminder_enabled",         icon: AlarmClock, label: tx("תזכורות תור"),            desc: tx("יום לפני, 3 ימים, שבוע, ביום התור") },
+                                    { key: "email_deposit_approved_enabled", icon: CreditCard, label: tx("אישור מקדמה"),           desc: tx("כשאתה מאשר קבלת מקדמה") },
+                                    { key: "email_reschedule_enabled",       icon: RefreshCw, label: tx("שינוי מועד תור"),        desc: tx("כשתור מוזז לתאריך/שעה חדשים") },
+                                    { key: "email_cancel_enabled",           icon: CircleX, label: tx("ביטול תור"),             desc: tx("כשתור מבוטל") },
+                                    { key: "email_post_payment_enabled",     icon: Heart, label: tx("תודה אחרי תשלום"),      desc: tx("אחרי תשלום מלא, כולל טיפול אחרי") },
+                                    { key: "email_birthday_enabled",         icon: PartyPopper, label: tx("הטבת יום הולדת"),        desc: tx("קופון לחודש ההולדת לחברי מועדון") },
+                                    { key: "email_club_invite_enabled",      icon: Gift, label: tx("הזמנה למועדון לקוחות"), desc: tx("ללקוחות שאינם חברי מועדון אחרי ביקור") },
+                                    { key: "email_receipt_enabled",          icon: Receipt, label: tx("קישור קבלה"),           desc: tx("אחרי כל תשלום — לינק לצפייה בקבלה") },
+                                ] as { key: keyof StudioEmailSettings; icon: LucideIcon; label: string; desc: string }[]).map(t => (
+                                    <div key={t.key} className="flex items-center justify-between bg-surface-muted rounded-control px-4 py-3 border border-line">
                                         <div className="flex items-center gap-3">
-                                            <span className="text-lg">{t.icon}</span>
+                                            <t.icon className="h-5 w-5 shrink-0 text-ink-subtle" aria-hidden />
                                             <div>
-                                                <div className="text-sm font-semibold text-slate-800">{t.label}</div>
-                                                <div className="text-xs text-slate-400">{t.desc}</div>
+                                                <div className="text-sm font-semibold text-ink">{t.label}</div>
+                                                <div className="text-xs text-ink-subtle">{t.desc}</div>
                                             </div>
                                         </div>
                                         <Switch checked={!!(settings[t.key] ?? true)} onChange={v => setSettings(p => ({ ...p, [t.key]: v }))}
@@ -200,7 +201,7 @@ export default function StudioEmailSettingsPage() {
                         </div>
 
                         <button type="button" onClick={save} disabled={saving}
-                            className="w-full py-3 bg-slate-900 text-white rounded-2xl font-bold text-sm hover:bg-slate-700 transition disabled:opacity-60">
+                            className="w-full py-3 bg-ink text-white rounded-card font-bold text-sm hover:bg-ink-muted transition disabled:opacity-60">
                             {saved ? tx("✓ נשמר!") : saving ? tx("שומר...") : tx("שמור הגדרות")}
                         </button>
                     </>
@@ -208,32 +209,32 @@ export default function StudioEmailSettingsPage() {
 
                 {tab === "logs" && (
                     <div>
-                        <p className="text-xs text-slate-400 mb-3">{tx("סה\"כ ")}{logsTotal}{tx(" מיילים")}</p>
+                        <p className="text-xs text-ink-subtle mb-3">{tx("סה\"כ ")}{logsTotal}{tx(" מיילים")}</p>
                         {logs.length === 0 ? (
-                            <div className="text-center py-12 text-slate-400">
-                                <div className="text-4xl mb-2">📭</div>
+                            <div className="text-center py-12 text-ink-subtle">
+                                <MailOpen className="mb-2 mx-auto text-ink-subtle shrink-0 h-10 w-10" aria-hidden />
                                 <div>{tx("אין מיילים שנשלחו עדיין")}</div>
                             </div>
                         ) : (
                             <div className="space-y-2">
                                 {logs.map(l => (
-                                    <div key={l.id} className="bg-white rounded-xl border border-slate-100 p-3.5">
+                                    <div key={l.id} className="bg-white rounded-control border border-line p-3.5">
                                         <div className="flex items-start justify-between gap-2 mb-1">
-                                            <div className="text-xs font-mono text-slate-500">{l.recipient_email}</div>
-                                            <span className={`text-xs font-bold px-2 py-0.5 rounded-full flex-shrink-0 ${l.status === "sent" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-600"}`}>
+                                            <div className="text-xs font-mono text-ink-muted">{l.recipient_email}</div>
+                                            <span className={`text-xs font-bold px-2 py-0.5 rounded-full flex-shrink-0 ${l.status === "sent" ? "bg-success-soft text-success" : "bg-danger-soft text-danger"}`}>
                                                 {l.status === "sent" ? tx("✓ נשלח") : tx("✗ נכשל")}
                                             </span>
                                         </div>
-                                        <div className="text-sm text-slate-800 font-medium truncate">{l.subject}</div>
+                                        <div className="text-sm text-ink font-medium truncate">{l.subject}</div>
                                         <div className="flex items-center gap-2 mt-1">
-                                            <span className="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">
+                                            <span className="text-xs bg-surface-muted text-ink-muted px-2 py-0.5 rounded-full">
                                                 {TEMPLATE_LABELS[l.template_key] || l.template_key}
                                             </span>
-                                            <span className="text-xs text-slate-400">
+                                            <span className="text-xs text-ink-subtle">
                                                 {new Date(l.sent_at).toLocaleString(intl())}
                                             </span>
                                         </div>
-                                        {l.error_message && <div className="text-xs text-red-500 mt-1">{l.error_message}</div>}
+                                        {l.error_message && <div className="text-xs text-danger mt-1">{l.error_message}</div>}
                                     </div>
                                 ))}
                             </div>
@@ -246,23 +247,23 @@ export default function StudioEmailSettingsPage() {
                         <div className="grid grid-cols-2 gap-3">
                             {[
                                 { label: tx("סה\"כ מיילים"), value: stats.total },
-                                { label: tx("נשלחו בהצלחה"), value: stats.sent, color: "text-emerald-700" },
-                                { label: tx("נכשלו"),         value: stats.failed, color: "text-red-600" },
-                                { label: tx("אחוז הצלחה"),   value: `${stats.success_rate}%`, color: "text-blue-700" },
+                                { label: tx("נשלחו בהצלחה"), value: stats.sent, color: "text-success" },
+                                { label: tx("נכשלו"),         value: stats.failed, color: "text-danger" },
+                                { label: tx("אחוז הצלחה"),   value: `${stats.success_rate}%`, color: "text-brand-text" },
                             ].map(k => (
-                                <div key={k.label} className="bg-white rounded-2xl p-4 text-center border border-slate-100">
-                                    <div className={`text-xl font-black ${k.color || "text-slate-800"}`}>{k.value}</div>
-                                    <div className="text-xs text-slate-400">{k.label}</div>
+                                <div key={k.label} className="bg-white rounded-card p-4 text-center border border-line">
+                                    <div className={`text-xl font-black ${k.color || "text-ink"}`}>{k.value}</div>
+                                    <div className="text-xs text-ink-subtle">{k.label}</div>
                                 </div>
                             ))}
                         </div>
 
-                        <div className="bg-white rounded-2xl border border-slate-100 p-4">
-                            <div className="font-bold text-sm text-slate-700 mb-3">{tx("לפי סוג מייל")}</div>
+                        <div className="bg-white rounded-card border border-line p-4">
+                            <div className="font-bold text-sm text-ink mb-3">{tx("לפי סוג מייל")}</div>
                             {stats.by_template.map(r => (
-                                <div key={r.template_key} className="flex justify-between items-center py-2 border-b border-slate-50 last:border-0 text-sm">
-                                    <span className="text-slate-700">{TEMPLATE_LABELS[r.template_key] || r.template_key}</span>
-                                    <span className="font-bold text-slate-800">{r.cnt}</span>
+                                <div key={r.template_key} className="flex justify-between items-center py-2 border-b border-line last:border-0 text-sm">
+                                    <span className="text-ink">{TEMPLATE_LABELS[r.template_key] || r.template_key}</span>
+                                    <span className="font-bold text-ink">{r.cnt}</span>
                                 </div>
                             ))}
                         </div>

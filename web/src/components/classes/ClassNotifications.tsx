@@ -38,20 +38,20 @@ export default function ClassNotifications({ events, canEdit, terms, onChange }:
     return (
         <div className="space-y-4">
             {!canEdit && (
-                <p className="text-sm text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3">
+                <p className="text-sm text-ink-muted bg-surface-muted border border-line rounded-control px-4 py-3">
                     {tx("אפשר לראות את ההודעות. שינוי — רק לבעלים או למנהל.")}
                 </p>
             )}
             {groups.map(g => (
-                <section key={g.title} className="bg-white rounded-2xl border border-slate-200/70 shadow-sm">
+                <section key={g.title} className="bg-white rounded-card border border-line/70 shadow-raised">
                     <div className="px-5 pt-4 pb-2">
-                        <h3 className="flex items-center gap-2 text-base font-bold text-slate-800">
-                            <g.icon className="w-4.5 h-4.5 text-indigo-600" aria-hidden />
+                        <h3 className="flex items-center gap-2 text-base font-bold text-ink">
+                            <g.icon className="w-4.5 h-4.5 text-brand-text" aria-hidden />
                             {g.title}
                         </h3>
-                        <p className="text-xs text-slate-500 mt-1">{g.note}</p>
+                        <p className="text-xs text-ink-muted mt-1">{g.note}</p>
                     </div>
-                    <ul className="divide-y divide-slate-100">
+                    <ul className="divide-y divide-line">
                         {g.items.map(ev => (
                             <EventRow key={ev.event} ev={ev} terms={terms} canEdit={canEdit} onChange={onChange}
                                 open={open === ev.event} onToggleOpen={() => setOpen(o => (o === ev.event ? null : ev.event))} />
@@ -86,11 +86,11 @@ function EventRow({ ev, terms, canEdit, open, onToggleOpen, onChange }: {
         <li className="px-5 py-4">
             <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 <div className="min-w-0">
-                    <p className="text-sm font-semibold text-slate-800">{fillTerms(tx(ev.label), terms)}</p>
-                    <p className="text-xs text-slate-500 mt-0.5 flex items-center gap-2 flex-wrap">
+                    <p className="text-sm font-semibold text-ink">{fillTerms(tx(ev.label), terms)}</p>
+                    <p className="text-xs text-ink-muted mt-0.5 flex items-center gap-2 flex-wrap">
                         <span>{tx("אל: ")}{fillTerms(tx(ev.recipient), terms)}</span>
                         {ev.always_on && (
-                            <span className="inline-flex items-center gap-1 text-amber-800 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5">
+                            <span className="inline-flex items-center gap-1 text-warning bg-warning-soft border border-warning/25 rounded-full px-2 py-0.5">
                                 <Lock className="w-3 h-3" aria-hidden />{tx(" תמיד נשלחת — ")}{terms.client_plural} {tx("חייבים לדעת")}
                             </span>
                         )}
@@ -104,14 +104,14 @@ function EventRow({ ev, terms, canEdit, open, onToggleOpen, onChange }: {
                             <button key={ch.channel} type="button" role="switch" aria-checked={ch.enabled}
                                 aria-label={`${C.label}: ${ch.enabled ? tx("פעיל") : tx("כבוי")}`}
                                 disabled={locked || busy !== null} onClick={() => setEnabled(ch)}
-                                className={`inline-flex items-center gap-1.5 rounded-full border px-3 min-h-11 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 ${ch.enabled ? "border-indigo-200 bg-indigo-50 text-indigo-800" : "border-slate-200 bg-white text-slate-400 line-through decoration-slate-300"} ${locked ? "cursor-default" : "hover:border-indigo-400"}`}>
+                                className={`inline-flex items-center gap-1.5 rounded-full border px-3 min-h-11 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-text ${ch.enabled ? "border-brand/25 bg-brand-soft text-brand-text" : "border-line bg-white text-ink-subtle line-through decoration-slate-300"} ${locked ? "cursor-default" : "hover:border-brand-text"}`}>
                                 {busy === ch.channel ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden /> : <C.icon className="w-4 h-4" aria-hidden />}
                                 {C.label}
                             </button>
                         );
                     })}
                     <button type="button" onClick={onToggleOpen} aria-expanded={open} aria-controls={panelId}
-                        className="inline-flex items-center gap-1 text-sm text-slate-600 hover:text-indigo-700 px-2 min-h-11">
+                        className="inline-flex items-center gap-1 text-sm text-ink-muted hover:text-brand-text px-2 min-h-11">
                         {tx("נוסח")}
                         <ChevronDown className={`w-4 h-4 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
                     </button>
@@ -179,15 +179,15 @@ function Wording({ id, ev, terms, canEdit, onChange }: {
     };
 
     return (
-        <div id={id} className="mt-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
+        <div id={id} className="mt-4 rounded-control border border-line bg-surface-muted/60 p-4 space-y-3">
             {ev.channels.length > 1 && (
-                <div role="tablist" className="inline-flex rounded-xl bg-white border border-slate-200 p-1">
+                <div role="tablist" className="inline-flex rounded-control bg-white border border-line p-1">
                     {ev.channels.map(c => {
                         const C = CHANNEL[c.channel];
                         const on = c.channel === channel;
                         return (
                             <button key={c.channel} type="button" role="tab" aria-selected={on} onClick={() => setChannel(c.channel)}
-                                className={`inline-flex items-center gap-1.5 rounded-lg px-3 min-h-9 text-sm font-medium ${on ? "bg-indigo-600 text-white" : "text-slate-600 hover:text-slate-900"}`}>
+                                className={`inline-flex items-center gap-1.5 rounded-control px-3 min-h-9 text-sm font-medium ${on ? "bg-brand text-on-brand" : "text-ink-muted hover:text-ink"}`}>
                                 <C.icon className="w-4 h-4" aria-hidden /> {C.label}
                             </button>
                         );
@@ -197,19 +197,19 @@ function Wording({ id, ev, terms, canEdit, onChange }: {
 
             <div className="grid gap-3 lg:grid-cols-2">
                 <div>
-                    <label htmlFor={`${id}-${channel}`} className="block text-xs font-semibold text-slate-600 mb-1">
+                    <label htmlFor={`${id}-${channel}`} className="block text-xs font-semibold text-ink-muted mb-1">
                         {tx("הנוסח")} {ch.is_default_body && !dirty ? tx("(המקורי)") : ""}
                     </label>
                     <textarea id={`${id}-${channel}`} ref={box} rows={6} maxLength={2000} disabled={!canEdit || busy !== null}
                         value={draft} onChange={e => setDrafts(d => ({ ...d, [channel]: e.target.value }))}
-                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-400 disabled:text-slate-500" />
+                        className="w-full rounded-control border border-line bg-white px-3 py-2 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-brand-text disabled:text-ink-muted" />
                     {canEdit && (
                         <div className="mt-2">
-                            <p className="text-xs text-slate-500 mb-1.5">{tx("לחיצה מוסיפה למקום הסמן:")}</p>
+                            <p className="text-xs text-ink-muted mb-1.5">{tx("לחיצה מוסיפה למקום הסמן:")}</p>
                             <div className="flex flex-wrap gap-1.5">
                                 {ev.placeholders.map(p => (
                                     <button key={p.key} type="button" onClick={() => insert(p.key)}
-                                        className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs text-slate-700 hover:border-indigo-400 hover:text-indigo-700">
+                                        className="rounded-control border border-line bg-white px-2 py-1 text-xs text-ink hover:border-brand-text hover:text-brand-text">
                                         {fillTerms(tx(p.label), terms)}
                                     </button>
                                 ))}
@@ -217,18 +217,18 @@ function Wording({ id, ev, terms, canEdit, onChange }: {
                         </div>
                     )}
                     {unknown.length > 0 && (
-                        <p className="text-xs text-red-600 mt-2">
+                        <p className="text-xs text-danger mt-2">
                             {unknown.map(k => `{${k}}`).join(", ")} {tx("— לא מוכר בהודעה הזו. בחר מהרשימה.")}
                         </p>
                     )}
                 </div>
 
                 <div>
-                    <p className="text-xs font-semibold text-slate-600 mb-1">
+                    <p className="text-xs font-semibold text-ink-muted mb-1">
                         {channel === "bell" ? tx("כך זה ייראה בפעמון") : tx("כך זה יגיע ל{0} (דוגמה)", { 0: terms.client })}
                     </p>
-                    <div className={`whitespace-pre-wrap rounded-xl px-3 py-2 text-sm leading-relaxed min-h-[9.5rem] ${channel === "whatsapp" ? "bg-[#dcf8c6] text-slate-900" : "bg-white border border-slate-200 text-slate-800"}`}>
-                        {preview || <span className="text-slate-400">{tx("אין נוסח")}</span>}
+                    <div className={`whitespace-pre-wrap rounded-control px-3 py-2 text-sm leading-relaxed min-h-[9.5rem] ${channel === "whatsapp" ? "bg-[#dcf8c6] text-ink" : "bg-white border border-line text-ink"}`}>
+                        {preview || <span className="text-ink-subtle">{tx("אין נוסח")}</span>}
                     </div>
                 </div>
             </div>
@@ -236,26 +236,26 @@ function Wording({ id, ev, terms, canEdit, onChange }: {
             {canEdit && (
                 <div className="flex flex-wrap items-center gap-2 pt-1">
                     <button type="button" onClick={() => save(draft, "save")} disabled={!dirty || !draft.trim() || unknown.length > 0 || busy !== null}
-                        className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white text-sm font-bold px-4 min-h-11">
+                        className="inline-flex items-center gap-2 rounded-control bg-brand hover:bg-brand-hover disabled:opacity-40 text-on-brand text-sm font-bold px-4 min-h-11">
                         {busy === "save" && <Loader2 className="w-4 h-4 animate-spin" aria-hidden />}
                         {tx("שמור נוסח")}
                     </button>
                     {!ch.is_default_body && (
                         <button type="button" onClick={() => save("", "reset")} disabled={busy !== null}
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:border-slate-300 text-sm text-slate-700 px-3 min-h-11">
+                            className="inline-flex items-center gap-1.5 rounded-control border border-line bg-white hover:border-line-strong text-sm text-ink px-3 min-h-11">
                             <RotateCcw className="w-4 h-4" aria-hidden /> {tx("חזרה לנוסח המקורי")}
                         </button>
                     )}
                     {channel !== "bell" && (
                         <button type="button" onClick={test} disabled={dirty || busy !== null}
                             title={dirty ? tx("שמור קודם את הנוסח") : undefined}
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:border-indigo-400 disabled:opacity-40 text-sm text-slate-700 px-3 min-h-11">
+                            className="inline-flex items-center gap-1.5 rounded-control border border-line bg-white hover:border-brand-text disabled:opacity-40 text-sm text-ink px-3 min-h-11">
                             {busy === "test" ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden /> : <Send className="w-4 h-4" aria-hidden />}
                             {tx("שלח לי בדיקה")}
                         </button>
                     )}
                     {channel !== "bell" && (
-                        <span className="text-xs text-slate-500">
+                        <span className="text-xs text-ink-muted">
                             {dirty ? tx("שמור קודם, ואז אפשר לבדוק.") : tx("הבדיקה מגיעה ל{0} שלך, פעם אחת לכל נוסח.", { 0: channel === "whatsapp" ? tx("טלפון") : tx("מייל") })}
                         </span>
                     )}

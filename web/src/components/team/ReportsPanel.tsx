@@ -27,13 +27,13 @@ function period(id: string): [string, string] {
     return [ymd(new Date(t.getFullYear(), t.getMonth() + m, 1)), ymd(new Date(t.getFullYear(), t.getMonth() + m + 1, 0))];
 }
 const PERIODS = [["week", tx("השבוע")], ["last_week", tx("שבוע שעבר")], ["month", tx("החודש")], ["last_month", tx("חודש שעבר")]] as const;
-const card = "bg-white rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden";
+const card = "bg-white rounded-card border border-line/70 shadow-raised overflow-hidden";
 const hrs = (h: number) => (h ? tx("{0} שע׳", { 0: h.toFixed(1) }) : "—");
 
-function Stat({ label, value, tone = "text-slate-800", ltr }: { label: string; value: string; tone?: string; ltr?: boolean }) {
+function Stat({ label, value, tone = "text-ink", ltr }: { label: string; value: string; tone?: string; ltr?: boolean }) {
     return (
-        <div className="rounded-xl bg-slate-50 px-2.5 py-2">
-            <div className="text-[11px] text-slate-500">{label}</div>
+        <div className="rounded-control bg-surface-muted px-2.5 py-2">
+            <div className="text-[11px] text-ink-muted">{label}</div>
             <div className={`text-sm font-bold tabular-nums ${tone}`}>{ltr ? <bdi dir="ltr">{value}</bdi> : value}</div>
         </div>
     );
@@ -52,22 +52,22 @@ function AlertSettings({ value, onSaved }: { value: Alerts; onSaved: () => void 
             onSaved();
         } catch (e) { toast.error(e instanceof Error ? e.message : tx("השמירה נכשלה")); }
     };
-    const num = "w-20 rounded-lg border border-slate-200 px-2 py-1.5 text-sm text-center tabular-nums";
+    const num = "w-20 rounded-control border border-line px-2 py-1.5 text-sm text-center tabular-nums";
     return (
-        <div className="p-4 space-y-3 text-sm text-slate-700">
+        <div className="p-4 space-y-3 text-sm text-ink">
             <label className="flex items-center gap-2">{tx("איחור נחשב אחרי")}
                 <input type="number" inputMode="numeric" min={0} max={120} value={late} onChange={e => setLate(e.target.value)} className={num} />{tx(" דקות מתחילת המשמרת")}</label>
             <div className="flex items-start gap-3">
                 <button type="button" role="switch" aria-checked={on} onClick={() => setOn(!on)} aria-label={tx("התראה על איחור")}
-                    className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition ${on ? "bg-emerald-500" : "bg-slate-300"}`}>
+                    className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition ${on ? "bg-success" : "bg-line-strong"}`}>
                     <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${on ? "start-0.5" : "start-[1.375rem]"}`} />
                 </button>
                 <span>{tx("התראה כשעובד/ת לא החתים/ה כניסה למשמרת — אצלך בפעמון, ולעובד/ת הודעה בטלפון")}</span>
             </div>
             <label className="flex items-center gap-2">{tx("שעות נוספות: מעל")}
                 <input type="number" inputMode="decimal" min={1} max={24} step={0.1} value={over} onChange={e => setOver(e.target.value)} className={num} />{tx(" שעות ביום")}</label>
-            <p className="text-xs text-slate-500">{tx("את מספר השעות ביום קובע/ת אתה/את — לפי ההסכם עם העובדים או לפי רואה החשבון.")}</p>
-            <button type="button" onClick={save} className="min-h-10 px-5 rounded-xl bg-slate-900 text-white text-sm font-bold">{tx("שמירה")}</button>
+            <p className="text-xs text-ink-muted">{tx("את מספר השעות ביום קובע/ת אתה/את — לפי ההסכם עם העובדים או לפי רואה החשבון.")}</p>
+            <button type="button" onClick={save} className="min-h-10 px-5 rounded-control bg-ink text-white text-sm font-bold">{tx("שמירה")}</button>
         </div>
     );
 }
@@ -88,34 +88,34 @@ export default function ReportsPanel() {
             <div className="flex flex-wrap items-center gap-1.5" role="radiogroup" aria-label={tx("תקופה")}>
                 {PERIODS.map(([id, label]) => (
                     <button key={id} type="button" role="radio" aria-checked={pid === id} onClick={() => setPid(id)}
-                        className={`min-h-9 px-3 rounded-xl border text-sm font-semibold ${pid === id ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-600"}`}>{label}</button>
+                        className={`min-h-9 px-3 rounded-control border text-sm font-semibold ${pid === id ? "border-ink-subtle bg-ink text-white" : "border-line bg-white text-ink-muted"}`}>{label}</button>
                 ))}
                 <button type="button" onClick={() => setOpenSettings(!openSettings)} aria-expanded={openSettings}
-                    className="ms-auto inline-flex items-center gap-1 min-h-9 px-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-white">
+                    className="ms-auto inline-flex items-center gap-1 min-h-9 px-3 rounded-control text-sm font-semibold text-ink-muted hover:bg-white">
                     <Settings2 className="w-4 h-4" aria-hidden /> {tx("הגדרות")}
                 </button>
             </div>
 
             {openSettings && rep && (
                 <section className={card}>
-                    <h3 className="px-4 py-3 border-b border-slate-100 font-bold text-slate-800">{tx("איחורים ושעות נוספות")}</h3>
+                    <h3 className="px-4 py-3 border-b border-line font-bold text-ink">{tx("איחורים ושעות נוספות")}</h3>
                     <AlertSettings value={rep.settings} onSaved={() => { setOpenSettings(false); load(); }} />
                 </section>
             )}
 
-            {!rep ? <div className="h-40 bg-white/60 animate-pulse rounded-2xl" /> : rep.workers.length === 0 ? (
-                <p className={`${card} px-4 py-6 text-center text-sm text-slate-500`}>{tx("אין משמרות בסידור ואין שעות בשעון בתקופה הזו.")}</p>
+            {!rep ? <div className="h-40 bg-white/60 animate-pulse rounded-card" /> : rep.workers.length === 0 ? (
+                <p className={`${card} px-4 py-6 text-center text-sm text-ink-muted`}>{tx("אין משמרות בסידור ואין שעות בשעון בתקופה הזו.")}</p>
             ) : (
                 <div className="grid gap-3 md:grid-cols-2">
                     {rep.workers.map(w => (
                         <section key={w.user_id} className={`${card} p-4 space-y-2.5`}>
-                            <h3 className="font-bold text-slate-800">{w.name} <span className="text-xs font-normal text-slate-500">{w.shifts}{tx(" משמרות בסידור")}</span></h3>
+                            <h3 className="font-bold text-ink">{w.name} <span className="text-xs font-normal text-ink-muted">{w.shifts}{tx(" משמרות בסידור")}</span></h3>
                             <div className="grid grid-cols-3 gap-2">
                                 <Stat label={tx("בסידור")} value={hrs(w.scheduled)} />
                                 <Stat label={tx("עבד/ה בפועל")} value={hrs(w.worked)} />
-                                <Stat label={tx("שעות נוספות")} value={hrs(w.overtime)} tone={w.overtime ? "text-sky-700" : "text-slate-800"} />
-                                <Stat label={tx("איחורים")} value={w.late ? tx("{0} · {1} דק׳", { 0: w.late, 1: w.late_minutes }) : "—"} tone={w.late ? "text-amber-700" : "text-slate-800"} />
-                                <Stat label={tx("לא הגיע/ה")} value={w.missed ? String(w.missed) : "—"} tone={w.missed ? "text-rose-700" : "text-slate-800"} />
+                                <Stat label={tx("שעות נוספות")} value={hrs(w.overtime)} tone={w.overtime ? "text-brand-text" : "text-ink"} />
+                                <Stat label={tx("איחורים")} value={w.late ? tx("{0} · {1} דק׳", { 0: w.late, 1: w.late_minutes }) : "—"} tone={w.late ? "text-warning" : "text-ink"} />
+                                <Stat label={tx("לא הגיע/ה")} value={w.missed ? String(w.missed) : "—"} tone={w.missed ? "text-danger" : "text-ink"} />
                                 <Stat label={tx("הפרש מהסידור")} ltr value={w.scheduled ? `${w.worked - w.scheduled >= 0 ? "+" : "−"}${Math.abs(w.worked - w.scheduled).toFixed(1)}` : "—"} />
                             </div>
                         </section>
@@ -125,14 +125,14 @@ export default function ReportsPanel() {
 
             {rep && rep.events.length > 0 && (
                 <section className={card}>
-                    <h3 className="px-4 py-3 border-b border-slate-100 font-bold text-slate-800">{tx("איחורים והיעדרויות")}</h3>
-                    <ul className="divide-y divide-slate-100">
+                    <h3 className="px-4 py-3 border-b border-line font-bold text-ink">{tx("איחורים והיעדרויות")}</h3>
+                    <ul className="divide-y divide-line">
                         {rep.events.map((e, i) => (
                             <li key={i} className="px-4 py-2.5 flex flex-wrap items-center gap-2 text-sm">
-                                {e.status === "late" ? <AlarmClock className="w-4 h-4 text-amber-600" aria-hidden /> : <UserX className="w-4 h-4 text-rose-600" aria-hidden />}
-                                <b className="text-slate-800">{e.name}</b>
-                                <span className="flex-1 min-w-0 text-slate-600 tabular-nums">{e.words}</span>
-                                <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${e.status === "late" ? "bg-amber-50 text-amber-800" : "bg-rose-50 text-rose-700"}`}>
+                                {e.status === "late" ? <AlarmClock className="w-4 h-4 text-warning" aria-hidden /> : <UserX className="w-4 h-4 text-danger" aria-hidden />}
+                                <b className="text-ink">{e.name}</b>
+                                <span className="flex-1 min-w-0 text-ink-muted tabular-nums">{e.words}</span>
+                                <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${e.status === "late" ? "bg-warning-soft text-warning" : "bg-danger-soft text-danger"}`}>
                                     {e.status === "late" ? tx("איחור {0} דק׳ · נכנס/ה {1}", { 0: e.late_min, 1: e.clock_in }) : tx("לא הגיע/ה")}
                                 </span>
                             </li>

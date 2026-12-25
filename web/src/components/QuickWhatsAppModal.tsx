@@ -5,6 +5,7 @@ import { apiFetch } from "@/lib/api";
 import { useBackButtonClose } from "@/lib/backButtonStack";
 
 import { tx } from "@/lib/i18n";
+import { CircleCheck } from "lucide-react";
 type Client = {
     id: string;
     full_name: string;
@@ -67,37 +68,37 @@ export default function QuickWhatsAppModal({ onClose }: { onClose: () => void })
     };
 
     return (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" onClick={onClose}>
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/50 backdrop-blur-sm p-4" onClick={onClose}>
             <div
-                className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4"
+                className="bg-white rounded-card shadow-overlay w-full max-w-md p-6 space-y-4"
                 onClick={e => e.stopPropagation()}
             >
                 {/* Header */}
                 <div className="flex items-center justify-between">
-                    <h2 className="text-lg font-bold text-slate-900">{tx("שלח הודעת וואטסאפ")}</h2>
-                    <button onClick={onClose} className="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+                    <h2 className="text-lg font-bold text-ink">{tx("שלח הודעת וואטסאפ")}</h2>
+                    <button onClick={onClose} className="text-ink-subtle hover:text-ink text-2xl leading-none">&times;</button>
                 </div>
 
                 {sent ? (
                     <div className="text-center py-6 space-y-2">
-                        <div className="text-4xl">✅</div>
-                        <div className="font-semibold text-slate-800">{tx("ההודעה נשלחה בהצלחה!")}</div>
-                        <div className="text-sm text-slate-500">{selected?.full_name} · {selected?.phone}</div>
+                        <CircleCheck className="mx-auto text-ink-subtle shrink-0 h-10 w-10" aria-hidden />
+                        <div className="font-semibold text-ink">{tx("ההודעה נשלחה בהצלחה!")}</div>
+                        <div className="text-sm text-ink-muted">{selected?.full_name} · {selected?.phone}</div>
                     </div>
                 ) : (
                     <>
                         {/* Client search */}
                         <div>
-                            <label className="block text-sm font-semibold text-slate-700 mb-1.5">{tx("לקוח")}</label>
+                            <label className="block text-sm font-semibold text-ink mb-1.5">{tx("לקוח")}</label>
                             {selected ? (
-                                <div className="flex items-center gap-3 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5">
+                                <div className="flex items-center gap-3 bg-success-soft border border-success/25 rounded-control px-4 py-2.5">
                                     <div className="flex-1 min-w-0">
-                                        <div className="font-semibold text-slate-800 text-sm">{selected.full_name}</div>
-                                        <div className="text-xs text-slate-500" dir="ltr">{selected.phone}</div>
+                                        <div className="font-semibold text-ink text-sm">{selected.full_name}</div>
+                                        <div className="text-xs text-ink-muted" dir="ltr">{selected.phone}</div>
                                     </div>
                                     <button
                                         onClick={() => { setSelected(null); setSearch(""); setTimeout(() => searchRef.current?.focus(), 50); }}
-                                        className="text-slate-400 hover:text-red-500 text-lg font-bold"
+                                        className="text-ink-subtle hover:text-danger text-lg font-bold"
                                     >
                                         &times;
                                     </button>
@@ -112,23 +113,23 @@ export default function QuickWhatsAppModal({ onClose }: { onClose: () => void })
                                         onChange={e => { setSearch(e.target.value); setDropdownOpen(true); }}
                                         onFocus={() => setDropdownOpen(true)}
                                         onBlur={() => setTimeout(() => setDropdownOpen(false), 150)}
-                                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                                        className="w-full bg-surface-muted border border-line rounded-control px-4 py-2.5 outline-none focus:ring-2 focus:ring-brand-text text-sm"
                                     />
                                     {dropdownOpen && search.length > 0 && (
-                                        <div className="absolute z-10 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-48 overflow-y-auto">
+                                        <div className="absolute z-10 w-full mt-1 bg-white border border-line rounded-control shadow-overlay max-h-48 overflow-y-auto">
                                             {searching ? (
-                                                <div className="px-4 py-3 text-sm text-slate-400 text-center">{tx("מחפש...")}</div>
+                                                <div className="px-4 py-3 text-sm text-ink-subtle text-center">{tx("מחפש...")}</div>
                                             ) : filtered.length > 0 ? filtered.map(c => (
                                                 <div
                                                     key={c.id}
                                                     onMouseDown={() => { setSelected(c); setSearch(""); setDropdownOpen(false); }}
-                                                    className="px-4 py-2.5 hover:bg-slate-50 cursor-pointer border-b border-slate-50 last:border-0"
+                                                    className="px-4 py-2.5 hover:bg-surface-muted cursor-pointer border-b border-line last:border-0"
                                                 >
-                                                    <div className="font-semibold text-slate-800 text-sm leading-tight">{c.full_name}</div>
-                                                    <div className="text-xs text-slate-500 leading-tight mt-0.5 tabular-nums"><span dir="ltr">{c.phone}</span></div>
+                                                    <div className="font-semibold text-ink text-sm leading-tight">{c.full_name}</div>
+                                                    <div className="text-xs text-ink-muted leading-tight mt-0.5 tabular-nums"><span dir="ltr">{c.phone}</span></div>
                                                 </div>
                                             )) : (
-                                                <div className="px-4 py-3 text-sm text-slate-400 text-center">{tx("לא נמצאו לקוחות")}</div>
+                                                <div className="px-4 py-3 text-sm text-ink-subtle text-center">{tx("לא נמצאו לקוחות")}</div>
                                             )}
                                         </div>
                                     )}
@@ -138,31 +139,31 @@ export default function QuickWhatsAppModal({ onClose }: { onClose: () => void })
 
                         {/* Message body */}
                         <div>
-                            <label className="block text-sm font-semibold text-slate-700 mb-1.5">{tx("הודעה")}</label>
+                            <label className="block text-sm font-semibold text-ink mb-1.5">{tx("הודעה")}</label>
                             <textarea
                                 rows={4}
                                 placeholder={tx("כתוב את ההודעה כאן...")}
                                 value={body}
                                 onChange={e => setBody(e.target.value)}
-                                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500 text-sm resize-none"
+                                className="w-full bg-surface-muted border border-line rounded-control px-4 py-3 outline-none focus:ring-2 focus:ring-brand-text text-sm resize-none"
                             />
-                            <div className="text-xs text-slate-400 text-end mt-0.5">{body.length}{tx(" תווים")}</div>
+                            <div className="text-xs text-ink-subtle text-end mt-0.5">{body.length}{tx(" תווים")}</div>
                         </div>
 
-                        {error && <div className="text-sm text-red-600 bg-red-50 rounded-xl px-4 py-2">{error}</div>}
+                        {error && <div className="text-sm text-danger bg-danger-soft rounded-control px-4 py-2">{error}</div>}
 
                         {/* Actions */}
                         <div className="flex gap-3">
                             <button
                                 onClick={handleSend}
                                 disabled={!selected || !body.trim() || sending}
-                                className="flex-1 py-2.5 bg-emerald-600 text-white text-sm font-bold rounded-xl hover:bg-emerald-700 transition disabled:opacity-40"
+                                className="flex-1 py-2.5 bg-success text-white text-sm font-bold rounded-control hover:bg-success/90 transition disabled:opacity-40"
                             >
-                                {sending ? tx("שולח...") : tx("שלח בוואטסאפ 📱")}
+                                {sending ? tx("שולח...") : tx("שלח בוואטסאפ")}
                             </button>
                             <button
                                 onClick={onClose}
-                                className="px-5 py-2.5 text-sm font-semibold text-slate-600 border border-slate-200 rounded-xl hover:bg-slate-50 transition"
+                                className="px-5 py-2.5 text-sm font-semibold text-ink-muted border border-line rounded-control hover:bg-surface-muted transition"
                             >
                                 {tx("סגור")}
                             </button>

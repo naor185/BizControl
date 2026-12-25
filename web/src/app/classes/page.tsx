@@ -61,15 +61,15 @@ function Classes() {
 
     if (error) {
         return (
-            <div className="max-w-xl mx-auto mt-10 bg-white rounded-2xl border border-slate-200 p-6 text-center">
-                <Info className="w-8 h-8 text-indigo-500 mx-auto mb-3" aria-hidden />
-                <p className="font-bold text-slate-800">{tx("שיעורים קבוצתיים לא פעילים בעסק")}</p>
-                <p className="text-sm text-slate-500 mt-1">{tx("להפעלה — פנו לתמיכה של BizControl.")}</p>
+            <div className="max-w-xl mx-auto mt-10 bg-white rounded-card border border-line p-6 text-center">
+                <Info className="w-8 h-8 text-brand-text mx-auto mb-3" aria-hidden />
+                <p className="font-bold text-ink">{tx("שיעורים קבוצתיים לא פעילים בעסק")}</p>
+                <p className="text-sm text-ink-muted mt-1">{tx("להפעלה — פנו לתמיכה של BizControl.")}</p>
             </div>
         );
     }
     if (!ready) {
-        return <div className="flex justify-center py-20"><Loader2 className="w-7 h-7 text-indigo-500 animate-spin" aria-label={tx("טוען")} /></div>;
+        return <div className="flex justify-center py-20"><Loader2 className="w-7 h-7 text-brand-text animate-spin" aria-label={tx("טוען")} /></div>;
     }
 
     const roomsOn = !modules || modules.rooms !== false;
@@ -85,17 +85,17 @@ function Classes() {
 
     return (
         <div className="max-w-6xl mx-auto px-4 py-6 space-y-5">
-            <div className="flex items-end justify-between gap-3 border-b border-slate-200">
+            <div className="flex items-end justify-between gap-3 border-b border-line">
                 <div role="tablist" className="flex gap-1 overflow-x-auto min-w-0">{/* the tabs keep their width; the row scrolls on a phone */}
                     {tabs.map(t => (
                         <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
                             ref={el => { if (el && tab === t.id) el.scrollIntoView({ block: "nearest", inline: "nearest" }); }}
-                            className={`shrink-0 inline-flex items-center gap-2 px-3 sm:px-4 min-h-11 text-sm font-semibold border-b-2 -mb-px whitespace-nowrap transition-colors ${tab === t.id ? "border-indigo-600 text-indigo-700" : "border-transparent text-slate-500 hover:text-slate-800"}`}>
+                            className={`shrink-0 inline-flex items-center gap-2 px-3 sm:px-4 min-h-11 text-sm font-semibold border-b-2 -mb-px whitespace-nowrap transition-colors ${tab === t.id ? "border-brand-text text-brand-text" : "border-transparent text-ink-muted hover:text-ink"}`}>
                             <t.icon className="w-4 h-4" aria-hidden /> {t.label}
                         </button>
                     ))}
                 </div>
-                <Link href="/classes/settings" className="inline-flex items-center gap-1.5 min-h-11 px-2 text-sm text-slate-600 hover:text-indigo-700 shrink-0">
+                <Link href="/classes/settings" className="inline-flex items-center gap-1.5 min-h-11 px-2 text-sm text-ink-muted hover:text-brand-text shrink-0">
                     <SlidersHorizontal className="w-4 h-4" aria-hidden /><span className="hidden sm:inline">{tx("הגדרות")}</span>
                 </Link>
             </div>

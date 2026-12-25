@@ -89,31 +89,31 @@ export default function StaffReminderRulesSettings({ compact }: { compact?: bool
         }
     };
 
-    const inputCls = "bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-sm font-semibold outline-none focus:ring-2 focus:ring-blue-500";
+    const inputCls = "bg-white border border-line rounded-control px-2 py-1.5 text-sm font-semibold outline-none focus:ring-2 focus:ring-brand-text";
 
     return (
-        <div className={compact ? "" : "bg-white rounded-2xl border border-slate-100 shadow-sm p-6"}>
+        <div className={compact ? "" : "bg-white rounded-card border border-line shadow-raised p-6"}>
             <div className="mb-3">
-                <h4 className={compact ? "text-sm font-bold text-slate-700" : "text-lg font-bold text-slate-800"}>{tx("🔔 תזכורות פוש לצוות")}</h4>
+                <h4 className={compact ? "text-sm font-bold text-ink" : "text-lg font-bold text-ink"}>{tx("תזכורות פוש לצוות")}</h4>
                 {!compact && (
-                    <p className="text-sm text-slate-500 mt-0.5">{tx("שלחו פוש לעצמכם/לצוות לפני שתור או משימה מתחילים — הוסיפו כמה תזמונים שתרצו, אין מגבלה על הכמות")}</p>
+                    <p className="text-sm text-ink-muted mt-0.5">{tx("שלחו פוש לעצמכם/לצוות לפני שתור או משימה מתחילים — הוסיפו כמה תזמונים שתרצו, אין מגבלה על הכמות")}</p>
                 )}
             </div>
 
             {loading ? (
-                <p className="text-sm text-slate-400">{tx("טוען...")}</p>
+                <p className="text-sm text-ink-subtle">{tx("טוען...")}</p>
             ) : (
                 <div className="space-y-2 mb-3">
-                    {rules.length === 0 && <p className="text-xs text-slate-400">{tx("אין תזמונים מוגדרים עדיין")}</p>}
+                    {rules.length === 0 && <p className="text-xs text-ink-subtle">{tx("אין תזמונים מוגדרים עדיין")}</p>}
                     {rules.map(rule => (
-                        <div key={rule.id} className="flex items-center justify-between gap-2 bg-slate-50 rounded-lg px-2.5 py-2 border border-slate-100">
+                        <div key={rule.id} className="flex items-center justify-between gap-2 bg-surface-muted rounded-control px-2.5 py-2 border border-line">
                             <div className="flex items-center gap-2 min-w-0">
                                 <Switch size="sm" checked={rule.enabled} onChange={() => toggleRule(rule)} />
-                                <span className={`text-xs font-semibold truncate ${rule.enabled ? "text-slate-700" : "text-slate-400"}`}>
+                                <span className={`text-xs font-semibold truncate ${rule.enabled ? "text-ink" : "text-ink-subtle"}`}>
                                     {formatLeadLabel(rule.lead_minutes)}
                                 </span>
                                 {!compact && (
-                                    <span className="text-[10px] text-slate-400 shrink-0">
+                                    <span className="text-[10px] text-ink-subtle shrink-0">
                                         {rule.applies_to === "both" ? tx("תורים ומשימות") : rule.applies_to === "appointment" ? tx("תורים בלבד") : tx("משימות בלבד")}
                                     </span>
                                 )}
@@ -122,7 +122,7 @@ export default function StaffReminderRulesSettings({ compact }: { compact?: bool
                                 type="button"
                                 onClick={() => deleteRule(rule.id)}
                                 aria-label={tx("מחק תזמון")}
-                                className="text-slate-300 hover:text-red-500 text-base leading-none shrink-0 px-1"
+                                className="text-ink-subtle hover:text-danger text-base leading-none shrink-0 px-1"
                             >
                                 ✕
                             </button>
@@ -131,9 +131,9 @@ export default function StaffReminderRulesSettings({ compact }: { compact?: bool
                 </div>
             )}
 
-            {err && <p className="text-xs text-red-500 mb-2">{err}</p>}
+            {err && <p className="text-xs text-danger mb-2">{err}</p>}
 
-            <div className="space-y-2 pt-2 border-t border-slate-100">
+            <div className="space-y-2 pt-2 border-t border-line">
                 <div className="flex gap-2">
                     <input
                         type="number" min={1}
@@ -156,7 +156,7 @@ export default function StaffReminderRulesSettings({ compact }: { compact?: bool
                     type="button"
                     onClick={addRule}
                     disabled={saving}
-                    className="w-full py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors disabled:opacity-50 min-h-11"
+                    className="w-full py-1.5 rounded-control bg-brand hover:bg-brand-hover text-on-brand text-xs font-bold transition-colors disabled:opacity-50 min-h-11"
                 >
                     {saving ? tx("מוסיף...") : tx("+ הוסף תזמון")}
                 </button>

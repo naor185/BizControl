@@ -44,14 +44,14 @@ export default function GoalsPanel() {
         finally { setBusy(null); }
     };
 
-    if (!rows) return <div className="h-40 bg-white/60 animate-pulse rounded-2xl" />;
-    if (denied) return <p className="text-sm text-slate-500">{tx("היעדים של הצוות — לבעל העסק ולמי שמנהל את הצוות.")}</p>;
-    if (rows.length === 0) return <p className="text-sm text-slate-500">{tx("אין עדיין עובדים בצוות — אחרי שתוסיף, תוכל לקבוע לכל אחד יעד מכירות.")}</p>;
+    if (!rows) return <div className="h-40 bg-white/60 animate-pulse rounded-card" />;
+    if (denied) return <p className="text-sm text-ink-muted">{tx("היעדים של הצוות — לבעל העסק ולמי שמנהל את הצוות.")}</p>;
+    if (rows.length === 0) return <p className="text-sm text-ink-muted">{tx("אין עדיין עובדים בצוות — אחרי שתוסיף, תוכל לקבוע לכל אחד יעד מכירות.")}</p>;
 
     const monthName = new Date(rows[0].year, rows[0].month - 1, 1).toLocaleDateString(intl(), { month: "long", year: "numeric" });
     return (
         <div className="space-y-3">
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-ink-muted">
                 {tx("יעד המכירות של כל עובד ל{0} — התשלומים על התורים שלו ומה שמכר בקופה, פחות זיכויים. ויקי מראה לכל עובד את ההתקדמות שלו.", { 0: monthName })}
             </p>
             {rows.map(p => {
@@ -59,18 +59,18 @@ export default function GoalsPanel() {
                 const bar = Math.min(100, pct);
                 const behind = p.projected !== null && p.goal > 0 && p.projected < p.goal * 0.95;
                 return (
-                    <section key={p.user_id} className="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 space-y-3">
+                    <section key={p.user_id} className="bg-white rounded-card border border-line/70 shadow-raised p-4 space-y-3">
                         <div className="flex flex-wrap items-center justify-between gap-3">
-                            <h3 className="font-bold text-slate-800">{p.name}</h3>
+                            <h3 className="font-bold text-ink">{p.name}</h3>
                             <div className="flex items-center gap-2">
                                 <label className="sr-only" htmlFor={`goal-${p.user_id}`}>{tx("יעד חודשי")}</label>
                                 <input id={`goal-${p.user_id}`} inputMode="numeric" dir="ltr"
                                     value={draft[p.user_id] ?? (p.goal ? String(Math.round(p.goal)) : "")}
                                     onChange={e => setDraft(d => ({ ...d, [p.user_id]: e.target.value }))}
                                     placeholder={tx("יעד חודשי ₪")}
-                                    className="w-32 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-sky-600" />
+                                    className="w-32 bg-surface-muted border border-line rounded-control px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand-text" />
                                 <button type="button" onClick={() => save(p)} disabled={busy === p.user_id || draft[p.user_id] === undefined}
-                                    className="min-h-9 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition disabled:opacity-50">
+                                    className="min-h-9 px-3 rounded-control bg-brand hover:bg-brand-hover text-on-brand text-xs font-bold transition disabled:opacity-50">
                                     {tx("שמירת יעד")}
                                 </button>
                             </div>
@@ -79,13 +79,13 @@ export default function GoalsPanel() {
                         {p.goal > 0 ? (
                             <div>
                                 <div className="flex items-baseline justify-between text-sm">
-                                    <span className="font-semibold text-slate-800">{ils(p.sales)} <span className="text-slate-400 font-normal">{tx("מתוך")} {ils(p.goal)}</span></span>
-                                    <span className={`font-bold tabular-nums ${pct >= 100 ? "text-emerald-600" : behind ? "text-amber-600" : "text-sky-700"}`}>{pct}%</span>
+                                    <span className="font-semibold text-ink">{ils(p.sales)} <span className="text-ink-subtle font-normal">{tx("מתוך")} {ils(p.goal)}</span></span>
+                                    <span className={`font-bold tabular-nums ${pct >= 100 ? "text-success" : behind ? "text-warning" : "text-brand-text"}`}>{pct}%</span>
                                 </div>
-                                <div className="mt-1.5 h-2.5 rounded-full bg-slate-100 overflow-hidden" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-                                    <div className={`h-full rounded-full ${pct >= 100 ? "bg-emerald-500" : behind ? "bg-amber-500" : "bg-sky-500"}`} style={{ width: `${bar}%` }} />
+                                <div className="mt-1.5 h-2.5 rounded-full bg-surface-muted overflow-hidden" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+                                    <div className={`h-full rounded-full ${pct >= 100 ? "bg-success" : behind ? "bg-warning" : "bg-brand"}`} style={{ width: `${bar}%` }} />
                                 </div>
-                                <p className="mt-1.5 text-xs text-slate-500">
+                                <p className="mt-1.5 text-xs text-ink-muted">
                                     {pct >= 100 ? tx("עבר/ה את היעד.")
                                         : p.per_day !== null ? tx("נשארו {0} ב-{1} ימי עבודה — בערך {2} ליום.", { 0: ils(p.goal - p.sales), 1: p.days_left, 2: ils(p.per_day) })
                                         : ""}
@@ -93,20 +93,20 @@ export default function GoalsPanel() {
                                 </p>
                             </div>
                         ) : (
-                            <p className="text-sm text-slate-600">{tx("החודש עד עכשיו: {0} מכירות — עוד לא נקבע יעד.", { 0: ils(p.sales) })}</p>
+                            <p className="text-sm text-ink-muted">{tx("החודש עד עכשיו: {0} מכירות — עוד לא נקבע יעד.", { 0: ils(p.sales) })}</p>
                         )}
 
-                        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+                        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
                             <li className="inline-flex items-center gap-1">
-                                {p.tasks.late ? <TriangleAlert className="w-3.5 h-3.5 text-amber-600" aria-hidden /> : <CircleCheck className="w-3.5 h-3.5 text-emerald-600" aria-hidden />}
+                                {p.tasks.late ? <TriangleAlert className="w-3.5 h-3.5 text-warning" aria-hidden /> : <CircleCheck className="w-3.5 h-3.5 text-success" aria-hidden />}
                                 {p.tasks.total ? tx("משימות: {0} מתוך {1} בוצעו, {2} באיחור", { 0: p.tasks.done, 1: p.tasks.total, 2: p.tasks.late }) : tx("אין משימות החודש")}
                             </li>
                             <li className="inline-flex items-center gap-1">
-                                <CalendarDays className="w-3.5 h-3.5 text-sky-600" aria-hidden />
+                                <CalendarDays className="w-3.5 h-3.5 text-brand-text" aria-hidden />
                                 {tx("השבוע: {0} תורים, עוד {1}", { 0: p.week.done, 1: p.week.ahead })}
                             </li>
                             {p.goal > 0 && pct < 100 && behind && (
-                                <li className="inline-flex items-center gap-1 text-amber-700">
+                                <li className="inline-flex items-center gap-1 text-warning">
                                     <Target className="w-3.5 h-3.5" aria-hidden />{tx("מתחת לקצב")}
                                 </li>
                             )}

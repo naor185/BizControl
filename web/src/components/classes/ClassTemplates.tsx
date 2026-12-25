@@ -42,48 +42,48 @@ export default function ClassTemplates({ rooms, staff, services, policies, terms
         <div className="space-y-4">
             {canConfigure && (
                 <button type="button" onClick={() => setEditing("new")}
-                    className="inline-flex items-center gap-2 min-h-11 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">
+                    className="inline-flex items-center gap-2 min-h-11 px-4 rounded-control bg-brand hover:bg-brand-hover text-on-brand text-sm font-bold">
                     <Plus className="w-4 h-4" aria-hidden /> {tx("שיעור קבוע חדש")}
                 </button>
             )}
             {list === null ? (
-                <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 text-indigo-500 animate-spin" aria-label={tx("טוען")} /></div>
+                <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 text-brand-text animate-spin" aria-label={tx("טוען")} /></div>
             ) : list.length === 0 ? (
-                <p className="text-sm text-slate-500 bg-white border border-slate-200 rounded-2xl px-5 py-8 text-center">
+                <p className="text-sm text-ink-muted bg-white border border-line rounded-card px-5 py-8 text-center">
                     {tx("עוד אין שיעורים קבועים. שיעור קבוע חוזר כל שבוע באותם ימים ושעה — או קורס עם מספר מפגשים.")}
                 </p>
             ) : (
                 <div className="grid gap-3 md:grid-cols-2">
                     {list.map(t => (
-                        <article key={t.id} className="rounded-2xl border border-slate-200/70 bg-white p-4 flex flex-col gap-2">
-                            <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
+                        <article key={t.id} className="rounded-card border border-line/70 bg-white p-4 flex flex-col gap-2">
+                            <h3 className="flex items-center gap-2 text-base font-bold text-ink">
                                 <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: t.color || "#6366f1" }} aria-hidden />
                                 <span className="truncate">{t.name}</span>
                                 {t.sessions_count === 1 && (
-                                    <span className="text-[11px] font-semibold text-slate-700 bg-slate-100 rounded-full px-2 py-0.5 shrink-0">{tx("פעם אחת")}</span>
+                                    <span className="text-[11px] font-semibold text-ink bg-surface-muted rounded-full px-2 py-0.5 shrink-0">{tx("פעם אחת")}</span>
                                 )}
                                 {t.is_course && (
-                                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-violet-800 bg-violet-100 rounded-full px-2 py-0.5 shrink-0">
+                                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-text bg-brand-soft-strong rounded-full px-2 py-0.5 shrink-0">
                                         <GraduationCap className="w-3 h-3" aria-hidden />
                                         {t.sessions_count ? tx("קורס · {0} מפגשים", { 0: t.sessions_count }) : tx("קורס · עד {0}", { 0: ilDate(`${t.ends_on}T12:00:00Z`) })}
                                     </span>
                                 )}
                             </h3>
-                            <p className="text-sm text-slate-700 tabular-nums">{daysText(t.weekdays)} · <span dir="ltr">{t.start_time}–{endTime(t.start_time, t.duration_minutes)}</span></p>
-                            <p className="text-sm text-slate-500">
+                            <p className="text-sm text-ink tabular-nums">{daysText(t.weekdays)} · <span dir="ltr">{t.start_time}–{endTime(t.start_time, t.duration_minutes)}</span></p>
+                            <p className="text-sm text-ink-muted">
                                 {[t.room_name && tx("חדר {0}", { 0: t.room_name }), t.instructor_name, tx("{0} מקומות", { 0: t.capacity })].filter(Boolean).join(" · ")}
                             </p>
-                            <p className="text-xs text-slate-500">
+                            <p className="text-xs text-ink-muted">
                                 {t.next_session ? tx("הבא: {0} {1} · {2} שיעורים בלוח", { 0: ilDate(t.next_session), 1: ilTime(t.next_session), 2: t.future_sessions }) : tx("אין שיעורים עתידיים")}
                             </p>
                             {canConfigure && (
                                 <div className="flex gap-2 pt-1 mt-auto">
                                     <button type="button" onClick={() => setEditing(t)}
-                                        className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-xl border border-slate-200 text-sm text-slate-700 hover:border-indigo-400">
+                                        className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-control border border-line text-sm text-ink hover:border-brand-text">
                                         <PencilLine className="w-4 h-4" aria-hidden /> {tx("עריכה")}
                                     </button>
                                     <button type="button" onClick={() => setStopping(t)}
-                                        className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-xl text-sm text-slate-500 hover:text-rose-700">
+                                        className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-control text-sm text-ink-muted hover:text-danger">
                                         <CirclePause className="w-4 h-4" aria-hidden /> {tx("הפסקה")}
                                     </button>
                                 </div>
@@ -103,8 +103,8 @@ export default function ClassTemplates({ rooms, staff, services, policies, terms
     );
 }
 
-const field = "w-full min-h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400";
-const label = "block text-xs font-semibold text-slate-600";
+const field = "w-full min-h-11 rounded-control border border-line bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-text";
+const label = "block text-xs font-semibold text-ink-muted";
 
 type Form = {
     name: string; service_id: string; color: string; room_id: string; instructor_id: string;
@@ -203,17 +203,17 @@ export function TemplateSheet({ tpl, preset, rooms, staff, services, policies, t
                     {asksBooked ? (
                         <>
                             <button type="button" onClick={() => save(true)} disabled={busy}
-                                className="flex-1 min-h-11 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold disabled:opacity-40">
+                                className="flex-1 min-h-11 px-3 rounded-control bg-brand hover:bg-brand-hover text-on-brand text-sm font-bold disabled:opacity-40">
                                 {tx("לעדכן גם אותם ולשלוח הודעה")}
                             </button>
                             <button type="button" onClick={() => save(false)} disabled={busy}
-                                className="flex-1 min-h-11 px-3 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 disabled:opacity-40">
+                                className="flex-1 min-h-11 px-3 rounded-control border border-line text-sm font-semibold text-ink disabled:opacity-40">
                                 {tx("רק שיעורים בלי רשומים")}
                             </button>
                         </>
                     ) : (
                         <button type="button" onClick={() => save()} disabled={busy || !!missing || blocked}
-                            className="flex-1 inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white text-sm font-bold">
+                            className="flex-1 inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-control bg-brand hover:bg-brand-hover disabled:opacity-40 text-on-brand text-sm font-bold">
                             {busy && <Loader2 className="w-4 h-4 animate-spin" aria-hidden />}
                             {check?.clashes.instructor.length ? tx("לשמור בכל זאת") : missing ? tx("חסר: {0}", { 0: missing }) : tx("שמירה")}
                         </button>
@@ -241,7 +241,7 @@ export function TemplateSheet({ tpl, preset, rooms, staff, services, policies, t
                             return (
                                 <button key={i} type="button" role="checkbox" aria-checked={on} aria-label={d}
                                     onClick={() => set({ weekdays: on ? f.weekdays.filter(x => x !== i) : [...f.weekdays, i] })}
-                                    className={`w-11 h-11 rounded-xl border text-sm font-bold ${on ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-200 bg-white text-slate-700"}`}>
+                                    className={`w-11 h-11 rounded-control border text-sm font-bold ${on ? "border-brand-text bg-brand text-on-brand" : "border-line bg-white text-ink"}`}>
                                     {d}
                                 </button>
                             );
@@ -286,7 +286,7 @@ export function TemplateSheet({ tpl, preset, rooms, staff, services, policies, t
                     <div className="mt-1 grid gap-2 grid-cols-2">
                         {([["", tx("כל שבוע, בלי סוף")], ["once", tx("פעם אחת")], ["count", tx("קורס: מספר מפגשים")], ["date", tx("קורס: עד תאריך")]] as const).map(([v, text]) => (
                             <button key={v} type="button" role="radio" aria-checked={f.course === v} onClick={() => set({ course: v })}
-                                className={`min-h-11 rounded-xl border px-3 text-sm text-start ${f.course === v ? "border-indigo-500 bg-indigo-50 text-indigo-800 font-semibold" : "border-slate-200 text-slate-700"}`}>
+                                className={`min-h-11 rounded-control border px-3 text-sm text-start ${f.course === v ? "border-brand-text bg-brand-soft text-brand-text font-semibold" : "border-line text-ink"}`}>
                                 {text}
                             </button>
                         ))}
@@ -304,7 +304,7 @@ export function TemplateSheet({ tpl, preset, rooms, staff, services, policies, t
                             <input type="number" min={0} value={f.course_price} dir="ltr" placeholder={tx("למשל 640")}
                                 onChange={e => set({ course_price: e.target.value === "" ? "" : Number(e.target.value) })}
                                 className={`${field} mt-1 w-36 tabular-nums`} />
-                            <span className="block text-xs font-normal text-slate-500 mt-1">{tx("הרשמה אחת לכל המפגשים. ריק — בלי מחיר קורס (למשל כשהמנוי מכסה אותו).")}</span>
+                            <span className="block text-xs font-normal text-ink-muted mt-1">{tx("הרשמה אחת לכל המפגשים. ריק — בלי מחיר קורס (למשל כשהמנוי מכסה אותו).")}</span>
                         </label>
                     )}
                 </fieldset>
@@ -314,20 +314,20 @@ export function TemplateSheet({ tpl, preset, rooms, staff, services, policies, t
                     <div className="mt-1 flex flex-wrap gap-2">
                         {[...new Set([f.color, ...COLORS])].filter(Boolean).map(c => (
                             <button key={c} type="button" role="radio" aria-checked={f.color === c} aria-label={c} onClick={() => set({ color: c })}
-                                className={`w-8 h-8 rounded-full border-2 ${f.color === c ? "border-slate-900" : "border-transparent"}`} style={{ background: c }} />
+                                className={`w-8 h-8 rounded-full border-2 ${f.color === c ? "border-ink-subtle" : "border-transparent"}`} style={{ background: c }} />
                         ))}
                     </div>
                 </fieldset>
 
                 {templateRules.length > 0 && (
-                    <div className="rounded-xl border border-slate-200">
+                    <div className="rounded-control border border-line">
                         <button type="button" onClick={() => setRulesOpen(o => !o)} aria-expanded={rulesOpen}
-                            className="w-full flex items-center justify-between gap-2 px-3 min-h-11 text-sm font-semibold text-slate-700">
+                            className="w-full flex items-center justify-between gap-2 px-3 min-h-11 text-sm font-semibold text-ink">
                             <span className="flex items-center gap-2"><Settings2 className="w-4 h-4" aria-hidden />{tx("כללים מיוחדים לשיעור הזה")}</span>
                             <ChevronDown className={`w-4 h-4 transition-transform ${rulesOpen ? "rotate-180" : ""}`} aria-hidden />
                         </button>
                         {rulesOpen && (
-                            <div className="border-t border-slate-100 divide-y divide-slate-100">
+                            <div className="border-t border-line divide-y divide-line">
                                 {templateRules.map(p => <RuleRow key={p.key} p={p} value={f.rules[p.key] ?? null}
                                     onChange={v => set({ rules: { ...f.rules, [p.key]: v } })} />)}
                             </div>
@@ -336,14 +336,14 @@ export function TemplateSheet({ tpl, preset, rooms, staff, services, policies, t
                 )}
 
                 {tpl && (
-                    <div className="rounded-xl border border-slate-200">
+                    <div className="rounded-control border border-line">
                         <button type="button" onClick={() => setPenaltyOpen(o => !o)} aria-expanded={penaltyOpen}
-                            className="w-full flex items-center justify-between gap-2 px-3 min-h-11 text-sm font-semibold text-slate-700">
+                            className="w-full flex items-center justify-between gap-2 px-3 min-h-11 text-sm font-semibold text-ink">
                             <span className="flex items-center gap-2"><Settings2 className="w-4 h-4" aria-hidden />{tx("ביטול מאוחר ואי-הגעה לשיעור הזה")}</span>
                             <ChevronDown className={`w-4 h-4 transition-transform ${penaltyOpen ? "rotate-180" : ""}`} aria-hidden />
                         </button>
                         {penaltyOpen && (
-                            <div className="border-t border-slate-100 p-3">
+                            <div className="border-t border-line p-3">
                                 <PenaltyRules scopeType="class_template" scopeId={tpl.id} canEdit
                                     emptyNote={tx("אין כללים לשיעור הזה — חלים הכללים של סוג המנוי או של העסק.")} />
                             </div>
@@ -355,7 +355,7 @@ export function TemplateSheet({ tpl, preset, rooms, staff, services, policies, t
                     <div className="space-y-2">
                         <DryRunNotice r={check} terms={terms} action="" />
                         {asksBooked && (
-                            <p className="text-sm text-slate-700">
+                            <p className="text-sm text-ink">
                                 {tx("השינוי נוגע ל-")}{check.booked.sessions}{tx(" שיעורים שיש בהם ")}{check.booked.clients} {terms.client_plural} {tx("רשומים. לעדכן גם אותם? אם לא — הם נשארים כמו שהם.")}
                             </p>
                         )}
@@ -377,10 +377,10 @@ function RuleRow({ p, value, onChange }: { p: ClassPolicy; value: number | boole
     return (
         <div className="px-3 py-3 space-y-2">
             <div className="flex items-center justify-between gap-3">
-                <span className="text-sm text-slate-800">{p.label}</span>
+                <span className="text-sm text-ink">{p.label}</span>
                 <select value={own ? "own" : "business"} aria-label={p.label}
                     onChange={e => onChange(e.target.value === "own" ? p.value : null)}
-                    className="min-h-9 rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-700 max-w-[55%]">
+                    className="min-h-9 rounded-control border border-line bg-white px-2 text-xs text-ink max-w-[55%]">
                     <option value="business">{tx("כמו בעסק (")}{shownValue(p, p.value)})</option>
                     <option value="own">{tx("הגדרה מיוחדת")}</option>
                 </select>
@@ -389,20 +389,20 @@ function RuleRow({ p, value, onChange }: { p: ClassPolicy; value: number | boole
                 <div className="flex items-center gap-2">
                     <input type="number" min={p.min ?? undefined} max={p.max ?? undefined} value={String(value)} dir="ltr"
                         onChange={e => onChange(e.target.value === "" ? p.value : Number(e.target.value))}
-                        className="w-20 min-h-9 rounded-lg border border-slate-200 text-center text-sm tabular-nums" />
-                    <span className="text-xs text-slate-500">{p.unit}</span>
+                        className="w-20 min-h-9 rounded-control border border-line text-center text-sm tabular-nums" />
+                    <span className="text-xs text-ink-muted">{p.unit}</span>
                 </div>
             )}
             {own && p.kind === "bool" && (
                 <select value={value ? "1" : "0"} onChange={e => onChange(e.target.value === "1")} aria-label={p.label}
-                    className="min-h-9 rounded-lg border border-slate-200 bg-white px-2 text-sm">
+                    className="min-h-9 rounded-control border border-line bg-white px-2 text-sm">
                     <option value="1">{tx("פעיל")}</option>
                     <option value="0">{tx("כבוי")}</option>
                 </select>
             )}
             {own && p.kind === "choice" && (
                 <select value={String(value)} onChange={e => onChange(e.target.value)} aria-label={p.label}
-                    className="min-h-9 rounded-lg border border-slate-200 bg-white px-2 text-sm max-w-full">
+                    className="min-h-9 rounded-control border border-line bg-white px-2 text-sm max-w-full">
                     {p.choices.map(c => <option key={c.value} value={c.value}>{c.label.split(" — ")[0]}</option>)}
                 </select>
             )}
@@ -433,23 +433,23 @@ function StopSheet({ t, terms, onClose, onDone }: { t: ClassTemplate; terms: Ter
                     {withBooked > 0 ? (
                         <>
                             <button type="button" onClick={() => stop(true)} disabled={busy}
-                                className="flex-1 min-h-11 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold disabled:opacity-40">
+                                className="flex-1 min-h-11 px-3 rounded-control bg-danger hover:bg-danger/90 text-white text-sm font-bold disabled:opacity-40">
                                 {tx("לבטל אותם ולשלוח הודעה")}
                             </button>
                             <button type="button" onClick={() => stop(false)} disabled={busy}
-                                className="flex-1 min-h-11 px-3 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 disabled:opacity-40">
+                                className="flex-1 min-h-11 px-3 rounded-control border border-line text-sm font-semibold text-ink disabled:opacity-40">
                                 {tx("להשאיר אותם בלוח")}
                             </button>
                         </>
                     ) : (
                         <button type="button" onClick={() => stop(false)} disabled={busy}
-                            className="flex-1 min-h-11 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold disabled:opacity-40">
+                            className="flex-1 min-h-11 px-3 rounded-control bg-danger hover:bg-danger/90 text-white text-sm font-bold disabled:opacity-40">
                             {tx("להפסיק את השיעור הקבוע")}
                         </button>
                     )}
                 </div>
             }>
-            <div className="px-5 py-4 text-sm text-slate-700 space-y-2">
+            <div className="px-5 py-4 text-sm text-ink space-y-2">
                 <p>{tx("לא ייווצרו יותר שיעורים. השיעורים העתידיים בלי רשומים יוסרו מהלוח.")}</p>
                 {withBooked > 0 && <p>{tx("ב-")}{withBooked}{tx(" שיעורים עתידיים יש ")}{terms.client_plural}{tx(" רשומים. מה לעשות איתם?")}</p>}
             </div>

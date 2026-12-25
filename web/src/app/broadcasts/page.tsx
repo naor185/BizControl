@@ -7,7 +7,7 @@ import RequireAuth from "@/components/RequireAuth";
 import AppShell from "@/components/AppShell";
 import { apiFetch, API_BASE } from "@/lib/api";
 import { toast } from "@/lib/toast";
-import { Save, Trash2 } from "lucide-react";
+import { Cake, ClipboardList, CreditCard, Hand, Lightbulb, Moon, Paperclip, Save, Star, Trash2 } from "lucide-react";
 
 import { tx, intl } from "@/lib/i18n";
 type Broadcast = {
@@ -44,19 +44,19 @@ const AUDIENCE_LABELS: Record<string, string> = {
 };
 
 const STATUS_LABELS: Record<string, { label: string; color: string }> = {
-    scheduled: { label: tx("מתוזמן"), color: "bg-blue-100 text-blue-700" },
-    processing: { label: tx("בשליחה..."), color: "bg-yellow-100 text-yellow-700" },
-    sent: { label: tx("נשלח"), color: "bg-green-100 text-green-700" },
-    canceled: { label: tx("בוטל"), color: "bg-slate-100 text-slate-500" },
+    scheduled: { label: tx("מתוזמן"), color: "bg-brand-soft-strong text-brand-text" },
+    processing: { label: tx("בשליחה..."), color: "bg-warning-soft text-warning" },
+    sent: { label: tx("נשלח"), color: "bg-success-soft text-success" },
+    canceled: { label: tx("בוטל"), color: "bg-surface-muted text-ink-muted" },
 };
 
 // Templates that are relevant for broadcast use
 interface SavedText { id: string; name: string; body: string }
 
 const BROADCAST_TEMPLATES = [
-    { key: "non_member_wa_template", label: tx("הזמנה למועדון לקוחות"), icon: "🌟", desc: tx("שלח ללקוחות שאינם חברים") },
-    { key: "welcome_wa_template", label: tx("ברוך הבא / עדכון כללי"), icon: "👋", desc: tx("הודעת ברוכים הבאים או כללית") },
-    { key: "birthday_wa_template", label: tx("הודעת יום הולדת"), icon: "🎂", desc: tx("מבצע / הטבה ליום הולדת") },
+    { key: "non_member_wa_template", label: tx("הזמנה למועדון לקוחות"), icon: Star, desc: tx("שלח ללקוחות שאינם חברים") },
+    { key: "welcome_wa_template", label: tx("ברוך הבא / עדכון כללי"), icon: Hand, desc: tx("הודעת ברוכים הבאים או כללית") },
+    { key: "birthday_wa_template", label: tx("הודעת יום הולדת"), icon: Cake, desc: tx("מבצע / הטבה ליום הולדת") },
 ];
 
 export default function BroadcastsPage() {
@@ -84,6 +84,7 @@ export default function BroadcastsPage() {
     const [testPhone, setTestPhone] = useState("");
     const [sendingTest, setSendingTest] = useState(false);
     const [testResult, setTestResult] = useState<string | null>(null);
+    const [testOk, setTestOk] = useState(false);          // the line's colour — no longer read from a ✅ in its text
 
     // Template picker
     const [showTemplates, setShowTemplates] = useState(false);
@@ -263,7 +264,7 @@ export default function BroadcastsPage() {
                     media_url: mediaUrl || null,
                 }),
             });
-            setSuccess(tx("התפוצה נקבעה בהצלחה ✅"));
+            setSuccess(tx("התפוצה נקבעה בהצלחה"));
             setShowForm(false);
             resetForm();
             load();
@@ -276,6 +277,7 @@ export default function BroadcastsPage() {
     };
 
     const handleSendTest = async () => {
+        setTestOk(false);
         if (!body.trim()) { setTestResult(tx("יש לכתוב תוכן הודעה קודם")); return; }
         if (!testPhone.trim()) { setTestResult(tx("יש להזין מספר טלפון לבדיקה")); return; }
         setSendingTest(true);
@@ -285,9 +287,10 @@ export default function BroadcastsPage() {
                 method: "POST",
                 body: JSON.stringify({ body: body.trim(), phone: testPhone.trim(), media_url: mediaUrl || null }),
             });
-            setTestResult(tx("✅ הודעת בדיקה נשלחה ל-{0}", { 0: testPhone.trim() }));
+            setTestOk(true);
+            setTestResult(tx("הודעת בדיקה נשלחה ל-{0}", { 0: testPhone.trim() }));
         } catch (e: any) {
-            setTestResult(tx("❌ שגיאה: {0}", { 0: e?.message || tx("שגיאה בשליחה") }));
+            setTestResult(tx("שגיאה: {0}", { 0: e?.message || tx("שגיאה בשליחה") }));
         } finally {
             setSendingTest(false);
         }
@@ -336,14 +339,14 @@ export default function BroadcastsPage() {
                     {/* Header */}
                     <div className="flex items-center justify-between">
                         <div>
-                            <h1 className="text-2xl font-bold text-slate-900">{tx("הודעות תפוצה")}</h1>
-                            <p className="text-sm text-slate-500 mt-0.5">{tx("שלח הודעת וואטסאפ לקבוצת לקוחות בתאריך ושעה שתבחר")}</p>
+                            <h1 className="text-2xl font-bold text-ink">{tx("הודעות תפוצה")}</h1>
+                            <p className="text-sm text-ink-muted mt-0.5">{tx("שלח הודעת וואטסאפ לקבוצת לקוחות בתאריך ושעה שתבחר")}</p>
                         </div>
                         {!showForm && (
                             <button
                                 type="button"
                                 onClick={() => { setShowForm(true); setError(null); }}
-                                className="px-5 py-2.5 bg-slate-900 text-white text-sm font-bold rounded-xl hover:bg-slate-700 transition"
+                                className="px-5 py-2.5 bg-ink text-white text-sm font-bold rounded-control hover:bg-ink-muted transition"
                             >
                                 {tx("+ תפוצה חדשה")}
                             </button>
@@ -351,90 +354,90 @@ export default function BroadcastsPage() {
                     </div>
 
                     {success && (
-                        <div className="bg-green-50 border border-green-200 text-green-800 text-sm rounded-xl px-4 py-3 font-medium">{success}</div>
+                        <div className="bg-success-soft border border-success/25 text-success text-sm rounded-control px-4 py-3 font-medium">{success}</div>
                     )}
 
                     {/* New broadcast form */}
                     {showForm && (
-                        <div className="bg-white rounded-2xl border-2 border-slate-200 shadow-sm p-6 space-y-4">
-                            <h2 className="font-bold text-slate-800 text-lg">{tx("תפוצה חדשה")}</h2>
+                        <div className="bg-white rounded-card border-2 border-line shadow-raised p-6 space-y-4">
+                            <h2 className="font-bold text-ink text-lg">{tx("תפוצה חדשה")}</h2>
 
                             <div>
-                                <label className="block text-sm font-semibold text-slate-700 mb-1.5">{tx("כותרת פנימית (לא נשלחת ללקוח)")}</label>
+                                <label className="block text-sm font-semibold text-ink mb-1.5">{tx("כותרת פנימית (לא נשלחת ללקוח)")}</label>
                                 <input
                                     type="text"
                                     placeholder={tx("למשל: \"מבצע חגי קיץ\"")}
                                     value={title}
                                     onChange={e => setTitle(e.target.value)}
-                                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-slate-400"
+                                    className="w-full bg-surface-muted border border-line rounded-control px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-line-strong"
                                 />
                             </div>
 
                             {/* Message body + toolbar */}
                             <div>
                                 <div className="flex items-center justify-between mb-1.5">
-                                    <label className="text-sm font-semibold text-slate-700">{tx("תוכן ההודעה")}</label>
+                                    <label className="text-sm font-semibold text-ink">{tx("תוכן ההודעה")}</label>
                                     <button
                                         type="button"
                                         onClick={() => setShowTemplates(v => !v)}
-                                        className="text-xs font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-1"
+                                        className="text-xs font-semibold text-brand-text hover:text-brand-text flex items-center gap-1"
                                     >
-                                        📋 {showTemplates ? tx("הסתר טמפלטים") : tx("בחר מטמפלט")}
+                                        <ClipboardList className="h-4 w-4" aria-hidden />{showTemplates ? tx("הסתר טמפלטים") : tx("בחר מטמפלט")}
                                     </button>
                                 </div>
 
                                 {/* Template picker panel */}
                                 {showTemplates && (
-                                    <div className="mb-3 bg-blue-50 border border-blue-100 rounded-xl p-3 space-y-2">
-                                        <div className="text-xs font-bold text-blue-700 mb-1">{tx("בחר טמפלט — לחץ להחלפה או להוספה בסוף")}</div>
+                                    <div className="mb-3 bg-brand-soft border border-brand/25 rounded-control p-3 space-y-2">
+                                        <div className="text-xs font-bold text-brand-text mb-1">{tx("בחר טמפלט — לחץ להחלפה או להוספה בסוף")}</div>
                                         {savedTexts.map(t => (
-                                            <div key={t.id} className="bg-white rounded-xl border border-blue-200 p-3">
+                                            <div key={t.id} className="bg-white rounded-control border border-brand/25 p-3">
                                                 <div className="flex items-center justify-between gap-2 mb-1.5">
-                                                    <span className="text-sm font-semibold text-slate-700 min-w-0 truncate">{t.name}</span>
+                                                    <span className="text-sm font-semibold text-ink min-w-0 truncate">{t.name}</span>
                                                     <div className="flex gap-1.5 shrink-0">
                                                         <button type="button" onClick={() => deleteSavedText(t.id, t.name)} aria-label={tx("מחיקת התבנית")}
-                                                            className="text-xs px-2 py-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50">
+                                                            className="text-xs px-2 py-1 rounded-control text-ink-subtle hover:text-danger hover:bg-danger-soft">
                                                             <Trash2 className="w-3.5 h-3.5" aria-hidden />
                                                         </button>
                                                         <button type="button" onClick={() => appendTemplate(t.body)}
-                                                            className="text-xs px-2.5 py-1 rounded-lg border border-blue-200 text-blue-700 hover:bg-blue-50 font-medium">
+                                                            className="text-xs px-2.5 py-1 rounded-control border border-brand/25 text-brand-text hover:bg-brand-soft font-medium">
                                                             {tx("+ הוסף")}
                                                         </button>
                                                         <button type="button" onClick={() => { applyTemplate(t.body); if (!title) setTitle(t.name); }}
-                                                            className="text-xs px-2.5 py-1 rounded-lg bg-blue-600 text-white hover:bg-blue-700 font-medium">
+                                                            className="text-xs px-2.5 py-1 rounded-control bg-brand text-on-brand hover:bg-brand-hover font-medium">
                                                             {tx("החלף")}
                                                         </button>
                                                     </div>
                                                 </div>
-                                                <div className="text-xs text-slate-500 bg-slate-50 rounded-lg px-3 py-2 whitespace-pre-wrap line-clamp-3">{t.body}</div>
+                                                <div className="text-xs text-ink-muted bg-surface-muted rounded-control px-3 py-2 whitespace-pre-wrap line-clamp-3">{t.body}</div>
                                             </div>
                                         ))}
                                         {BROADCAST_TEMPLATES.map(t => {
                                             const tmplBody = (autoSettings as any)[t.key] as string | null | undefined;
                                             if (!tmplBody) return null;
                                             return (
-                                                <div key={t.key} className="bg-white rounded-xl border border-blue-100 p-3">
+                                                <div key={t.key} className="bg-white rounded-control border border-brand/25 p-3">
                                                     <div className="flex items-center justify-between gap-2 mb-1.5">
-                                                        <span className="text-sm font-semibold text-slate-700">{t.icon} {t.label}</span>
+                                                        <span className="text-sm font-semibold text-ink inline-flex items-center gap-1.5"><t.icon className="h-4 w-4 text-brand-text" aria-hidden />{t.label}</span>
                                                         <div className="flex gap-1.5 shrink-0">
                                                             <button type="button" onClick={() => appendTemplate(tmplBody)}
-                                                                className="text-xs px-2.5 py-1 rounded-lg border border-blue-200 text-blue-700 hover:bg-blue-50 font-medium">
+                                                                className="text-xs px-2.5 py-1 rounded-control border border-brand/25 text-brand-text hover:bg-brand-soft font-medium">
                                                                 {tx("+ הוסף")}
                                                             </button>
                                                             <button type="button" onClick={() => applyTemplate(tmplBody)}
-                                                                className="text-xs px-2.5 py-1 rounded-lg bg-blue-600 text-white hover:bg-blue-700 font-medium">
+                                                                className="text-xs px-2.5 py-1 rounded-control bg-brand text-on-brand hover:bg-brand-hover font-medium">
                                                                 {tx("החלף")}
                                                             </button>
                                                         </div>
                                                     </div>
-                                                    <div className="text-xs text-slate-500 bg-slate-50 rounded-lg px-3 py-2 whitespace-pre-wrap line-clamp-3 font-mono">
+                                                    <div className="text-xs text-ink-muted bg-surface-muted rounded-control px-3 py-2 whitespace-pre-wrap line-clamp-3 font-mono">
                                                         {tmplBody}
                                                     </div>
                                                 </div>
                                             );
                                         })}
                                         {savedTexts.length === 0 && BROADCAST_TEMPLATES.every(t => !(autoSettings as any)[t.key]) && (
-                                            <div className="text-xs text-blue-500 text-center py-2">
+                                            <div className="text-xs text-brand-text text-center py-2">
                                                 {tx("לא הוגדרו טמפלטים — הגדר אותם בעמוד")} <a href="/message-templates" className="underline font-semibold">{tx("תבניות הודעות")}</a>
                                             </div>
                                         )}
@@ -447,126 +450,126 @@ export default function BroadcastsPage() {
                                     placeholder={tx("כתוב את ההודעה שתשלח ללקוחות... השתמש ב-{client_name} להתאמה אישית")}
                                     value={body}
                                     onChange={e => setBody(e.target.value)}
-                                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-slate-400 resize-none"
+                                    className="w-full bg-surface-muted border border-line rounded-control px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-line-strong resize-none"
                                 />
                                 <div className="flex items-center justify-between mt-0.5">
                                     <button type="button" onClick={saveAsTemplate} disabled={!body.trim()}
-                                        className="text-xs font-semibold text-blue-600 hover:text-blue-800 disabled:opacity-40 inline-flex items-center gap-1">
+                                        className="text-xs font-semibold text-brand-text hover:text-brand-text disabled:opacity-40 inline-flex items-center gap-1">
                                         <Save className="w-3.5 h-3.5" aria-hidden /> {tx("שמור כתבנית")}
                                     </button>
-                                    <span className="text-xs text-slate-400">{body.length}{tx(" תווים")}</span>
+                                    <span className="text-xs text-ink-subtle">{body.length}{tx(" תווים")}</span>
                                 </div>
 
                                 {/* Quick insert toolbar */}
                                 <div className="flex flex-wrap gap-1.5 mt-2">
-                                    <span className="text-xs text-slate-400 font-medium self-center me-1">{tx("הוסף:")}</span>
+                                    <span className="text-xs text-ink-subtle font-medium self-center me-1">{tx("הוסף:")}</span>
                                     <button type="button"
                                         onClick={() => insertAtCursor("{client_name}")}
-                                        className="text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 font-mono">
+                                        className="text-xs px-2.5 py-1 rounded-control bg-surface-muted text-ink-muted hover:bg-line font-mono">
                                         {"{client_name}"}
                                     </button>
                                     {plan.has("customer_club") && (
                                         <button type="button"
                                             onClick={() => insertAtCursor("{points_balance}")}
                                             title={tx("יתרת הנקודות של הלקוח במועדון")}
-                                            className="text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 font-mono">
+                                            className="text-xs px-2.5 py-1 rounded-control bg-surface-muted text-ink-muted hover:bg-line font-mono">
                                             {"{points_balance}"}
                                         </button>
                                     )}
                                     {clubJoinLink && plan.has("customer_club") && (
                                         <button type="button"
                                             onClick={() => insertAtCursor(tx("🌟 הצטרף למועדון הלקוחות שלנו:\n{0}", { 0: clubJoinLink }))}
-                                            className="text-xs px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100 font-medium">
-                                            {tx("🌟 לינק מועדון")}
+                                            className="text-xs px-2.5 py-1 rounded-control bg-brand-soft text-brand-text border border-brand/25 hover:bg-brand-soft-strong font-medium">
+                                            {tx("לינק מועדון")}
                                         </button>
                                     )}
                                     {giftCardShopLink && plan.has("gift_cards") && autoSettings.gift_card_sales_enabled !== false && (
                                         <button type="button"
                                             onClick={() => insertAtCursor(tx("🎁 גיפט קארד לך או למישהו שאתה אוהב:\n{0}", { 0: giftCardShopLink }))}
-                                            className="text-xs px-2.5 py-1 rounded-lg bg-violet-50 text-violet-700 border border-violet-200 hover:bg-violet-100 font-medium">
-                                            {tx("🎁 לינק גיפט קארד")}
+                                            className="text-xs px-2.5 py-1 rounded-control bg-brand-soft text-brand-text border border-brand/25 hover:bg-brand-soft-strong font-medium">
+                                            {tx("לינק גיפט קארד")}
                                         </button>
                                     )}
                                     {autoSettings.bit_link && (
                                         <button type="button"
                                             onClick={() => insertAtCursor(tx("לתשלום ב-Bit: {0}", { 0: autoSettings.bit_link }))}
-                                            className="text-xs px-2.5 py-1 rounded-lg bg-orange-50 text-orange-700 border border-orange-200 hover:bg-orange-100 font-medium">
-                                            💰 Bit
+                                            className="text-xs px-2.5 py-1 rounded-control bg-warning-soft text-warning border border-warning/25 hover:bg-warning/15 font-medium">
+                                            Bit
                                         </button>
                                     )}
                                     {autoSettings.paybox_link && (
                                         <button type="button"
                                             onClick={() => insertAtCursor(tx("לתשלום ב-PayBox: {0}", { 0: autoSettings.paybox_link }))}
-                                            className="text-xs px-2.5 py-1 rounded-lg bg-green-50 text-green-700 border border-green-200 hover:bg-green-100 font-medium">
-                                            💳 PayBox
+                                            className="text-xs px-2.5 py-1 rounded-control bg-success-soft text-success border border-success/25 hover:bg-success/15 font-medium">
+                                            PayBox
                                         </button>
                                     )}
                                     {autoSettings.studio_address && (
                                         <button type="button"
                                             onClick={() => insertAtCursor(`📍 ${autoSettings.studio_address}`)}
-                                            className="text-xs px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 font-medium">
-                                            {tx("📍 כתובת")}
+                                            className="text-xs px-2.5 py-1 rounded-control bg-brand-soft text-brand-text border border-brand/25 hover:bg-brand-soft-strong font-medium">
+                                            {tx("כתובת")}
                                         </button>
                                     )}
                                     <button type="button"
                                         onClick={() => insertAtCursor("{optout_link}")}
-                                        className="text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 font-mono">
+                                        className="text-xs px-2.5 py-1 rounded-control bg-surface-muted text-ink-muted hover:bg-line font-mono">
                                         {"{optout_link}"}
                                     </button>
                                 </div>
 
                                 {/* Personalization hint */}
-                                <div className="mt-2 text-xs text-slate-400 bg-slate-50 rounded-lg px-3 py-2 border border-slate-100 space-y-1">
-                                    <div>💡 <span className="font-mono text-slate-500">{"{client_name}"}</span>{tx(" יוחלף אוטומטית בשם כל לקוח/ה בעת השליחה")}</div>
-                                    <div>💳 <span className="font-mono text-slate-500">{"{points_balance}"}</span>{tx(" יוחלף ביתרת הנקודות של כל לקוח/ה במועדון")}</div>
-                                    <div>{tx("🎟️ קוד קופון שכתוב בהודעה נרשם אצל כל מי שקיבל אותה — בקופה ובתשלום יופיע \"ללקוח יש קופון — להשתמש?\"")}</div>
-                                    <div>{tx("🔗 שורת \"להסרה מרשימת התפוצה: [קישור]\" מתווספת אוטומטית בסוף כל הודעה — אפשר להשתמש ב-")}<span className="font-mono text-slate-500">{"{optout_link}"}</span>{tx(" כדי לקבוע איפה היא תופיע בטקסט במקום זה")}</div>
+                                <div className="mt-2 text-xs text-ink-subtle bg-surface-muted rounded-control px-3 py-2 border border-line space-y-1">
+                                    <div className="flex items-start gap-1.5"><Lightbulb className="h-3.5 w-3.5 mt-0.5 shrink-0" aria-hidden /><span><span className="font-mono text-ink-muted">{"{client_name}"}</span>{tx(" יוחלף אוטומטית בשם כל לקוח/ה בעת השליחה")}</span></div>
+                                    <div className="flex items-start gap-1.5"><CreditCard className="h-3.5 w-3.5 mt-0.5 shrink-0" aria-hidden /><span><span className="font-mono text-ink-muted">{"{points_balance}"}</span>{tx(" יוחלף ביתרת הנקודות של כל לקוח/ה במועדון")}</span></div>
+                                    <div>{tx("קוד קופון שכתוב בהודעה נרשם אצל כל מי שקיבל אותה — בקופה ובתשלום יופיע \"ללקוח יש קופון — להשתמש?\"")}</div>
+                                    <div>{tx("שורת \"להסרה מרשימת התפוצה: [קישור]\" מתווספת אוטומטית בסוף כל הודעה — אפשר להשתמש ב-")}<span className="font-mono text-ink-muted">{"{optout_link}"}</span>{tx(" כדי לקבוע איפה היא תופיע בטקסט במקום זה")}</div>
                                 </div>
                             </div>
 
                             {/* Media upload */}
                             <div>
-                                <label className="block text-sm font-semibold text-slate-700 mb-1.5">{tx("תמונה / סרטון (אופציונלי)")}</label>
+                                <label className="block text-sm font-semibold text-ink mb-1.5">{tx("תמונה / סרטון (אופציונלי)")}</label>
                                 {mediaPreview ? (
                                     <div className="relative w-fit">
                                         {mediaIsVideo ? (
                                             <video
                                                 src={mediaPreview}
-                                                className="h-40 rounded-xl object-cover border border-slate-200"
+                                                className="h-40 rounded-control object-cover border border-line"
                                                 controls
                                             />
                                         ) : (
                                             <img
                                                 src={mediaPreview}
                                                 alt={tx("תצוגה מקדימה")}
-                                                className="h-40 rounded-xl object-cover border border-slate-200"
+                                                className="h-40 rounded-control object-cover border border-line"
                                             />
                                         )}
                                         {uploading && (
-                                            <div className="absolute inset-0 bg-white/70 flex items-center justify-center rounded-xl">
-                                                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-slate-700" />
+                                            <div className="absolute inset-0 bg-white/70 flex items-center justify-center rounded-control">
+                                                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-ink-subtle" />
                                             </div>
                                         )}
                                         {!uploading && (
                                             <button
                                                 onClick={removeMedia}
-                                                className="absolute top-1.5 start-1.5 bg-white/90 hover:bg-white text-slate-600 hover:text-red-600 rounded-full p-1 shadow transition"
+                                                className="absolute top-1.5 start-1.5 bg-white/90 hover:bg-white text-ink-muted hover:text-danger rounded-full p-1 shadow transition"
                                                 title={tx("הסר מדיה")}
                                             >
                                                 ✕
                                             </button>
                                         )}
                                         {!uploading && mediaUrl && (
-                                            <div className="text-xs text-green-600 mt-1 font-medium">{tx("✅ הקובץ הועלה בהצלחה")}</div>
+                                            <div className="text-xs text-success mt-1 font-medium">{tx("הקובץ הועלה בהצלחה")}</div>
                                         )}
                                     </div>
                                 ) : (
                                     <button
                                         type="button"
                                         onClick={() => fileInputRef.current?.click()}
-                                        className="flex items-center gap-2 px-4 py-3 bg-slate-50 border-2 border-dashed border-slate-300 rounded-xl text-slate-500 text-sm hover:border-slate-400 hover:bg-slate-100 transition w-full justify-center"
+                                        className="flex items-center gap-2 px-4 py-3 bg-surface-muted border-2 border-dashed border-line-strong rounded-control text-ink-muted text-sm hover:border-line-strong hover:bg-line/70 transition w-full justify-center"
                                     >
-                                        <span className="text-lg">📎</span>
+                                        <Paperclip className="shrink-0 h-5 w-5" aria-hidden />
                                         <span>{tx("לחץ להוספת תמונה או סרטון")}</span>
                                     </button>
                                 )}
@@ -581,29 +584,29 @@ export default function BroadcastsPage() {
                             </div>
 
                             {/* Test message */}
-                            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
-                                <div className="text-sm font-semibold text-slate-700">{tx("📱 שלח הודעת בדיקה")}</div>
-                                <div className="text-xs text-slate-400">{tx("שלח לעצמך כדי לראות איך ההודעה תיראה לפני השליחה הרשמית")}</div>
+                            <div className="bg-surface-muted border border-line rounded-control p-4 space-y-2">
+                                <div className="text-sm font-semibold text-ink">{tx("שלח הודעת בדיקה")}</div>
+                                <div className="text-xs text-ink-subtle">{tx("שלח לעצמך כדי לראות איך ההודעה תיראה לפני השליחה הרשמית")}</div>
                                 <div className="flex gap-2">
                                     <input
                                         type="tel"
                                         placeholder={tx("מספר טלפון לבדיקה...")}
                                         value={testPhone}
                                         onChange={e => { setTestPhone(e.target.value); setTestResult(null); }}
-                                        className="flex-1 bg-white border border-slate-200 rounded-xl px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-slate-400"
+                                        className="flex-1 bg-white border border-line rounded-control px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-line-strong"
                                         dir="ltr"
                                     />
                                     <button
                                         type="button"
                                         onClick={handleSendTest}
                                         disabled={sendingTest || uploading}
-                                        className="px-4 py-2 bg-slate-700 text-white text-sm font-bold rounded-xl hover:bg-slate-900 disabled:opacity-40 transition shrink-0"
+                                        className="px-4 py-2 bg-ink-muted text-white text-sm font-bold rounded-control hover:bg-ink/90 disabled:opacity-40 transition shrink-0"
                                     >
                                         {sendingTest ? tx("שולח...") : tx("שלח בדיקה")}
                                     </button>
                                 </div>
                                 {testResult && (
-                                    <div className={`text-xs font-medium px-3 py-1.5 rounded-lg ${testResult.startsWith("✅") ? "bg-green-50 text-green-700" : "bg-red-50 text-red-600"}`}>
+                                    <div className={`text-xs font-medium px-3 py-1.5 rounded-control ${testOk ? "bg-success-soft text-success" : "bg-danger-soft text-danger"}`}>
                                         {testResult}
                                     </div>
                                 )}
@@ -611,12 +614,12 @@ export default function BroadcastsPage() {
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-sm font-semibold text-slate-700 mb-1.5">{tx("קהל יעד")}</label>
+                                    <label className="block text-sm font-semibold text-ink mb-1.5">{tx("קהל יעד")}</label>
                                     <select
                                         title={tx("קהל יעד")}
                                         value={audience}
                                         onChange={e => setAudience(e.target.value)}
-                                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-slate-400"
+                                        className="w-full bg-surface-muted border border-line rounded-control px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-line-strong"
                                     >
                                         <option value="all">{tx("כל הלקוחות")}</option>
                                         <option value="club">{tx("חברי מועדון בלבד")}</option>
@@ -625,12 +628,12 @@ export default function BroadcastsPage() {
                                     </select>
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-semibold text-slate-700 mb-1.5">{tx("תאריך ושעת שליחה")}</label>
-                                    <PickerBox type="datetime" label={tx("תאריך ושעת שליחה")} value={scheduledAt} onChange={v => setScheduledAt(v)} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-slate-400" />
+                                    <label className="block text-sm font-semibold text-ink mb-1.5">{tx("תאריך ושעת שליחה")}</label>
+                                    <PickerBox type="datetime" label={tx("תאריך ושעת שליחה")} value={scheduledAt} onChange={v => setScheduledAt(v)} className="w-full bg-surface-muted border border-line rounded-control px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-line-strong" />
                                     {blockShabbat && scheduledAt && new Date(scheduledAt).getDay() === 6 && (
-                                        <div className="mt-2 flex items-start gap-2 bg-amber-50 border border-amber-300 rounded-xl px-3 py-2.5">
-                                            <span className="text-lg leading-none mt-0.5">🕍</span>
-                                            <div className="text-sm text-amber-800">
+                                        <div className="mt-2 flex items-start gap-2 bg-warning-soft border border-warning/25 rounded-control px-3 py-2.5">
+                                            <Moon className="mt-0.5 shrink-0 h-5 w-5" aria-hidden />
+                                            <div className="text-sm text-warning">
                                                 <span className="font-bold">{tx("שים לב — התאריך שנבחר חל בשבת.")}</span>
                                                 <br />
                                                 <span>{tx("המערכת שלך מוגדרת לחסום שליחה בשבת — ההודעות ")}<span className="font-semibold">{tx("לא יישלחו")}</span>{tx(" עד יום ראשון. מומלץ לשנות את תאריך השליחה.")}</span>
@@ -641,7 +644,7 @@ export default function BroadcastsPage() {
                             </div>
 
                             {error && (
-                                <div className="text-sm text-red-600 bg-red-50 rounded-xl px-4 py-2">{error}</div>
+                                <div className="text-sm text-danger bg-danger-soft rounded-control px-4 py-2">{error}</div>
                             )}
 
                             <div className="flex gap-3 pt-1">
@@ -649,14 +652,14 @@ export default function BroadcastsPage() {
                                     type="button"
                                     onClick={handleCreate}
                                     disabled={saving || uploading}
-                                    className="flex-1 py-3 bg-slate-900 text-white text-sm font-bold rounded-xl hover:bg-slate-700 disabled:opacity-40 transition"
+                                    className="flex-1 py-3 bg-ink text-white text-sm font-bold rounded-control hover:bg-ink-muted disabled:opacity-40 transition"
                                 >
-                                    {saving ? tx("שומר...") : uploading ? tx("מעלה קובץ...") : tx("קבע תפוצה 📨")}
+                                    {saving ? tx("שומר...") : uploading ? tx("מעלה קובץ...") : tx("קבע תפוצה")}
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => { setShowForm(false); resetForm(); }}
-                                    className="px-5 py-3 text-sm font-semibold text-slate-600 border border-slate-200 rounded-xl hover:bg-slate-50 transition"
+                                    className="px-5 py-3 text-sm font-semibold text-ink-muted border border-line rounded-control hover:bg-surface-muted transition"
                                 >
                                     {tx("ביטול")}
                                 </button>
@@ -666,17 +669,17 @@ export default function BroadcastsPage() {
 
                     {loading ? (
                         <div className="flex justify-center py-12">
-                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-slate-900" />
+                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-ink-subtle" />
                         </div>
                     ) : (
                         <>
                             {/* Upcoming */}
                             {upcoming.length > 0 && (
-                                <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-                                    <div className="px-6 py-4 border-b border-slate-100 bg-blue-50/50">
-                                        <h2 className="font-bold text-slate-800">{tx("מתוזמנות (")}{upcoming.length})</h2>
+                                <div className="bg-white rounded-card border border-line shadow-raised overflow-hidden">
+                                    <div className="px-6 py-4 border-b border-line bg-brand-soft/50">
+                                        <h2 className="font-bold text-ink">{tx("מתוזמנות (")}{upcoming.length})</h2>
                                     </div>
-                                    <div className="divide-y divide-slate-50">
+                                    <div className="divide-y divide-line">
                                         {upcoming.map(b => (
                                             <BroadcastRow
                                                 key={b.id}
@@ -690,18 +693,18 @@ export default function BroadcastsPage() {
                             )}
 
                             {upcoming.length === 0 && !showForm && (
-                                <div className="text-center py-10 text-slate-400 text-sm bg-white rounded-2xl border border-dashed border-slate-200">
+                                <div className="text-center py-10 text-ink-subtle text-sm bg-white rounded-card border border-dashed border-line">
                                     {tx("אין תפוצות מתוזמנות — לחץ \"+ תפוצה חדשה\" כדי ליצור")}
                                 </div>
                             )}
 
                             {/* History */}
                             {past.length > 0 && (
-                                <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-                                    <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/50">
-                                        <h2 className="font-bold text-slate-800">{tx("היסטוריה (")}{past.length})</h2>
+                                <div className="bg-white rounded-card border border-line shadow-raised overflow-hidden">
+                                    <div className="px-6 py-4 border-b border-line bg-surface-muted/50">
+                                        <h2 className="font-bold text-ink">{tx("היסטוריה (")}{past.length})</h2>
                                     </div>
-                                    <div className="divide-y divide-slate-50">
+                                    <div className="divide-y divide-line">
                                         {past.map(b => (
                                             <BroadcastRow key={b.id} b={b} onCancel={handleCancel} canceling={false} onDuplicate={handleDuplicate} />
                                         ))}
@@ -718,7 +721,7 @@ export default function BroadcastsPage() {
 
 function BroadcastRow({ b, onCancel, canceling, onDuplicate }: { b: Broadcast; onCancel: (id: string) => void; canceling: boolean; onDuplicate?: (b: Broadcast) => void }) {
     const [expanded, setExpanded] = useState(false);
-    const s = STATUS_LABELS[b.status] || { label: b.status, color: "bg-slate-100 text-slate-500" };
+    const s = STATUS_LABELS[b.status] || { label: b.status, color: "bg-surface-muted text-ink-muted" };
     const dt = new Date(b.scheduled_at);
     const dateStr = dt.toLocaleDateString(intl(), { weekday: "short", day: "2-digit", month: "2-digit", year: "2-digit" });
     const timeStr = dt.toLocaleTimeString(intl(), { hour: "2-digit", minute: "2-digit" });
@@ -729,26 +732,26 @@ function BroadcastRow({ b, onCancel, canceling, onDuplicate }: { b: Broadcast; o
             <div className="flex items-center gap-4">
                 <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-semibold text-slate-800">{b.title}</span>
+                        <span className="font-semibold text-ink">{b.title}</span>
                         <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${s.color}`}>{s.label}</span>
-                        <span className="text-xs text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">{AUDIENCE_LABELS[b.audience] || b.audience}</span>
+                        <span className="text-xs text-ink-subtle bg-surface-muted px-2 py-0.5 rounded-full">{AUDIENCE_LABELS[b.audience] || b.audience}</span>
                         {b.media_url && (
-                            <span className="text-xs text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full">{isVid ? tx("🎬 סרטון") : tx("🖼️ תמונה")}</span>
+                            <span className="text-xs text-brand-text bg-brand-soft px-2 py-0.5 rounded-full">{isVid ? tx("סרטון") : tx("תמונה")}</span>
                         )}
                     </div>
-                    <div className="text-xs text-slate-400 mt-1">
+                    <div className="text-xs text-ink-subtle mt-1">
                         {dateStr} · {timeStr}
                         {b.status === "sent" && (
-                            <span className="ms-2 text-green-600 font-medium">{tx("נשלח ל-")}{b.sent_count}{tx(" נמענים")}</span>
+                            <span className="ms-2 text-success font-medium">{tx("נשלח ל-")}{b.sent_count}{tx(" נמענים")}</span>
                         )}
                         {b.status === "sent" && b.result && (b.result.booked > 0 ? (
-                            <span className="ms-2 text-emerald-700 font-bold">
+                            <span className="ms-2 text-success font-bold">
                                 · {b.result.booked === 1 ? tx("לקוח אחד קבע") : tx("{0} קבעו", { 0: b.result.booked })} {tx("תור אחרי ההודעה")}
                                 {b.result.revenue > 0 && ` (₪${Math.round(b.result.revenue).toLocaleString(intl())})`}
                             </span>
-                        ) : b.result.days >= 3 ? <span className="ms-2 text-slate-500">{tx("· עוד אף אחד לא קבע תור אחרי ההודעה")}</span> : null)}
+                        ) : b.result.days >= 3 ? <span className="ms-2 text-ink-muted">{tx("· עוד אף אחד לא קבע תור אחרי ההודעה")}</span> : null)}
                         {b.status === "scheduled" && b.recipient_count > 0 && (
-                            <span className="ms-2 text-blue-600 font-medium">~{b.recipient_count}{tx(" נמענים מתוכננים")}</span>
+                            <span className="ms-2 text-brand-text font-medium">~{b.recipient_count}{tx(" נמענים מתוכננים")}</span>
                         )}
                     </div>
                 </div>
@@ -756,7 +759,7 @@ function BroadcastRow({ b, onCancel, canceling, onDuplicate }: { b: Broadcast; o
                     <button
                         type="button"
                         onClick={() => setExpanded(v => !v)}
-                        className="text-xs text-slate-400 hover:text-slate-600 px-2 py-1 rounded-lg hover:bg-slate-50 transition"
+                        className="text-xs text-ink-subtle hover:text-ink-muted px-2 py-1 rounded-control hover:bg-surface-muted transition"
                     >
                         {expanded ? tx("הסתר ▲") : tx("הצג הודעה ▼")}
                     </button>
@@ -765,7 +768,7 @@ function BroadcastRow({ b, onCancel, canceling, onDuplicate }: { b: Broadcast; o
                             type="button"
                             onClick={() => onCancel(b.id)}
                             disabled={canceling}
-                            className="text-xs text-red-500 hover:text-red-700 px-2 py-1 rounded-lg hover:bg-red-50 transition disabled:opacity-50"
+                            className="text-xs text-danger hover:text-danger px-2 py-1 rounded-control hover:bg-danger-soft transition disabled:opacity-50"
                         >
                             {canceling ? "..." : tx("בטל")}
                         </button>
@@ -774,23 +777,23 @@ function BroadcastRow({ b, onCancel, canceling, onDuplicate }: { b: Broadcast; o
                         <button
                             type="button"
                             onClick={() => onDuplicate(b)}
-                            className="text-xs text-blue-600 hover:text-blue-800 px-2 py-1 rounded-lg hover:bg-blue-50 transition font-medium"
+                            className="text-xs text-brand-text hover:text-brand-text px-2 py-1 rounded-control hover:bg-brand-soft transition font-medium"
                         >
-                            {tx("🔁 שכפל ושלח שוב")}
+                            {tx("שכפל ושלח שוב")}
                         </button>
                     )}
                 </div>
             </div>
             {expanded && (
                 <div className="mt-3 space-y-2">
-                    <div className="bg-slate-50 rounded-xl px-4 py-3 text-sm text-slate-700 whitespace-pre-wrap border border-slate-100">
+                    <div className="bg-surface-muted rounded-control px-4 py-3 text-sm text-ink whitespace-pre-wrap border border-line">
                         {b.body}
                     </div>
                     {b.media_url && (
                         isVid ? (
-                            <video src={b.media_url} controls className="h-40 rounded-xl border border-slate-200 object-cover" />
+                            <video src={b.media_url} controls className="h-40 rounded-control border border-line object-cover" />
                         ) : (
-                            <img src={b.media_url} alt={tx("מדיה")} className="h-40 rounded-xl border border-slate-200 object-cover" />
+                            <img src={b.media_url} alt={tx("מדיה")} className="h-40 rounded-control border border-line object-cover" />
                         )
                     )}
                 </div>

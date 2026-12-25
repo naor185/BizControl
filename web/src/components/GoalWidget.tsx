@@ -56,7 +56,7 @@ export default function GoalWidget({ month, year }: { month?: number; year?: num
         } catch { toast.error(tx("שגיאה בעדכון יעד")); }
     };
 
-    if (loading && !progress) return <div style={{ height: 120, background: "#f8fafc", borderRadius: 16, animation: "pulse 1.5s infinite" }} />;
+    if (loading && !progress) return <div style={{ height: 120, background: "var(--surface-muted)", borderRadius: 16, animation: "pulse 1.5s infinite" }} />;
     if (!progress) return null;
 
     const current = Number(progress.current_revenue);
@@ -71,10 +71,10 @@ export default function GoalWidget({ month, year }: { month?: number; year?: num
     const hasAverage = progress.days_elapsed > 0;
     const pace: { text: string; good: boolean } | null =
         target <= 0 ? null
-        : isTargetMet ? { text: tx("✅ היעד הושג"), good: true }
-        : progress.days_remaining === 0 ? { text: tx("❌ היעד לא הושג"), good: false }
+        : isTargetMet ? { text: tx("היעד הושג"), good: true }
+        : progress.days_remaining === 0 ? { text: tx("היעד לא הושג"), good: false }
         : !hasAverage ? null
-        : isOnTrack ? { text: tx("✅ בקצב"), good: true } : { text: tx("⚠️ מאחור"), good: false };
+        : isOnTrack ? { text: tx("בקצב"), good: true } : { text: tx("מאחור"), good: false };
 
     const trendData = (progress.daily_revenue ?? []).map(r => ({ day: r.day, value: Number(r.amount) }));
     const hasTrend = trendData.some(p => p.value > 0);
@@ -84,7 +84,7 @@ export default function GoalWidget({ month, year }: { month?: number; year?: num
     const offDays = DAY_NAMES.filter((_, d) => !workDays.includes(d));
 
     return (
-        <div style={{ background: "#fff", borderRadius: 16, border: "1px solid #e5e7eb", padding: "1.25rem 1.5rem", boxShadow: "0 1px 4px rgba(0,0,0,0.06)" }}>
+        <div style={{ background: "var(--surface)", borderRadius: 16, border: "1px solid var(--line)", padding: "1.25rem 1.5rem", boxShadow: "0 1px 4px rgba(0,0,0,0.06)" }}>
             <div style={{ display: "flex", gap: "1.5rem", alignItems: "center", flexWrap: "wrap" }}>
 
                 {/* Ring + % */}
@@ -92,15 +92,15 @@ export default function GoalWidget({ month, year }: { month?: number; year?: num
                     <RingProgress pct={pct} size={110} color={color} />
                     <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
                         <span style={{ fontSize: "1.1rem", fontWeight: 800, color }}>{pct.toFixed(0)}%</span>
-                        <span style={{ fontSize: "0.6rem", color: "#9ca3af", fontWeight: 600 }}>{tx("בוצע")}</span>
+                        <span style={{ fontSize: "0.6rem", color: "var(--foreground-subtle)", fontWeight: 600 }}>{tx("בוצע")}</span>
                     </div>
                 </div>
 
                 {/* Main info */}
                 <div style={{ flex: 1, minWidth: 160 }}>
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.4rem" }}>
-                        <span style={{ fontWeight: 700, fontSize: "0.9rem", color: "#1a1a2e" }}>{tx("יעד הכנסה חודשי")}</span>
-                        <span style={{ fontSize: "0.75rem", color: "#6b7280" }}>
+                        <span style={{ fontWeight: 700, fontSize: "0.9rem", color: "var(--foreground)" }}>{tx("יעד הכנסה חודשי")}</span>
+                        <span style={{ fontSize: "0.75rem", color: "var(--foreground-muted)" }}>
                             {new Date(progress.year, progress.month - 1, 1).toLocaleDateString(intl(), { month: "long", year: "numeric" })}
                         </span>
                     </div>
@@ -110,18 +110,18 @@ export default function GoalWidget({ month, year }: { month?: number; year?: num
                             <input type="text" inputMode="numeric" value={newTarget}
                                 onChange={e => setNewTarget(e.target.value.replace(/[^0-9.]/g, ""))}
                                 onKeyDown={e => { if (e.key === "Enter") handleSave(); if (e.key === "Escape") setIsEditing(false); }}
-                                style={{ flex: 1, border: "2px solid #6366f1", borderRadius: 8, padding: "0.35rem 0.7rem", fontSize: "0.9rem", outline: "none" }}
+                                style={{ flex: 1, border: "2px solid var(--primary)", borderRadius: 8, padding: "0.35rem 0.7rem", fontSize: "0.9rem", outline: "none" }}
                                 dir="ltr" autoFocus placeholder="75000" />
-                            <button onClick={handleSave} style={{ background: "#6366f1", color: "#fff", border: "none", borderRadius: 8, padding: "0.35rem 0.8rem", fontWeight: 700, cursor: "pointer" }}>{tx("שמור")}</button>
-                            <button onClick={() => setIsEditing(false)} style={{ background: "none", border: "1px solid #e5e7eb", borderRadius: 8, padding: "0.35rem 0.8rem", cursor: "pointer", color: "#6b7280" }}>{tx("ביטול")}</button>
+                            <button onClick={handleSave} style={{ background: "var(--primary)", color: "var(--on-primary)", border: "none", borderRadius: 8, padding: "0.35rem 0.8rem", fontWeight: 700, cursor: "pointer" }}>{tx("שמור")}</button>
+                            <button onClick={() => setIsEditing(false)} style={{ background: "none", border: "1px solid var(--line)", borderRadius: 8, padding: "0.35rem 0.8rem", cursor: "pointer", color: "var(--foreground-muted)" }}>{tx("ביטול")}</button>
                         </div>
                     ) : (
                         <div style={{ display: "flex", alignItems: "baseline", gap: "0.5rem", marginBottom: "0.5rem" }}>
-                            <span style={{ fontSize: "1.6rem", fontWeight: 800, color: "#1a1a2e" }} dir="ltr">₪{fmt(current)}</span>
-                            <span style={{ color: "#9ca3af", fontSize: "0.85rem" }}>/ ₪{fmt(target)}</span>
+                            <span style={{ fontSize: "1.6rem", fontWeight: 800, color: "var(--foreground)" }} dir="ltr">₪{fmt(current)}</span>
+                            <span style={{ color: "var(--foreground-subtle)", fontSize: "0.85rem" }}>/ ₪{fmt(target)}</span>
                             <button onClick={() => { setNewTarget(target > 0 ? String(Math.round(target)) : ""); setIsEditing(true); }}
-                                style={{ background: "none", border: "none", color: "#6366f1", fontSize: "0.72rem", fontWeight: 700, cursor: "pointer", marginInlineStart: "auto" }}>
-                                {tx("עדכן יעד ✏️")}
+                                style={{ background: "none", border: "none", color: "var(--primary-text)", fontSize: "0.72rem", fontWeight: 700, cursor: "pointer", marginInlineStart: "auto" }}>
+                                {tx("עדכן יעד")}
                             </button>
                         </div>
                     )}
@@ -129,39 +129,39 @@ export default function GoalWidget({ month, year }: { month?: number; year?: num
                     {/* Mini stats row */}
                     <div style={{ display: "flex", gap: "1.25rem", flexWrap: "wrap" }}>
                         <div>
-                            <div style={{ fontSize: "0.65rem", color: "#9ca3af", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>{tx("נותר")}</div>
+                            <div style={{ fontSize: "0.65rem", color: "var(--foreground-subtle)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>{tx("נותר")}</div>
                             <div style={{ fontSize: "0.9rem", fontWeight: 700, color: color }} dir="ltr">₪{fmt(remaining)}</div>
                         </div>
                         <div>
-                            <div style={{ fontSize: "0.65rem", color: "#9ca3af", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>{tx("ממוצע יומי")}</div>
-                            <div style={{ fontSize: "0.9rem", fontWeight: 700, color: "#1a1a2e" }} dir="ltr">{hasAverage ? `₪${fmt(dailyAvg)}` : "—"}</div>
+                            <div style={{ fontSize: "0.65rem", color: "var(--foreground-subtle)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>{tx("ממוצע יומי")}</div>
+                            <div style={{ fontSize: "0.9rem", fontWeight: 700, color: "var(--foreground)" }} dir="ltr">{hasAverage ? `₪${fmt(dailyAvg)}` : "—"}</div>
                         </div>
                         <div>
-                            <div style={{ fontSize: "0.65rem", color: "#9ca3af", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>{tx("נדרש ביום")}</div>
-                            <div style={{ fontSize: "0.9rem", fontWeight: 700, color: !hasAverage ? "#1a1a2e" : isOnTrack ? "#10b981" : "#ef4444" }} dir="ltr">₪{fmt(dailyNeeded)}</div>
+                            <div style={{ fontSize: "0.65rem", color: "var(--foreground-subtle)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>{tx("נדרש ביום")}</div>
+                            <div style={{ fontSize: "0.9rem", fontWeight: 700, color: !hasAverage ? "var(--foreground)" : isOnTrack ? "var(--success)" : "var(--danger)" }} dir="ltr">₪{fmt(dailyNeeded)}</div>
                         </div>
                         <div>
-                            <div style={{ fontSize: "0.65rem", color: "#9ca3af", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>{tx("ימי עבודה שנותרו")}</div>
-                            <div style={{ fontSize: "0.9rem", fontWeight: 700, color: "#1a1a2e" }}>{progress.days_remaining}</div>
+                            <div style={{ fontSize: "0.65rem", color: "var(--foreground-subtle)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>{tx("ימי עבודה שנותרו")}</div>
+                            <div style={{ fontSize: "0.9rem", fontWeight: 700, color: "var(--foreground)" }}>{progress.days_remaining}</div>
                         </div>
                         {pace && (
                             <div style={{ display: "flex", alignItems: "center" }}>
-                                <span style={{ fontSize: "0.75rem", fontWeight: 700, padding: "0.2rem 0.6rem", borderRadius: 20, background: pace.good ? "#d1fae5" : "#fee2e2", color: pace.good ? "#059669" : "#dc2626" }}>
+                                <span style={{ fontSize: "0.75rem", fontWeight: 700, padding: "0.2rem 0.6rem", borderRadius: 20, background: pace.good ? "var(--success-soft)" : "var(--danger-soft)", color: pace.good ? "var(--success)" : "var(--danger)" }}>
                                     {pace.text}
                                 </span>
                             </div>
                         )}
                     </div>
-                    <div style={{ marginTop: "0.5rem", fontSize: "0.72rem", color: "#9ca3af" }}>
+                    <div style={{ marginTop: "0.5rem", fontSize: "0.72rem", color: "var(--foreground-subtle)" }}>
                         {offDays.length ? tx("לא נספרים ימי {0}", { 0: joinHe(offDays) }) : tx("כל ימי השבוע נספרים")}
                         {" · "}
-                        <Link href="/automation?tab=branding#work-days" style={{ color: "#6366f1", fontWeight: 700, textDecoration: "none", whiteSpace: "nowrap" }}>{tx("שינוי ימי עבודה")}</Link>
+                        <Link href="/automation?tab=branding#work-days" style={{ color: "var(--primary-text)", fontWeight: 700, textDecoration: "none", whiteSpace: "nowrap" }}>{tx("שינוי ימי עבודה")}</Link>
                     </div>
                 </div>
 
                 {/* Trend sparkline */}
                 <div style={{ width: 140, flexShrink: 0 }}>
-                    <div style={{ fontSize: "0.7rem", color: "#9ca3af", fontWeight: 600, marginBottom: "0.3rem", textAlign: "center" }}>{tx("מגמת הכנסות יומית")}</div>
+                    <div style={{ fontSize: "0.7rem", color: "var(--foreground-subtle)", fontWeight: 600, marginBottom: "0.3rem", textAlign: "center" }}>{tx("מגמת הכנסות יומית")}</div>
                     {hasTrend ? (
                         <ResponsiveContainer width="100%" height={60}>
                             <AreaChart data={trendData} margin={{ top: 2, right: 2, left: 2, bottom: 2 }}>
@@ -181,7 +181,7 @@ export default function GoalWidget({ month, year }: { month?: number; year?: num
                             </AreaChart>
                         </ResponsiveContainer>
                     ) : (
-                        <div style={{ height: 60, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.72rem", color: "#9ca3af" }}>
+                        <div style={{ height: 60, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.72rem", color: "var(--foreground-subtle)" }}>
                             {tx("עוד אין הכנסות החודש")}
                         </div>
                     )}
@@ -189,8 +189,8 @@ export default function GoalWidget({ month, year }: { month?: number; year?: num
             </div>
 
             {isTargetMet && (
-                <div style={{ marginTop: "0.75rem", background: "#d1fae5", color: "#065f46", padding: "0.5rem 1rem", borderRadius: 10, fontSize: "0.82rem", fontWeight: 700, textAlign: "center" }}>
-                    {tx("✨ כל הכבוד! עברת את היעד החודשי!")}
+                <div style={{ marginTop: "0.75rem", background: "var(--success-soft)", color: "var(--success)", padding: "0.5rem 1rem", borderRadius: 10, fontSize: "0.82rem", fontWeight: 700, textAlign: "center" }}>
+                    {tx("כל הכבוד! עברת את היעד החודשי!")}
                 </div>
             )}
         </div>

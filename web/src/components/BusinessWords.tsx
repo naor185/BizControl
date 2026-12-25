@@ -49,20 +49,20 @@ export default function BusinessWords({ reloadKey }: { reloadKey?: string }) {
     };
 
     return (
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
-            <h3 className="text-lg font-bold text-slate-800 mb-1 flex items-center gap-2">
-                <Type className="h-5 w-5 text-violet-600" /> {tx("המילים של העסק")}
+        <div className="bg-white rounded-card border border-line shadow-raised p-6">
+            <h3 className="text-lg font-bold text-ink mb-1 flex items-center gap-2">
+                <Type className="h-5 w-5 text-brand-text" /> {tx("המילים של העסק")}
             </h3>
-            <p className="text-sm text-slate-500 mb-4">
+            <p className="text-sm text-ink-muted mb-4">
                 {tx("המערכת משתמשת במילים של התחום שלך במסכים ובהודעות. אפשר לשנות כל מילה לעסק שלך — שדה ריק חוזר למילה של התחום.")}
             </p>
             <div className="grid sm:grid-cols-2 gap-3">
                 {keys.map(k => (
                     <div key={k}>
-                        <label className="block text-xs font-semibold text-slate-600 mb-1" htmlFor={`term-${k}`}>{data.labels[k]}</label>
+                        <label className="block text-xs font-semibold text-ink-muted mb-1" htmlFor={`term-${k}`}>{data.labels[k]}</label>
                         <input
                             id={`term-${k}`}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-400"
+                            className="w-full rounded-control border border-line-strong px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-text"
                             value={own[k] ?? ""}
                             placeholder={data.field[k]}
                             maxLength={30}
@@ -75,7 +75,7 @@ export default function BusinessWords({ reloadKey }: { reloadKey?: string }) {
                 type="button"
                 onClick={save}
                 disabled={saving}
-                className="mt-4 px-5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-bold disabled:opacity-50"
+                className="mt-4 px-5 py-2 rounded-control bg-brand hover:bg-brand-hover text-on-brand text-sm font-bold disabled:opacity-50"
             >
                 {saving ? tx("שומר...") : tx("שמירת המילים")}
             </button>

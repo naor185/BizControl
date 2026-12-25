@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { apiFetch, API_BASE } from "@/lib/api";
 import CityInput from "@/components/CityInput";
 import Link from "next/link";
-import { Rocket, Zap } from "lucide-react";
+import { Bell, CalendarDays, CreditCard, FlaskConical, PartyPopper, Rocket, Users, Zap } from "lucide-react";
 import { isNativeApp } from "@/lib/platform";
 import { BIZFIND_URL } from "@/lib/config";
 
@@ -33,7 +33,7 @@ function Progress({ step, total }: { step: number; total: number }) {
         <div className="flex gap-1.5 justify-center mb-8">
             {Array.from({ length: total }, (_, i) => (
                 <div key={i} className={`h-1.5 rounded-full transition-all duration-300 ${
-                    i < step ? "bg-[var(--primary)] w-8" : "bg-slate-200 w-4"
+                    i < step ? "bg-brand w-8" : "bg-line w-4"
                 }`} />
             ))}
         </div>
@@ -143,19 +143,19 @@ function OnboardingPageInner() {
         return diff > 0 ? diff : 0;
     })();
 
-    const inputCls = "w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary-200)] bg-white";
-    const labelCls = "block text-sm font-semibold text-slate-600 mb-1.5";
+    const inputCls = "w-full border border-line rounded-control px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary-200)] bg-white";
+    const labelCls = "block text-sm font-semibold text-ink-muted mb-1.5";
 
     if (!me) {
         return (
             <div className="min-h-screen flex items-center justify-center">
-                <div className="w-10 h-10 rounded-full border-4 border-slate-200 border-t-[var(--primary)] animate-spin" />
+                <div className="w-10 h-10 rounded-full border-4 border-line border-t-[var(--primary)] animate-spin" />
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-[var(--background)] flex items-center justify-center p-4">
+        <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
             <div className="w-full max-w-lg">
 
                 {/* Logo */}
@@ -164,20 +164,20 @@ function OnboardingPageInner() {
                         <img src="/logo.png" alt="BizControl" className="h-16 w-auto mx-auto" />
                     </Link>
                     {trialDaysLeft !== null && (
-                        <div className="mt-2 inline-flex items-center gap-1.5 bg-amber-100 text-amber-700 text-xs font-bold px-3 py-1 rounded-full">
-                            🔬 {trialDaysLeft} {tx("ימי ניסיון נותרו")}
+                        <div className="mt-2 inline-flex items-center gap-1.5 bg-warning-soft text-warning text-xs font-bold px-3 py-1 rounded-full">
+                            <FlaskConical className="h-3.5 w-3.5" aria-hidden />{trialDaysLeft} {tx("ימי ניסיון נותרו")}
                         </div>
                     )}
                 </div>
 
-                <div className="bg-white rounded-3xl shadow-xl border border-slate-100 p-8">
+                <div className="bg-white rounded-dialog shadow-overlay border border-line p-8">
                     <Progress step={step} total={TOTAL_STEPS} />
 
                     {/* ── Step 1: Business Details ── */}
                     {step === 1 && (
                         <div>
-                            <h1 className="text-2xl font-black text-slate-800 mb-1">{tx("ברוכים הבאים! 👋")}</h1>
-                            <p className="text-slate-400 text-sm mb-6">{tx("בואו נגדיר את פרטי העסק שלכם. זה ייקח פחות מדקה.")}</p>
+                            <h1 className="text-2xl font-black text-ink mb-1">{tx("ברוכים הבאים!")}</h1>
+                            <p className="text-ink-subtle text-sm mb-6">{tx("בואו נגדיר את פרטי העסק שלכם. זה ייקח פחות מדקה.")}</p>
 
                             <div className="space-y-4">
                                 <div>
@@ -229,7 +229,7 @@ function OnboardingPageInner() {
                             <button
                                 onClick={next}
                                 disabled={!businessName.trim() || !city.trim() || saving}
-                                className="mt-6 w-full bg-[var(--primary)] hover:bg-[var(--primary-600)] transition-colors text-white font-black py-3.5 rounded-2xl text-base disabled:opacity-40 shadow-lg"
+                                className="mt-6 w-full bg-brand hover:bg-[var(--primary-600)] transition-colors text-on-brand font-black py-3.5 rounded-card text-base disabled:opacity-40 shadow-lg"
                             >
                                 {saving ? tx("שומר...") : tx("המשיכו ←")}
                             </button>
@@ -239,8 +239,8 @@ function OnboardingPageInner() {
                     {/* ── Step 2: Choose Plan ── */}
                     {step === 2 && (
                         <div>
-                            <h1 className="text-2xl font-black text-slate-800 mb-1">{tx("המסלולים")}</h1>
-                            <p className="text-slate-400 text-sm mb-6">
+                            <h1 className="text-2xl font-black text-ink mb-1">{tx("המסלולים")}</h1>
+                            <p className="text-ink-subtle text-sm mb-6">
                                 {trialDaysLeft !== null
                                     ? tx("יש לכם עוד {0} ימים בחודש החינמי, עם כל המערכת פתוחה. בסופו בוחרים מסלול.", { 0: trialDaysLeft })
                                     : tx("בחרו את המסלול המתאים לכם.")}
@@ -254,61 +254,61 @@ function OnboardingPageInner() {
                                         <button
                                             key={plan.key}
                                             onClick={() => setSelectedPlan(plan.key)}
-                                            className={`w-full rounded-2xl p-4 text-start border-2 transition-all ${
+                                            className={`w-full rounded-card p-4 text-start border-2 transition-all ${
                                                 sel
-                                                    ? "border-[var(--primary)] bg-[var(--primary-50)]"
-                                                    : "border-slate-100 bg-white hover:border-slate-200"
+                                                    ? "border-brand bg-[var(--primary-50)]"
+                                                    : "border-line bg-white hover:border-line"
                                             }`}
                                         >
                                             <div className="flex items-start gap-3">
                                                 {plan.is_trial
-                                                    ? <Rocket className="w-5 h-5 mt-0.5 text-amber-500 shrink-0" aria-hidden />
-                                                    : <Zap className="w-5 h-5 mt-0.5 text-[var(--primary)] shrink-0" aria-hidden />}
+                                                    ? <Rocket className="w-5 h-5 mt-0.5 text-warning shrink-0" aria-hidden />
+                                                    : <Zap className="w-5 h-5 mt-0.5 text-brand shrink-0" aria-hidden />}
                                                 <div className="flex-1">
                                                     <div className="flex items-center justify-between">
-                                                        <span className="font-bold text-slate-800 text-sm">
+                                                        <span className="font-bold text-ink text-sm">
                                                             {tx(plan.label)}
                                                             {plan.is_trial && (
-                                                                <span className="ms-2 text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-semibold">
+                                                                <span className="ms-2 text-xs bg-warning-soft text-warning px-2 py-0.5 rounded-full font-semibold">
                                                                     {plan.days} {tx("ימים חינם")}
                                                                 </span>
                                                             )}
                                                         </span>
-                                                        <span className="font-black text-sm text-[var(--primary)]">
+                                                        <span className="font-black text-sm text-brand">
                                                             {plan.is_trial ? tx("חינם") : tx("₪{0}/חודש", { 0: plan.price_ils })}
                                                         </span>
                                                     </div>
-                                                    <div className="text-xs text-slate-400 mt-0.5">
+                                                    <div className="text-xs text-ink-subtle mt-0.5">
                                                         {isBizControl ? "BizFind + BizControl" : tx("BizFind בלבד")}
                                                     </div>
                                                     {sel && plan.features.length > 0 && (
                                                         <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-0.5">
                                                             {plan.features.filter(f => f.enabled).slice(0, 6).map(f => (
-                                                                <div key={f.key} className="text-xs text-slate-500 flex items-center gap-1">
-                                                                    <span className="text-[var(--primary)]">✓</span>
+                                                                <div key={f.key} className="text-xs text-ink-muted flex items-center gap-1">
+                                                                    <span className="text-brand">✓</span>
                                                                     {tx(f.label)}{f.limit ? tx(" (עד {0})", { 0: f.limit }) : ""}
                                                                 </div>
                                                             ))}
                                                         </div>
                                                     )}
                                                 </div>
-                                                {sel && <span className="text-[var(--primary)] font-bold">✓</span>}
+                                                {sel && <span className="text-brand font-bold">✓</span>}
                                             </div>
                                         </button>
                                     );
                                 })}
                             </div>
 
-                            <p className="text-center text-xs text-slate-400 mt-3">
+                            <p className="text-center text-xs text-ink-subtle mt-3">
                                 {tx("תשלום חודשי ללא התחייבות ·")}{" "}
                                 <a href={`${BIZFIND_URL}/billing-terms`} target="_blank" rel="noopener" className="underline">{tx("תקנון ביטולים וחיובים")}</a>
                             </p>
 
                             <div className="flex gap-3 mt-6">
-                                <button onClick={() => setStep(1)} className="flex-1 py-3 rounded-2xl border border-slate-200 text-slate-500 font-semibold text-sm hover:bg-slate-50">
+                                <button onClick={() => setStep(1)} className="flex-1 py-3 rounded-card border border-line text-ink-muted font-semibold text-sm hover:bg-surface-muted">
                                     {tx("חזרה")}
                                 </button>
-                                <button onClick={() => setStep(3)} className="flex-[2] bg-[var(--primary)] hover:bg-[var(--primary-600)] transition-colors text-white font-black py-3 rounded-2xl text-sm shadow-lg">
+                                <button onClick={() => setStep(3)} className="flex-[2] bg-brand hover:bg-[var(--primary-600)] transition-colors text-on-brand font-black py-3 rounded-card text-sm shadow-lg">
                                     {tx("המשיכו ←")}
                                 </button>
                             </div>
@@ -318,25 +318,25 @@ function OnboardingPageInner() {
                     {/* ── Step 3: Ready! ── */}
                     {step === 3 && (
                         <div className="text-center">
-                            <div className="text-6xl mb-4">🎉</div>
-                            <h1 className="text-2xl font-black text-slate-800 mb-2">{tx("הכל מוכן!")}</h1>
-                            <p className="text-slate-400 text-sm mb-6">
-                                <strong className="text-slate-700">{businessName}</strong> {tx("מוכן לפעולה.")}
+                            <PartyPopper className="mb-4 mx-auto text-ink-subtle shrink-0 h-14 w-14" aria-hidden />
+                            <h1 className="text-2xl font-black text-ink mb-2">{tx("הכל מוכן!")}</h1>
+                            <p className="text-ink-subtle text-sm mb-6">
+                                <strong className="text-ink">{businessName}</strong> {tx("מוכן לפעולה.")}
                                 {trialDaysLeft !== null && tx(" יש לכם {0} ימי ניסיון מלאים.", { 0: trialDaysLeft })}
                             </p>
 
                             {/* Quick actions */}
                             <div className="grid grid-cols-2 gap-3 mb-6 text-start">
                                 {[
-                                    { icon: "📅", title: tx("יומן"), desc: tx("נהלו תורים ומפגשים"), href: "/calendar" },
-                                    { icon: "👥", title: tx("לקוחות"), desc: tx("CRM מלא"), href: "/clients" },
-                                    { icon: "💳", title: tx("תשלומים"), desc: tx("קבלות ודוחות"), href: "/payments" },
-                                    { icon: "🔔", title: tx("אוטומציות"), desc: tx("WhatsApp + תזכורות"), href: "/automation" },
+                                    { icon: CalendarDays, title: tx("יומן"), desc: tx("נהלו תורים ומפגשים"), href: "/calendar" },
+                                    { icon: Users, title: tx("לקוחות"), desc: tx("CRM מלא"), href: "/clients" },
+                                    { icon: CreditCard, title: tx("תשלומים"), desc: tx("קבלות ודוחות"), href: "/payments" },
+                                    { icon: Bell, title: tx("אוטומציות"), desc: tx("WhatsApp + תזכורות"), href: "/automation" },
                                 ].map(item => (
-                                    <Link key={item.href} href={item.href} className="bg-slate-50 hover:bg-[var(--primary-50)] border border-slate-100 hover:border-[var(--primary-200)] rounded-2xl p-3.5 no-underline transition-colors block">
-                                        <div className="text-2xl mb-1">{item.icon}</div>
-                                        <div className="font-bold text-slate-800 text-sm">{item.title}</div>
-                                        <div className="text-xs text-slate-400">{item.desc}</div>
+                                    <Link key={item.href} href={item.href} className="bg-surface-muted hover:bg-[var(--primary-50)] border border-line hover:border-[var(--primary-200)] rounded-card p-3.5 no-underline transition-colors block">
+                                        <item.icon className="h-6 w-6 mb-1 text-brand-text" aria-hidden />
+                                        <div className="font-bold text-ink text-sm">{item.title}</div>
+                                        <div className="text-xs text-ink-subtle">{item.desc}</div>
                                     </Link>
                                 ))}
                             </div>
@@ -344,16 +344,16 @@ function OnboardingPageInner() {
                             <button
                                 onClick={finish}
                                 disabled={saving}
-                                className="w-full bg-[var(--primary)] hover:bg-[var(--primary-600)] transition-colors text-white font-black py-4 rounded-2xl text-base shadow-lg disabled:opacity-40"
+                                className="w-full bg-brand hover:bg-[var(--primary-600)] transition-colors text-on-brand font-black py-4 rounded-card text-base shadow-lg disabled:opacity-40"
                             >
                                 {saving ? tx("שומר...") : tx("הגדר את החנות שלי ←")}
                             </button>
 
-                            <p className="text-xs text-slate-400 mt-3">
+                            <p className="text-xs text-ink-subtle mt-3">
                                 {tx("ניתן תמיד לעבור ליומן התורים מהתפריט למטה")}
                             </p>
 
-                            <button onClick={() => setStep(2)} className="text-xs text-slate-400 hover:text-slate-600 mt-2 underline">
+                            <button onClick={() => setStep(2)} className="text-xs text-ink-subtle hover:text-ink-muted mt-2 underline">
                                 {tx("← חזרה לבחירת מסלול")}
                             </button>
                         </div>

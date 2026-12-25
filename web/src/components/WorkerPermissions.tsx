@@ -59,22 +59,22 @@ export default function WorkerPermissions({ userId, name, pending, onPending }: 
 
     if (!perms) return null;
     return (
-        <section className="rounded-2xl border border-slate-200 p-4" aria-labelledby="worker-perms-title">
-            <h4 id="worker-perms-title" className="flex items-center gap-2 text-sm font-bold text-slate-800">
-                <ShieldCheck className="w-4 h-4 text-sky-600" aria-hidden />
+        <section className="rounded-card border border-line p-4" aria-labelledby="worker-perms-title">
+            <h4 id="worker-perms-title" className="flex items-center gap-2 text-sm font-bold text-ink">
+                <ShieldCheck className="w-4 h-4 text-brand-text" aria-hidden />
                 {name ? tx("מה מותר ל{0}", { 0: name }) : tx("מה מותר לעובד/ת")}
             </h4>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-ink-muted mt-1">
                 {tx("בלי כלום דלוק — רק היומן שלו/ה, הצהרות בריאות, שעון הנוכחות והמשמרות. רק אתה מחליט.")}
             </p>
-            <ul className="mt-2 divide-y divide-slate-100">
+            <ul className="mt-2 divide-y divide-line">
                 {perms.map(p => {
                     const [what, more] = tx(p.label).split(" — ");
                     return (
                         <li key={p.key} className="flex items-center justify-between gap-3 py-2.5">
                             <span id={`wperm-${p.key}`} className="min-w-0">
-                                <span className="block text-sm font-semibold text-slate-800">{what}</span>
-                                {more && <span className="block text-xs text-slate-500">{more}</span>}
+                                <span className="block text-sm font-semibold text-ink">{what}</span>
+                                {more && <span className="block text-xs text-ink-muted">{more}</span>}
                             </span>
                             <Switch checked={p.on} disabled={busy === p.key} labelledBy={`wperm-${p.key}`} onChange={v => flip(p, v)} />
                         </li>

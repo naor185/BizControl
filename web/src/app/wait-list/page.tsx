@@ -4,6 +4,7 @@ import AppShell from "@/components/AppShell";
 import RequireAuth from "@/components/RequireAuth";
 import { apiFetch } from "@/lib/api";
 import { toast } from "@/lib/toast";
+import { CircleCheck, Hourglass, Plus, Send, Trash2 } from "lucide-react";
 
 import { tx } from "@/lib/i18n";
 interface WaitEntry {
@@ -81,104 +82,105 @@ export default function WaitListPage() {
 
     const getService = (id?: string) => services.find(s => s.id === id);
 
-    const statusColor: Record<string, string> = {
-        waiting:   "#fbbf24",
-        notified:  "#60a5fa",
-        confirmed: "#4ade80",
-        canceled:  "#64748b",
+    // each state's look — the design system's status colours (BizControl 2.0; it was a dark violet page)
+    const statusLook: Record<string, string> = {
+        waiting:   "bg-warning-soft text-warning",
+        notified:  "bg-brand-soft text-brand-text",
+        confirmed: "bg-success-soft text-success",
+        canceled:  "bg-surface-muted text-ink-muted",
     };
     const statusLabel: Record<string, string> = {
-        waiting:   tx("⏳ ממתין"),
-        notified:  tx("📨 הודע"),
-        confirmed: tx("✅ אושר"),
-        canceled:  tx("❌ בוטל"),
+        waiting:   tx("ממתין"),
+        notified:  tx("הודע"),
+        confirmed: tx("אושר"),
+        canceled:  tx("בוטל"),
     };
 
     return (
         <RequireAuth>
             <AppShell title={tx("רשימת המתנה")}>
-                <div style={{ minHeight: "100vh", background: "linear-gradient(135deg,#0f0c29,#302b63,#24243e)", padding: "2rem", color: "#fff", fontFamily: "sans-serif" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "2rem", flexWrap: "wrap", gap: "1rem" }}>
+                <div className="mx-auto max-w-4xl space-y-6">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
                         <div>
-                            <h1 style={{ fontSize: "1.8rem", fontWeight: 800, background: "linear-gradient(135deg,#a78bfa,#60a5fa)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", margin: 0 }}>
-                                {tx("⏳ רשימת המתנה")}
-                            </h1>
-                            <p style={{ color: "#94a3b8", fontSize: "0.9rem", marginTop: "0.3rem" }}>
+                            <h1 className="m-0 text-2xl font-extrabold text-ink">{tx("רשימת המתנה")}</h1>
+                            <p className="mt-1 text-sm text-ink-muted">
                                 {entries.length} {tx("ממתינים · מקבלים הודעה אוטומטית כשתור מתפנה")}
                             </p>
                         </div>
-                        <button onClick={() => setShowAdd(!showAdd)} style={{ background: "linear-gradient(135deg,#7c3aed,#4c1d95)", border: "none", borderRadius: 12, color: "#fff", padding: "0.7rem 1.4rem", fontWeight: 700, cursor: "pointer" }}>
-                            {tx("➕ הוסף לרשימה")}
+                        <button onClick={() => setShowAdd(!showAdd)} className="inline-flex min-h-11 items-center gap-1.5 rounded-control bg-brand px-5 font-bold text-on-brand transition hover:bg-brand-hover">
+                            <Plus className="h-4 w-4" aria-hidden />{tx("הוסף לרשימה")}
                         </button>
                     </div>
 
                     {showAdd && (
-                        <div style={{ background: "rgba(255,255,255,.06)", border: "1px solid rgba(167,139,250,.3)", borderRadius: 16, padding: "1.5rem", marginBottom: "2rem" }}>
-                            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1rem" }}>
+                        <div className="rounded-card border border-line bg-surface p-5 shadow-raised">
+                            <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div>
-                                    <label style={lStyle}>{tx("שם לקוח *")}</label>
-                                    <input value={form.client_name} onChange={e => setForm(f => ({ ...f, client_name: e.target.value }))} style={iStyle} placeholder={tx("ישראל ישראלי")} />
+                                    <label className={L_CLS}>{tx("שם לקוח *")}</label>
+                                    <input value={form.client_name} onChange={e => setForm(f => ({ ...f, client_name: e.target.value }))} className={I_CLS} placeholder={tx("ישראל ישראלי")} />
                                 </div>
                                 <div>
-                                    <label style={lStyle}>{tx("טלפון *")}</label>
-                                    <input value={form.client_phone} onChange={e => setForm(f => ({ ...f, client_phone: e.target.value }))} style={iStyle} placeholder="050-0000000" />
+                                    <label className={L_CLS}>{tx("טלפון *")}</label>
+                                    <input value={form.client_phone} onChange={e => setForm(f => ({ ...f, client_phone: e.target.value }))} className={I_CLS} placeholder="050-0000000" />
                                 </div>
                                 <div>
-                                    <label style={lStyle}>{tx("שירות מבוקש")}</label>
-                                    <select value={form.service_id} onChange={e => setForm(f => ({ ...f, service_id: e.target.value }))} style={iStyle}>
-                                        <option value="" style={OPTION_STYLE}>{tx("כל שירות")}</option>
-                                        {services.map(s => <option key={s.id} value={s.id} style={OPTION_STYLE}>{s.name}</option>)}
+                                    <label className={L_CLS}>{tx("שירות מבוקש")}</label>
+                                    <select value={form.service_id} onChange={e => setForm(f => ({ ...f, service_id: e.target.value }))} className={I_CLS}>
+                                        <option value="">{tx("כל שירות")}</option>
+                                        {services.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
                                     </select>
                                 </div>
                                 <div>
-                                    <label style={lStyle}>{tx("הערות")}</label>
-                                    <input value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} style={iStyle} placeholder={tx("גמישות בזמנים...")} />
+                                    <label className={L_CLS}>{tx("הערות")}</label>
+                                    <input value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} className={I_CLS} placeholder={tx("גמישות בזמנים...")} />
                                 </div>
                             </div>
-                            <div style={{ display: "flex", gap: "0.75rem", justifyContent: "flex-end" }}>
-                                <button onClick={() => setShowAdd(false)} style={{ background: "rgba(255,255,255,.1)", border: "1px solid rgba(255,255,255,.2)", borderRadius: 10, color: "#fff", padding: "0.6rem 1.2rem", cursor: "pointer" }}>{tx("ביטול")}</button>
-                                <button onClick={add} disabled={saving} style={{ background: "linear-gradient(135deg,#7c3aed,#4c1d95)", border: "none", borderRadius: 10, color: "#fff", padding: "0.6rem 1.4rem", fontWeight: 600, cursor: "pointer" }}>
-                                    {saving ? tx("שומר...") : tx("➕ הוסף")}
+                            <div className="flex justify-end gap-3">
+                                <button onClick={() => setShowAdd(false)} className="min-h-11 rounded-control border border-line-strong bg-surface px-5 text-ink transition hover:bg-surface-muted">{tx("ביטול")}</button>
+                                <button onClick={add} disabled={saving} className="min-h-11 rounded-control bg-brand px-5 font-semibold text-on-brand transition hover:bg-brand-hover disabled:opacity-50">
+                                    {saving ? tx("שומר...") : tx("הוסף")}
                                 </button>
                             </div>
                         </div>
                     )}
 
                     {loading ? (
-                        <div style={{ textAlign: "center", padding: "4rem", color: "#64748b" }}>{tx("⏳ טוען...")}</div>
+                        <div className="py-16 text-center text-ink-subtle">{tx("טוען...")}</div>
                     ) : entries.length === 0 ? (
-                        <div style={{ textAlign: "center", padding: "4rem", background: "rgba(255,255,255,.04)", borderRadius: 20, border: "1px solid rgba(255,255,255,.08)" }}>
-                            <div style={{ fontSize: "3rem", marginBottom: "1rem" }}>⏳</div>
-                            <div style={{ color: "#94a3b8" }}>{tx("רשימת ההמתנה ריקה")}</div>
-                            <div style={{ color: "#64748b", fontSize: "0.85rem", marginTop: "0.25rem" }}>{tx("כשתור מבוטל — הלקוחות ברשימה מקבלים הודעה אוטומטית")}</div>
+                        <div className="rounded-card border border-line bg-surface px-6 py-16 text-center">
+                            <Hourglass className="mx-auto mb-4 h-12 w-12 text-ink-subtle" aria-hidden />
+                            <div className="text-ink-muted">{tx("רשימת ההמתנה ריקה")}</div>
+                            <div className="mt-1 text-sm text-ink-subtle">{tx("כשתור מבוטל — הלקוחות ברשימה מקבלים הודעה אוטומטית")}</div>
                         </div>
                     ) : (
-                        <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+                        <div className="flex flex-col gap-3">
                             {entries.map(entry => {
                                 const svc = getService(entry.service_id);
                                 return (
-                                    <div key={entry.id} style={{ background: "rgba(255,255,255,.05)", border: "1px solid rgba(255,255,255,.1)", borderRadius: 14, padding: "1rem 1.25rem", display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
-                                        <div style={{ flex: 1, minWidth: 200 }}>
-                                            <div style={{ fontWeight: 700, marginBottom: "0.2rem" }}>{entry.client_name}</div>
-                                            <div style={{ color: "#94a3b8", fontSize: "0.85rem" }}>{entry.client_phone}</div>
-                                            {svc && <div style={{ marginTop: "0.3rem" }}><span style={{ background: `${svc.color}22`, color: svc.color, fontSize: "0.75rem", padding: "0.15rem 0.5rem", borderRadius: 8 }}>{svc.name}</span></div>}
-                                            {entry.notes && <div style={{ color: "#64748b", fontSize: "0.78rem", marginTop: "0.25rem" }}>{entry.notes}</div>}
+                                    <div key={entry.id} className="flex flex-wrap items-center gap-4 rounded-card border border-line bg-surface px-5 py-4 shadow-raised">
+                                        <div className="min-w-[200px] flex-1">
+                                            <div className="mb-0.5 font-bold text-ink">{entry.client_name}</div>
+                                            <div className="text-sm text-ink-muted" dir="ltr">{entry.client_phone}</div>
+                                            {svc && <div className="mt-1"><span style={{ background: `${svc.color}22`, color: svc.color, fontSize: "0.75rem", padding: "0.15rem 0.5rem", borderRadius: 8 }}>{svc.name}</span></div>}
+                                            {entry.notes && <div className="mt-1 text-xs text-ink-subtle">{entry.notes}</div>}
                                         </div>
-                                        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                                            <span style={{ background: `${statusColor[entry.status]}20`, color: statusColor[entry.status], fontSize: "0.78rem", padding: "0.2rem 0.7rem", borderRadius: 20, fontWeight: 600 }}>
+                                        <div className="flex items-center gap-2">
+                                            <span className={`rounded-full px-3 py-0.5 text-xs font-semibold ${statusLook[entry.status] || statusLook.canceled}`}>
                                                 {statusLabel[entry.status] || entry.status}
                                             </span>
                                             {entry.status === "waiting" && (
-                                                <button onClick={() => notify(entry.id)} disabled={notifying === entry.id} style={{ background: "rgba(96,165,250,.15)", border: "none", borderRadius: 8, color: "#60a5fa", padding: "0.3rem 0.8rem", cursor: "pointer", fontSize: "0.8rem" }}>
-                                                    {notifying === entry.id ? "..." : tx("📨 הודע")}
+                                                <button onClick={() => notify(entry.id)} disabled={notifying === entry.id} className="inline-flex min-h-9 items-center gap-1 rounded-control bg-brand-soft px-3 text-sm font-semibold text-brand-text transition hover:bg-brand-soft-strong">
+                                                    {notifying === entry.id ? "..." : <><Send className="h-3.5 w-3.5" aria-hidden />{tx("הודע")}</>}
                                                 </button>
                                             )}
                                             {entry.status === "notified" && (
-                                                <button onClick={() => confirm(entry.id)} style={{ background: "rgba(74,222,128,.15)", border: "none", borderRadius: 8, color: "#4ade80", padding: "0.3rem 0.8rem", cursor: "pointer", fontSize: "0.8rem" }}>
-                                                    {tx("✅ אשר")}
+                                                <button onClick={() => confirm(entry.id)} className="inline-flex min-h-9 items-center gap-1 rounded-control bg-success-soft px-3 text-sm font-semibold text-success transition hover:bg-success/15">
+                                                    <CircleCheck className="h-3.5 w-3.5" aria-hidden />{tx("אשר")}
                                                 </button>
                                             )}
-                                            <button onClick={() => remove(entry.id)} style={{ background: "rgba(239,68,68,.15)", border: "none", borderRadius: 8, color: "#f87171", padding: "0.3rem 0.6rem", cursor: "pointer", fontSize: "0.8rem" }}>🗑️</button>
+                                            <button onClick={() => remove(entry.id)} aria-label={tx("מחק")} className="inline-flex min-h-9 items-center rounded-control bg-danger-soft px-2.5 text-danger transition hover:bg-danger/15">
+                                                <Trash2 className="h-4 w-4" aria-hidden />
+                                            </button>
                                         </div>
                                     </div>
                                 );
@@ -191,6 +193,5 @@ export default function WaitListPage() {
     );
 }
 
-const lStyle: React.CSSProperties = { color: "#94a3b8", fontSize: "0.82rem", fontWeight: 600, display: "block", marginBottom: "0.35rem" };
-const iStyle: React.CSSProperties = { background: "rgba(255,255,255,.08)", border: "1px solid rgba(255,255,255,.15)", borderRadius: 10, padding: "0.6rem 0.9rem", color: "#fff", fontSize: "0.9rem", width: "100%", boxSizing: "border-box", colorScheme: "dark" };
-const OPTION_STYLE: React.CSSProperties = { background: "#1e1b4b", color: "#fff" };
+const L_CLS = "mb-1.5 block text-sm font-semibold text-ink-muted";
+const I_CLS = "w-full min-h-11 rounded-control border border-line-strong bg-surface px-3.5 text-base text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20";

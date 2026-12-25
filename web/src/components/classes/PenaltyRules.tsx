@@ -25,7 +25,7 @@ const ACTIONS: { value: PenaltyAction; label: string }[] = [
 ];
 
 type Draft = PenaltyRule & { key: number };
-const field = "min-h-10 rounded-lg border border-slate-200 bg-white px-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400";
+const field = "min-h-10 rounded-control border border-line bg-white px-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-text";
 
 export default function PenaltyRules({ scopeType = "studio", scopeId, canEdit, emptyNote }: {
     scopeType?: "studio" | "class_template" | "membership_type"; scopeId?: string; canEdit: boolean; emptyNote: string;
@@ -41,7 +41,7 @@ export default function PenaltyRules({ scopeType = "studio", scopeId, canEdit, e
             .catch(() => setRules([]));
     }, [query]);
 
-    if (rules === null) return <Loader2 className="w-5 h-5 text-indigo-500 animate-spin" aria-label={tx("טוען")} />;
+    if (rules === null) return <Loader2 className="w-5 h-5 text-brand-text animate-spin" aria-label={tx("טוען")} />;
     const dirty = JSON.stringify(strip(rules)) !== saved;
     const set = (key: number, patch: Partial<PenaltyRule>) => setRules(rs => rs!.map(r => (r.key === key ? { ...r, ...patch } : r)));
 
@@ -65,38 +65,38 @@ export default function PenaltyRules({ scopeType = "studio", scopeId, canEdit, e
     return (
         <div className="space-y-3">
             {rules.length === 0 ? (
-                <p className="text-sm text-slate-500">{emptyNote}</p>
+                <p className="text-sm text-ink-muted">{emptyNote}</p>
             ) : (
                 <ul className="space-y-2">
                     {rules.map(r => (
-                        <li key={r.key} className="rounded-xl border border-slate-200 p-3 flex flex-wrap items-end gap-2">
-                            <label className="text-xs text-slate-600">{tx("אירוע")}
+                        <li key={r.key} className="rounded-control border border-line p-3 flex flex-wrap items-end gap-2">
+                            <label className="text-xs text-ink-muted">{tx("אירוע")}
                                 <select value={r.event} disabled={!canEdit} onChange={e => set(r.key, { event: e.target.value as PenaltyEvent })} className={`${field} block mt-1`}>
                                     {EVENTS.map(x => <option key={x.value} value={x.value}>{x.label}</option>)}
                                 </select>
                             </label>
-                            <label className="text-xs text-slate-600">{tx("מהפעם ה-")}
+                            <label className="text-xs text-ink-muted">{tx("מהפעם ה-")}
                                 <input type="number" min={1} max={50} value={r.from_count} disabled={!canEdit} dir="ltr"
                                     onChange={e => set(r.key, { from_count: Number(e.target.value) || 1 })} className={`${field} block mt-1 w-16 text-center tabular-nums`} />
                             </label>
-                            <label className="text-xs text-slate-600">{tx("בתוך (ימים)")}
+                            <label className="text-xs text-ink-muted">{tx("בתוך (ימים)")}
                                 <input type="number" min={1} max={365} value={r.within_days ?? ""} placeholder={tx("תמיד")} disabled={!canEdit} dir="ltr"
                                     onChange={e => set(r.key, { within_days: e.target.value ? Number(e.target.value) : null })} className={`${field} block mt-1 w-20 text-center tabular-nums`} />
                             </label>
-                            <label className="text-xs text-slate-600 flex-1 min-w-[10rem]">{tx("מה קורה")}
+                            <label className="text-xs text-ink-muted flex-1 min-w-[10rem]">{tx("מה קורה")}
                                 <select value={r.action} disabled={!canEdit} onChange={e => set(r.key, { action: e.target.value as PenaltyAction })} className={`${field} block mt-1 w-full`}>
                                     {ACTIONS.map(x => <option key={x.value} value={x.value}>{x.label}</option>)}
                                 </select>
                             </label>
                             {r.action === "fixed" && (
-                                <label className="text-xs text-slate-600">{tx("סכום (₪)")}
+                                <label className="text-xs text-ink-muted">{tx("סכום (₪)")}
                                     <input type="number" min={1} value={r.amount_cents != null ? r.amount_cents / 100 : ""} disabled={!canEdit} dir="ltr"
                                         onChange={e => set(r.key, { amount_cents: e.target.value ? Math.round(Number(e.target.value) * 100) : null })}
                                         className={`${field} block mt-1 w-20 text-center tabular-nums`} />
                                 </label>
                             )}
                             {r.action === "percent" && (
-                                <label className="text-xs text-slate-600">{tx("אחוז")}
+                                <label className="text-xs text-ink-muted">{tx("אחוז")}
                                     <input type="number" min={1} max={100} value={r.percent ?? ""} disabled={!canEdit} dir="ltr"
                                         onChange={e => set(r.key, { percent: e.target.value ? Number(e.target.value) : null })}
                                         className={`${field} block mt-1 w-16 text-center tabular-nums`} />
@@ -104,7 +104,7 @@ export default function PenaltyRules({ scopeType = "studio", scopeId, canEdit, e
                             )}
                             {canEdit && (
                                 <button type="button" onClick={() => setRules(rs => rs!.filter(x => x.key !== r.key))} aria-label={tx("הסרת הכלל")}
-                                    className="w-10 h-10 flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-700">
+                                    className="w-10 h-10 flex items-center justify-center rounded-control text-ink-subtle hover:text-danger">
                                     <Trash2 className="w-4 h-4" aria-hidden />
                                 </button>
                             )}
@@ -112,17 +112,17 @@ export default function PenaltyRules({ scopeType = "studio", scopeId, canEdit, e
                     ))}
                 </ul>
             )}
-            {rules.length > 1 && <p className="text-xs text-slate-500">{tx("כשכמה כללים מתאימים — חל זה עם \"מהפעם ה-\" הגבוה ביותר.")}</p>}
+            {rules.length > 1 && <p className="text-xs text-ink-muted">{tx("כשכמה כללים מתאימים — חל זה עם \"מהפעם ה-\" הגבוה ביותר.")}</p>}
             {canEdit && (
                 <div className="flex flex-wrap gap-2">
                     <button type="button" disabled={rules.length >= 20}
                         onClick={() => setRules(rs => [...rs!, { key: Date.now(), event: "late_cancel", from_count: 1, within_days: null, action: "warn", amount_cents: null, percent: null }])}
-                        className="inline-flex items-center gap-1.5 min-h-10 px-3 rounded-xl border border-dashed border-slate-300 text-sm text-slate-700 hover:border-indigo-400">
+                        className="inline-flex items-center gap-1.5 min-h-10 px-3 rounded-control border border-dashed border-line-strong text-sm text-ink hover:border-brand-text">
                         <Plus className="w-4 h-4" aria-hidden /> {tx("כלל")}
                     </button>
                     {dirty && (
                         <button type="button" onClick={save} disabled={busy}
-                            className="inline-flex items-center gap-2 min-h-10 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold disabled:opacity-40">
+                            className="inline-flex items-center gap-2 min-h-10 px-4 rounded-control bg-brand hover:bg-brand-hover text-on-brand text-sm font-bold disabled:opacity-40">
                             {busy && <Loader2 className="w-4 h-4 animate-spin" aria-hidden />} {tx("שמירת הכללים")}
                         </button>
                     )}

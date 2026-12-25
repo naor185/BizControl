@@ -45,17 +45,17 @@ function ClassSettings() {
     if (error) {
         const off = error.includes("not enabled");
         return (
-            <div className="max-w-xl mx-auto mt-10 bg-white rounded-2xl border border-slate-200 p-6 text-center">
-                <Info className="w-8 h-8 text-indigo-500 mx-auto mb-3" aria-hidden />
-                <p className="font-bold text-slate-800">{off ? tx("שיעורים קבוצתיים לא פעילים בעסק") : tx("לא הצלחנו לטעון את ההגדרות")}</p>
-                <p className="text-sm text-slate-500 mt-1">{off ? tx("להפעלה — פנו לתמיכה של BizControl.") : error}</p>
+            <div className="max-w-xl mx-auto mt-10 bg-white rounded-card border border-line p-6 text-center">
+                <Info className="w-8 h-8 text-brand-text mx-auto mb-3" aria-hidden />
+                <p className="font-bold text-ink">{off ? tx("שיעורים קבוצתיים לא פעילים בעסק") : tx("לא הצלחנו לטעון את ההגדרות")}</p>
+                <p className="text-sm text-ink-muted mt-1">{off ? tx("להפעלה — פנו לתמיכה של BizControl.") : error}</p>
             </div>
         );
     }
     if (!policies || !events) {
         return (
             <div className="flex justify-center py-20">
-                <Loader2 className="w-7 h-7 text-indigo-500 animate-spin" aria-label={tx("טוען")} />
+                <Loader2 className="w-7 h-7 text-brand-text animate-spin" aria-label={tx("טוען")} />
             </div>
         );
     }
@@ -68,14 +68,14 @@ function ClassSettings() {
 
     return (
         <div className="max-w-4xl mx-auto px-4 py-6 space-y-5">
-            <p className="text-sm text-slate-500 max-w-2xl">
+            <p className="text-sm text-ink-muted max-w-2xl">
                 {tx("הכללים חלים על כל השיעורים בעסק, וההודעות — על כל")} {terms.client_plural}.
             </p>
 
-            <div role="tablist" className="flex gap-1 border-b border-slate-200">
+            <div role="tablist" className="flex gap-1 border-b border-line">
                 {tabs.map(t => (
                     <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
-                        className={`inline-flex items-center gap-2 px-4 min-h-11 text-sm font-semibold border-b-2 -mb-px transition-colors ${tab === t.id ? "border-indigo-600 text-indigo-700" : "border-transparent text-slate-500 hover:text-slate-800"}`}>
+                        className={`inline-flex items-center gap-2 px-4 min-h-11 text-sm font-semibold border-b-2 -mb-px transition-colors ${tab === t.id ? "border-brand-text text-brand-text" : "border-transparent text-ink-muted hover:text-ink"}`}>
                         <t.icon className="w-4 h-4" aria-hidden /> {t.label}
                     </button>
                 ))}
@@ -84,10 +84,10 @@ function ClassSettings() {
             {tab === "rules" ? (
                 <div className="space-y-4 pb-24">{/* room for the "unsaved changes" bar */}
                     <ClassPolicies policies={policies.filter(p => moduleOn(p.module))} canEdit={canEdit} onSaved={setPolicies} />
-                    <section className="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-5 space-y-3">
+                    <section className="bg-white rounded-card border border-line/70 shadow-raised p-5 space-y-3">
                         <div>
-                            <h3 className="text-base font-bold text-slate-800">{tx("ביטול מאוחר ואי-הגעה")}</h3>
-                            <p className="text-xs text-slate-500 mt-1">
+                            <h3 className="text-base font-bold text-ink">{tx("ביטול מאוחר ואי-הגעה")}</h3>
+                            <p className="text-xs text-ink-muted mt-1">
                                 {tx("מה קורה כשמבטלים בתוך חלון הביטול או לא מגיעים. אפשר לקבוע כללים אחרים לשיעור מסוים או לסוג מנוי — מתוך ההגדרות שלהם.")}
                             </p>
                         </div>

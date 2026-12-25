@@ -6,6 +6,7 @@ import { Product, createProduct, updateProduct, apiFetch } from "@/lib/api";
 import { useBackButtonClose } from "@/lib/backButtonStack";
 
 import { tx } from "@/lib/i18n";
+import { Camera } from "lucide-react";
 interface ProductModalProps {
     isOpen: boolean;
     onClose: () => void;
@@ -93,45 +94,45 @@ export default function ProductModal({ isOpen, onClose, onSuccess, product }: Pr
     };
 
     return (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
-            <div className="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden max-h-[90dvh] flex flex-col">
-                <div className="p-6 border-b border-slate-50 flex items-center justify-between bg-slate-50/50 shrink-0">
-                    <h2 className="text-xl font-bold text-slate-800">{product ? tx("עריכת מוצר") : tx("הוספת מוצר חדש 🎁")}</h2>
-                    <button type="button" onClick={onClose} className="p-2 hover:bg-slate-200 rounded-full transition-colors text-slate-400">✕</button>
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-ink/40 backdrop-blur-sm">
+            <div className="bg-white rounded-dialog w-full max-w-md shadow-overlay overflow-hidden max-h-[90dvh] flex flex-col">
+                <div className="p-6 border-b border-line flex items-center justify-between bg-surface-muted/50 shrink-0">
+                    <h2 className="text-xl font-bold text-ink">{product ? tx("עריכת מוצר") : tx("הוספת מוצר חדש")}</h2>
+                    <button type="button" onClick={onClose} className="p-2 hover:bg-line rounded-full transition-colors text-ink-subtle">✕</button>
                 </div>
 
                 <form onSubmit={handleSubmit} className="p-6 space-y-5 overflow-y-auto">
 
                     {/* Image upload */}
                     <div>
-                        <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">{tx("תמונת מוצר")}</label>
+                        <label className="block text-xs font-bold text-ink-subtle uppercase tracking-widest mb-2">{tx("תמונת מוצר")}</label>
                         <div
-                            className="relative w-full h-36 rounded-2xl border-2 border-dashed border-slate-200 overflow-hidden cursor-pointer hover:border-indigo-400 transition-colors flex items-center justify-center bg-slate-50"
+                            className="relative w-full h-36 rounded-card border-2 border-dashed border-line overflow-hidden cursor-pointer hover:border-brand-text transition-colors flex items-center justify-center bg-surface-muted"
                             onClick={() => fileRef.current?.click()}
                         >
                             {imageUrl ? (
                                 <>
                                     <img src={imageUrl} alt={tx("תמונת מוצר")} className="w-full h-full object-cover" />
-                                    <div className="absolute inset-0 bg-black/30 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center">
+                                    <div className="absolute inset-0 bg-ink/30 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center">
                                         <span className="text-white text-sm font-bold">{tx("החלף תמונה")}</span>
                                     </div>
                                 </>
                             ) : uploading ? (
-                                <div className="text-slate-400 text-sm flex flex-col items-center gap-2">
-                                    <div className="w-6 h-6 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin" />
+                                <div className="text-ink-subtle text-sm flex flex-col items-center gap-2">
+                                    <div className="w-6 h-6 border-2 border-brand-text border-t-transparent rounded-full animate-spin" />
                                     <span>{tx("מעלה...")}</span>
                                 </div>
                             ) : (
-                                <div className="text-slate-400 text-sm flex flex-col items-center gap-2">
-                                    <span className="text-3xl">📷</span>
+                                <div className="text-ink-subtle text-sm flex flex-col items-center gap-2">
+                                    <Camera className="text-ink-subtle shrink-0 h-8 w-8" aria-hidden />
                                     <span>{tx("לחץ להעלאת תמונה")}</span>
-                                    <span className="text-xs text-slate-300">JPG, PNG, WebP</span>
+                                    <span className="text-xs text-ink-subtle">JPG, PNG, WebP</span>
                                 </div>
                             )}
                         </div>
                         <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleImagePick} />
                         {imageUrl && (
-                            <button type="button" onClick={() => setImageUrl(null)} className="mt-1 text-xs text-rose-400 hover:text-rose-600">
+                            <button type="button" onClick={() => setImageUrl(null)} className="mt-1 text-xs text-danger hover:text-danger">
                                 {tx("הסר תמונה")}
                             </button>
                         )}
@@ -139,46 +140,46 @@ export default function ProductModal({ isOpen, onClose, onSuccess, product }: Pr
 
                     {/* Name */}
                     <div>
-                        <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">{tx("שם המוצר")}</label>
+                        <label className="block text-xs font-bold text-ink-subtle uppercase tracking-widest mb-2">{tx("שם המוצר")}</label>
                         <input required value={name} onChange={e => setName(e.target.value)}
-                            className="w-full px-4 py-3 bg-slate-50 rounded-2xl outline-none focus:ring-2 focus:ring-indigo-500"
+                            className="w-full px-4 py-3 bg-surface-muted rounded-card outline-none focus:ring-2 focus:ring-brand-text"
                             placeholder={tx("למשל: קנואה, בוסם ארמף...")} />
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
                         <div>
-                            <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">{tx("מחיר (₪)")}</label>
+                            <label className="block text-xs font-bold text-ink-subtle uppercase tracking-widest mb-2">{tx("מחיר (₪)")}</label>
                             <input required type="number" step="0.01" value={price} onChange={e => setPrice(e.target.value)}
-                                className="w-full px-4 py-3 bg-slate-50 rounded-2xl outline-none focus:ring-2 focus:ring-indigo-500 text-left" dir="ltr" />
+                                className="w-full px-4 py-3 bg-surface-muted rounded-card outline-none focus:ring-2 focus:ring-brand-text text-left" dir="ltr" />
                         </div>
                         <div>
-                            <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">{tx("קטגוריה")}</label>
+                            <label className="block text-xs font-bold text-ink-subtle uppercase tracking-widest mb-2">{tx("קטגוריה")}</label>
                             <input value={category} onChange={e => setCategory(e.target.value)}
-                                className="w-full px-4 py-3 bg-slate-50 rounded-2xl outline-none focus:ring-2 focus:ring-indigo-500"
+                                className="w-full px-4 py-3 bg-surface-muted rounded-card outline-none focus:ring-2 focus:ring-brand-text"
                                 placeholder={tx("אופציונלי")} />
                         </div>
                     </div>
 
                     <div>
-                        <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">{tx("כמות במלאי")}</label>
+                        <label className="block text-xs font-bold text-ink-subtle uppercase tracking-widest mb-2">{tx("כמות במלאי")}</label>
                         <input required type="number" value={stockQuantity} onChange={e => setStockQuantity(e.target.value)}
-                            className="w-full px-4 py-3 bg-slate-50 rounded-2xl outline-none focus:ring-2 focus:ring-indigo-500 text-left" dir="ltr" />
+                            className="w-full px-4 py-3 bg-surface-muted rounded-card outline-none focus:ring-2 focus:ring-brand-text text-left" dir="ltr" />
                     </div>
 
                     <div>
-                        <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">{tx("תיאור")}</label>
+                        <label className="block text-xs font-bold text-ink-subtle uppercase tracking-widest mb-2">{tx("תיאור")}</label>
                         <textarea value={description} onChange={e => setDescription(e.target.value)}
-                            className="w-full px-4 py-3 bg-slate-50 rounded-2xl outline-none focus:ring-2 focus:ring-indigo-500 h-20 resize-none"
+                            className="w-full px-4 py-3 bg-surface-muted rounded-card outline-none focus:ring-2 focus:ring-brand-text h-20 resize-none"
                             placeholder={tx("תיאור קצר...")} />
                     </div>
 
                     <div className="flex gap-3 pt-2">
                         <button type="button" onClick={onClose}
-                            className="flex-1 px-6 py-3 bg-slate-100 text-slate-600 font-bold rounded-2xl hover:bg-slate-200 transition-all">
+                            className="flex-1 px-6 py-3 bg-surface-muted text-ink-muted font-bold rounded-card hover:bg-line transition-all">
                             {tx("ביטול")}
                         </button>
                         <button type="submit" disabled={loading || uploading}
-                            className="flex-[2] px-6 py-3 bg-indigo-600 text-white font-bold rounded-2xl hover:bg-indigo-700 transition-all shadow-lg disabled:opacity-50">
+                            className="flex-[2] px-6 py-3 bg-brand text-on-brand font-bold rounded-card hover:bg-brand-hover transition-all shadow-lg disabled:opacity-50">
                             {loading ? tx("שומר...") : product ? tx("עדכן מוצר") : tx("הוסף לקטלוג")}
                         </button>
                     </div>

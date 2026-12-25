@@ -8,10 +8,10 @@ export default function StatCard({
     hint?: string;
 }) {
     return (
-        <div className="rounded-2xl border bg-white p-4 shadow-sm">
-            <div className="text-sm text-zinc-500">{label}</div>
+        <div className="rounded-card border bg-white p-4 shadow-raised">
+            <div className="text-sm text-ink-muted">{label}</div>
             <div className="mt-2 text-2xl font-semibold">{value}</div>
-            {hint ? <div className="mt-1 text-xs text-zinc-400">{hint}</div> : null}
+            {hint ? <div className="mt-1 text-xs text-ink-subtle">{hint}</div> : null}
         </div>
     );
 }

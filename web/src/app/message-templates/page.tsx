@@ -378,19 +378,19 @@ export default function MessageTemplatesPage() {
             <AppShell title={tx("הודעות ללקוחות")}>
                 <div className="max-w-3xl mx-auto pb-24">
                     <div className="mb-6">
-                        <p className="text-slate-600 leading-relaxed">
+                        <p className="text-ink-muted leading-relaxed">
                             {tx("כאן בוחרים אילו הודעות יוצאות ללקוחות ומה כתוב בהן. כל הודעה נשלחת בוואטסאפ — ואם ללקוח יש מייל, אותו טקסט נשלח גם למייל.")}
                         </p>
                     </div>
 
                     {loading ? (
-                        <p className="text-center text-slate-400 py-16">{tx("טוען...")}</p>
+                        <p className="text-center text-ink-subtle py-16">{tx("טוען...")}</p>
                     ) : (
                         <div className="space-y-8">
                             {GROUPS.map(g => (
                                 <section key={g.id} aria-labelledby={`g-${g.id}`}>
-                                    <h2 id={`g-${g.id}`} data-tour={g.id === "club" ? "msg-marketing" : undefined} className="flex items-center gap-2 text-base font-black text-slate-800 mb-3">
-                                        <g.icon className="w-5 h-5 text-sky-600" aria-hidden /> {g.title}
+                                    <h2 id={`g-${g.id}`} data-tour={g.id === "club" ? "msg-marketing" : undefined} className="flex items-center gap-2 text-base font-black text-ink mb-3">
+                                        <g.icon className="w-5 h-5 text-brand-text" aria-hidden /> {g.title}
                                     </h2>
                                     <div className="space-y-3">
                                         {g.messages.map(m => (
@@ -432,17 +432,17 @@ function MessageCard({ m, on, text, values, settings, terms, onSwitch, onEdit, o
 }) {
     const own = !!text.trim();
     return (
-        <article data-tour={tour ? "msg-card" : undefined} className={`rounded-2xl border bg-white p-4 shadow-sm transition-opacity ${on ? "border-slate-200" : "border-slate-200 opacity-70"}`}>
+        <article data-tour={tour ? "msg-card" : undefined} className={`rounded-card border bg-white p-4 shadow-raised transition-opacity ${on ? "border-line" : "border-line opacity-70"}`}>
             <div className="flex items-start gap-3">
                 <div className="flex-1 min-w-0">
-                    <h3 id={`m-${m.id}`} className="font-bold text-slate-900">{m.title}</h3>
-                    <p className="text-sm text-slate-500 mt-0.5">{m.when}</p>
+                    <h3 id={`m-${m.id}`} className="font-bold text-ink">{m.title}</h3>
+                    <p className="text-sm text-ink-muted mt-0.5">{m.when}</p>
                 </div>
                 {m.manual ? (
-                    <span className="shrink-0 text-xs font-semibold text-slate-500 bg-slate-100 rounded-full px-2.5 py-1">{tx("ידנית")}</span>
+                    <span className="shrink-0 text-xs font-semibold text-ink-muted bg-surface-muted rounded-full px-2.5 py-1">{tx("ידנית")}</span>
                 ) : (
                     <div data-tour={tour ? "msg-switch" : undefined} className="shrink-0 flex items-center gap-2">
-                        <span className={`text-xs font-bold ${on ? "text-emerald-700" : "text-slate-500"}`}>{on ? tx("פעילה") : tx("כבויה")}</span>
+                        <span className={`text-xs font-bold ${on ? "text-success" : "text-ink-muted"}`}>{on ? tx("פעילה") : tx("כבויה")}</span>
                         <Switch checked={on} onChange={onSwitch} labelledBy={`m-${m.id}`} />
                     </div>
                 )}
@@ -457,17 +457,17 @@ function MessageCard({ m, on, text, values, settings, terms, onSwitch, onEdit, o
                         const known = t.options.some(o => o.value === now);
                         return (
                             <div className="mt-3" role="radiogroup" aria-label={`${t.label} — ${m.title}`}>
-                                <div className="text-sm font-semibold text-slate-700 mb-1.5">{t.label}</div>
+                                <div className="text-sm font-semibold text-ink mb-1.5">{t.label}</div>
                                 <div className="flex flex-wrap gap-1.5">
                                     {t.options.map(o => (
                                         <button key={String(o.value)} type="button" role="radio" aria-checked={o.value === now}
                                             onClick={() => o.value !== now && onSetting(t.key, o.value, `"${m.title}" — ${o.label}`)}
-                                            className={`min-h-9 px-3 rounded-full text-sm font-semibold border transition-colors ${o.value === now ? "bg-sky-600 text-white border-sky-600" : "bg-white text-slate-700 border-slate-200 hover:border-sky-300 hover:bg-sky-50"}`}>
+                                            className={`min-h-9 px-3 rounded-full text-sm font-semibold border transition-colors ${o.value === now ? "bg-brand text-on-brand border-brand-text" : "bg-white text-ink border-line hover:border-brand/25 hover:bg-brand-soft"}`}>
                                             {o.label}
                                         </button>
                                     ))}
                                     {!known && t.other && typeof now === "number" && (
-                                        <span role="radio" aria-checked className="min-h-9 px-3 inline-flex items-center rounded-full text-sm font-semibold border bg-sky-600 text-white border-sky-600">{t.other(now)}</span>
+                                        <span role="radio" aria-checked className="min-h-9 px-3 inline-flex items-center rounded-full text-sm font-semibold border bg-brand text-on-brand border-brand-text">{t.other(now)}</span>
                                     )}
                                 </div>
                             </div>
@@ -479,8 +479,8 @@ function MessageCard({ m, on, text, values, settings, terms, onSwitch, onEdit, o
                         {own ? (
                             <Bubble text={fill(text, values)} autoDetails={m.autoDetails && !text.includes("{")} />
                         ) : (
-                            <div className="flex items-start gap-2 rounded-xl bg-slate-50 border border-slate-100 p-3 text-sm text-slate-600">
-                                <Info className="w-4 h-4 mt-0.5 shrink-0 text-slate-400" aria-hidden />
+                            <div className="flex items-start gap-2 rounded-control bg-surface-muted border border-line p-3 text-sm text-ink-muted">
+                                <Info className="w-4 h-4 mt-0.5 shrink-0 text-ink-subtle" aria-hidden />
                                 <span>{tx("נשלח הנוסח של המערכת — עם הפרטים של כל לקוח ותור. רוצה נוסח משלך? לחצו \"עריכת הנוסח\".")}</span>
                             </div>
                         )}
@@ -488,23 +488,23 @@ function MessageCard({ m, on, text, values, settings, terms, onSwitch, onEdit, o
 
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                         <button type="button" onClick={onEdit} data-tour={tour ? "msg-edit" : undefined}
-                            className="inline-flex items-center gap-1.5 min-h-10 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold">
+                            className="inline-flex items-center gap-1.5 min-h-10 px-4 rounded-control bg-brand hover:bg-brand-hover text-on-brand text-sm font-bold">
                             <Pencil className="w-4 h-4" aria-hidden /> {tx("עריכת הנוסח")}
                         </button>
                         {own && (
                             <button type="button" onClick={onReset}
-                                className="inline-flex items-center gap-1.5 min-h-10 px-4 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-sm font-semibold">
+                                className="inline-flex items-center gap-1.5 min-h-10 px-4 rounded-control border border-line text-ink hover:bg-surface-muted text-sm font-semibold">
                                 <RotateCcw className="w-4 h-4" aria-hidden /> {tx("חזרה לנוסח של המערכת")}
                             </button>
                         )}
-                        <span className="ms-auto inline-flex items-center gap-1 text-xs text-slate-400">
+                        <span className="ms-auto inline-flex items-center gap-1 text-xs text-ink-subtle">
                             <MessageCircle className="w-3.5 h-3.5" aria-hidden /> {tx("וואטסאפ")}
                             {m.emailKey && <><span aria-hidden>·</span><Mail className="w-3.5 h-3.5" aria-hidden />{tx(" מייל")}</>}
                         </span>
                     </div>
                 </>
             ) : (
-                <p className="mt-2 text-sm text-slate-500">{tx("ההודעה לא נשלחת. אפשר להפעיל אותה שוב בכל רגע.")}</p>
+                <p className="mt-2 text-sm text-ink-muted">{tx("ההודעה לא נשלחת. אפשר להפעיל אותה שוב בכל רגע.")}</p>
             )}
         </article>
     );
@@ -514,10 +514,10 @@ function MessageCard({ m, on, text, values, settings, terms, onSwitch, onEdit, o
 function Bubble({ text, autoDetails }: { text: string; autoDetails?: boolean }) {
     return (
         <div>
-            <div className="rounded-2xl rounded-ss-sm bg-[#dcf8c6] text-slate-900 px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-wrap wrap-break-word shadow-sm max-w-md">
+            <div className="rounded-card rounded-ss-sm bg-[#dcf8c6] text-ink px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-wrap wrap-break-word shadow-raised max-w-md">
                 {text}
             </div>
-            {autoDetails && <p className="text-xs text-slate-500 mt-1.5">{tx("ומתחת לטקסט המערכת מוסיפה את פרטי התור — תאריך, שעה, כתובת ומפה.")}</p>}
+            {autoDetails && <p className="text-xs text-ink-muted mt-1.5">{tx("ומתחת לטקסט המערכת מוסיפה את פרטי התור — תאריך, שעה, כתובת ומפה.")}</p>}
         </div>
     );
 }
@@ -544,7 +544,7 @@ function EditSheet({ m, text, values, terms, onClose, onSave }: {
     };
     const chip = (p: { key: string; label: string }) => (
         <button key={p.key} type="button" onClick={() => insert(`[${fillTerms(p.label, terms)}]`)}
-            className="min-h-9 px-3 rounded-full border border-sky-200 bg-sky-50 text-sky-800 text-sm font-semibold hover:bg-sky-100">
+            className="min-h-9 px-3 rounded-full border border-brand/25 bg-brand-soft text-brand-text text-sm font-semibold hover:bg-brand-soft-strong">
             + {fillTerms(p.label, terms)}
         </button>
     );
@@ -554,26 +554,26 @@ function EditSheet({ m, text, values, terms, onClose, onSave }: {
             footer={
                 <div className="flex gap-2">
                     <button type="button" disabled={saving} onClick={async () => { setSaving(true); await onSave(stored); setSaving(false); }}
-                        className="flex-1 min-h-11 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold disabled:opacity-50">
+                        className="flex-1 min-h-11 rounded-control bg-brand hover:bg-brand-hover text-on-brand font-bold disabled:opacity-50">
                         {saving ? tx("שומר...") : tx("שמירה")}
                     </button>
-                    <button type="button" onClick={onClose} className="min-h-11 px-5 rounded-xl border border-slate-200 text-slate-700 font-semibold">{tx("ביטול")}</button>
+                    <button type="button" onClick={onClose} className="min-h-11 px-5 rounded-control border border-line text-ink font-semibold">{tx("ביטול")}</button>
                 </div>
             }>
             <div className="space-y-4">
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-ink-muted">
                     {tx("הטקסט נשלח בוואטסאפ")}{m.emailKey ? tx(" וגם במייל") : ""}{tx(". לחיצה על פרט מוסיפה אותו לטקסט — וכל לקוח יקבל את שלו.")}
                     {text ? "" : tx(" השארת הטקסט ריק = הנוסח של המערכת.")}
                 </p>
                 {(READY[m.id] ?? []).length > 0 && (
                     <div>
-                        <div className="text-sm font-bold text-slate-700 mb-2">{tx("נוסחים מוכנים — נגיעה מכניסה, ואפשר לשנות")}</div>
+                        <div className="text-sm font-bold text-ink mb-2">{tx("נוסחים מוכנים — נגיעה מכניסה, ואפשר לשנות")}</div>
                         <div className="grid gap-2">
                             {READY[m.id].map(r => (
                                 <button key={r.label} type="button" onClick={() => setDraft(toWords(r.text, terms))}
-                                    className="text-start rounded-xl border border-slate-200 bg-white hover:border-sky-300 hover:bg-sky-50 p-3">
-                                    <span className="inline-block text-xs font-bold text-sky-700 bg-sky-50 border border-sky-100 rounded-full px-2 py-0.5 mb-1">{r.label}</span>
-                                    <span className="block text-sm text-slate-700 whitespace-pre-line">{fill(r.text, values)}</span>
+                                    className="text-start rounded-control border border-line bg-white hover:border-brand/25 hover:bg-brand-soft p-3">
+                                    <span className="inline-block text-xs font-bold text-brand-text bg-brand-soft border border-brand/25 rounded-full px-2 py-0.5 mb-1">{r.label}</span>
+                                    <span className="block text-sm text-ink whitespace-pre-line">{fill(r.text, values)}</span>
                                 </button>
                             ))}
                         </div>
@@ -582,20 +582,20 @@ function EditSheet({ m, text, values, terms, onClose, onSave }: {
                 <textarea ref={box} value={draft} onChange={e => setDraft(e.target.value)} rows={7} data-tour="msg-editor"
                     placeholder={tx("כתבו כאן את ההודעה, למשל: היי [שם לקוח], מחכים לך ב-[תאריך תור] 😊")}
                     aria-label={tx("הנוסח של {0}", { 0: m.title })}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-base leading-relaxed focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                    className="w-full rounded-control border border-line bg-surface-muted p-3 text-base leading-relaxed focus:outline-none focus:ring-2 focus:ring-brand-text" />
                 <div>
-                    <div className="text-sm font-bold text-slate-700 mb-2">{tx("הוספת פרטים")}</div>
+                    <div className="text-sm font-bold text-ink mb-2">{tx("הוספת פרטים")}</div>
                     <div className="flex flex-wrap gap-2">
                         {relevant.map(chip)}
                         {other.length > 0 && !more && (
-                            <button type="button" onClick={() => setMore(true)} className="min-h-9 px-3 rounded-full border border-slate-200 text-slate-600 text-sm">{tx("עוד פרטים")}</button>
+                            <button type="button" onClick={() => setMore(true)} className="min-h-9 px-3 rounded-full border border-line text-ink-muted text-sm">{tx("עוד פרטים")}</button>
                         )}
                         {more && other.map(chip)}
                     </div>
                 </div>
                 {draft.trim() && (
                     <div data-tour="msg-preview">
-                        <div className="text-sm font-bold text-slate-700 mb-2">{tx("כך הלקוח יראה את זה")}</div>
+                        <div className="text-sm font-bold text-ink mb-2">{tx("כך הלקוח יראה את זה")}</div>
                         <Bubble text={fill(stored, values)} autoDetails={m.autoDetails && !stored.includes("{")} />
                     </div>
                 )}

@@ -21,9 +21,9 @@ type Eligibility = { required: boolean; membership: string | null; reason: strin
 
 const STATUS: Record<BookingStatus, { label: string; cls: string } | null> = {
     booked: null,
-    attended: { label: tx("הגיע/ה"), cls: "text-emerald-800 bg-emerald-100" },
-    no_show: { label: tx("לא הגיע/ה"), cls: "text-rose-800 bg-rose-100" },
-    late_canceled: { label: tx("ביטול מאוחר"), cls: "text-amber-800 bg-amber-100" },
+    attended: { label: tx("הגיע/ה"), cls: "text-success bg-success-soft" },
+    no_show: { label: tx("לא הגיע/ה"), cls: "text-danger bg-danger-soft" },
+    late_canceled: { label: tx("ביטול מאוחר"), cls: "text-warning bg-warning-soft" },
 };
 const chip = "text-[11px] font-semibold rounded-full px-1.5";
 
@@ -75,12 +75,12 @@ export default function SessionBookings({ s, terms, perms, onChanged }: {
     return (
         <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-semibold text-slate-500">
+                <p className="text-xs font-semibold text-ink-muted">
                     {terms.client_plural}{tx(" ברשימה ")}<span className="tabular-nums">({s.booked}/{s.capacity})</span>
                 </p>
                 {attendance && list.some(b => b.status === "booked") && (
                     <button type="button" onClick={() => run("all", `/api/classes/sessions/${s.id}/attendance`)} disabled={busy !== null}
-                        className="inline-flex items-center gap-1 min-h-9 px-2.5 rounded-lg text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100">
+                        className="inline-flex items-center gap-1 min-h-9 px-2.5 rounded-control text-xs font-semibold text-success bg-success-soft hover:bg-success/15">
                         {busy === "all" ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden /> : <CheckCheck className="w-3.5 h-3.5" aria-hidden />}
                         {tx("כולם הגיעו")}
                     </button>
@@ -88,30 +88,30 @@ export default function SessionBookings({ s, terms, perms, onChanged }: {
             </div>
 
             {list.length === 0 ? (
-                <p className="text-sm text-slate-400">{tx("אין רשומים")}</p>
+                <p className="text-sm text-ink-subtle">{tx("אין רשומים")}</p>
             ) : (
-                <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200">
+                <ul className="divide-y divide-line rounded-control border border-line">
                     {list.map(b => {
                         const st = STATUS[b.status];
                         const penalized = (b.status === "late_canceled" || b.status === "no_show") && !b.justified;
                         return (
                             <li key={b.id} className="px-3 py-2 flex items-center gap-2 min-h-12">
                                 <div className="min-w-0 flex-1">
-                                    <p className={`text-sm text-slate-900 truncate ${b.status === "late_canceled" ? "line-through decoration-slate-400" : ""}`}>{b.full_name}</p>
+                                    <p className={`text-sm text-ink truncate ${b.status === "late_canceled" ? "line-through decoration-slate-400" : ""}`}>{b.full_name}</p>
                                     <p className="flex flex-wrap gap-1 mt-0.5">
                                         {st && <span className={`${chip} ${st.cls}`}>{st.label}</span>}
-                                        {b.justified && <span className={`${chip} text-slate-700 bg-slate-100`}>{tx("מוצדק")}</span>}
-                                        {b.membership && <span className={`${chip} text-indigo-800 bg-indigo-50`}>{b.membership}</span>}
-                                        {b.in_course && <span className={`${chip} text-violet-800 bg-violet-50`}>{tx("קורס")}</span>}
-                                        {b.self_checkin && <span className={`${chip} text-emerald-800 bg-emerald-50`}>{tx("סרק/ה בכניסה")}</span>}
+                                        {b.justified && <span className={`${chip} text-ink bg-surface-muted`}>{tx("מוצדק")}</span>}
+                                        {b.membership && <span className={`${chip} text-brand-text bg-brand-soft`}>{b.membership}</span>}
+                                        {b.in_course && <span className={`${chip} text-brand-text bg-brand-soft`}>{tx("קורס")}</span>}
+                                        {b.self_checkin && <span className={`${chip} text-success bg-success-soft`}>{tx("סרק/ה בכניסה")}</span>}
                                         {b.drop_in && (
-                                            <span className={`${chip} ${b.paid_cents > 0 ? "text-emerald-800 bg-emerald-50" : "text-slate-700 bg-slate-100"}`}>
+                                            <span className={`${chip} ${b.paid_cents > 0 ? "text-success bg-success-soft" : "text-ink bg-surface-muted"}`}>
                                                 {tx("כניסה בודדת")}{b.paid_cents > 0 ? tx(" · שולם {0}", { 0: shekels(b.paid_cents) }) : ""}
                                             </span>
                                         )}
-                                        {b.over_capacity && <span className={`${chip} text-slate-700 bg-slate-100`}>{tx("מעל המקומות")}</span>}
+                                        {b.over_capacity && <span className={`${chip} text-ink bg-surface-muted`}>{tx("מעל המקומות")}</span>}
                                         {b.fee && (
-                                            <span className={`${chip} ${b.fee.status === "pending" ? "text-rose-800 bg-rose-50" : "text-slate-500 bg-slate-100 line-through"}`}>
+                                            <span className={`${chip} ${b.fee.status === "pending" ? "text-danger bg-danger-soft" : "text-ink-muted bg-surface-muted line-through"}`}>
                                                 {tx("חיוב")} {shekels(b.fee.amount_cents)}{b.fee.status === "waived" ? tx(" · נמחל") : ""}
                                             </span>
                                         )}
@@ -119,14 +119,14 @@ export default function SessionBookings({ s, terms, perms, onChanged }: {
                                 </div>
                                 {perms.book && b.drop_in && b.paid_cents === 0 && b.status !== "late_canceled" && (
                                     <button type="button" onClick={() => setPaying(b)} disabled={busy !== null}
-                                        className="min-h-9 px-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shrink-0">
+                                        className="min-h-9 px-2 rounded-control text-xs font-semibold bg-success hover:bg-success/90 text-white shrink-0">
                                         {tx("תשלום")}
                                     </button>
                                 )}
                                 {perms.book && penalized && (
                                     <button type="button" onClick={() => run(b.id, `/api/classes/bookings/${b.id}/justify`)} disabled={busy !== null}
                                         title={tx("לא ייספר ולא יחויב, והכניסה תחזור")}
-                                        className="inline-flex items-center gap-1 min-h-9 px-2 rounded-lg text-xs font-semibold border border-slate-200 text-slate-600 hover:border-slate-400 shrink-0">
+                                        className="inline-flex items-center gap-1 min-h-9 px-2 rounded-control text-xs font-semibold border border-line text-ink-muted hover:border-line-strong shrink-0">
                                         <ShieldCheck className="w-3.5 h-3.5" aria-hidden /> {tx("מוצדק")}
                                     </button>
                                 )}
@@ -135,9 +135,9 @@ export default function SessionBookings({ s, terms, perms, onChanged }: {
                                         {(["attended", "no_show"] as const).map(st2 => (
                                             <button key={st2} type="button" aria-pressed={b.status === st2} disabled={busy !== null}
                                                 onClick={() => markOne(b, st2)}
-                                                className={`min-h-9 px-2 rounded-lg text-xs font-semibold border ${b.status === st2
-                                                    ? (st2 === "attended" ? "bg-emerald-600 border-emerald-600 text-white" : "bg-rose-600 border-rose-600 text-white")
-                                                    : "border-slate-200 text-slate-600 hover:border-slate-400"}`}>
+                                                className={`min-h-9 px-2 rounded-control text-xs font-semibold border ${b.status === st2
+                                                    ? (st2 === "attended" ? "bg-success border-success text-white" : "bg-danger border-danger text-white")
+                                                    : "border-line text-ink-muted hover:border-line-strong"}`}>
                                                 {st2 === "attended" ? tx("הגיע/ה") : tx("לא הגיע/ה")}
                                             </button>
                                         ))}
@@ -146,13 +146,13 @@ export default function SessionBookings({ s, terms, perms, onChanged }: {
                                 {canMove && b.status === "booked" && (
                                     <button type="button" onClick={() => { setCancelling(null); setMoving(b); }} aria-label={tx("העברת {0} לשיעור אחר", { 0: b.full_name })}
                                         title={tx("העברה לשיעור אחר")}
-                                        className="w-9 h-9 flex items-center justify-center rounded-lg text-slate-400 hover:text-indigo-700 shrink-0">
+                                        className="w-9 h-9 flex items-center justify-center rounded-control text-ink-subtle hover:text-brand-text shrink-0">
                                         <ArrowLeftRight className="w-4 h-4" aria-hidden />
                                     </button>
                                 )}
                                 {perms.book && open && b.status === "booked" && !attendance && (
                                     <button type="button" onClick={() => { setMoving(null); setCancelling(b); }} aria-label={tx("ביטול ההרשמה של {0}", { 0: b.full_name })}
-                                        className="w-9 h-9 flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-700 shrink-0">
+                                        className="w-9 h-9 flex items-center justify-center rounded-control text-ink-subtle hover:text-danger shrink-0">
                                         <X className="w-4 h-4" aria-hidden />
                                     </button>
                                 )}
@@ -164,7 +164,7 @@ export default function SessionBookings({ s, terms, perms, onChanged }: {
 
             {paying && (
                 <div className="space-y-1">
-                    <p className="text-xs font-semibold text-slate-600">{tx("תשלום על כניסה בודדת: ")}{paying.full_name}</p>
+                    <p className="text-xs font-semibold text-ink-muted">{tx("תשלום על כניסה בודדת: ")}{paying.full_name}</p>
                     <PayForm defaultAmountCents={s.price_cents ?? 0} busy={busy !== null} onCancel={() => setPaying(null)} clientId={paying.client_id}
                         onPay={p => paySingle(paying, p)} />
                 </div>
@@ -193,7 +193,7 @@ export default function SessionBookings({ s, terms, perms, onChanged }: {
                     onWait={clientId => run(`wait-${clientId}`, `/api/classes/sessions/${s.id}/waitlist`, { client_id: clientId })} />
             ) : (
                 <button type="button" onClick={() => setAdding(true)}
-                    className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-xl border border-dashed border-slate-300 text-sm font-semibold text-slate-700 hover:border-indigo-400 hover:text-indigo-700">
+                    className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-control border border-dashed border-line-strong text-sm font-semibold text-ink hover:border-brand-text hover:text-brand-text">
                     <UserPlus className="w-4 h-4" aria-hidden /> {tx("הוספה לשיעור")}
                 </button>
             ))}
@@ -204,18 +204,18 @@ export default function SessionBookings({ s, terms, perms, onChanged }: {
 function CancelBooking({ b, busy, onBack, onConfirm }: { b: Booking; busy: boolean; onBack: () => void; onConfirm: (waive: boolean) => void }) {
     const [waive, setWaive] = useState(false);
     return (
-        <div className="rounded-xl border border-rose-200 bg-rose-50/60 p-3 space-y-2">
-            <p className="text-sm text-slate-800">{tx("לבטל את ההרשמה של ")}{b.full_name}{tx("? תישלח הודעה על הביטול.")}</p>
-            <label className="flex items-start gap-2 text-sm text-slate-700">
+        <div className="rounded-control border border-danger/25 bg-danger-soft/60 p-3 space-y-2">
+            <p className="text-sm text-ink">{tx("לבטל את ההרשמה של ")}{b.full_name}{tx("? תישלח הודעה על הביטול.")}</p>
+            <label className="flex items-start gap-2 text-sm text-ink">
                 <input type="checkbox" checked={waive} onChange={e => setWaive(e.target.checked)} className="mt-1" />
                 <span>{tx("בלי שייחשב כביטול מאוחר (למשל סיבה מוצדקת)")}</span>
             </label>
             <div className="flex gap-2">
                 <button type="button" onClick={() => onConfirm(waive)} disabled={busy}
-                    className="min-h-11 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold disabled:opacity-40">
+                    className="min-h-11 px-4 rounded-control bg-danger hover:bg-danger/90 text-white text-sm font-bold disabled:opacity-40">
                     {tx("לבטל את ההרשמה")}
                 </button>
-                <button type="button" onClick={onBack} className="min-h-11 px-3 rounded-xl text-sm text-slate-600">{tx("חזרה")}</button>
+                <button type="button" onClick={onBack} className="min-h-11 px-3 rounded-control text-sm text-ink-muted">{tx("חזרה")}</button>
             </div>
         </div>
     );
@@ -255,47 +255,47 @@ function AddClient({ s, terms, canOverride, busy, onClose, onBook, onWait }: {
 
     const notCovered = check && check.required && !check.membership;
     return (
-        <div className="rounded-xl border border-slate-200 p-3 space-y-2">
+        <div className="rounded-control border border-line p-3 space-y-2">
             <div className="flex items-start gap-2">
                 <div className="flex-1">
                     {picked ? (
-                        <p className="text-sm font-semibold text-slate-900 min-h-11 flex items-center">{picked.full_name}</p>
+                        <p className="text-sm font-semibold text-ink min-h-11 flex items-center">{picked.full_name}</p>
                     ) : (
                         <ClientSearch terms={terms} busy={busy} onPick={pick}
                             note={id => (inList.has(id) ? tx("ברשימה") : waiting.has(id) ? tx("בהמתנה") : null)} />
                     )}
                 </div>
-                <button type="button" onClick={onClose} aria-label={tx("סגירה")} className="w-11 h-11 flex items-center justify-center text-slate-500">
+                <button type="button" onClick={onClose} aria-label={tx("סגירה")} className="w-11 h-11 flex items-center justify-center text-ink-muted">
                     <X className="w-4 h-4" aria-hidden />
                 </button>
             </div>
-            {picked && !check && <Loader2 className="w-4 h-4 text-indigo-500 animate-spin" aria-label={tx("בודק")} />}
+            {picked && !check && <Loader2 className="w-4 h-4 text-brand-text animate-spin" aria-label={tx("בודק")} />}
             {picked && check && (
-                <div className="space-y-2 text-sm text-slate-800">
+                <div className="space-y-2 text-sm text-ink">
                     {check.membership && <p>{tx("מכוסה ע״י: ")}<span className="font-semibold">{check.membership}</span></p>}
-                    {notCovered && <p className="text-amber-900 bg-amber-50 rounded-lg px-2 py-1.5">{check.reason}</p>}
+                    {notCovered && <p className="text-warning bg-warning-soft rounded-control px-2 py-1.5">{check.reason}</p>}
                     {full && <p>{tx("השיעור מלא (")}{s.booked}/{s.capacity}){canWait ? tx(" — אפשר להוסיף לרשימת ההמתנה.") : "."}</p>}
                     <div className="flex flex-wrap gap-2">
                         {full && canOverride && (
                             <button type="button" disabled={busy} onClick={() => book({ over_capacity: true, drop_in: !!notCovered })}
-                                className="min-h-11 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold disabled:opacity-40">
+                                className="min-h-11 px-4 rounded-control bg-warning hover:bg-warning/90 text-white text-sm font-bold disabled:opacity-40">
                                 {tx("לרשום מעל המקומות")}{notCovered ? tx(" (כניסה בודדת)") : ""}
                             </button>
                         )}
                         {!full && notCovered && (
                             <button type="button" disabled={busy} onClick={() => book({ drop_in: true })}
-                                className="min-h-11 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold disabled:opacity-40">
+                                className="min-h-11 px-4 rounded-control bg-brand hover:bg-brand-hover text-on-brand text-sm font-bold disabled:opacity-40">
                                 {tx("לרשום ככניסה בודדת")}
                             </button>
                         )}
                         {full && canWait && (
                             <button type="button" disabled={busy} onClick={() => waitFor()}
-                                className="min-h-11 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold disabled:opacity-40">
+                                className="min-h-11 px-4 rounded-control bg-brand hover:bg-brand-hover text-on-brand text-sm font-bold disabled:opacity-40">
                                 {tx("הוספה לרשימת ההמתנה")}
                             </button>
                         )}
-                        {full && !canOverride && !canWait && <p className="text-slate-500">{tx("רישום מעל המקומות — רק לבעלים או למנהל.")}</p>}
-                        <button type="button" onClick={() => { setPicked(null); setCheck(null); }} className="min-h-11 px-3 text-sm text-slate-600">
+                        {full && !canOverride && !canWait && <p className="text-ink-muted">{tx("רישום מעל המקומות — רק לבעלים או למנהל.")}</p>}
+                        <button type="button" onClick={() => { setPicked(null); setCheck(null); }} className="min-h-11 px-3 text-sm text-ink-muted">
                             {terms.client} {tx("אחר/ת")}
                         </button>
                     </div>
@@ -317,30 +317,30 @@ function MoveBooking({ b, busy, onBack, onMove }: {
             .catch(e => setFailed(e instanceof Error ? e.message : tx("הטעינה נכשלה")));
     }, [b.id]);
     return (
-        <div className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-3 space-y-2">
+        <div className="rounded-control border border-brand/25 bg-brand-soft/40 p-3 space-y-2">
             <div className="flex items-center justify-between gap-2">
-                <p className="text-sm font-semibold text-slate-800">{tx("להעביר את ")}{b.full_name}{tx(" לשיעור:")}</p>
-                <button type="button" onClick={onBack} aria-label={tx("סגירה")} className="w-9 h-9 flex items-center justify-center text-slate-500">
+                <p className="text-sm font-semibold text-ink">{tx("להעביר את ")}{b.full_name}{tx(" לשיעור:")}</p>
+                <button type="button" onClick={onBack} aria-label={tx("סגירה")} className="w-9 h-9 flex items-center justify-center text-ink-muted">
                     <X className="w-4 h-4" aria-hidden />
                 </button>
             </div>
-            <p className="text-xs text-slate-500">{tx("לא נחשב ביטול מאוחר ואין חיוב. הכניסה עוברת לשיעור החדש, ותישלח הודעה.")}</p>
-            {failed && <p className="text-sm text-rose-700">{failed}</p>}
-            {!opts && !failed && <Loader2 className="w-4 h-4 text-indigo-500 animate-spin" aria-label={tx("טוען")} />}
-            {opts && !opts.allowed && <p className="text-sm text-amber-900">{opts.reason}</p>}
+            <p className="text-xs text-ink-muted">{tx("לא נחשב ביטול מאוחר ואין חיוב. הכניסה עוברת לשיעור החדש, ותישלח הודעה.")}</p>
+            {failed && <p className="text-sm text-danger">{failed}</p>}
+            {!opts && !failed && <Loader2 className="w-4 h-4 text-brand-text animate-spin" aria-label={tx("טוען")} />}
+            {opts && !opts.allowed && <p className="text-sm text-warning">{opts.reason}</p>}
             {opts?.allowed && (opts.sessions.length === 0 ? (
-                <p className="text-sm text-slate-500">{tx("אין שיעורים בשבועיים הקרובים.")}</p>
+                <p className="text-sm text-ink-muted">{tx("אין שיעורים בשבועיים הקרובים.")}</p>
             ) : (
-                <ul className="max-h-72 overflow-y-auto divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white">
+                <ul className="max-h-72 overflow-y-auto divide-y divide-line rounded-control border border-line bg-white">
                     {opts.sessions.map(o => (
                         <li key={o.id}>
                             <button type="button" disabled={busy || !o.can_swap} onClick={() => onMove(o.id, `${o.name} · ${whenShort(o.starts_at)}`)}
-                                className="w-full text-start px-3 py-2 min-h-12 flex items-center gap-2 hover:bg-indigo-50 disabled:hover:bg-transparent disabled:cursor-not-allowed">
+                                className="w-full text-start px-3 py-2 min-h-12 flex items-center gap-2 hover:bg-brand-soft disabled:hover:bg-transparent disabled:cursor-not-allowed">
                                 <span className="flex-1 min-w-0">
-                                    <span className={`block text-sm font-semibold ${o.can_swap ? "text-slate-900" : "text-slate-400"}`}>{o.name}</span>
-                                    <span className="block text-xs text-slate-500">{whenShort(o.starts_at)}</span>
+                                    <span className={`block text-sm font-semibold ${o.can_swap ? "text-ink" : "text-ink-subtle"}`}>{o.name}</span>
+                                    <span className="block text-xs text-ink-muted">{whenShort(o.starts_at)}</span>
                                 </span>
-                                <span className={`text-[11px] font-semibold shrink-0 ${o.can_swap ? "text-emerald-700" : "text-slate-400"}`}>
+                                <span className={`text-[11px] font-semibold shrink-0 ${o.can_swap ? "text-success" : "text-ink-subtle"}`}>
                                     {o.can_swap ? tx("{0} מקומות", { 0: o.spots_left }) : o.why_not}
                                 </span>
                             </button>

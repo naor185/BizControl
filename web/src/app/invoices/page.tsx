@@ -10,6 +10,7 @@ import { useToast } from "@/components/ui/toast";
 import { undoneWords, type Undone } from "@/lib/creditSummary";
 
 import { tx, intl } from "@/lib/i18n";
+import { CircleCheck, FileText, Lock, MessageCircle, Printer, Smartphone, Trash2, TriangleAlert } from "lucide-react";
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 interface InvoiceSettings {
@@ -110,8 +111,8 @@ const METHODS = [
 ];
 
 const STATUS_BADGE: Record<string, { label: string; bg: string; color: string }> = {
-    issued:   { label: tx("הופק"),   bg: "#dcfce7", color: "#166534" },
-    credited: { label: tx("זוכה"),   bg: "#fee2e2", color: "#991b1b" },
+    issued:   { label: tx("הופק"),   bg: "var(--success-soft)", color: "var(--success)" },
+    credited: { label: tx("זוכה"),   bg: "var(--danger-soft)", color: "var(--danger)" },
 };
 
 const TYPE_COLOR: Record<string, string> = {
@@ -349,15 +350,15 @@ export default function InvoicesPage() {
             )}
 
             {/* Tabs */}
-            <div style={{ display: "flex", gap: "0.5rem", padding: "1rem 1rem 0", borderBottom: "1px solid #f0f0f0", marginBottom: "1rem" }}>
+            <div style={{ display: "flex", gap: "0.5rem", padding: "1rem 1rem 0", borderBottom: "1px solid var(--line)", marginBottom: "1rem" }}>
                 {(["documents", "settings", "series"] as Tab[]).map(t => (
                     <button key={t} type="button" onClick={() => setTab(t)} style={{
                         padding: "0.5rem 1rem", border: "none", background: "none", cursor: "pointer",
                         fontWeight: tab === t ? 700 : 400, fontSize: "0.9rem",
-                        borderBottom: tab === t ? "2px solid #7c3aed" : "2px solid transparent",
-                        color: tab === t ? "#7c3aed" : "#64748b",
+                        borderBottom: tab === t ? "2px solid var(--primary)" : "2px solid transparent",
+                        color: tab === t ? "var(--primary-text)" : "var(--foreground-muted)",
                     }}>
-                        {{ documents: tx("📄 מסמכים"), settings: tx("⚙️ הגדרות"), series: tx("🔢 סדרות") }[t]}
+                        {{ documents: tx("מסמכים"), settings: tx("הגדרות"), series: tx("סדרות") }[t]}
                     </button>
                 ))}
             </div>
@@ -388,7 +389,7 @@ export default function InvoicesPage() {
                             tx("• רשומת התשלום\n") +
                             tx("• נקודות מועדון שנצברו\n") +
                             tx("• זיכויים מקושרים\n\n") +
-                            tx("⛔ פעולה בלתי הפיכה לחלוטין!")
+                            tx("פעולה בלתי הפיכה לחלוטין!")
                         )) return;
                         try {
                             // Use original superadmin token (not impersonation token)
@@ -462,38 +463,38 @@ function DocumentsTab({ invoices, total, loading, settings, filterType, setFilte
             {/* Toolbar */}
             <div style={{ display: "flex", gap: "0.5rem", marginBottom: "1rem", flexWrap: "wrap", alignItems: "center" }}>
                 <select value={filterType} onChange={e => { setFilterType(e.target.value); setTimeout(onFilter, 0); }}
-                    style={{ padding: "0.5rem 0.75rem", borderRadius: 8, border: "1px solid #e2e8f0", fontSize: "0.85rem" }}>
+                    style={{ padding: "0.5rem 0.75rem", borderRadius: 8, border: "1px solid var(--line)", fontSize: "0.85rem" }}>
                     <option value="">{tx("כל הסוגים")}</option>
                     {(settings?.allowed_doc_types || Object.keys(DOC_TYPES)).map(t => (
                         <option key={t} value={t}>{DOC_TYPES[t]}</option>
                     ))}
                 </select>
 
-                <PickerBox type="date" label={tx("סינון לפי תאריך")} value={filterDate} onChange={v => { setFilterDate(v); setTimeout(onFilter, 0); }} className="text-start" style={{ padding: "0.5rem 0.75rem", borderRadius: 8, border: "1px solid #e2e8f0", fontSize: "0.85rem" }} />
+                <PickerBox type="date" label={tx("סינון לפי תאריך")} value={filterDate} onChange={v => { setFilterDate(v); setTimeout(onFilter, 0); }} className="text-start" style={{ padding: "0.5rem 0.75rem", borderRadius: 8, border: "1px solid var(--line)", fontSize: "0.85rem" }} />
 
-                <span style={{ color: "#94a3b8", fontSize: "0.82rem", marginInlineStart: "auto" }}>{total}{tx(" מסמכים")}</span>
+                <span style={{ color: "var(--foreground-subtle)", fontSize: "0.82rem", marginInlineStart: "auto" }}>{total}{tx(" מסמכים")}</span>
 
                 <button
                     type="button"
                     onClick={handleBackfill}
                     disabled={backfilling}
-                    style={{ padding: "0.45rem 0.9rem", borderRadius: 8, border: "1px solid #ddd6fe", background: backfilling ? "#f5f3ff" : "#ede9fe", color: "#7c3aed", fontSize: "0.8rem", fontWeight: 600, cursor: backfilling ? "not-allowed" : "pointer" }}
+                    style={{ padding: "0.45rem 0.9rem", borderRadius: 8, border: "1px solid color-mix(in srgb, var(--primary) 25%, var(--surface))", background: backfilling ? "var(--primary-soft)" : "var(--primary-soft)", color: "var(--primary-text)", fontSize: "0.8rem", fontWeight: 600, cursor: backfilling ? "not-allowed" : "pointer" }}
                     title={tx("צור קבלות לכל התשלומים שלא קיבלו קבלה")}
                 >
-                    {backfilling ? tx("מייצר...") : tx("🔄 השלם קבלות חסרות")}
+                    {backfilling ? tx("מייצר...") : tx("השלם קבלות חסרות")}
                 </button>
                 {backfillResult && (
-                    <span style={{ fontSize: "0.78rem", color: backfillResult.failed > 0 ? "#dc2626" : "#16a34a", fontWeight: 600 }}>
-                        ✅ {backfillResult.created}{tx(" נוצרו")}{backfillResult.failed > 0 ? tx(" · ❌ {0} נכשלו", { 0: backfillResult.failed }) : ""}
+                    <span style={{ fontSize: "0.78rem", color: backfillResult.failed > 0 ? "var(--danger)" : "var(--success)", fontWeight: 600 }}>
+                        <CircleCheck className="inline h-3.5 w-3.5 me-1 align-[-2px]" aria-hidden />{backfillResult.created}{tx(" נוצרו")}{backfillResult.failed > 0 ? tx(" · {0} נכשלו", { 0: backfillResult.failed }) : ""}
                     </span>
                 )}
             </div>
 
             {loading ? (
-                <div style={{ textAlign: "center", padding: "3rem", color: "#94a3b8" }}>{tx("טוען...")}</div>
+                <div style={{ textAlign: "center", padding: "3rem", color: "var(--foreground-subtle)" }}>{tx("טוען...")}</div>
             ) : invoices.length === 0 ? (
-                <div style={{ textAlign: "center", padding: "3rem", color: "#94a3b8" }}>
-                    <div style={{ fontSize: "2.5rem", marginBottom: "0.5rem" }}>📄</div>
+                <div style={{ textAlign: "center", padding: "3rem", color: "var(--foreground-subtle)" }}>
+                    <FileText className="mx-auto mb-2 h-10 w-10" aria-hidden />
                     <div>{tx("אין מסמכים עדיין")}</div>
                 </div>
             ) : (
@@ -521,7 +522,7 @@ function InvoiceRow({ inv, onView, onPdf, onDelete, isLoading }: { inv: Invoice;
     };
 
     return (
-        <div style={{ background: isLoading ? "#f5f3ff" : "#fff", border: `1px solid ${isLoading ? "#ddd6fe" : "#f1f5f9"}`, borderRadius: 12, padding: "0.9rem 1rem", display: "flex", alignItems: "center", gap: "0.75rem", cursor: isLoading ? "wait" : "pointer", opacity: isLoading ? 0.75 : 1, transition: "all 0.15s" }}
+        <div style={{ background: isLoading ? "var(--primary-soft)" : "var(--surface)", border: `1px solid ${isLoading ? "color-mix(in srgb, var(--primary) 25%, var(--surface))" : "var(--line)"}`, borderRadius: 12, padding: "0.9rem 1rem", display: "flex", alignItems: "center", gap: "0.75rem", cursor: isLoading ? "wait" : "pointer", opacity: isLoading ? 0.75 : 1, transition: "all 0.15s" }}
             onClick={() => !isLoading && onView(inv)}>
             <div style={{ width: 4, height: 44, borderRadius: 4, background: typeColor, flexShrink: 0 }} />
             <div style={{ flex: 1, minWidth: 0 }}>
@@ -529,29 +530,29 @@ function InvoiceRow({ inv, onView, onPdf, onDelete, isLoading }: { inv: Invoice;
                     <span style={{ fontWeight: 700, fontSize: "0.9rem" }}>{inv.doc_type_label} #{inv.doc_number}</span>
                     <span style={{ background: st.bg, color: st.color, fontSize: "0.7rem", fontWeight: 700, padding: "0.15rem 0.5rem", borderRadius: 6 }}>{st.label}</span>
                 </div>
-                <div style={{ color: "#64748b", fontSize: "0.8rem" }}>
-                    {isLoading ? tx("⏳ טוען...") : `${inv.client_name || "—"} · ${new Date(inv.issued_at).toLocaleDateString(intl())}`}
+                <div style={{ color: "var(--foreground-muted)", fontSize: "0.8rem" }}>
+                    {isLoading ? tx("טוען...") : `${inv.client_name || "—"} · ${new Date(inv.issued_at).toLocaleDateString(intl())}`}
                 </div>
             </div>
             <div style={{ textAlign: "end", flexShrink: 0, display: "flex", flexDirection: "column", gap: "0.25rem", alignItems: "flex-end" }}>
-                <div style={{ fontWeight: 800, fontSize: "1rem", color: inv.doc_type === "credit" ? "#dc2626" : "#111" }}>
+                <div style={{ fontWeight: 800, fontSize: "1rem", color: inv.doc_type === "credit" ? "var(--danger)" : "var(--foreground)" }}>
                     {inv.doc_type === "credit" ? "-" : ""}₪{Math.abs(inv.total_ils).toFixed(2)}
                 </div>
                 <div style={{ display: "flex", gap: "0.25rem" }}>
                     <button type="button" onClick={sendWA}
-                        style={{ background: "none", border: "1px solid #bbf7d0", borderRadius: 6, padding: "0.2rem 0.5rem", fontSize: "0.72rem", cursor: "pointer", color: "#16a34a" }}
+                        style={{ background: "none", border: "1px solid color-mix(in srgb, var(--success) 25%, var(--surface))", borderRadius: 6, padding: "0.2rem 0.5rem", fontSize: "0.72rem", cursor: "pointer", color: "var(--success)" }}
                         title={tx("שלח קבלה בוואטסאפ")}>
-                        💬 WA
+                        <MessageCircle className="inline h-3.5 w-3.5 me-1 align-[-2px]" aria-hidden />WA
                     </button>
                     <button type="button" onClick={e => { e.stopPropagation(); onPdf(inv.id); }}
-                        style={{ background: "none", border: "1px solid #e2e8f0", borderRadius: 6, padding: "0.2rem 0.5rem", fontSize: "0.72rem", cursor: "pointer", color: "#64748b" }}>
-                        🖨️ PDF
+                        style={{ background: "none", border: "1px solid var(--line)", borderRadius: 6, padding: "0.2rem 0.5rem", fontSize: "0.72rem", cursor: "pointer", color: "var(--foreground-muted)" }}>
+                        <Printer className="inline h-3.5 w-3.5 me-1 align-[-2px]" aria-hidden />PDF
                     </button>
                     {onDelete && (
                         <button type="button" onClick={e => { e.stopPropagation(); onDelete(inv.id); }}
-                            style={{ background: "none", border: "1px solid #fecaca", borderRadius: 6, padding: "0.2rem 0.5rem", fontSize: "0.72rem", cursor: "pointer", color: "#dc2626" }}
+                            style={{ background: "none", border: "1px solid color-mix(in srgb, var(--danger) 25%, var(--surface))", borderRadius: 6, padding: "0.2rem 0.5rem", fontSize: "0.72rem", cursor: "pointer", color: "var(--danger)" }}
                             title={tx("מחק לצמיתות (סופר-אדמין)")}>
-                            🗑️
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden />
                         </button>
                     )}
                 </div>
@@ -633,13 +634,13 @@ function InvoiceDetailModal({ invoice, onClose, onDownload, getPdfUrl, onCredit,
                 onClick={showActions ? () => setShowActions(false) : onClose}>
 
                 {/* Main sheet */}
-                <div style={{ background: "#fff", borderRadius: "20px 20px 0 0", width: "100%", maxWidth: 580, maxHeight: "92dvh", overflow: "auto", display: "flex", flexDirection: "column" }}
+                <div style={{ background: "var(--surface)", borderRadius: "20px 20px 0 0", width: "100%", maxWidth: 580, maxHeight: "92dvh", overflow: "auto", display: "flex", flexDirection: "column" }}
                     onClick={e => e.stopPropagation()}>
 
                     {/* Close bar */}
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "1rem 1.25rem 0.75rem", borderBottom: "1px solid #f1f5f9" }}>
-                        <button type="button" onClick={onClose} style={{ background: "none", border: "none", fontSize: "1.4rem", cursor: "pointer", color: "#94a3b8", lineHeight: 1 }}>×</button>
-                        <span style={{ fontWeight: 700, fontSize: "0.9rem", color: "#64748b" }}>{tx("תצוגה מקדימה")}</span>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "1rem 1.25rem 0.75rem", borderBottom: "1px solid var(--line)" }}>
+                        <button type="button" onClick={onClose} style={{ background: "none", border: "none", fontSize: "1.4rem", cursor: "pointer", color: "var(--foreground-subtle)", lineHeight: 1 }}>×</button>
+                        <span style={{ fontWeight: 700, fontSize: "0.9rem", color: "var(--foreground-muted)" }}>{tx("תצוגה מקדימה")}</span>
                         <div style={{ width: 28 }} />
                     </div>
 
@@ -663,19 +664,19 @@ function InvoiceDetailModal({ invoice, onClose, onDownload, getPdfUrl, onCredit,
                         </div>
 
                         {/* ── Doc meta ── */}
-                        <div style={{ background: "#f8fafc", padding: "0.85rem 1.25rem", borderBottom: "1px solid #e2e8f0", display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                        <div style={{ background: "var(--surface-muted)", padding: "0.85rem 1.25rem", borderBottom: "1px solid var(--line)", display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
                             <div>
                                 <div style={{ fontWeight: 800, fontSize: "1rem", color: accentColor }}>
                                     {invoice.doc_type_label} #{invoice.doc_number}
                                 </div>
                                 {invoice.credits_invoice_display && (
-                                    <div style={{ fontSize: "0.75rem", color: "#dc2626", marginTop: "0.15rem" }}>זיכוי עבור: {invoice.credits_invoice_display}</div>
+                                    <div style={{ fontSize: "0.75rem", color: "var(--danger)", marginTop: "0.15rem" }}>זיכוי עבור: {invoice.credits_invoice_display}</div>
                                 )}
                                 {invoice.credited_by_display && (
-                                    <div style={{ fontSize: "0.75rem", color: "#dc2626", marginTop: "0.15rem" }}>זוכה על ידי: {invoice.credited_by_display}</div>
+                                    <div style={{ fontSize: "0.75rem", color: "var(--danger)", marginTop: "0.15rem" }}>זוכה על ידי: {invoice.credited_by_display}</div>
                                 )}
                             </div>
-                            <div style={{ textAlign: "left", fontSize: "0.8rem", color: "#64748b" }}>
+                            <div style={{ textAlign: "left", fontSize: "0.8rem", color: "var(--foreground-muted)" }}>
                                 {new Date(invoice.issued_at).toLocaleDateString(intl(), { day: "2-digit", month: "2-digit", year: "numeric" })}
                                 <br />
                                 {new Date(invoice.issued_at).toLocaleTimeString(intl(), { hour: "2-digit", minute: "2-digit" })}
@@ -686,18 +687,18 @@ function InvoiceDetailModal({ invoice, onClose, onDownload, getPdfUrl, onCredit,
                             {/* ── Client ── */}
                             {(invoice.client_name || invoice.client_phone) && (
                                 <div>
-                                    <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.35rem" }}>לכבוד</div>
-                                    <div style={{ fontWeight: 700, fontSize: "0.95rem", color: "#1e293b" }}>{invoice.client_name}</div>
-                                    {invoice.client_phone && <div style={{ fontSize: "0.82rem", color: "#64748b" }}>{invoice.client_phone}</div>}
-                                    {invoice.client_email && <div style={{ fontSize: "0.82rem", color: "#64748b" }}>{invoice.client_email}</div>}
-                                    {invoice.client_address && <div style={{ fontSize: "0.82rem", color: "#64748b" }}>{invoice.client_address}</div>}
+                                    <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--foreground-subtle)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.35rem" }}>לכבוד</div>
+                                    <div style={{ fontWeight: 700, fontSize: "0.95rem", color: "var(--foreground)" }}>{invoice.client_name}</div>
+                                    {invoice.client_phone && <div style={{ fontSize: "0.82rem", color: "var(--foreground-muted)" }}>{invoice.client_phone}</div>}
+                                    {invoice.client_email && <div style={{ fontSize: "0.82rem", color: "var(--foreground-muted)" }}>{invoice.client_email}</div>}
+                                    {invoice.client_address && <div style={{ fontSize: "0.82rem", color: "var(--foreground-muted)" }}>{invoice.client_address}</div>}
                                 </div>
                             )}
 
                             {/* ── Items table ── */}
                             {invoice.items && invoice.items.length > 0 && (
                                 <div style={{ overflowX: "auto" }}>
-                                    <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.35rem" }}>פירוט</div>
+                                    <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--foreground-subtle)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.35rem" }}>פירוט</div>
                                     <table style={{ minWidth: 480, width: "100%", borderCollapse: "collapse", fontSize: "0.85rem" }}>
                                         <thead>
                                             <tr style={{ background: accentColor, color: "#fff" }}>
@@ -709,10 +710,10 @@ function InvoiceDetailModal({ invoice, onClose, onDownload, getPdfUrl, onCredit,
                                         </thead>
                                         <tbody>
                                             {invoice.items.map((item, i) => (
-                                                <tr key={i} style={{ background: i % 2 === 0 ? "#fff" : "#f8fafc" }}>
+                                                <tr key={i} style={{ background: i % 2 === 0 ? "var(--surface)" : "var(--surface-muted)" }}>
                                                     <td style={{ padding: "0.5rem 0.6rem", textAlign: "right" }}>{item.description}</td>
-                                                    <td style={{ padding: "0.5rem 0.6rem", textAlign: "center", color: "#64748b" }}>{item.quantity}</td>
-                                                    <td style={{ padding: "0.5rem 0.6rem", textAlign: "center", color: "#64748b" }}>₪{(item.unit_with_vat_ils ?? item.unit_price_cents / 100).toFixed(2)}</td>
+                                                    <td style={{ padding: "0.5rem 0.6rem", textAlign: "center", color: "var(--foreground-muted)" }}>{item.quantity}</td>
+                                                    <td style={{ padding: "0.5rem 0.6rem", textAlign: "center", color: "var(--foreground-muted)" }}>₪{(item.unit_with_vat_ils ?? item.unit_price_cents / 100).toFixed(2)}</td>
                                                     <td style={{ padding: "0.5rem 0.6rem", textAlign: "left", fontWeight: 700 }}>₪{(item.total_with_vat_ils ?? (item.total_price_cents || 0) / 100).toFixed(2)}</td>
                                                 </tr>
                                             ))}
@@ -722,58 +723,58 @@ function InvoiceDetailModal({ invoice, onClose, onDownload, getPdfUrl, onCredit,
                             )}
 
                             {/* ── Totals ── */}
-                            <div style={{ background: "#f8fafc", borderRadius: 10, padding: "0.75rem 1rem" }}>
+                            <div style={{ background: "var(--surface-muted)", borderRadius: 10, padding: "0.75rem 1rem" }}>
                                 {(invoice.shows_vat ?? invoice.vat_amount_ils > 0) && (
                                     <>
-                                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.85rem", marginBottom: "0.3rem", color: "#64748b" }}>
+                                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.85rem", marginBottom: "0.3rem", color: "var(--foreground-muted)" }}>
                                             <span>{"לפני מע\"מ"}</span><span>₪{invoice.subtotal_ils.toFixed(2)}</span>
                                         </div>
-                                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.85rem", marginBottom: "0.3rem", color: "#64748b" }}>
+                                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.85rem", marginBottom: "0.3rem", color: "var(--foreground-muted)" }}>
                                             <span>{"מע\"מ "}{invoice.vat_rate}%</span><span>₪{invoice.vat_amount_ils.toFixed(2)}</span>
                                         </div>
                                     </>
                                 )}
                                 {invoice.tip_ils > 0 && (
-                                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.85rem", marginBottom: "0.3rem", color: "#64748b" }}>
+                                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.85rem", marginBottom: "0.3rem", color: "var(--foreground-muted)" }}>
                                         <span>טיפ</span><span>₪{invoice.tip_ils.toFixed(2)}</span>
                                     </div>
                                 )}
-                                <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 900, fontSize: "1.05rem", paddingTop: "0.4rem", borderTop: "1px solid #e2e8f0", color: accentColor }}>
+                                <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 900, fontSize: "1.05rem", paddingTop: "0.4rem", borderTop: "1px solid var(--line)", color: accentColor }}>
                                     <span>{"סה\"כ לתשלום"}</span>
                                     <span>{isCredit ? "-" : ""}₪{Math.abs(invoice.total_ils).toFixed(2)}</span>
                                 </div>
                                 {(invoice.vat_note ?? (invoice.business_type === "osek_patur" ? 'עוסק פטור, אינו חייב במע"מ' : null)) && (
-                                    <div style={{ fontSize: "0.72rem", color: "#94a3b8", marginTop: "0.3rem", textAlign: "right" }}>* {invoice.vat_note ?? 'עוסק פטור, אינו חייב במע"מ'}</div>
+                                    <div style={{ fontSize: "0.72rem", color: "var(--foreground-subtle)", marginTop: "0.3rem", textAlign: "right" }}>* {invoice.vat_note ?? 'עוסק פטור, אינו חייב במע"מ'}</div>
                                 )}
                             </div>
 
                             {/* ── Payment method ── */}
                             {invoice.payment_method && (
-                                <div style={{ fontSize: "0.85rem", color: "#475569" }}>
+                                <div style={{ fontSize: "0.85rem", color: "var(--foreground)" }}>
                                     <span style={{ fontWeight: 700 }}>אמצעי תשלום: </span>
                                     {METHOD_LABELS_FE[invoice.payment_method] || invoice.payment_method}
-                                    {invoice.payment_reference && <span style={{ color: "#94a3b8" }}> · אסמכתה: {invoice.payment_reference}</span>}
+                                    {invoice.payment_reference && <span style={{ color: "var(--foreground-subtle)" }}> · אסמכתה: {invoice.payment_reference}</span>}
                                 </div>
                             )}
 
                             {/* ── Notes ── */}
                             {invoice.notes && (
-                                <div style={{ fontSize: "0.82rem", color: "#64748b", background: "#fffbeb", borderRadius: 8, padding: "0.6rem 0.8rem", borderRight: "3px solid #f59e0b" }}>
+                                <div style={{ fontSize: "0.82rem", color: "var(--foreground-muted)", background: "var(--warning-soft)", borderRadius: 8, padding: "0.6rem 0.8rem", borderRight: "3px solid var(--warning)" }}>
                                     {invoice.notes}
                                 </div>
                             )}
 
                             {/* ── BizControl footer ── */}
-                            <div style={{ textAlign: "center", fontSize: "0.72rem", color: "#cbd5e1", paddingTop: "0.25rem" }}>
+                            <div style={{ textAlign: "center", fontSize: "0.72rem", color: "var(--foreground-subtle)", paddingTop: "0.25rem" }}>
                                 הופק באמצעות מערכת BizControl | מסמך ממוחשב חתום דיגיטלית
                             </div>
                         </div>
                     </div>
 
                     {/* ── Bottom action buttons ── */}
-                    <div style={{ padding: "0.85rem 1.25rem 1.25rem", borderTop: "1px solid #f1f5f9", display: "flex", gap: "0.5rem", background: "#fff" }}>
+                    <div style={{ padding: "0.85rem 1.25rem 1.25rem", borderTop: "1px solid var(--line)", display: "flex", gap: "0.5rem", background: "var(--surface)" }}>
                         {canCredit && (
-                            <button type="button" onClick={() => setShowCreditForm(true)} style={{ background: "#fee2e2", color: "#dc2626", border: "1px solid #fecaca", borderRadius: 12, padding: "0.75rem 1rem", fontWeight: 700, cursor: "pointer", fontSize: "0.88rem" }}>
+                            <button type="button" onClick={() => setShowCreditForm(true)} style={{ background: "var(--danger-soft)", color: "var(--danger)", border: "1px solid color-mix(in srgb, var(--danger) 25%, var(--surface))", borderRadius: 12, padding: "0.75rem 1rem", fontWeight: 700, cursor: "pointer", fontSize: "0.88rem" }}>
                                 {tx("זיכוי")}
                             </button>
                         )}
@@ -791,11 +792,11 @@ function InvoiceDetailModal({ invoice, onClose, onDownload, getPdfUrl, onCredit,
             {showCreditForm && (
                 <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.5)", zIndex: 9200, display: "flex", alignItems: "flex-end", justifyContent: "center" }}
                     onClick={() => setShowCreditForm(false)}>
-                    <div style={{ background: "#fff", borderRadius: "20px 20px 0 0", width: "100%", maxWidth: 580, padding: "1.5rem" }}
+                    <div style={{ background: "var(--surface)", borderRadius: "20px 20px 0 0", width: "100%", maxWidth: 580, padding: "1.5rem" }}
                         onClick={e => e.stopPropagation()}>
-                        <div style={{ width: 40, height: 4, background: "#e2e8f0", borderRadius: 2, margin: "0 auto 1.25rem" }} />
-                        <div style={{ fontWeight: 800, fontSize: "1.1rem", color: "#dc2626", marginBottom: "0.3rem" }}>{tx("יצירת זיכוי")}</div>
-                        <div style={{ fontSize: "0.82rem", color: "#64748b", marginBottom: "1.25rem" }}>
+                        <div style={{ width: 40, height: 4, background: "var(--line)", borderRadius: 2, margin: "0 auto 1.25rem" }} />
+                        <div style={{ fontWeight: 800, fontSize: "1.1rem", color: "var(--danger)", marginBottom: "0.3rem" }}>{tx("יצירת זיכוי")}</div>
+                        <div style={{ fontSize: "0.82rem", color: "var(--foreground-muted)", marginBottom: "1.25rem" }}>
                             {tx("זיכוי עבור")} {invoice.doc_type_label} #{invoice.doc_number} · ₪{Math.abs(invoice.total_ils).toFixed(2)}
                         </div>
 
@@ -812,9 +813,9 @@ function InvoiceDetailModal({ invoice, onClose, onDownload, getPdfUrl, onCredit,
                                 ].map(m => (
                                     <button key={m.value} type="button" onClick={() => setCreditMethod(m.value)} style={{
                                         padding: "0.45rem 0.9rem", borderRadius: 10,
-                                        border: `2px solid ${creditMethod === m.value ? "#dc2626" : "#e2e8f0"}`,
-                                        background: creditMethod === m.value ? "#fee2e2" : "#fff",
-                                        color: creditMethod === m.value ? "#dc2626" : "#334155",
+                                        border: `2px solid ${creditMethod === m.value ? "var(--danger)" : "var(--line)"}`,
+                                        background: creditMethod === m.value ? "var(--danger-soft)" : "var(--surface)",
+                                        color: creditMethod === m.value ? "var(--danger)" : "var(--foreground)",
                                         fontWeight: 700, cursor: "pointer", fontSize: "0.82rem",
                                     }}>{m.label}</button>
                                 ))}
@@ -829,11 +830,11 @@ function InvoiceDetailModal({ invoice, onClose, onDownload, getPdfUrl, onCredit,
 
                         <div style={{ display: "flex", gap: "0.6rem" }}>
                             <button type="button" onClick={() => setShowCreditForm(false)} style={{
-                                flex: 1, background: "#f8fafc", color: "#64748b", border: "1px solid #e2e8f0",
+                                flex: 1, background: "var(--surface-muted)", color: "var(--foreground-muted)", border: "1px solid var(--line)",
                                 borderRadius: 12, padding: "0.85rem", fontWeight: 700, cursor: "pointer",
                             }}>{tx("ביטול")}</button>
                             <button type="button" onClick={submitCredit} disabled={creditLoading} style={{
-                                flex: 2, background: "#dc2626", color: "#fff", border: "none",
+                                flex: 2, background: "var(--danger)", color: "#ffffff", border: "none",
                                 borderRadius: 12, padding: "0.85rem", fontWeight: 800, cursor: "pointer",
                                 opacity: creditLoading ? 0.7 : 1,
                             }}>
@@ -848,22 +849,22 @@ function InvoiceDetailModal({ invoice, onClose, onDownload, getPdfUrl, onCredit,
             {showActions && (
                 <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.4)", zIndex: 9100, display: "flex", alignItems: "flex-end", justifyContent: "center" }}
                     onClick={() => setShowActions(false)}>
-                    <div style={{ background: "#fff", borderRadius: "20px 20px 0 0", width: "100%", maxWidth: 580, padding: "0.5rem 1rem 2rem" }}
+                    <div style={{ background: "var(--surface)", borderRadius: "20px 20px 0 0", width: "100%", maxWidth: 580, padding: "0.5rem 1rem 2rem" }}
                         onClick={e => e.stopPropagation()}>
-                        <div style={{ width: 40, height: 4, background: "#e2e8f0", borderRadius: 2, margin: "0.75rem auto 1rem" }} />
+                        <div style={{ width: 40, height: 4, background: "var(--line)", borderRadius: 2, margin: "0.75rem auto 1rem" }} />
 
                         {[
-                            { label: tx("הדפסה"), icon: "🖨️", action: () => { setShowActions(false); printDoc(); } },
-                            { label: tx("וואטסאפ"), icon: "💬", action: () => { setShowActions(false); shareWhatsApp(); } },
-                            { label: "SMS", icon: "📱", action: () => { setShowActions(false); shareSMS(); } },
-                            { label: tx("קובץ PDF"), icon: "📄", action: () => { setShowActions(false); onDownload(); } },
+                            { label: tx("הדפסה"), icon: Printer, action: () => { setShowActions(false); printDoc(); } },
+                            { label: tx("וואטסאפ"), icon: MessageCircle, action: () => { setShowActions(false); shareWhatsApp(); } },
+                            { label: "SMS", icon: Smartphone, action: () => { setShowActions(false); shareSMS(); } },
+                            { label: tx("קובץ PDF"), icon: FileText, action: () => { setShowActions(false); onDownload(); } },
                         ].map(({ label, icon, action }) => (
                             <button key={label} type="button" onClick={action} style={{
-                                width: "100%", background: "none", border: "none", borderBottom: "1px solid #f1f5f9",
+                                width: "100%", background: "none", border: "none", borderBottom: "1px solid var(--line)",
                                 padding: "0.95rem 0.5rem", display: "flex", alignItems: "center", gap: "0.9rem",
-                                fontSize: "1rem", fontWeight: 600, cursor: "pointer", color: "#1e293b", textAlign: "start",
+                                fontSize: "1rem", fontWeight: 600, cursor: "pointer", color: "var(--foreground)", textAlign: "start",
                             }}>
-                                <span style={{ fontSize: "1.3rem" }}>{icon}</span>
+                                {(() => { const I = icon; return <I className="h-5 w-5 text-ink-subtle" aria-hidden />; })()}
                                 {label}
                             </button>
                         ))}
@@ -871,7 +872,7 @@ function InvoiceDetailModal({ invoice, onClose, onDownload, getPdfUrl, onCredit,
                         <button type="button" onClick={() => setShowActions(false)} style={{
                             width: "100%", background: "none", border: "none",
                             padding: "0.95rem 0.5rem", display: "flex", alignItems: "center", gap: "0.9rem",
-                            fontSize: "1rem", fontWeight: 600, cursor: "pointer", color: "#94a3b8", textAlign: "start",
+                            fontSize: "1rem", fontWeight: 600, cursor: "pointer", color: "var(--foreground-subtle)", textAlign: "start",
                         }}>
                             <span style={{ fontSize: "1.3rem" }}>✕</span>
                             {tx("סגירה")}
@@ -954,24 +955,24 @@ function InvoiceSetupWizard({ series, existing, onComplete }: { series: SeriesMa
 
     return (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.6)", zIndex: 9900, display: "flex", alignItems: "center", justifyContent: "center", padding: "1rem" }}>
-            <div style={{ background: "#fff", borderRadius: 20, width: "100%", maxWidth: 500, maxHeight: "92dvh", overflow: "auto", boxShadow: "0 25px 60px rgba(0,0,0,.25)" }}>
+            <div style={{ background: "var(--surface)", borderRadius: 20, width: "100%", maxWidth: 500, maxHeight: "92dvh", overflow: "auto", boxShadow: "0 25px 60px rgba(0,0,0,.25)" }}>
 
                 {/* Title */}
                 <div style={{ padding: "1.5rem 1.5rem 0", textAlign: "center" }}>
-                    <div style={{ fontWeight: 900, fontSize: "1.3rem", color: "#1a1a2e" }}>{tx("הגדרת חשבוניות")}</div>
-                    <div style={{ fontSize: "0.82rem", color: "#94a3b8", marginTop: "0.25rem" }}>{tx("הגדרה חד-פעמית · לא ניתן לשינוי ללא תמיכה")}</div>
+                    <div style={{ fontWeight: 900, fontSize: "1.3rem", color: "var(--foreground)" }}>{tx("הגדרת חשבוניות")}</div>
+                    <div style={{ fontSize: "0.82rem", color: "var(--foreground-subtle)", marginTop: "0.25rem" }}>{tx("הגדרה חד-פעמית · לא ניתן לשינוי ללא תמיכה")}</div>
                 </div>
 
                 {/* Step tabs */}
-                <div style={{ display: "flex", margin: "1.25rem 1.5rem 0", border: "1px solid #e2e8f0", borderRadius: 12, overflow: "hidden" }}>
+                <div style={{ display: "flex", margin: "1.25rem 1.5rem 0", border: "1px solid var(--line)", borderRadius: 12, overflow: "hidden" }}>
                     {[
                         { num: 1, label: tx("פרטי העסק") },
                         { num: 2, label: tx("מספר מסמכים") },
                     ].map(s => (
                         <div key={s.num} style={{
                             flex: 1, padding: "0.7rem", textAlign: "center", fontSize: "0.85rem", fontWeight: 700,
-                            background: step === s.num ? "#1a1a2e" : "#f8fafc",
-                            color: step === s.num ? "#fff" : "#64748b",
+                            background: step === s.num ? "var(--foreground)" : "var(--surface-muted)",
+                            color: step === s.num ? "var(--on-primary)" : "var(--foreground-muted)",
                             cursor: s.num < step ? "pointer" : "default",
                         }} onClick={() => s.num < step && setStep(s.num)}>
                             {s.num}. {s.label}
@@ -987,19 +988,19 @@ function InvoiceSetupWizard({ series, existing, onComplete }: { series: SeriesMa
                                 <div style={{ display: "flex", gap: "0.4rem" }}>
                                     {BIZ_TYPES.map(b => (
                                         <button key={b.value} type="button" onClick={() => setBizType(b.value)} style={{
-                                            flex: 1, padding: "0.5rem 0.4rem", border: `2px solid ${bizType === b.value ? "#1a1a2e" : "#e2e8f0"}`,
-                                            borderRadius: 10, background: bizType === b.value ? "#1a1a2e" : "#fff",
-                                            color: bizType === b.value ? "#fff" : "#334155",
+                                            flex: 1, padding: "0.5rem 0.4rem", border: `2px solid ${bizType === b.value ? "var(--foreground-subtle)" : "var(--line)"}`,
+                                            borderRadius: 10, background: bizType === b.value ? "var(--foreground)" : "var(--surface)",
+                                            color: bizType === b.value ? "#fff" : "var(--foreground)",
                                             fontWeight: 700, cursor: "pointer", fontSize: "0.78rem",
                                         }}>{b.label}</button>
                                     ))}
                                 </div>
                                 {bizType !== "osek_patur" && (
-                                    <label style={{ display: "flex", alignItems: "flex-start", gap: "0.5rem", marginTop: "0.7rem", fontSize: "0.82rem", color: "#334155", cursor: "pointer" }}>
+                                    <label style={{ display: "flex", alignItems: "flex-start", gap: "0.5rem", marginTop: "0.7rem", fontSize: "0.82rem", color: "var(--foreground)", cursor: "pointer" }}>
                                         <input type="checkbox" checked={eilat} onChange={e => setEilat(e.target.checked)} style={{ width: 18, height: 18, marginTop: 2, flexShrink: 0 }} />
                                         <span>
                                             <b>{tx("העסק רשום באילת")}</b> {tx("— עסקאות באילת פטורות ממע\"מ: החשבוניות יצאו עם מע\"מ 0%.")}
-                                            <span style={{ display: "block", color: "#94a3b8", fontSize: "0.75rem", marginTop: 2 }}>{tx("יש תנאים וחריגים בחוק — כדאי לוודא עם רואה החשבון.")}</span>
+                                            <span style={{ display: "block", color: "var(--foreground-subtle)", fontSize: "0.75rem", marginTop: 2 }}>{tx("יש תנאים וחריגים בחוק — כדאי לוודא עם רואה החשבון.")}</span>
                                         </span>
                                     </label>
                                 )}
@@ -1029,7 +1030,7 @@ function InvoiceSetupWizard({ series, existing, onComplete }: { series: SeriesMa
 
                     {step === 2 && (
                         <div>
-                            <div style={{ background: "#f8fafc", borderRadius: 10, padding: "0.85rem 1rem", marginBottom: "1rem", fontSize: "0.82rem", color: "#475569", lineHeight: 1.6 }}>
+                            <div style={{ background: "var(--surface-muted)", borderRadius: 10, padding: "0.85rem 1rem", marginBottom: "1rem", fontSize: "0.82rem", color: "var(--foreground)", lineHeight: 1.6 }}>
                                 {tx("המספר שתגדיר יהיה מספר המסמך הראשון שיצא.")}<br />
                                 <strong>{tx("לדוגמה:")}</strong> {tx("אם החשבונית האחרונה הייתה 6001, כתוב/י 6002.")}
                             </div>
@@ -1038,40 +1039,40 @@ function InvoiceSetupWizard({ series, existing, onComplete }: { series: SeriesMa
                                     if (bizType === "osek_patur") return ["receipt", "transaction", "credit"].includes(dt);
                                     return true;
                                 }).map(dt => (
-                                    <div key={dt} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0.75rem 1rem", background: "#f8fafc", borderRadius: 10 }}>
+                                    <div key={dt} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0.75rem 1rem", background: "var(--surface-muted)", borderRadius: 10 }}>
                                         <div style={{ fontWeight: 700, fontSize: "0.9rem" }}>{DOC_LABELS[dt]}</div>
                                         <input
                                             type="number" min="1" value={nums[dt] ?? 1000}
                                             aria-label={tx("מספר התחלתי עבור {0}", { 0: DOC_LABELS[dt] })}
                                             title={tx("מספר התחלתי עבור {0}", { 0: DOC_LABELS[dt] })}
                                             onChange={e => setNums(p => ({ ...p, [dt]: parseInt(e.target.value) || 1 }))}
-                                            style={{ width: 90, padding: "0.4rem 0.6rem", border: "1px solid #e2e8f0", borderRadius: 8, textAlign: "center", fontWeight: 700, fontSize: "1rem" }}
+                                            style={{ width: 90, padding: "0.4rem 0.6rem", border: "1px solid var(--line)", borderRadius: 8, textAlign: "center", fontWeight: 700, fontSize: "1rem" }}
                                             dir="ltr"
                                         />
                                     </div>
                                 ))}
                             </div>
-                            <div style={{ background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 10, padding: "0.75rem 1rem", marginTop: "1rem", fontSize: "0.8rem", color: "#92400e" }}>
+                            <div style={{ background: "var(--warning-soft)", border: "1px solid color-mix(in srgb, var(--warning) 25%, var(--surface))", borderRadius: 10, padding: "0.75rem 1rem", marginTop: "1rem", fontSize: "0.8rem", color: "var(--warning)" }}>
                                 {tx("אם אין כוונה לנהל מלאי או לא ניהלת בעבר, תוכל/י להשאיר את השדות כמו שהם. ניתן לפנות לתמיכה במידה ויבצעו שינויים.")}
                             </div>
                         </div>
                     )}
 
-                    {err && <div style={{ background: "#fee2e2", color: "#dc2626", borderRadius: 8, padding: "0.6rem 0.8rem", fontSize: "0.82rem", marginTop: "0.75rem" }}>{err}</div>}
+                    {err && <div style={{ background: "var(--danger-soft)", color: "var(--danger)", borderRadius: 8, padding: "0.6rem 0.8rem", fontSize: "0.82rem", marginTop: "0.75rem" }}>{err}</div>}
                 </div>
 
                 {/* Buttons */}
                 <div style={{ padding: "0 1.5rem 1.5rem", display: "flex", gap: "0.75rem" }}>
                     {step === 2 && (
                         <button type="button" onClick={() => setStep(1)} style={{
-                            flex: 1, background: "#fff", color: "#334155", border: "1.5px solid #e2e8f0",
+                            flex: 1, background: "var(--surface)", color: "var(--foreground)", border: "1.5px solid var(--line)",
                             borderRadius: 14, padding: "0.9rem", fontWeight: 700, cursor: "pointer", fontSize: "0.95rem",
                         }}>
                             {tx("הקודם")}
                         </button>
                     )}
                     <button type="button" onClick={step === 1 ? goNext : finish} disabled={saving} style={{
-                        flex: 2, background: "#1a1a2e", color: "#fff", border: "none",
+                        flex: 2, background: "var(--foreground)", color: "#fff", border: "none",
                         borderRadius: 14, padding: "0.9rem", fontWeight: 800, cursor: "pointer", fontSize: "0.95rem",
                         opacity: saving ? 0.7 : 1,
                     }}>
@@ -1091,52 +1092,52 @@ function SettingsTab({ settings }: { settings: InvoiceSettings }) {
     return (
         <div style={{ padding: "0 1rem 2rem", maxWidth: 540 }}>
             {locked && (
-                <div style={{ background: "#fef9c3", border: "1px solid #fde68a", borderRadius: 12, padding: "0.85rem 1rem", marginBottom: "1rem", display: "flex", alignItems: "center", gap: "0.6rem", fontSize: "0.85rem", color: "#92400e" }}>
-                    🔒 <span>{tx("הגדרות החשבונית נעולות. לשינוי פנה לתמיכה של BizControl.")}</span>
+                <div style={{ background: "var(--warning-soft)", border: "1px solid color-mix(in srgb, var(--warning) 25%, var(--surface))", borderRadius: 12, padding: "0.85rem 1rem", marginBottom: "1rem", display: "flex", alignItems: "center", gap: "0.6rem", fontSize: "0.85rem", color: "var(--warning)" }}>
+                    <Lock className="h-4 w-4 shrink-0" aria-hidden /><span>{tx("הגדרות החשבונית נעולות. לשינוי פנה לתמיכה של BizControl.")}</span>
                 </div>
             )}
             <div style={{ display: "flex", flexDirection: "column", gap: "0.9rem" }}>
                 <div>
                     <label style={labelStyle}>{tx("סוג עסק")}</label>
-                    <div style={{ ...inputStyle, background: "#f8fafc", color: "#334155" }}>
+                    <div style={{ ...inputStyle, background: "var(--surface-muted)", color: "var(--foreground)" }}>
                         {BIZ_TYPES.find(b => b.value === settings.business_type)?.label || settings.business_type}
                     </div>
                 </div>
                 <div>
                     <label style={labelStyle}>{tx("שם העסק על המסמכים")}</label>
-                    <div style={{ ...inputStyle, background: "#f8fafc", color: "#334155" }}>{settings.business_name || "—"}</div>
+                    <div style={{ ...inputStyle, background: "var(--surface-muted)", color: "var(--foreground)" }}>{settings.business_name || "—"}</div>
                 </div>
                 <div>
                     <label style={labelStyle}>{tx("ח.פ / ע.מ")}</label>
-                    <div style={{ ...inputStyle, background: "#f8fafc", color: "#334155" }}>{settings.business_number || "—"}</div>
+                    <div style={{ ...inputStyle, background: "var(--surface-muted)", color: "var(--foreground)" }}>{settings.business_number || "—"}</div>
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.5rem" }}>
                     <div>
                         <label style={labelStyle}>{tx("כתובת")}</label>
-                        <div style={{ ...inputStyle, background: "#f8fafc", color: "#334155" }}>{settings.business_address || "—"}</div>
+                        <div style={{ ...inputStyle, background: "var(--surface-muted)", color: "var(--foreground)" }}>{settings.business_address || "—"}</div>
                     </div>
                     <div>
                         <label style={labelStyle}>{tx("עיר")}</label>
-                        <div style={{ ...inputStyle, background: "#f8fafc", color: "#334155" }}>{settings.business_city || "—"}</div>
+                        <div style={{ ...inputStyle, background: "var(--surface-muted)", color: "var(--foreground)" }}>{settings.business_city || "—"}</div>
                     </div>
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.5rem" }}>
                     <div>
                         <label style={labelStyle}>{tx("טלפון")}</label>
-                        <div style={{ ...inputStyle, background: "#f8fafc", color: "#334155" }}>{settings.business_phone || "—"}</div>
+                        <div style={{ ...inputStyle, background: "var(--surface-muted)", color: "var(--foreground)" }}>{settings.business_phone || "—"}</div>
                     </div>
                     <div>
                         <label style={labelStyle}>{tx("אימייל")}</label>
-                        <div style={{ ...inputStyle, background: "#f8fafc", color: "#334155" }}>{settings.business_email || "—"}</div>
+                        <div style={{ ...inputStyle, background: "var(--surface-muted)", color: "var(--foreground)" }}>{settings.business_email || "—"}</div>
                     </div>
                 </div>
                 {!locked && (
-                    <p style={{ color: "#94a3b8", fontSize: "0.8rem" }}>{tx("השלם את אשף ההגדרה הראשוני כדי לנעול את הפרטים.")}</p>
+                    <p style={{ color: "var(--foreground-subtle)", fontSize: "0.8rem" }}>{tx("השלם את אשף ההגדרה הראשוני כדי לנעול את הפרטים.")}</p>
                 )}
 
-                <div style={{ marginTop: "1rem", padding: "0.9rem 1rem", background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 12, fontSize: "0.82rem", color: "#64748b" }}>
-                    {tx("💡 הגדרות מייל רואה חשבון ושליחת מסמכים עברו לעמוד")}{" "}
-                    <Link href="/automation?tab=finance" style={{ color: "#16a34a", fontWeight: 700 }}>{tx("אוטומציות ← ניהול פיננסי ומיסוי")}</Link>.
+                <div style={{ marginTop: "1rem", padding: "0.9rem 1rem", background: "var(--surface-muted)", border: "1px solid var(--line)", borderRadius: 12, fontSize: "0.82rem", color: "var(--foreground-muted)" }}>
+                    {tx("הגדרות מייל רואה חשבון ושליחת מסמכים עברו לעמוד")}{" "}
+                    <Link href="/automation?tab=finance" style={{ color: "var(--success)", fontWeight: 700 }}>{tx("אוטומציות ← ניהול פיננסי ומיסוי")}</Link>.
                 </div>
             </div>
         </div>
@@ -1149,21 +1150,21 @@ function SeriesTab({ series, locked, onSaved }: { series: SeriesMap; locked: boo
     return (
         <div style={{ padding: "0 1rem 2rem", maxWidth: 400 }}>
             {locked && (
-                <div style={{ background: "#fef9c3", border: "1px solid #fde68a", borderRadius: 12, padding: "0.85rem 1rem", marginBottom: "1rem", display: "flex", alignItems: "center", gap: "0.6rem", fontSize: "0.85rem", color: "#92400e" }}>
-                    🔒 <span>{tx("סדרות המסמכים נעולות. לשינוי פנה לתמיכה.")}</span>
+                <div style={{ background: "var(--warning-soft)", border: "1px solid color-mix(in srgb, var(--warning) 25%, var(--surface))", borderRadius: 12, padding: "0.85rem 1rem", marginBottom: "1rem", display: "flex", alignItems: "center", gap: "0.6rem", fontSize: "0.85rem", color: "var(--warning)" }}>
+                    <Lock className="h-4 w-4 shrink-0" aria-hidden /><span>{tx("סדרות המסמכים נעולות. לשינוי פנה לתמיכה.")}</span>
                 </div>
             )}
-            <p style={{ color: "#64748b", fontSize: "0.85rem", marginBottom: "1rem" }}>
+            <p style={{ color: "var(--foreground-muted)", fontSize: "0.85rem", marginBottom: "1rem" }}>
                 {tx("המספר הנוכחי בכל סדרת מסמכים. לאחר הפקת מסמך, המספר עולה אוטומטית.")}
             </p>
             <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
                 {Object.entries(series).map(([key, val]) => (
-                    <div key={key} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0.75rem 1rem", background: "#f8fafc", borderRadius: 10 }}>
+                    <div key={key} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0.75rem 1rem", background: "var(--surface-muted)", borderRadius: 10 }}>
                         <div>
                             <div style={{ fontWeight: 700, fontSize: "0.9rem" }}>{val.label}</div>
-                            <div style={{ fontSize: "0.72rem", color: "#94a3b8" }}>{key}</div>
+                            <div style={{ fontSize: "0.72rem", color: "var(--foreground-subtle)" }}>{key}</div>
                         </div>
-                        <div style={{ fontWeight: 800, fontSize: "1.1rem", color: "#1a1a2e", background: "#fff", border: "1px solid #e2e8f0", borderRadius: 8, padding: "0.4rem 0.9rem", minWidth: 70, textAlign: "center" }}>
+                        <div style={{ fontWeight: 800, fontSize: "1.1rem", color: "var(--foreground)", background: "var(--surface)", border: "1px solid var(--line)", borderRadius: 8, padding: "0.4rem 0.9rem", minWidth: 70, textAlign: "center" }}>
                             {val.next_number}
                         </div>
                     </div>
@@ -1201,20 +1202,20 @@ function ReportsTab() {
     return (
         <div style={{ padding: "0 1rem 2rem" }}>
             {/* Explanation */}
-            <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, padding: "0.75rem 1rem", marginBottom: "1rem", fontSize: "0.82rem", color: "#475569" }}>
-                {tx("📊 דוח כספי מסכם לפי תקופה — הכנסות כולל מע\"מ, פילוח לפי סוג מסמך, אמצעי תשלום, שירות ועובד.")}
+            <div style={{ background: "var(--surface-muted)", border: "1px solid var(--line)", borderRadius: 10, padding: "0.75rem 1rem", marginBottom: "1rem", fontSize: "0.82rem", color: "var(--foreground)" }}>
+                {tx("דוח כספי מסכם לפי תקופה — הכנסות כולל מע\"מ, פילוח לפי סוג מסמך, אמצעי תשלום, שירות ועובד.")}
             </div>
 
             {/* Date filter */}
             <div style={{ display: "flex", gap: "0.5rem", marginBottom: "1rem", flexWrap: "wrap" }}>
-                <PickerBox type="date" label={tx("מתאריך")} value={dateFrom} onChange={v => setDateFrom(v)} className="text-start" style={{ padding: "0.5rem 0.75rem", borderRadius: 8, border: "1px solid #e2e8f0", fontSize: "0.85rem" }} />
-                <span style={{ alignSelf: "center", color: "#94a3b8" }}>{tx("עד")}</span>
-                <PickerBox type="date" label={tx("עד תאריך")} value={dateTo} onChange={v => setDateTo(v)} className="text-start" style={{ padding: "0.5rem 0.75rem", borderRadius: 8, border: "1px solid #e2e8f0", fontSize: "0.85rem" }} />
-                <button type="button" onClick={load} style={{ background: "#7c3aed", color: "#fff", border: "none", borderRadius: 8, padding: "0.5rem 1rem", cursor: "pointer", fontSize: "0.85rem" }}>{tx("סנן")}</button>
+                <PickerBox type="date" label={tx("מתאריך")} value={dateFrom} onChange={v => setDateFrom(v)} className="text-start" style={{ padding: "0.5rem 0.75rem", borderRadius: 8, border: "1px solid var(--line)", fontSize: "0.85rem" }} />
+                <span style={{ alignSelf: "center", color: "var(--foreground-subtle)" }}>{tx("עד")}</span>
+                <PickerBox type="date" label={tx("עד תאריך")} value={dateTo} onChange={v => setDateTo(v)} className="text-start" style={{ padding: "0.5rem 0.75rem", borderRadius: 8, border: "1px solid var(--line)", fontSize: "0.85rem" }} />
+                <button type="button" onClick={load} style={{ background: "var(--primary)", color: "var(--on-primary)", border: "none", borderRadius: 8, padding: "0.5rem 1rem", cursor: "pointer", fontSize: "0.85rem" }}>{tx("סנן")}</button>
             </div>
 
-            {loading && <div style={{ textAlign: "center", padding: "2rem", color: "#94a3b8" }}>{tx("טוען...")}</div>}
-            {err && <div style={{ textAlign: "center", padding: "1.5rem", color: "#dc2626", background: "#fef2f2", borderRadius: 10 }}>⚠️ {err}</div>}
+            {loading && <div style={{ textAlign: "center", padding: "2rem", color: "var(--foreground-subtle)" }}>{tx("טוען...")}</div>}
+            {err && <div style={{ textAlign: "center", padding: "1.5rem", color: "var(--danger)", background: "var(--danger-soft)", borderRadius: 10 }}><TriangleAlert className="inline h-4 w-4 me-1.5 align-[-3px]" aria-hidden />{err}</div>}
 
             {!loading && !err && data && (<>
             {/* KPIs */}
@@ -1232,7 +1233,7 @@ function ReportsTab() {
             <ReportSection title={tx("הכנסות לפי מוצר")} rows={data.by_product} />
             <ReportSection title={tx("הכנסות לפי עובד")} rows={data.by_employee} />
             {data.count === 0 && (
-                <div style={{ textAlign: "center", padding: "2rem", color: "#94a3b8", fontSize: "0.9rem" }}>
+                <div style={{ textAlign: "center", padding: "2rem", color: "var(--foreground-subtle)", fontSize: "0.9rem" }}>
                     {tx("אין מסמכים בתקופה שנבחרה")}
                 </div>
             )}
@@ -1243,8 +1244,8 @@ function ReportsTab() {
 
 function KpiCard({ title, value, color }: { title: string; value: string; color: string }) {
     return (
-        <div style={{ background: "#fff", border: "1px solid #f1f5f9", borderRadius: 14, padding: "1rem", borderTop: `3px solid ${color}` }}>
-            <div style={{ color: "#64748b", fontSize: "0.78rem", marginBottom: "0.4rem" }}>{title}</div>
+        <div style={{ background: "var(--surface)", border: "1px solid var(--line)", borderRadius: 14, padding: "1rem", borderTop: `3px solid ${color}` }}>
+            <div style={{ color: "var(--foreground-muted)", fontSize: "0.78rem", marginBottom: "0.4rem" }}>{title}</div>
             <div style={{ fontWeight: 900, fontSize: "1.25rem", color }}>{value}</div>
         </div>
     );
@@ -1254,12 +1255,12 @@ function ReportSection({ title, rows }: { title: string; rows: { label: string; 
     if (!rows || rows.length === 0) return null;
     return (
         <div style={{ marginBottom: "1.5rem" }}>
-            <div style={{ fontWeight: 700, fontSize: "0.9rem", marginBottom: "0.5rem", color: "#334155" }}>{title}</div>
+            <div style={{ fontWeight: 700, fontSize: "0.9rem", marginBottom: "0.5rem", color: "var(--foreground)" }}>{title}</div>
             {rows.map((r, i) => (
-                <div key={i} style={{ display: "flex", justifyContent: "space-between", padding: "0.5rem 0.75rem", background: i % 2 === 0 ? "#f8fafc" : "#fff", borderRadius: 8, fontSize: "0.85rem" }}>
+                <div key={i} style={{ display: "flex", justifyContent: "space-between", padding: "0.5rem 0.75rem", background: i % 2 === 0 ? "var(--surface-muted)" : "var(--surface)", borderRadius: 8, fontSize: "0.85rem" }}>
                     <span>{r.label}</span>
                     <div style={{ display: "flex", gap: "1rem" }}>
-                        <span style={{ color: "#64748b" }}>{r.count}{tx(" מסמכים")}</span>
+                        <span style={{ color: "var(--foreground-muted)" }}>{r.count}{tx(" מסמכים")}</span>
                         <span style={{ fontWeight: 700 }}>₪{r.total_ils.toFixed(2)}</span>
                     </div>
                 </div>
@@ -1272,11 +1273,11 @@ function ReportSection({ title, rows }: { title: string; rows: { label: string; 
 
 const labelStyle: React.CSSProperties = {
     display: "block", fontSize: "0.8rem", fontWeight: 600,
-    color: "#64748b", marginBottom: "0.3rem",
+    color: "var(--foreground-muted)", marginBottom: "0.3rem",
 };
 
 const inputStyle: React.CSSProperties = {
     width: "100%", padding: "0.6rem 0.75rem",
-    border: "1px solid #e2e8f0", borderRadius: 8,
+    border: "1px solid var(--line)", borderRadius: 8,
     fontSize: "0.9rem", outline: "none", boxSizing: "border-box",
 };

@@ -29,14 +29,14 @@ function stepOf(status: string, remapping: boolean): number {
 function Progress({ label, done, total }: { label: string; done: number; total: number }) {
     const pct = total ? Math.min(100, Math.round((done / total) * 100)) : 0;
     return (
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 space-y-3">
-            <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+        <div className="bg-white rounded-card border border-line shadow-raised p-6 space-y-3">
+            <div className="flex items-center gap-2 text-sm font-semibold text-ink">
                 <Loader2 className="h-4 w-4 animate-spin" /> {label}
             </div>
-            <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+            <div className="h-2 rounded-full bg-surface-muted overflow-hidden">
                 <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: "var(--primary, #0f172a)" }} />
             </div>
-            <div className="text-xs text-slate-500 tabular-nums">{done.toLocaleString(intl())}{tx(" מתוך ")}{total.toLocaleString(intl())}{tx(" · אפשר לסגור את המסך, התהליך ממשיך ברקע")}</div>
+            <div className="text-xs text-ink-muted tabular-nums">{done.toLocaleString(intl())}{tx(" מתוך ")}{total.toLocaleString(intl())}{tx(" · אפשר לסגור את המסך, התהליך ממשיך ברקע")}</div>
         </div>
     );
 }
@@ -86,17 +86,17 @@ function Report({ m, onUpdated }: { m: MigrationDetail; onUpdated: (m: Migration
     }
 
     const tiles = [
-        { label: tx("{0} חדשים נוצרו", { 0: noun }), value: r.created || 0, cls: "text-emerald-700" },
-        { label: tx("קיימים הושלמו"), value: r.updated || 0, cls: "text-sky-700" },
-        { label: tx("קיימים בלי שינוי"), value: r.unchanged || 0, cls: "text-slate-600" },
-        { label: tx("דולגו"), value: r.skipped || 0, cls: "text-slate-500" },
-        { label: tx("נכשלו"), value: r.failed || 0, cls: "text-rose-700" },
+        { label: tx("{0} חדשים נוצרו", { 0: noun }), value: r.created || 0, cls: "text-success" },
+        { label: tx("קיימים הושלמו"), value: r.updated || 0, cls: "text-brand-text" },
+        { label: tx("קיימים בלי שינוי"), value: r.unchanged || 0, cls: "text-ink-muted" },
+        { label: tx("דולגו"), value: r.skipped || 0, cls: "text-ink-muted" },
+        { label: tx("נכשלו"), value: r.failed || 0, cls: "text-danger" },
     ];
 
     return (
         <div className="space-y-5">
             {m.status === "rolled_back" ? (
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700 flex gap-3">
+                <div className="rounded-control border border-line bg-surface-muted p-4 text-sm text-ink flex gap-3">
                     <RotateCcw className="h-5 w-5 shrink-0" />
                     <div>
                         <div className="font-semibold">{tx("הייבוא בוטל ב-")}{fmtDateTime(m.rolled_back_at)}</div>
@@ -109,18 +109,18 @@ function Report({ m, onUpdated }: { m: MigrationDetail; onUpdated: (m: Migration
                     </div>
                 </div>
             ) : m.status === "failed" ? (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 flex gap-3">
+                <div className="rounded-control border border-danger/25 bg-danger-soft p-4 text-sm text-danger flex gap-3">
                     <XCircle className="h-5 w-5 shrink-0" />
                     <div>
                         <div className="font-semibold">{tx("הייבוא נעצר")}</div>
                         {m.error && <div className="mt-0.5">{m.error}</div>}
-                        <button onClick={resume} disabled={busy} className="mt-2 px-4 py-1.5 rounded-lg bg-white border border-rose-200 font-semibold">
+                        <button onClick={resume} disabled={busy} className="mt-2 px-4 py-1.5 rounded-control bg-white border border-danger/25 font-semibold">
                             {tx("המשך מאיפה שנעצר")}
                         </button>
                     </div>
                 </div>
             ) : (
-                <div className={`rounded-xl border p-4 text-sm flex gap-3 ${m.status === "partial" ? "border-amber-200 bg-amber-50 text-amber-900" : "border-emerald-200 bg-emerald-50 text-emerald-900"}`}>
+                <div className={`rounded-control border p-4 text-sm flex gap-3 ${m.status === "partial" ? "border-warning/25 bg-warning-soft text-warning" : "border-success/25 bg-success-soft text-success"}`}>
                     {m.status === "partial" ? <AlertTriangle className="h-5 w-5 shrink-0" /> : <CheckCircle2 className="h-5 w-5 shrink-0" />}
                     <div>
                         <div className="font-semibold">{m.status === "partial" ? tx("הייבוא הסתיים, חלק מהשורות נכשלו") : tx("הייבוא הסתיים")}{tx(" ב-")}{fmtDateTime(m.completed_at)}</div>
@@ -131,22 +131,22 @@ function Report({ m, onUpdated }: { m: MigrationDetail; onUpdated: (m: Migration
 
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                 {tiles.map(t => (
-                    <div key={t.label} className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
+                    <div key={t.label} className="bg-white rounded-card border border-line shadow-raised p-4">
                         <div className={`text-2xl font-extrabold tabular-nums ${t.cls}`}>{t.value.toLocaleString(intl())}</div>
-                        <div className="text-xs text-slate-500 mt-0.5">{t.label}</div>
+                        <div className="text-xs text-ink-muted mt-0.5">{t.label}</div>
                     </div>
                 ))}
             </div>
 
             {failed.length > 0 && (
-                <section className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-                    <h2 className="px-5 py-3 border-b border-slate-100 font-bold text-slate-800 text-sm">{tx("שורות שנכשלו")}</h2>
-                    <ul className="divide-y divide-slate-100 text-sm">
+                <section className="bg-white rounded-card border border-line shadow-raised overflow-hidden">
+                    <h2 className="px-5 py-3 border-b border-line font-bold text-ink text-sm">{tx("שורות שנכשלו")}</h2>
+                    <ul className="divide-y divide-line text-sm">
                         {failed.map(x => (
                             <li key={x.id} className="px-5 py-2.5">
-                                <span className="text-slate-400 tabular-nums me-2">{tx("שורה ")}{x.row_number}</span>
-                                <span className="font-semibold text-slate-800">{String(x.data?.full_name ?? x.data?.name ?? "")}</span>
-                                <span className="text-rose-700 ms-2">{x.error}</span>
+                                <span className="text-ink-subtle tabular-nums me-2">{tx("שורה ")}{x.row_number}</span>
+                                <span className="font-semibold text-ink">{String(x.data?.full_name ?? x.data?.name ?? "")}</span>
+                                <span className="text-danger ms-2">{x.error}</span>
                             </li>
                         ))}
                     </ul>
@@ -154,13 +154,13 @@ function Report({ m, onUpdated }: { m: MigrationDetail; onUpdated: (m: Migration
             )}
 
             {kept.length > 0 && (
-                <section className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-                    <h2 className="px-5 py-3 border-b border-slate-100 font-bold text-slate-800 text-sm">{tx("נשארו במערכת אחרי הביטול")}</h2>
-                    <ul className="divide-y divide-slate-100 text-sm">
+                <section className="bg-white rounded-card border border-line shadow-raised overflow-hidden">
+                    <h2 className="px-5 py-3 border-b border-line font-bold text-ink text-sm">{tx("נשארו במערכת אחרי הביטול")}</h2>
+                    <ul className="divide-y divide-line text-sm">
                         {kept.map(x => (
                             <li key={x.id} className="px-5 py-2.5">
-                                <span className="font-semibold text-slate-800">{String(x.data?.full_name ?? x.data?.name ?? "")}</span>
-                                <span className="text-slate-500 ms-2">{x.error}</span>
+                                <span className="font-semibold text-ink">{String(x.data?.full_name ?? x.data?.name ?? "")}</span>
+                                <span className="text-ink-muted ms-2">{x.error}</span>
                             </li>
                         ))}
                     </ul>
@@ -168,20 +168,20 @@ function Report({ m, onUpdated }: { m: MigrationDetail; onUpdated: (m: Migration
             )}
 
             {(m.status === "completed" || m.status === "partial" || m.status === "failed") && (
-                <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 text-sm space-y-3">
-                    <div className="font-bold text-slate-800">{tx("ביטול הייבוא")}</div>
-                    <p className="text-slate-600">
+                <div className="bg-white rounded-card border border-line shadow-raised p-5 text-sm space-y-3">
+                    <div className="font-bold text-ink">{tx("ביטול הייבוא")}</div>
+                    <p className="text-ink-muted">
                         {tx("מוחק את ה")}{noun}{tx(" שהייבוא יצר ומחזיר פרטים שהוא השלים. ")}{noun} {tx("שנעשה בהם שימוש מאז (תור, תשלום, הודעה) או שנערכו — נשארים, ויופיעו ברשימה. שום דבר שהיה אצלך לפני הייבוא לא נמחק.")}
                     </p>
                     {confirming ? (
                         <div className="flex flex-wrap gap-2">
-                            <button onClick={doRollback} disabled={busy} className="px-4 py-2 rounded-xl bg-rose-600 text-white font-bold flex items-center gap-2">
+                            <button onClick={doRollback} disabled={busy} className="px-4 py-2 rounded-control bg-danger text-white font-bold flex items-center gap-2">
                                 {busy && <Loader2 className="h-4 w-4 animate-spin" />} {tx("כן, לבטל את הייבוא")}
                             </button>
-                            <button onClick={() => setConfirming(false)} disabled={busy} className="px-4 py-2 rounded-xl border border-slate-200">{tx("לא")}</button>
+                            <button onClick={() => setConfirming(false)} disabled={busy} className="px-4 py-2 rounded-control border border-line">{tx("לא")}</button>
                         </div>
                     ) : (
-                        <button onClick={() => setConfirming(true)} className="px-4 py-2 rounded-xl border border-rose-200 text-rose-700 font-semibold flex items-center gap-2">
+                        <button onClick={() => setConfirming(true)} className="px-4 py-2 rounded-control border border-danger/25 text-danger font-semibold flex items-center gap-2">
                             <RotateCcw className="h-4 w-4" /> {tx("בטל את הייבוא")}
                         </button>
                     )}
@@ -230,8 +230,8 @@ export default function MigrationRun({ id }: { id: string }) {
         }
     }
 
-    if (error) return <div className="max-w-4xl mx-auto text-sm text-rose-700">{error}</div>;
-    if (!m) return <div className="max-w-4xl mx-auto h-40 bg-slate-100 rounded-2xl animate-pulse" />;
+    if (error) return <div className="max-w-4xl mx-auto text-sm text-danger">{error}</div>;
+    if (!m) return <div className="max-w-4xl mx-auto h-40 bg-surface-muted rounded-card animate-pulse" />;
 
     const step = stepOf(m.status, remapping);
     const toImport = (m.counts.decision.create || 0) + (m.counts.decision.merge || 0);
@@ -240,16 +240,16 @@ export default function MigrationRun({ id }: { id: string }) {
     return (
         <div className="max-w-5xl mx-auto space-y-5">
             <div className="flex flex-wrap items-center gap-3">
-                <Link href="/migration" className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900">
+                <Link href="/migration" className="inline-flex items-center gap-1 text-sm text-ink-muted hover:text-ink">
                     <ArrowRight className="ltr:-scale-x-100 h-4 w-4" /> {tx("כל הייבואים")}
                 </Link>
-                <span className="text-slate-300">|</span>
-                <span className="font-bold text-slate-800">{tx(m.entity_label)}</span>
-                <span className="text-sm text-slate-500 truncate max-w-[16rem]">{m.file_name}</span>
+                <span className="text-ink-subtle">|</span>
+                <span className="font-bold text-ink">{tx(m.entity_label)}</span>
+                <span className="text-sm text-ink-muted truncate max-w-[16rem]">{m.file_name}</span>
                 <StatusBadge status={m.status} />
-                <span className="text-xs text-slate-400 font-mono" dir="ltr">{m.code}</span>
+                <span className="text-xs text-ink-subtle font-mono" dir="ltr">{m.code}</span>
                 {!m.started_at && m.status !== "scanning" && (
-                    <button onClick={discard} className="ms-auto inline-flex items-center gap-1 text-sm text-slate-500 hover:text-rose-700">
+                    <button onClick={discard} className="ms-auto inline-flex items-center gap-1 text-sm text-ink-muted hover:text-danger">
                         <Trash2 className="h-4 w-4" /> {tx("מחק ייבוא זה")}
                     </button>
                 )}
@@ -257,7 +257,7 @@ export default function MigrationRun({ id }: { id: string }) {
 
             <ol className="flex gap-2 text-xs">
                 {STEPS.map((s, i) => (
-                    <li key={s.key} className={`flex-1 rounded-full px-3 py-1.5 text-center font-semibold ${i === step ? "bg-slate-900 text-white" : i < step ? "bg-slate-200 text-slate-600" : "bg-slate-100 text-slate-400"}`}>
+                    <li key={s.key} className={`flex-1 rounded-full px-3 py-1.5 text-center font-semibold ${i === step ? "bg-ink text-white" : i < step ? "bg-line text-ink-muted" : "bg-surface-muted text-ink-subtle"}`}>
                         {s.label}
                     </li>
                 ))}
@@ -273,7 +273,7 @@ export default function MigrationRun({ id }: { id: string }) {
             {m.status === "importing" && <Progress label={tx("מייבא…")} done={doneImport} total={toImport} />}
             {["completed", "partial", "failed", "rolled_back"].includes(m.status) && !remapping && (
                 m.status === "failed" && !m.started_at
-                    ? <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">{m.error || tx("הסריקה נעצרה")} <button onClick={() => setRemapping(true)} className="underline ms-2">{tx("חזרה למיפוי")}</button></div>
+                    ? <div className="rounded-control border border-danger/25 bg-danger-soft p-4 text-sm text-danger">{m.error || tx("הסריקה נעצרה")} <button onClick={() => setRemapping(true)} className="underline ms-2">{tx("חזרה למיפוי")}</button></div>
                     : <Report m={m} onUpdated={setM} />
             )}
         </div>

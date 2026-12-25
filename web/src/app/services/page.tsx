@@ -51,8 +51,8 @@ const DURATION_OPTIONS = [15,20,30,45,60,75,90,120,150,180,240,300,360];
 function fmt(n: number) { return n.toLocaleString(intl(), { minimumFractionDigits: 0 }); }
 const durLabel = durationText;   // lib/format — the appointment window shows lengths the same way
 
-const LABEL = "block text-xs font-semibold text-slate-600 mb-1.5";
-const INPUT = "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-100";
+const LABEL = "block text-xs font-semibold text-ink-muted mb-1.5";
+const INPUT = "w-full rounded-control border border-line bg-white px-3 py-2.5 text-sm text-ink focus:border-brand-text focus:outline-none focus:ring-2 focus:ring-brand/25";
 
 type Flag = "is_active" | "is_bookable_online" | "requires_consultation";
 
@@ -126,13 +126,13 @@ function ServiceModal({
 
     return (
         // z 1000: the guide (ויקי) stays above it
-        <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-ink/50 backdrop-blur-sm p-4">
             <div data-tour="service-form" role="dialog" aria-labelledby="service-form-title"
-                className="w-full max-w-xl max-h-[90dvh] overflow-y-auto rounded-3xl bg-white shadow-2xl border border-slate-100 p-6">
+                className="w-full max-w-xl max-h-[90dvh] overflow-y-auto rounded-dialog bg-white shadow-overlay border border-line p-6">
                 <div className="flex items-center justify-between mb-5">
-                    <h2 id="service-form-title" className="text-lg font-bold text-slate-900">{isEdit ? tx("עריכת שירות") : tx("שירות חדש")}</h2>
+                    <h2 id="service-form-title" className="text-lg font-bold text-ink">{isEdit ? tx("עריכת שירות") : tx("שירות חדש")}</h2>
                     <button type="button" onClick={onClose} aria-label={tx("סגירה")}
-                        className="w-9 h-9 flex items-center justify-center rounded-full text-slate-400 hover:bg-slate-100">
+                        className="w-9 h-9 flex items-center justify-center rounded-full text-ink-subtle hover:bg-line/70">
                         <X className="w-5 h-5" aria-hidden />
                     </button>
                 </div>
@@ -166,7 +166,7 @@ function ServiceModal({
                     </div>
 
                     <div>
-                        <label className={LABEL}>{tx("מחיר (₪) ")}<span className="font-normal text-slate-400">{tx("— לא חובה")}</span></label>
+                        <label className={LABEL}>{tx("מחיר (₪) ")}<span className="font-normal text-ink-subtle">{tx("— לא חובה")}</span></label>
                         {/* not required (owner, 2026-10-16: "the price changes from service to service — not locked"): empty
                             means "משתנה" — clients see no price, and the amount is written in the payment */}
                         <input type="number" inputMode="decimal" min={0} step={10} placeholder={tx("משתנה")}
@@ -174,32 +174,32 @@ function ServiceModal({
                             onChange={e => set("price_cents", Math.round(parseFloat(e.target.value || "0") * 100))}
                             className={INPUT} />
                     </div>
-                    <p className="col-span-2 -mt-2 text-xs text-slate-500">
+                    <p className="col-span-2 -mt-2 text-xs text-ink-muted">
                         {tx("המחיר משתנה מלקוח ללקוח? השאירו ריק — הלקוחות לא יראו מחיר, ואת הסכום רושמים בתשלום.")}
                         {form.duration_varies && <> {tx("משך משתנה: הלקוחות יראו \"משך משתנה\", ובקביעת תור אונליין נשמרים ביומן {0}. ביומן עצמו קובעים את הזמן בכל תור.", { 0: durLabel(form.duration_minutes) })}</>}
                     </p>
 
                     <div>
-                        <label className={LABEL}>{tx("קטגוריה ")}<span className="font-normal text-slate-400">{tx("— לא חובה")}</span></label>
+                        <label className={LABEL}>{tx("קטגוריה ")}<span className="font-normal text-ink-subtle">{tx("— לא חובה")}</span></label>
                         {/* a heading in the services list — services with the same one are listed together (the owner
                             asked what "לדוגמה: צבע" means, 2026-12-03) */}
                         <div className="relative">
                             {/* the category's own icon, as it's typed */}
                             {form.category.trim() && terms.show_service_icons !== false && (
                                 <IconGlyph iconKey={resolveCategoryIcon(form.category, terms.business_type)}
-                                    className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-blue-600" />
+                                    className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-brand-text" />
                             )}
                             <input value={form.category} onChange={e => set("category", e.target.value)}
                                 className={`${INPUT} ${form.category.trim() && terms.show_service_icons !== false ? "ps-9" : ""}`}
                                 list="service-categories" placeholder={tx("שם של קבוצה")} />
                         </div>
                         <datalist id="service-categories">{categories.map(c => <option key={c} value={c} />)}</datalist>
-                        <p className="mt-1 text-xs text-slate-500">{tx("שירותים עם אותה קטגוריה מופיעים יחד — ברשימה ובקביעת תור.")}</p>
+                        <p className="mt-1 text-xs text-ink-muted">{tx("שירותים עם אותה קטגוריה מופיעים יחד — ברשימה ובקביעת תור.")}</p>
                         {/* the order — of the services and so of the categories, here and in the appointment window */}
                         <label className={`${LABEL} mt-3`} htmlFor="service-order">{tx("מיקום ברשימה")}</label>
                         <input id="service-order" type="number" inputMode="numeric" min={0} value={form.sort_order}
                             onChange={e => set("sort_order", Math.max(0, Math.round(Number(e.target.value) || 0)))} className={`${INPUT} max-w-[7rem] tabular-nums`} />
-                        <p className="mt-1 text-xs text-slate-500">{tx("מספר קטן מופיע קודם — גם סדר הקטגוריות בקביעת תור.")}</p>
+                        <p className="mt-1 text-xs text-ink-muted">{tx("מספר קטן מופיע קודם — גם סדר הקטגוריות בקביעת תור.")}</p>
                     </div>
 
                     <div>
@@ -207,7 +207,7 @@ function ServiceModal({
                         <div className="flex flex-wrap gap-2 pt-1">
                             {COLORS.map(c => (
                                 <button key={c} type="button" onClick={() => set("color", c)} aria-label={tx("צבע {0}", { 0: c })} aria-pressed={form.color === c}
-                                    className={`w-7 h-7 rounded-full transition ${form.color === c ? "ring-2 ring-offset-2 ring-slate-800" : ""}`}
+                                    className={`w-7 h-7 rounded-full transition ${form.color === c ? "ring-2 ring-offset-2 ring-ink-subtle" : ""}`}
                                     style={{ background: c }} />
                             ))}
                         </div>
@@ -221,7 +221,7 @@ function ServiceModal({
 
                     <div className="col-span-2 flex flex-wrap gap-x-5 gap-y-2">
                         {flags.map(({ key, label }) => (
-                            <label key={key} className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                            <label key={key} className="flex items-center gap-2 text-sm text-ink cursor-pointer">
                                 <input type="checkbox" checked={form[key]} onChange={e => set(key, e.target.checked)} className="w-4 h-4 accent-sky-600" />
                                 {label}
                             </label>
@@ -230,17 +230,17 @@ function ServiceModal({
 
                     {/* Care instructions — a card of its own, the ready templates always in sight (the owner, 2026-10-27:
                         behind the switch nobody found the piercing template) */}
-                    <div className="col-span-2 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                        <label className="flex items-center gap-2 text-sm font-semibold text-slate-800 cursor-pointer">
+                    <div className="col-span-2 rounded-card border border-line bg-surface-muted p-4">
+                        <label className="flex items-center gap-2 text-sm font-semibold text-ink cursor-pointer">
                             <input type="checkbox" checked={form.send_aftercare} onChange={e => set("send_aftercare", e.target.checked)} className="w-4 h-4 accent-sky-600" />
-                            <HeartPulse className="w-4 h-4 text-slate-500" aria-hidden /> {tx("שלח הוראות טיפול אחרי סיום")}
+                            <HeartPulse className="w-4 h-4 text-ink-muted" aria-hidden /> {tx("שלח הוראות טיפול אחרי סיום")}
                         </label>
                         {templates.length > 0 && (
                             <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                                <span className="text-xs text-slate-500">{tx("הוספת תבנית מוכנה:")}</span>
+                                <span className="text-xs text-ink-muted">{tx("הוספת תבנית מוכנה:")}</span>
                                 {templates.map(t => (
                                     <button key={t.key} type="button" onClick={() => loadTemplate(t)}
-                                        className="inline-flex items-center gap-1 min-h-8 px-3 rounded-full border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:border-sky-300 hover:text-sky-800">
+                                        className="inline-flex items-center gap-1 min-h-8 px-3 rounded-full border border-line bg-white text-xs font-semibold text-ink hover:border-brand/25 hover:text-brand-text">
                                         <Plus className="w-3.5 h-3.5" aria-hidden /> {tx("הוראות טיפול — {0}", { 0: tx(t.label) })}
                                     </button>
                                 ))}
@@ -252,7 +252,7 @@ function ServiceModal({
                                 <textarea id="service-aftercare" value={form.aftercare_message} onChange={e => set("aftercare_message", e.target.value)}
                                     className={`${INPUT} min-h-[160px] resize-y`} dir="auto"
                                     placeholder={tx("ריק — נשלחות ההוראות הכלליות של העסק (תבניות הודעות ← הוראות אחרי הטיפול)")} />
-                                <p className="mt-1.5 text-xs text-slate-500">{tx("נשלח ללקוח אחרי שהתור הסתיים, במקום ההוראות הכלליות. {client_name} — שם הלקוח.")}</p>
+                                <p className="mt-1.5 text-xs text-ink-muted">{tx("נשלח ללקוח אחרי שהתור הסתיים, במקום ההוראות הכלליות. {client_name} — שם הלקוח.")}</p>
                             </div>
                         )}
                     </div>
@@ -260,10 +260,10 @@ function ServiceModal({
                     {/* Deposit — was previously only configurable in a separate,
                         disconnected "treatment types" settings section that had
                         no relation to the actual service being booked. */}
-                    <div className="col-span-2 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                        <label className="flex items-center gap-2 text-sm font-semibold text-slate-800 cursor-pointer">
+                    <div className="col-span-2 rounded-card border border-line bg-surface-muted p-4">
+                        <label className="flex items-center gap-2 text-sm font-semibold text-ink cursor-pointer">
                             <input type="checkbox" checked={form.requires_deposit} onChange={e => set("requires_deposit", e.target.checked)} className="w-4 h-4 accent-sky-600" />
-                            <CreditCard className="w-4 h-4 text-slate-500" aria-hidden /> {tx("דורש מקדמה לקביעת תור")}
+                            <CreditCard className="w-4 h-4 text-ink-muted" aria-hidden /> {tx("דורש מקדמה לקביעת תור")}
                         </label>
                         {form.requires_deposit && (
                             <div className="mt-3 max-w-[200px]">
@@ -284,7 +284,7 @@ function ServiceModal({
                                     const on = form.staff_ids.includes(m.id);
                                     return (
                                         <button key={m.id} type="button" onClick={() => toggleStaff(m.id)} aria-pressed={on}
-                                            className={`min-h-9 px-3 rounded-full border text-sm transition ${on ? "border-sky-300 bg-sky-50 text-sky-800 font-semibold" : "border-slate-200 text-slate-600 hover:border-slate-300"}`}>
+                                            className={`min-h-9 px-3 rounded-full border text-sm transition ${on ? "border-brand/25 bg-brand-soft text-brand-text font-semibold" : "border-line text-ink-muted hover:border-line-strong"}`}>
                                             {m.display_name || tx("ללא שם")}
                                         </button>
                                     );
@@ -295,9 +295,9 @@ function ServiceModal({
                 </div>
 
                 <div className="flex justify-end gap-3 mt-6">
-                    <button type="button" onClick={onClose} className="min-h-11 px-4 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">{tx("ביטול")}</button>
+                    <button type="button" onClick={onClose} className="min-h-11 px-4 rounded-control border border-line text-sm font-semibold text-ink hover:bg-surface-muted">{tx("ביטול")}</button>
                     <button type="button" onClick={save} disabled={saving}
-                        className="inline-flex items-center gap-1.5 min-h-11 px-5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold disabled:opacity-60">
+                        className="inline-flex items-center gap-1.5 min-h-11 px-5 rounded-control bg-brand hover:bg-brand-hover text-on-brand text-sm font-bold disabled:opacity-60">
                         {isEdit ? <Save className="w-4 h-4" aria-hidden /> : <Plus className="w-4 h-4" aria-hidden />}
                         {saving ? tx("שומר...") : isEdit ? tx("שמור שינויים") : tx("צור שירות")}
                     </button>
@@ -361,67 +361,67 @@ export default function ServicesPage() {
                 <div className="p-4 md:p-8 space-y-6">
                     <div className="flex flex-wrap items-start justify-between gap-4">
                         <div>
-                            <h1 className="flex items-center gap-2 text-2xl font-black text-slate-900">
-                                <ConciergeBell className="w-6 h-6 text-sky-600" aria-hidden /> {tx("קטלוג שירותים")}
+                            <h1 className="flex items-center gap-2 text-2xl font-black text-ink">
+                                <ConciergeBell className="w-6 h-6 text-brand-text" aria-hidden /> {tx("קטלוג שירותים")}
                             </h1>
-                            <p className="text-sm text-slate-600 mt-1">{tx("הגדר שירותים, משכי זמן ומחירים לעסק שלך")}</p>
+                            <p className="text-sm text-ink-muted mt-1">{tx("הגדר שירותים, משכי זמן ומחירים לעסק שלך")}</p>
                         </div>
                         <div className="flex gap-2">
                             {services.length === 0 && (
                                 <button type="button" onClick={seedFromTemplate} disabled={seeding}
-                                    className="inline-flex items-center gap-1.5 min-h-11 px-4 rounded-xl border border-emerald-200 bg-white text-emerald-700 text-sm font-semibold hover:bg-emerald-50 disabled:opacity-60">
+                                    className="inline-flex items-center gap-1.5 min-h-11 px-4 rounded-control border border-success/25 bg-white text-success text-sm font-semibold hover:bg-success-soft disabled:opacity-60">
                                     <Zap className="w-4 h-4" aria-hidden /> {seeding ? tx("טוען...") : tx("טען ברירות מחדל")}
                                 </button>
                             )}
                             <button type="button" data-tour="service-new" onClick={() => setModal("new")}
-                                className="inline-flex items-center gap-1.5 min-h-11 px-5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shadow-sm">
+                                className="inline-flex items-center gap-1.5 min-h-11 px-5 rounded-control bg-brand hover:bg-brand-hover text-on-brand text-sm font-bold shadow-raised">
                                 <Plus className="w-4 h-4" aria-hidden /> {tx("שירות חדש")}
                             </button>
                         </div>
                     </div>
 
                     {loading ? (
-                        <p className="py-16 text-center text-slate-500">{tx("טוען...")}</p>
+                        <p className="py-16 text-center text-ink-muted">{tx("טוען...")}</p>
                     ) : services.length === 0 ? (
-                        <div className="rounded-3xl border border-slate-200/70 bg-white p-10 text-center shadow-sm">
-                            <ConciergeBell className="w-12 h-12 mx-auto text-slate-300" aria-hidden />
-                            <p className="mt-3 font-semibold text-slate-700">{tx("אין שירותים עדיין")}</p>
-                            <p className="mt-1 text-sm text-slate-500">{tx("לחץ \"טען ברירות מחדל\" לטעינה מהירה לפי סוג העסק, או צור שירות ידנית")}</p>
+                        <div className="rounded-dialog border border-line/70 bg-white p-10 text-center shadow-raised">
+                            <ConciergeBell className="w-12 h-12 mx-auto text-ink-subtle" aria-hidden />
+                            <p className="mt-3 font-semibold text-ink">{tx("אין שירותים עדיין")}</p>
+                            <p className="mt-1 text-sm text-ink-muted">{tx("לחץ \"טען ברירות מחדל\" לטעינה מהירה לפי סוג העסק, או צור שירות ידנית")}</p>
                         </div>
                     ) : (
                         Object.entries(grouped).map(([cat, svcs]) => (
                             <section key={cat}>
-                                <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-700">
-                                    {showIcons && <IconGlyph iconKey={resolveCategoryIcon(svcs[0]?.category ?? "", terms.business_type, svcs.map(iconOf))} className="size-4 text-blue-600" />}
+                                <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-ink">
+                                    {showIcons && <IconGlyph iconKey={resolveCategoryIcon(svcs[0]?.category ?? "", terms.business_type, svcs.map(iconOf))} className="size-4 text-brand-text" />}
                                     {cat}
                                 </h2>
                                 <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                                     {svcs.sort((a, b) => a.sort_order - b.sort_order).map(svc => (
-                                        <div key={svc.id} className={`rounded-2xl border border-slate-200/70 bg-white p-4 shadow-sm ${svc.is_active ? "" : "opacity-60"}`}
+                                        <div key={svc.id} className={`rounded-card border border-line/70 bg-white p-4 shadow-raised ${svc.is_active ? "" : "opacity-60"}`}
                                             style={{ borderInlineStartWidth: 4, borderInlineStartColor: svc.color }}>
                                             <div className="flex items-center gap-2">
                                                 {(() => { const k = iconOf(svc); return k ? <IconTile iconKey={k} size="sm" /> : null; })()}
-                                                <span className="flex-1 min-w-0 truncate font-bold text-slate-900">{svc.name}</span>
-                                                {!svc.is_active && <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-xs text-slate-500">{tx("כבוי")}</span>}
+                                                <span className="flex-1 min-w-0 truncate font-bold text-ink">{svc.name}</span>
+                                                {!svc.is_active && <span className="rounded-control bg-surface-muted px-2 py-0.5 text-xs text-ink-muted">{tx("כבוי")}</span>}
                                             </div>
-                                            <div className="mt-2 flex items-center gap-4 text-sm text-slate-600">
+                                            <div className="mt-2 flex items-center gap-4 text-sm text-ink-muted">
                                                 <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5" aria-hidden /> {svc.duration_varies ? tx("ללא משך קבוע") : durLabel(svc.duration_minutes)}</span>
                                                 <span className="font-semibold">{svc.price_cents > 0 ? `₪${fmt(svc.price_ils)}` : tx("מחיר משתנה")}</span>
                                             </div>
-                                            {svc.description && <p className="mt-2 text-xs text-slate-500">{svc.description}</p>}
+                                            {svc.description && <p className="mt-2 text-xs text-ink-muted">{svc.description}</p>}
                                             <div className="mt-3 flex flex-wrap gap-1.5">
-                                                {svc.is_bookable_online && <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2 py-0.5 text-xs text-emerald-700"><Globe className="w-3 h-3" aria-hidden />{tx(" אונליין")}</span>}
-                                                {svc.requires_consultation && <span className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2 py-0.5 text-xs text-amber-700"><ClipboardList className="w-3 h-3" aria-hidden />{tx(" ייעוץ")}</span>}
-                                                {svc.requires_deposit && <span className="inline-flex items-center gap-1 rounded-lg bg-sky-50 px-2 py-0.5 text-xs text-sky-700"><CreditCard className="w-3 h-3" aria-hidden />{tx(" מקדמה ₪")}{fmt(svc.deposit_amount_ils)}</span>}
-                                                {svc.send_aftercare && <span className="inline-flex items-center gap-1 rounded-lg bg-pink-50 px-2 py-0.5 text-xs text-pink-700"><HeartPulse className="w-3 h-3" aria-hidden />{tx(" טיפול-אחרי")}</span>}
+                                                {svc.is_bookable_online && <span className="inline-flex items-center gap-1 rounded-control bg-success-soft px-2 py-0.5 text-xs text-success"><Globe className="w-3 h-3" aria-hidden />{tx(" אונליין")}</span>}
+                                                {svc.requires_consultation && <span className="inline-flex items-center gap-1 rounded-control bg-warning-soft px-2 py-0.5 text-xs text-warning"><ClipboardList className="w-3 h-3" aria-hidden />{tx(" ייעוץ")}</span>}
+                                                {svc.requires_deposit && <span className="inline-flex items-center gap-1 rounded-control bg-brand-soft px-2 py-0.5 text-xs text-brand-text"><CreditCard className="w-3 h-3" aria-hidden />{tx(" מקדמה ₪")}{fmt(svc.deposit_amount_ils)}</span>}
+                                                {svc.send_aftercare && <span className="inline-flex items-center gap-1 rounded-control bg-brand-soft px-2 py-0.5 text-xs text-brand-text"><HeartPulse className="w-3 h-3" aria-hidden />{tx(" טיפול-אחרי")}</span>}
                                             </div>
                                             <div className="mt-3 flex justify-end gap-2">
                                                 <button type="button" onClick={() => setModal(svc)}
-                                                    className="inline-flex items-center gap-1 min-h-9 px-3 rounded-lg bg-slate-100 text-sm font-semibold text-slate-700 hover:bg-slate-200">
+                                                    className="inline-flex items-center gap-1 min-h-9 px-3 rounded-control bg-surface-muted text-sm font-semibold text-ink hover:bg-line">
                                                     <Pencil className="w-3.5 h-3.5" aria-hidden /> {tx("עריכה")}
                                                 </button>
                                                 <button type="button" onClick={() => deleteService(svc.id)} aria-label={tx("מחיקת {0}", { 0: svc.name })}
-                                                    className="inline-flex items-center justify-center min-h-9 w-9 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100">
+                                                    className="inline-flex items-center justify-center min-h-9 w-9 rounded-control bg-danger-soft text-danger hover:bg-danger/15">
                                                     <Trash2 className="w-4 h-4" aria-hidden />
                                                 </button>
                                             </div>

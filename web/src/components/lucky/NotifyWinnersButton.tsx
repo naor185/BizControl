@@ -32,7 +32,7 @@ export default function NotifyWinnersButton({ draw, onSent, className }: { draw:
     if (draw.status !== "done" || waiting === 0) return null;
     return (
         <button type="button" onClick={send} disabled={busy}
-            className={className ?? "inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-60"}>
+            className={className ?? "inline-flex min-h-10 items-center gap-1.5 rounded-control bg-success px-4 text-sm font-bold text-white hover:bg-success/90 disabled:opacity-60"}>
             <Send className="h-4 w-4" aria-hidden /> {busy ? tx("שולח...") : waiting === 1 ? tx("שליחת הודעה לזוכה") : tx("שליחת הודעה לזוכים")}
         </button>
     );

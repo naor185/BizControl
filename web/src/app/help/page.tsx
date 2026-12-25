@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { PlayCircle } from "lucide-react";
+import { Banknote, Briefcase, CalendarDays, ChartColumn, ClipboardList, Coins, CreditCard, Globe, LifeBuoy, Lightbulb, Mail, Package, Palette, PlayCircle, Rocket, Search, Settings, Smartphone, Target, TriangleAlert, Users, type LucideIcon } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import RequireAuth from "@/components/RequireAuth";
 import { useTour } from "@/components/tour/TourProvider";
@@ -22,12 +22,12 @@ function GuideVideos() {
                 if (steps.length === 0) return null;
                 return (
                     <section key={t.id} className="mb-8">
-                        <h2 className="text-lg font-bold text-slate-800 mb-3">{tx("סרטוני הדרכה — ")}{t.title}</h2>
+                        <h2 className="text-lg font-bold text-ink mb-3">{tx("סרטוני הדרכה — ")}{t.title}</h2>
                         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                             {steps.map((step, i) => (
                                 <button key={step.id} type="button" onClick={() => setOpen(step)}
-                                    className="group text-start bg-white border border-slate-200 rounded-2xl overflow-hidden hover:shadow-md transition">
-                                    <span className="relative block aspect-[9/14] bg-sky-800">
+                                    className="group text-start bg-white border border-line rounded-card overflow-hidden hover:shadow-md transition">
+                                    <span className="relative block aspect-[9/14] bg-brand-hover">
                                         {/* eslint-disable-next-line @next/next/no-img-element */}
                                         <img src={posterOf(step.video!)} alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
                                         <span className="absolute inset-0 flex items-center justify-center">
@@ -35,8 +35,8 @@ function GuideVideos() {
                                         </span>
                                     </span>
                                     <span className="block px-3 py-2">
-                                        <span className="block text-[11px] font-bold text-sky-700">{tx("שלב ")}{i + 1}</span>
-                                        <span className="block text-sm font-bold text-slate-800">{step.title}</span>
+                                        <span className="block text-[11px] font-bold text-brand-text">{tx("שלב ")}{i + 1}</span>
+                                        <span className="block text-sm font-bold text-ink">{step.title}</span>
                                     </span>
                                 </button>
                             ))}
@@ -54,13 +54,13 @@ function StartTourCard() {
     const tour = useTour();
     if (!tour.available) return null;
     return (
-        <div className="mb-6 flex flex-wrap items-center gap-3 bg-sky-50 border border-sky-200 rounded-2xl p-4">
+        <div className="mb-6 flex flex-wrap items-center gap-3 bg-brand-soft border border-brand/25 rounded-card p-4">
             <VikiAvatar size={48} className="shrink-0 rounded-full" />
             <div className="flex-1 min-w-48">
-                <div className="font-bold text-slate-800">{tx("ויקי — הדרכה צעד אחר צעד")}</div>
-                <div className="text-sm text-slate-600">{tx("ויקי, העוזרת האישית שלך, תוביל אותך צעד אחר צעד בתוך המערכת, ותבדוק שכל צעד הצליח.")}</div>
+                <div className="font-bold text-ink">{tx("ויקי — הדרכה צעד אחר צעד")}</div>
+                <div className="text-sm text-ink-muted">{tx("ויקי, העוזרת האישית שלך, תוביל אותך צעד אחר צעד בתוך המערכת, ותבדוק שכל צעד הצליח.")}</div>
             </div>
-            <button type="button" onClick={tour.open} className="bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold px-4 py-2.5 rounded-xl transition">
+            <button type="button" onClick={tour.open} className="bg-brand hover:bg-brand-hover text-on-brand text-sm font-bold px-4 py-2.5 rounded-control transition">
                 {tx("התחלת ההדרכה")}
             </button>
         </div>
@@ -71,7 +71,7 @@ type Article = {
     id: string;
     title: string;
     category: string;
-    icon: string;
+    icon: LucideIcon;
     content: Section[];
 };
 
@@ -91,7 +91,7 @@ const ARTICLES: Article[] = [
         id: "calendar",
         title: tx("יומן תורים"),
         category: tx("פעילות יומית"),
-        icon: "📅",
+        icon: CalendarDays,
         content: [
             {
                 text: tx("יומן ויזואלי לניהול כל התורים — ניתן לראות לפי יום/שבוע/חודש ולנהל הכל ממקום אחד."),
@@ -117,7 +117,7 @@ const ARTICLES: Article[] = [
             {
                 heading: tx("אישור קבלת מקדמה"),
                 steps: [
-                    tx("לחץ על התור ← לחץ 'אשר מקדמה ✅'."),
+                    tx("לחץ על התור ← לחץ 'אשר מקדמה '."),
                     tx("המערכת שולחת ללקוח הודעה עם כל פרטי התור (כתובת, ניווט, תיק עבודות, מדיניות ביטולים)."),
                 ],
                 tip: tx("לאחר אישור המקדמה הכתובת, המפה ותיק העבודות נשלחים אוטומטית מהגדרות המדיניות."),
@@ -125,7 +125,7 @@ const ARTICLES: Article[] = [
             {
                 heading: tx("סימון תור כהסתיים"),
                 steps: [
-                    tx("לחץ על התור ← לחץ 'סמן כהסתיים ✅'."),
+                    tx("לחץ על התור ← לחץ 'סמן כהסתיים '."),
                     tx("המערכת מוסיפה נקודות נאמנות ללקוח ושולחת הודעת Aftercare אחרי עיכוב שהוגדר."),
                 ],
             },
@@ -144,7 +144,7 @@ const ARTICLES: Article[] = [
         id: "dashboard",
         title: tx("לוח בקרה"),
         category: tx("פעילות יומית"),
-        icon: "📊",
+        icon: ChartColumn,
         content: [
             {
                 text: tx("מסך ראשי של היום — כל מה שצריך לדעת ולעשות עכשיו: תורים, תשלומים, חברי מועדון."),
@@ -161,7 +161,7 @@ const ARTICLES: Article[] = [
             {
                 heading: tx("רישום תשלום ידני"),
                 steps: [
-                    tx("לחץ '💳 גבה' ליד תור ברשימה."),
+                    tx("לחץ ' גבה' ליד תור ברשימה."),
                     tx("בחר שיטת תשלום: מזומן / כרטיס / ביט / פייבוקס / העברה."),
                     tx("לחץ 'שמור'."),
                 ],
@@ -169,7 +169,7 @@ const ARTICLES: Article[] = [
             {
                 heading: tx("אימות תשלום מקוון (ביט/פייבוקס)"),
                 steps: [
-                    tx("לחץ 'אמת תשלום ✅' ליד תור עם סטטוס 'ממתין לאישור'."),
+                    tx("לחץ 'אמת תשלום ' ליד תור עם סטטוס 'ממתין לאישור'."),
                     tx("אשר שהכסף הגיע בפועל."),
                     tx("המערכת שולחת הודעת פרטי תור מלאה ללקוח."),
                 ],
@@ -188,7 +188,7 @@ const ARTICLES: Article[] = [
         id: "clients",
         title: tx("לקוחות"),
         category: tx("פעילות יומית"),
-        icon: "👥",
+        icon: Users,
         content: [
             {
                 text: tx("מאגר כל לקוחות העסק עם פילטרים, חיפוש, וניהול קל."),
@@ -208,7 +208,7 @@ const ARTICLES: Article[] = [
                 table: [
                     { col1: tx("כולם"), col2: tx("כל הלקוחות") },
                     { col1: tx("רגילים"), col2: tx("לקוחות שאינם חברי מועדון") },
-                    { col1: tx("חברי מועדון 👑"), col2: tx("נרשמו דרך דף הנחיתה") },
+                    { col1: tx("חברי מועדון"), col2: tx("נרשמו דרך דף הנחיתה") },
                     { col1: tx("לפי חודש יום הולדת"), col2: tx("לחץ על שם החודש — מציג לקוחות יום הולדת") },
                 ],
                 tip: tx("השתמש בפילטר חודש יום הולדת כדי לשלוח הצעות מיוחדות ללקוחות הנכונים."),
@@ -235,7 +235,7 @@ const ARTICLES: Article[] = [
         id: "expenses",
         title: tx("ניהול עסק"),
         category: tx("פיננסים"),
-        icon: "💼",
+        icon: Briefcase,
         content: [
             {
                 text: tx("ניהול פיננסי מלא — הוצאות, הכנסות, חישובי מס, וייצוא לרואה חשבון."),
@@ -249,9 +249,9 @@ const ARTICLES: Article[] = [
                 ],
             },
             {
-                heading: tx("סריקת חשבונית עם AI 📸"),
+                heading: tx("סריקת חשבונית עם AI"),
                 steps: [
-                    tx("לחץ 'סרוק חשבונית 📷'."),
+                    tx("לחץ 'סרוק חשבונית '."),
                     tx("צלם או העלה תמונת חשבונית/קבלה."),
                     tx("ה-AI מזהה אוטומטית: שם, ספק, סכום, מע\"מ, תאריך."),
                     tx("בדוק את הנתונים ואשר."),
@@ -271,7 +271,7 @@ const ARTICLES: Article[] = [
             {
                 heading: tx("ייצוא לאקסל (לרואה חשבון)"),
                 steps: [
-                    tx("לחץ 'ייצא לאקסל 📊'."),
+                    tx("לחץ 'ייצא לאקסל '."),
                     tx("בחר טווח תאריכים."),
                     tx("קובץ xlsx יורד אוטומטית — כולל הוצאות, הכנסות, חישובי מע\"מ."),
                 ],
@@ -282,7 +282,7 @@ const ARTICLES: Article[] = [
         id: "products",
         title: tx("מוצרים ומלאי"),
         category: tx("פיננסים"),
-        icon: "📦",
+        icon: Package,
         content: [
             {
                 text: tx("ניהול מלאי המוצרים שאתה מוכר בעסק — מוצרי טיפוח, ציוד ועוד."),
@@ -316,7 +316,7 @@ const ARTICLES: Article[] = [
         id: "team",
         title: tx("ניהול צוות"),
         category: tx("ניהול צוות"),
-        icon: "👥",
+        icon: Users,
         content: [
             {
                 text: tx("ניהול חברי הצוות — מטפלים, עובדים ומנהלים. כל אחד מקבל כניסה, צבע ביומן, ושיטת שכר."),
@@ -344,7 +344,7 @@ const ARTICLES: Article[] = [
                 heading: tx("השבתת / מחיקת עובד"),
                 steps: [
                     tx("השבתה: לחץ 'השבת' — עדיין מופיע בהיסטוריה, אך לא זמין לתורים חדשים."),
-                    tx("מחיקה: לחץ 🗑️ — לא ניתן למחוק את בעל החשבון."),
+                    tx("מחיקה: לחץ — לא ניתן למחוק את בעל החשבון."),
                 ],
             },
         ],
@@ -353,7 +353,7 @@ const ARTICLES: Article[] = [
         id: "payroll",
         title: tx("דוחות שכר"),
         category: tx("ניהול צוות"),
-        icon: "💰",
+        icon: Coins,
         content: [
             {
                 text: tx("חישוב שכר חודשי לכל חבר צוות לפי שיטת השכר שהוגדרה."),
@@ -380,7 +380,7 @@ const ARTICLES: Article[] = [
         id: "payments",
         title: tx("תשלומים"),
         category: tx("פיננסים"),
-        icon: "💳",
+        icon: CreditCard,
         content: [
             {
                 text: tx("היסטוריה מלאה של כל התשלומים, מסוכמים לפי חודש ושיטת תשלום."),
@@ -395,7 +395,7 @@ const ARTICLES: Article[] = [
             {
                 heading: tx("מחיקת תשלום"),
                 steps: [
-                    tx("לחץ 🗑️ ← אישור מחיקה."),
+                    tx("לחץ ← אישור מחיקה."),
                 ],
                 warning: tx("מחיקת תשלום מחזירה נקודות קאשבק אם ניתנו ללקוח."),
             },
@@ -405,7 +405,7 @@ const ARTICLES: Article[] = [
         id: "settings-branding",
         title: tx("הגדרות — מיתוג ועיצוב"),
         category: tx("הגדרות"),
-        icon: "🎨",
+        icon: Palette,
         content: [
             {
                 heading: tx("לוגו"),
@@ -423,13 +423,13 @@ const ARTICLES: Article[] = [
         id: "settings-landing",
         title: tx("הגדרות — דפי נחיתה"),
         category: tx("הגדרות"),
-        icon: "🚀",
+        icon: Rocket,
         content: [
             {
                 text: tx("הגדרת דף ההרשמה שהלקוחות רואים כשהם מצטרפים למועדון."),
             },
             {
-                heading: tx("AI מחולל עיצוב ✨"),
+                heading: tx("AI מחולל עיצוב"),
                 steps: [
                     tx("הגדרות → 'דפי נחיתה'."),
                     tx("כתוב תיאור עסק בשדה (לדוגמה: 'עסק בוטיק, שירות אישי ואווירה נעימה')."),
@@ -458,7 +458,7 @@ const ARTICLES: Article[] = [
         id: "settings-messages",
         title: tx("הגדרות — הודעות אוטומטיות"),
         category: tx("הגדרות"),
-        icon: "📩",
+        icon: Mail,
         content: [
             {
                 text: tx("כל ההודעות נשלחות אוטומטית — אין צורך לשלוח ידנית. ניתן להתאים את תוכן כל הודעה."),
@@ -509,7 +509,7 @@ const ARTICLES: Article[] = [
         id: "settings-policy",
         title: tx("הגדרות — מדיניות וכתובת"),
         category: tx("הגדרות"),
-        icon: "📋",
+        icon: ClipboardList,
         content: [
             {
                 heading: tx("כתובת העסק"),
@@ -554,7 +554,7 @@ const ARTICLES: Article[] = [
         id: "settings-automation",
         title: tx("הגדרות — חוקים ואוטומציה"),
         category: tx("הגדרות"),
-        icon: "⚙️",
+        icon: Settings,
         content: [
             {
                 heading: tx("נקודות נאמנות"),
@@ -579,7 +579,7 @@ const ARTICLES: Article[] = [
         id: "settings-finance",
         title: tx("הגדרות — תשלומים ופיננסים"),
         category: tx("הגדרות"),
-        icon: "💰",
+        icon: Coins,
         content: [
             {
                 heading: tx("לינק ביט — איך מוצאים"),
@@ -615,7 +615,7 @@ const ARTICLES: Article[] = [
         id: "settings-whatsapp",
         title: tx("חיבור וואטסאפ — Green API"),
         category: tx("חיבורים חיצוניים"),
-        icon: "📱",
+        icon: Smartphone,
         content: [
             {
                 text: tx("Green API מאפשרת לשלוח וואטסאפ מהמספר הקיים שלך על ידי סריקת QR. עלות: ~50 ₪/חודש."),
@@ -641,7 +641,7 @@ const ARTICLES: Article[] = [
         id: "settings-email",
         title: tx("חיבור מייל — Resend API"),
         category: tx("חיבורים חיצוניים"),
-        icon: "📧",
+        icon: Mail,
         content: [
             {
                 text: tx("BizControl שולח מיילים אוטומטיים (אישורי תור, תזכורות, קבלות תשלום) דרך Resend — שירות מייל מהיר ואמין."),
@@ -673,7 +673,7 @@ const ARTICLES: Article[] = [
         id: "settings-utm",
         title: tx("TikTok + Google Ads — מעקב UTM"),
         category: tx("חיבורים חיצוניים"),
-        icon: "🎯",
+        icon: Target,
         content: [
             {
                 text: tx("TikTok ו-Google לא מאפשרים גישה ל-DMs דרך API. הדרך לקבל לידים מהם היא להוביל את המשתמשים לדף הנחיתה של העסק עם UTM parameters — המערכת יוצרת ליד אוטומטית."),
@@ -717,7 +717,7 @@ const ARTICLES: Article[] = [
         id: "settings-google",
         title: tx("חיבור Google Calendar"),
         category: tx("חיבורים חיצוניים"),
-        icon: "📆",
+        icon: CalendarDays,
         content: [
             {
                 text: tx("כל תור שנוצר/עודכן/בוטל ב-BizControl מסתנכרן אוטומטית ליומן Google שלך."),
@@ -735,7 +735,7 @@ const ARTICLES: Article[] = [
                     tx("הכנס Client ID + Client Secret בהגדרות BizControl ← שמור."),
                     tx("לחץ 'חבר יומן Google' ← התחבר עם חשבון Google ← אשר הרשאות."),
                 ],
-                tip: tx("לאחר חיבור מוצלח יופיע '✅ יומן גוגל מחובר'. אם נתקעת — נתק וחבר מחדש."),
+                tip: tx("לאחר חיבור מוצלח יופיע ' יומן גוגל מחובר'. אם נתקעת — נתק וחבר מחדש."),
             },
         ],
     },
@@ -743,7 +743,7 @@ const ARTICLES: Article[] = [
         id: "landing-page",
         title: tx("דף הצטרפות לקוח (ציבורי)"),
         category: tx("ציבורי"),
-        icon: "🌐",
+        icon: Globe,
         content: [
             {
                 text: tx("דף ציבורי שהלקוח ממלא כדי להצטרף למועדון. לינק: [הדומיין שלך]/join/[מזהה העסק]."),
@@ -762,7 +762,7 @@ const ARTICLES: Article[] = [
                 heading: tx("מה קורה אחרי הרשמה"),
                 steps: [
                     tx("לקוח נוצר במערכת (או מעודכן אם קיים לפי טלפון)."),
-                    tx("מסומן כחבר מועדון 👑."),
+                    tx("מסומן כחבר מועדון ."),
                     tx("מקבל נקודות הצטרפות."),
                     tx("מקבל הודעת וואטסאפ 'ברוכים הבאים'."),
                 ],
@@ -774,7 +774,7 @@ const ARTICLES: Article[] = [
         id: "deposit-page",
         title: tx("דף תשלום מקדמה (ציבורי)"),
         category: tx("ציבורי"),
-        icon: "💸",
+        icon: Banknote,
         content: [
             {
                 text: tx("דף ציבורי שנשלח ללקוח בהודעת וואטסאפ לאחר קביעת תור עם מקדמה."),
@@ -787,7 +787,7 @@ const ARTICLES: Article[] = [
                     tx("הלקוח משלם דרך ביט/פייבוקס (לינקים שהוגדרו בהגדרות)."),
                     tx("הלקוח לוחץ 'אישרתי ששלחתי' ← מוסיף הערה."),
                     tx("הסטטוס ב-BizControl ← 'ממתין לאישור'."),
-                    tx("בעל העסק מאמת בלוח הבקרה ← לחץ 'אמת תשלום ✅'."),
+                    tx("בעל העסק מאמת בלוח הבקרה ← לחץ 'אמת תשלום '."),
                     tx("המערכת שולחת ללקוח הודעה עם כל פרטי התור."),
                 ],
             },
@@ -833,9 +833,9 @@ export default function HelpPage() {
 
                     {/* Header */}
                     <div className="mb-8 text-center">
-                        <div className="text-5xl mb-4">🆘</div>
-                        <h1 className="text-3xl font-bold text-slate-800">{tx("מרכז עזרה")}</h1>
-                        <p className="text-slate-500 mt-2">{tx("מדריך מלא לכל פיצ'ר, חיבור וקיצור דרך במערכת")}</p>
+                        <LifeBuoy className="mb-4 mx-auto text-ink-subtle shrink-0 h-12 w-12" aria-hidden />
+                        <h1 className="text-3xl font-bold text-ink">{tx("מרכז עזרה")}</h1>
+                        <p className="text-ink-muted mt-2">{tx("מדריך מלא לכל פיצ'ר, חיבור וקיצור דרך במערכת")}</p>
                     </div>
 
                     <StartTourCard />
@@ -843,18 +843,18 @@ export default function HelpPage() {
 
                     {/* Search */}
                     <div className="relative mb-6">
-                        <span className="absolute start-4 top-1/2 -translate-y-1/2 text-slate-400 text-lg">🔍</span>
+                        <Search className="absolute start-4 top-1/2 -translate-y-1/2 text-ink-subtle shrink-0 h-5 w-5" aria-hidden />
                         <input
                             type="text"
                             value={search}
                             onChange={e => { setSearch(e.target.value); setOpenId(null); }}
                             placeholder={tx("חפש פיצ'ר, הגדרה, חיבור...")}
-                            className="w-full bg-white border border-slate-200 rounded-2xl px-4 py-3 ps-11 text-sm outline-none focus:ring-2 focus:ring-slate-900 shadow-sm"
+                            className="w-full bg-white border border-line rounded-card px-4 py-3 ps-11 text-sm outline-none focus:ring-2 focus:ring-ink-subtle shadow-raised"
                         />
                         {search && (
                             <button
                                 onClick={() => setSearch("")}
-                                className="absolute end-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-sm"
+                                className="absolute end-4 top-1/2 -translate-y-1/2 text-ink-subtle hover:text-ink-muted text-sm"
                             >
                                 ✕
                             </button>
@@ -870,8 +870,8 @@ export default function HelpPage() {
                                 className={[
                                     "px-4 py-1.5 rounded-full text-sm font-medium transition-all",
                                     category === cat
-                                        ? "bg-sky-600 text-white"
-                                        : "bg-slate-100 text-slate-600 hover:bg-slate-200",
+                                        ? "bg-brand text-on-brand"
+                                        : "bg-surface-muted text-ink-muted hover:bg-line",
                                 ].join(" ")}
                             >
                                 {cat}
@@ -881,15 +881,15 @@ export default function HelpPage() {
 
                     {/* Results count */}
                     {search && (
-                        <p className="text-sm text-slate-500 mb-4">
+                        <p className="text-sm text-ink-muted mb-4">
                             {tx("נמצאו")} {filtered.length}{tx(" תוצאות עבור “")}{search}&rdquo;
                         </p>
                     )}
 
                     {/* Articles */}
                     {filtered.length === 0 ? (
-                        <div className="text-center py-20 text-slate-400">
-                            <div className="text-4xl mb-3">🔍</div>
+                        <div className="text-center py-20 text-ink-subtle">
+                            <Search className="mb-3 mx-auto text-ink-subtle shrink-0 h-10 w-10" aria-hidden />
                             <p className="font-medium">{tx("לא נמצאו תוצאות")}</p>
                             <p className="text-sm mt-1">{tx("נסה מילת חיפוש אחרת")}</p>
                         </div>
@@ -898,37 +898,37 @@ export default function HelpPage() {
                             {filtered.map(article => (
                                 <div
                                     key={article.id}
-                                    className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden"
+                                    className="bg-white rounded-card border border-line shadow-raised overflow-hidden"
                                 >
                                     {/* Article header */}
                                     <button
                                         onClick={() => setOpenId(openId === article.id ? null : article.id)}
-                                        className="w-full flex items-center justify-between px-6 py-4 text-start hover:bg-slate-50 transition-colors"
+                                        className="w-full flex items-center justify-between px-6 py-4 text-start hover:bg-surface-muted transition-colors"
                                     >
                                         <div className="flex items-center gap-3">
-                                            <span className="text-2xl">{article.icon}</span>
+                                            <article.icon className="h-6 w-6 shrink-0 text-brand-text" aria-hidden />
                                             <div className="text-start">
-                                                <div className="font-bold text-slate-800 text-sm">{article.title}</div>
-                                                <div className="text-xs text-slate-400 mt-0.5">{article.category}</div>
+                                                <div className="font-bold text-ink text-sm">{article.title}</div>
+                                                <div className="text-xs text-ink-subtle mt-0.5">{article.category}</div>
                                             </div>
                                         </div>
-                                        <span className="text-slate-400 text-xs me-2">
+                                        <span className="text-ink-subtle text-xs me-2">
                                             {openId === article.id ? "▲" : "▼"}
                                         </span>
                                     </button>
 
                                     {/* Article content */}
                                     {openId === article.id && (
-                                        <div className="border-t border-slate-100 px-6 py-5 space-y-6">
+                                        <div className="border-t border-line px-6 py-5 space-y-6">
                                             {article.content.map((section, i) => (
                                                 <div key={i}>
                                                     {section.heading && (
-                                                        <h3 className="font-bold text-slate-800 text-sm mb-3">
+                                                        <h3 className="font-bold text-ink text-sm mb-3">
                                                             {section.heading}
                                                         </h3>
                                                     )}
                                                     {section.text && (
-                                                        <p className="text-sm text-slate-600 leading-relaxed mb-3">
+                                                        <p className="text-sm text-ink-muted leading-relaxed mb-3">
                                                             {section.text}
                                                         </p>
                                                     )}
@@ -936,24 +936,24 @@ export default function HelpPage() {
                                                         <ol className="space-y-2">
                                                             {section.steps.map((step, j) => (
                                                                 <li key={j} className="flex items-start gap-3">
-                                                                    <span className="flex-shrink-0 w-6 h-6 rounded-full bg-sky-600 text-white text-xs flex items-center justify-center font-bold mt-0.5">
+                                                                    <span className="flex-shrink-0 w-6 h-6 rounded-full bg-brand text-on-brand text-xs flex items-center justify-center font-bold mt-0.5">
                                                                         {j + 1}
                                                                     </span>
-                                                                    <span className="text-sm text-slate-700 leading-relaxed">{step}</span>
+                                                                    <span className="text-sm text-ink leading-relaxed">{step}</span>
                                                                 </li>
                                                             ))}
                                                         </ol>
                                                     )}
                                                     {section.table && (
-                                                        <div className="rounded-xl overflow-hidden border border-slate-100">
+                                                        <div className="rounded-control overflow-hidden border border-line">
                                                             <table className="w-full text-sm">
                                                                 <tbody>
                                                                     {section.table.map((row, j) => (
-                                                                        <tr key={j} className={j % 2 === 0 ? "bg-slate-50" : "bg-white"}>
-                                                                            <td className="px-4 py-2.5 font-medium text-slate-700 w-1/3 border-e border-slate-100 font-mono text-xs">
+                                                                        <tr key={j} className={j % 2 === 0 ? "bg-surface-muted" : "bg-white"}>
+                                                                            <td className="px-4 py-2.5 font-medium text-ink w-1/3 border-e border-line font-mono text-xs">
                                                                                 {row.col1}
                                                                             </td>
-                                                                            <td className="px-4 py-2.5 text-slate-600 text-xs">
+                                                                            <td className="px-4 py-2.5 text-ink-muted text-xs">
                                                                                 {row.col2}
                                                                             </td>
                                                                         </tr>
@@ -963,26 +963,26 @@ export default function HelpPage() {
                                                         </div>
                                                     )}
                                                     {section.code && (
-                                                        <div className="mt-3 bg-slate-900 rounded-xl px-4 py-3 overflow-x-auto">
+                                                        <div className="mt-3 bg-ink rounded-control px-4 py-3 overflow-x-auto">
                                                             <code className="text-xs text-emerald-300 font-mono whitespace-pre-wrap break-all">{section.code}</code>
                                                         </div>
                                                     )}
                                                     {section.tip && (
-                                                        <div className="mt-3 flex items-start gap-2 bg-emerald-50 border border-emerald-100 rounded-xl px-4 py-3">
-                                                            <span className="text-emerald-600 mt-0.5">💡</span>
-                                                            <p className="text-xs text-emerald-800 leading-relaxed">{section.tip}</p>
+                                                        <div className="mt-3 flex items-start gap-2 bg-success-soft border border-success/25 rounded-control px-4 py-3">
+                                                            <Lightbulb className="text-success mt-0.5 shrink-0 h-4 w-4" aria-hidden />
+                                                            <p className="text-xs text-success leading-relaxed">{section.tip}</p>
                                                         </div>
                                                     )}
                                                     {section.warning && (
-                                                        <div className="mt-3 flex items-start gap-2 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3">
-                                                            <span className="text-amber-600 mt-0.5">⚠️</span>
-                                                            <p className="text-xs text-amber-800 leading-relaxed">{section.warning}</p>
+                                                        <div className="mt-3 flex items-start gap-2 bg-warning-soft border border-warning/25 rounded-control px-4 py-3">
+                                                            <TriangleAlert className="text-warning mt-0.5 shrink-0 h-4 w-4" aria-hidden />
+                                                            <p className="text-xs text-warning leading-relaxed">{section.warning}</p>
                                                         </div>
                                                     )}
                                                     {section.note && (
-                                                        <div className="mt-3 flex items-start gap-2 bg-blue-50 border border-blue-100 rounded-xl px-4 py-3">
-                                                            <span className="text-blue-600 mt-0.5">ℹ️</span>
-                                                            <p className="text-xs text-blue-800 leading-relaxed">{section.note}</p>
+                                                        <div className="mt-3 flex items-start gap-2 bg-brand-soft border border-brand/25 rounded-control px-4 py-3">
+                                                            <span className="text-brand-text mt-0.5">ℹ️</span>
+                                                            <p className="text-xs text-brand-text leading-relaxed">{section.note}</p>
                                                         </div>
                                                     )}
                                                 </div>

@@ -36,15 +36,15 @@ export default function ManagerPermissions() {
 
     if (!perms) return null;
     return (
-        <section className="bg-white rounded-3xl border border-slate-100 shadow-sm p-5" aria-labelledby="mgr-perms-title">
-            <h2 id="mgr-perms-title" className="flex items-center gap-2 font-bold text-slate-900">
-                <ShieldCheck className="w-5 h-5 text-sky-600" aria-hidden /> {tx("מה מותר לסגן מנהל")}
+        <section className="bg-white rounded-dialog border border-line shadow-raised p-5" aria-labelledby="mgr-perms-title">
+            <h2 id="mgr-perms-title" className="flex items-center gap-2 font-bold text-ink">
+                <ShieldCheck className="w-5 h-5 text-brand-text" aria-hidden /> {tx("מה מותר לסגן מנהל")}
             </h2>
-            <p className="text-sm text-slate-500 mt-1">{tx("רק אתה מחליט. מה שכבוי — סגן המנהל לא רואה ולא יכול לעשות, גם לא בעקיפין.")}</p>
-            <ul className="mt-3 divide-y divide-slate-100">
+            <p className="text-sm text-ink-muted mt-1">{tx("רק אתה מחליט. מה שכבוי — סגן המנהל לא רואה ולא יכול לעשות, גם לא בעקיפין.")}</p>
+            <ul className="mt-3 divide-y divide-line">
                 {perms.map(p => (
                     <li key={p.key} className="flex items-center justify-between gap-3 py-2.5">
-                        <span id={`perm-${p.key}`} className="text-sm font-semibold text-slate-800">{p.label}</span>
+                        <span id={`perm-${p.key}`} className="text-sm font-semibold text-ink">{p.label}</span>
                         <Switch checked={p.on} disabled={busy === p.key} labelledBy={`perm-${p.key}`} onChange={v => flip(p, v)} />
                     </li>
                 ))}

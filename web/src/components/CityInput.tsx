@@ -51,12 +51,12 @@ export default function CityInput({ value, onChange, className, placeholder }: {
                 }}
             />
             {shown && (
-                <div role="listbox" className="absolute top-full mt-1 inset-x-0 z-20 bg-white border border-slate-200 rounded-xl shadow-lg overflow-y-auto max-h-72">
+                <div role="listbox" className="absolute top-full mt-1 inset-x-0 z-20 bg-white border border-line rounded-control shadow-lg overflow-y-auto max-h-72">
                     {list.map((city, i) => (
                         <button key={city} type="button" role="option" aria-selected={i === hi}
                             onMouseDown={e => { e.preventDefault(); pick(city); }}
-                            className={`w-full flex items-center gap-2 text-start px-4 py-2.5 text-sm text-slate-700 hover:bg-violet-50 ${i === hi ? "bg-violet-50" : ""}`}>
-                            <MapPin className="w-4 h-4 text-slate-400 shrink-0" aria-hidden /> {city}
+                            className={`w-full flex items-center gap-2 text-start px-4 py-2.5 text-sm text-ink hover:bg-brand-soft ${i === hi ? "bg-brand-soft" : ""}`}>
+                            <MapPin className="w-4 h-4 text-ink-subtle shrink-0" aria-hidden /> {city}
                         </button>
                     ))}
                 </div>

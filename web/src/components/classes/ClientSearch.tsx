@@ -30,9 +30,9 @@ export default function ClientSearch({ terms, onPick, note, busy }: {
         <div className="space-y-2">
             <label className="relative block">
                 <span className="sr-only">{tx("חיפוש ")}{terms.client}</span>
-                <Search className="w-4 h-4 text-slate-400 absolute top-1/2 -translate-y-1/2 start-3" aria-hidden />
+                <Search className="w-4 h-4 text-ink-subtle absolute top-1/2 -translate-y-1/2 start-3" aria-hidden />
                 <input value={q} onChange={e => setQ(e.target.value)} autoFocus placeholder={tx("{0}: שם או טלפון", { 0: terms.client })}
-                    className="w-full min-h-11 rounded-xl border border-slate-200 ps-9 pe-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+                    className="w-full min-h-11 rounded-control border border-line ps-9 pe-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-text" />
             </label>
             <ul className="max-h-56 overflow-y-auto">
                 {found.map(c => {
@@ -40,14 +40,14 @@ export default function ClientSearch({ terms, onPick, note, busy }: {
                     return (
                         <li key={c.id}>
                             <button type="button" disabled={busy || !!why} onClick={() => { onPick(c); setQ(""); setFound([]); }}
-                                className="w-full flex items-center justify-between gap-2 px-2 min-h-11 rounded-lg text-start hover:bg-slate-50 disabled:opacity-50">
-                                <span className="text-sm text-slate-900 truncate">{c.full_name}</span>
-                                <span className="text-xs text-slate-500 tabular-nums" dir="ltr">{why ?? c.phone}</span>
+                                className="w-full flex items-center justify-between gap-2 px-2 min-h-11 rounded-control text-start hover:bg-surface-muted disabled:opacity-50">
+                                <span className="text-sm text-ink truncate">{c.full_name}</span>
+                                <span className="text-xs text-ink-muted tabular-nums" dir="ltr">{why ?? c.phone}</span>
                             </button>
                         </li>
                     );
                 })}
-                {q.trim().length >= 2 && found.length === 0 && <li className="px-2 py-2 text-sm text-slate-400">{tx("לא נמצאו")}</li>}
+                {q.trim().length >= 2 && found.length === 0 && <li className="px-2 py-2 text-sm text-ink-subtle">{tx("לא נמצאו")}</li>}
             </ul>
         </div>
     );

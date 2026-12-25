@@ -34,21 +34,21 @@ export default function ChangePasswordForm({ tone = "light" }: { tone?: "light" 
     };
 
     const input = dark
-        ? "w-full bg-black/30 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500"
-        : "w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 outline-none focus:ring-2 focus:ring-sky-500";
-    const icon = dark ? "text-white/70 hover:text-white" : "text-slate-400 hover:text-slate-600";
+        ? "w-full bg-ink/30 border border-white/10 rounded-control px-4 py-2.5 text-sm text-white placeholder-ink-muted"
+        : "w-full bg-surface-muted border border-line rounded-control px-4 py-2.5 text-sm text-ink placeholder-ink-subtle outline-none focus:ring-2 focus:ring-brand-text";
+    const icon = dark ? "text-white/70 hover:text-white" : "text-ink-subtle hover:text-ink-muted";
     return (
         <form onSubmit={handleSubmit} className="space-y-3">
             <PasswordInput placeholder={tx("סיסמה נוכחית")} autoComplete="current-password" value={cur} onChange={e => setCur(e.target.value)} required iconClassName={icon} className={input} />
             <PasswordInput placeholder={tx("סיסמה חדשה")} autoComplete="new-password" value={next} onChange={e => setNext(e.target.value)} required iconClassName={icon} className={input} />
             <PasswordInput placeholder={tx("אימות סיסמה חדשה")} autoComplete="new-password" value={conf} onChange={e => setConf(e.target.value)} required iconClassName={icon} className={input} />
             {msg && (
-                <div role="status" className={`text-sm px-4 py-2.5 rounded-xl ${msg.ok
-                    ? (dark ? "bg-green-900/40 text-green-300" : "bg-emerald-50 text-emerald-700")
-                    : (dark ? "bg-red-900/40 text-red-300" : "bg-red-50 text-red-700")}`}>{msg.text}</div>
+                <div role="status" className={`text-sm px-4 py-2.5 rounded-control ${msg.ok
+                    ? (dark ? "bg-success/40 text-green-300" : "bg-success-soft text-success")
+                    : (dark ? "bg-danger/40 text-red-300" : "bg-danger-soft text-danger")}`}>{msg.text}</div>
             )}
             <button type="submit" disabled={saving}
-                className={`px-5 py-2.5 text-white text-sm font-bold rounded-xl transition-colors disabled:opacity-40 ${dark ? "bg-indigo-600 hover:bg-indigo-500" : "bg-slate-900 hover:bg-slate-700"}`}>
+                className={`px-5 py-2.5 text-white text-sm font-bold rounded-control transition-colors disabled:opacity-40 ${dark ? "bg-brand hover:bg-brand" : "bg-ink hover:bg-ink-muted"}`}>
                 {saving ? tx("שומר...") : tx("שינוי הסיסמה")}
             </button>
         </form>

@@ -116,50 +116,50 @@ export default function TasksPanel() {
             <button type="button" onClick={() => markDone(t)} disabled={busy === t.id + t.date}
                 aria-label={t.done ? tx("לא בוצעה") : tx("בוצעה")}
                 className={`mt-0.5 w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition ${t.done
-                    ? "bg-emerald-500 border-emerald-500 text-white" : tone === "late" ? "border-rose-400 hover:bg-rose-50" : "border-slate-300 hover:bg-slate-50"}`}>
+                    ? "bg-success border-success text-white" : tone === "late" ? "border-danger hover:bg-danger-soft" : "border-line-strong hover:bg-surface-muted"}`}>
                 {t.done && <Check className="w-3.5 h-3.5" aria-hidden />}
             </button>
             <div className="flex-1 min-w-0">
-                <div className={`text-sm font-semibold ${t.done ? "text-slate-400 line-through" : "text-slate-800"}`}>{t.title}</div>
-                <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+                <div className={`text-sm font-semibold ${t.done ? "text-ink-subtle line-through" : "text-ink"}`}>{t.title}</div>
+                <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted">
                     <span className="inline-flex items-center gap-1">
                         {t.assignee_id ? <User className="w-3.5 h-3.5" aria-hidden /> : <Users className="w-3.5 h-3.5" aria-hidden />}
                         {t.assignee_name || tx("כל הצוות")}
                     </span>
-                    <span className={tone === "late" ? "text-rose-600 font-semibold" : ""}>{when(t)}</span>
+                    <span className={tone === "late" ? "text-danger font-semibold" : ""}>{when(t)}</span>
                     {t.is_recurring && <span className="inline-flex items-center gap-1"><Repeat className="w-3.5 h-3.5" aria-hidden />{tx("חוזרת")}</span>}
                 </div>
-                {t.notes && <p className="mt-1 text-xs text-slate-500 whitespace-pre-line">{t.notes}</p>}
+                {t.notes && <p className="mt-1 text-xs text-ink-muted whitespace-pre-line">{t.notes}</p>}
             </div>
             <button type="button" onClick={() => remove(t)} disabled={busy === t.id + t.date} aria-label={tx("מחיקה")}
-                className="p-1.5 rounded-lg text-slate-300 hover:text-rose-600 hover:bg-rose-50 transition shrink-0">
+                className="p-1.5 rounded-control text-ink-subtle hover:text-danger hover:bg-danger-soft transition shrink-0">
                 <Trash2 className="w-4 h-4" aria-hidden />
             </button>
         </li>
     );
 
     const block = (head: string, list: Instance[], tone: "late" | "open" | "done", empty: string) => (
-        <section className="bg-white rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden">
-            <h3 className={`px-4 py-3 border-b border-slate-100 font-bold ${tone === "late" ? "text-rose-700" : "text-slate-800"}`}>
+        <section className="bg-white rounded-card border border-line/70 shadow-raised overflow-hidden">
+            <h3 className={`px-4 py-3 border-b border-line font-bold ${tone === "late" ? "text-danger" : "text-ink"}`}>
                 {head} ({list.length})
             </h3>
-            {list.length === 0 ? <p className="px-4 py-3 text-sm text-slate-500">{empty}</p>
-                : <ul className="divide-y divide-slate-100">{list.map(t => row(t, tone))}</ul>}
+            {list.length === 0 ? <p className="px-4 py-3 text-sm text-ink-muted">{empty}</p>
+                : <ul className="divide-y divide-line">{list.map(t => row(t, tone))}</ul>}
         </section>
     );
 
-    const field = "w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-sky-600";
-    if (!items) return <div className="h-40 bg-white/60 animate-pulse rounded-2xl" />;
+    const field = "w-full bg-surface-muted border border-line rounded-control px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand-text";
+    if (!items) return <div className="h-40 bg-white/60 animate-pulse rounded-card" />;
     return (
         <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2">
                 <button type="button" onClick={() => setOpen(o => !o)}
-                    className="inline-flex items-center gap-1.5 min-h-10 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold transition">
+                    className="inline-flex items-center gap-1.5 min-h-10 px-4 rounded-control bg-brand hover:bg-brand-hover text-on-brand text-sm font-bold transition">
                     <Plus className="w-4 h-4" aria-hidden />{tx("משימה חדשה")}
                 </button>
                 <label className="sr-only" htmlFor="tasks-who">{tx("של מי")}</label>
                 <select id="tasks-who" value={who} onChange={e => setWho(e.target.value)}
-                    className="min-h-10 bg-white border border-slate-200 rounded-xl px-3 text-sm">
+                    className="min-h-10 bg-white border border-line rounded-control px-3 text-sm">
                     <option value="all">{tx("כל המשימות")}</option>
                     <option value="team">{tx("משותפות לכל הצוות")}</option>
                     {team.map(m => <option key={m.id} value={m.id}>{nameOf(m)}</option>)}
@@ -167,26 +167,26 @@ export default function TasksPanel() {
             </div>
 
             {open && (
-                <section className="bg-white rounded-2xl border border-sky-200 shadow-sm p-4 space-y-3">
-                    <h3 className="flex items-center gap-2 font-bold text-slate-800"><ClipboardList className="w-5 h-5 text-sky-600" aria-hidden />{tx("משימה חדשה")}</h3>
+                <section className="bg-white rounded-card border border-brand/25 shadow-raised p-4 space-y-3">
+                    <h3 className="flex items-center gap-2 font-bold text-ink"><ClipboardList className="w-5 h-5 text-brand-text" aria-hidden />{tx("משימה חדשה")}</h3>
                     <input value={title} onChange={e => setTitle(e.target.value)} placeholder={tx("מה צריך לעשות?")} className={field} maxLength={200} />
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <label className="block text-xs font-semibold text-slate-600">{tx("למי")}
+                        <label className="block text-xs font-semibold text-ink-muted">{tx("למי")}
                             <select value={assignee} onChange={e => setAssignee(e.target.value)} className={`${field} mt-1`}>
                                 <option value="">{tx("לכל הצוות (משותפת)")}</option>
                                 {team.map(m => <option key={m.id} value={m.id}>{nameOf(m)}</option>)}
                             </select>
                         </label>
-                        <label className="block text-xs font-semibold text-slate-600">{tx("תאריך")}
+                        <label className="block text-xs font-semibold text-ink-muted">{tx("תאריך")}
                             <PickerBox type="date" label={tx("תאריך")} value={date} onChange={v => setDate(v)} className={`${field} mt-1`} />
                         </label>
-                        <label className="block text-xs font-semibold text-slate-600">{tx("משעה (לא חובה)")}
+                        <label className="block text-xs font-semibold text-ink-muted">{tx("משעה (לא חובה)")}
                             <PickerBox type="time" label={tx("משעה (לא חובה)")} value={start} onChange={v => setStart(v)} clearable className={`${field} mt-1`} />
                         </label>
-                        <label className="block text-xs font-semibold text-slate-600">{tx("עד שעה (לא חובה)")}
+                        <label className="block text-xs font-semibold text-ink-muted">{tx("עד שעה (לא חובה)")}
                             <PickerBox type="time" label={tx("עד שעה (לא חובה)")} value={end} onChange={v => setEnd(v)} clearable className={`${field} mt-1`} />
                         </label>
-                        <label className="block text-xs font-semibold text-slate-600">{tx("חוזרת")}
+                        <label className="block text-xs font-semibold text-ink-muted">{tx("חוזרת")}
                             <select value={repeat} onChange={e => setRepeat(e.target.value as typeof repeat)} className={`${field} mt-1`}>
                                 <option value="none">{tx("פעם אחת")}</option>
                                 <option value="weekly">{tx("כל שבוע באותו יום")}</option>
@@ -195,22 +195,22 @@ export default function TasksPanel() {
                         </label>
                     </div>
                     {start && end && (
-                        <label className="flex items-center gap-2 text-sm text-slate-700">
+                        <label className="flex items-center gap-2 text-sm text-ink">
                             <input type="checkbox" checked={locks} onChange={e => setLocks(e.target.checked)} />
                             {tx("לא לקבוע תורים בשעות האלה")}
                         </label>
                     )}
                     <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2} placeholder={tx("פרטים (לא חובה)")} className={field} />
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-ink-muted">
                         {assignee ? tx("העובד/ת יקבל/ה התראה מיד, ותזכורת כל בוקר עד שיסמן/תסמן שבוצעה — ואתה תשמע כשזה נעשה.")
                             : tx("משימה משותפת מופיעה ביומן של כל הצוות.")}
                     </p>
                     <div className="flex gap-2">
                         <button type="button" onClick={create} disabled={busy === "new"}
-                            className="min-h-10 px-5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold transition disabled:opacity-60">
+                            className="min-h-10 px-5 rounded-control bg-brand hover:bg-brand-hover text-on-brand text-sm font-bold transition disabled:opacity-60">
                             {busy === "new" ? tx("שומר...") : tx("שמירה ושליחה")}
                         </button>
-                        <button type="button" onClick={() => setOpen(false)} className="min-h-10 px-4 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">{tx("ביטול")}</button>
+                        <button type="button" onClick={() => setOpen(false)} className="min-h-10 px-4 rounded-control text-sm font-semibold text-ink-muted hover:bg-line/70">{tx("ביטול")}</button>
                     </div>
                 </section>
             )}

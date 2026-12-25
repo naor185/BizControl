@@ -55,47 +55,47 @@ export default function CheckinCode() {
     };
 
     if (error) {
-        return <p className="text-sm text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3">{error.includes("הרשאה") ? tx("קוד הצ׳ק-אין — לבעלים או למנהל.") : error}</p>;
+        return <p className="text-sm text-ink-muted bg-surface-muted border border-line rounded-control px-4 py-3">{error.includes("הרשאה") ? tx("קוד הצ׳ק-אין — לבעלים או למנהל.") : error}</p>;
     }
     return (
-        <section className="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-5 space-y-4">
+        <section className="bg-white rounded-card border border-line/70 shadow-raised p-5 space-y-4">
             <div>
-                <h3 className="flex items-center gap-2 text-base font-bold text-slate-800"><QrCode className="w-4.5 h-4.5 text-indigo-600" aria-hidden />{tx("קוד צ׳ק-אין לכניסה")}</h3>
-                <p className="text-sm text-slate-500 mt-1 max-w-xl">
+                <h3 className="flex items-center gap-2 text-base font-bold text-ink"><QrCode className="w-4.5 h-4.5 text-brand-text" aria-hidden />{tx("קוד צ׳ק-אין לכניסה")}</h3>
+                <p className="text-sm text-ink-muted mt-1 max-w-xl">
                     {tx("מדפיסים ותולים בכניסה. הלקוח סורק בטלפון ומסומן/ת \"הגיע/ה\" לשיעור שנרשם/ה אליו. מתי אפשר לסרוק ומה קורה כשאין הרשמה — בלשונית הכללים, תחת \"צ׳ק-אין בכניסה\".")}
                 </p>
             </div>
             {!BIZFIND_URL ? (
-                <p className="text-sm text-amber-900 bg-amber-50 rounded-xl px-3 py-2">{tx("כתובת BizFind לא מוגדרת במערכת — פנו לתמיכה של BizControl.")}</p>
+                <p className="text-sm text-warning bg-warning-soft rounded-control px-3 py-2">{tx("כתובת BizFind לא מוגדרת במערכת — פנו לתמיכה של BizControl.")}</p>
             ) : !qr ? (
-                <Loader2 className="w-6 h-6 text-indigo-500 animate-spin" aria-label={tx("טוען")} />
+                <Loader2 className="w-6 h-6 text-brand-text animate-spin" aria-label={tx("טוען")} />
             ) : (
                 <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={qr} alt={tx("קוד צ׳ק-אין לכניסה")} className="w-56 h-56 rounded-xl border border-slate-200" />
+                    <img src={qr} alt={tx("קוד צ׳ק-אין לכניסה")} className="w-56 h-56 rounded-control border border-line" />
                     <div className="flex flex-col gap-2 w-full sm:w-auto">
                         <button type="button" onClick={print}
-                            className="inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">
+                            className="inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-control bg-brand hover:bg-brand-hover text-on-brand text-sm font-bold">
                             <Printer className="w-4 h-4" aria-hidden /> {tx("הדפסה")}
                         </button>
                         {confirmRenew ? (
-                            <div className="rounded-xl border border-rose-200 bg-rose-50/60 p-3 space-y-2 max-w-xs">
-                                <p className="text-sm text-slate-800">{tx("קוד חדש? הקוד המודפס הישן יפסיק לעבוד מיד.")}</p>
+                            <div className="rounded-control border border-danger/25 bg-danger-soft/60 p-3 space-y-2 max-w-xs">
+                                <p className="text-sm text-ink">{tx("קוד חדש? הקוד המודפס הישן יפסיק לעבוד מיד.")}</p>
                                 <div className="flex gap-2">
                                     <button type="button" disabled={busy} onClick={renew}
-                                        className="inline-flex items-center gap-1.5 min-h-10 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold disabled:opacity-40">
+                                        className="inline-flex items-center gap-1.5 min-h-10 px-3 rounded-control bg-danger hover:bg-danger/90 text-white text-sm font-bold disabled:opacity-40">
                                         {busy && <Loader2 className="w-4 h-4 animate-spin" aria-hidden />} {tx("ליצור קוד חדש")}
                                     </button>
-                                    <button type="button" onClick={() => setConfirmRenew(false)} className="min-h-10 px-3 text-sm text-slate-600">{tx("חזרה")}</button>
+                                    <button type="button" onClick={() => setConfirmRenew(false)} className="min-h-10 px-3 text-sm text-ink-muted">{tx("חזרה")}</button>
                                 </div>
                             </div>
                         ) : (
                             <button type="button" onClick={() => setConfirmRenew(true)}
-                                className="inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-xl border border-slate-200 text-slate-700 text-sm font-semibold hover:border-slate-400">
+                                className="inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-control border border-line text-ink text-sm font-semibold hover:border-line-strong">
                                 <RefreshCw className="w-4 h-4" aria-hidden /> {tx("החלפת הקוד")}
                             </button>
                         )}
-                        <p className="text-xs text-slate-400 max-w-xs">{tx("כדאי להחליף אם הקוד צולם והופץ מחוץ לעסק.")}</p>
+                        <p className="text-xs text-ink-subtle max-w-xs">{tx("כדאי להחליף אם הקוד צולם והופץ מחוץ לעסק.")}</p>
                     </div>
                 </div>
             )}
