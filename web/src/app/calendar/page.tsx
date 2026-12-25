@@ -26,7 +26,7 @@ import PickerBox from "@/components/ui/picker-box";
 import BottomSheet from "@/components/ui/bottom-sheet";
 import { HIDE_BOOKING_BANNER_KEY } from "@/lib/localPrefs";
 import StaffReminderRulesSettings from "@/components/StaffReminderRulesSettings";
-import { Users, UsersRound, CalendarPlus, Pin, X, Clock, Repeat, TriangleAlert, BellRing, CircleCheck, Hourglass, Coffee, Lock, Undo2, SlidersHorizontal, Settings, UserPlus, Plus, ChevronDown, CalendarDays, Search, User, CreditCard, FileText, CalendarCheck, Footprints, MessageCircle, Pencil } from "lucide-react";
+import { Users, UsersRound, CalendarPlus, Pin, X, Clock, Repeat, TriangleAlert, BellRing, CircleCheck, Hourglass, Coffee, Lock, Undo2, SlidersHorizontal, Settings, UserPlus, Plus, ChevronDown, CalendarDays, Search, User, CreditCard, FileText, CalendarCheck, Footprints, MessageCircle, Pencil, Phone, Camera, Loader2, Tag, Receipt, Printer, Megaphone, Trash2 } from "lucide-react";
 import { ICON_STROKE } from "@/lib/design";
 import { cn } from "@/lib/utils";
 import type { ClassSession, Room } from "@/lib/classes";
@@ -886,7 +886,7 @@ function Calendar() {
             await apiFetch(`/api/appointments/${appointmentId}`, { method: "PATCH", body: JSON.stringify({ status: newStatus }) });
             setViewSheetAppt(null);
             loadData();
-            showToast(tx("✅ הסטטוס עודכן"));
+            showToast(tx("הסטטוס עודכן"));
         } catch (e: any) {
             showToast(e?.message || tx("שגיאה בעדכון סטטוס"), "error");
         }
@@ -912,7 +912,7 @@ function Calendar() {
                 body: fd,
             });
             if (!res.ok) throw new Error(await res.text());
-            showToast(tx("📸 התמונה נשמרה"));
+            showToast(tx("התמונה נשמרה"));
         } catch (err: any) {
             showToast(err?.message || tx("שגיאה בהעלאת תמונה"), "error");
         } finally {
@@ -968,7 +968,7 @@ function Calendar() {
                         body: JSON.stringify({ ends_at: newEndStr }),
                     });
                     setAppointments(prev => prev.map(a => a.id === eventId ? { ...a, ends_at: newEndStr } : a));
-                    showToast(tx("משך התור עודכן ✅"));
+                    showToast(tx("משך התור עודכן"));
                 } catch (e: any) {
                     showToast(tx("שגיאה בעדכון משך התור: ") + (e?.message || ""), "error");
                 }
@@ -1030,7 +1030,7 @@ function Calendar() {
         const timeLabel = newStart.toLocaleTimeString(intl(), { hour: "2-digit", minute: "2-digit" });
 
         setDragConfirm({
-            label: tx("להזיז את \"{0}\" ל-{1} בשעה {2}?{3}", { 0: clientName, 1: dateLabel, 2: timeLabel, 3: isPast ? tx("\n⚠️ שים לב — תאריך זה כבר עבר.") : "" }),
+            label: tx("להזיז את \"{0}\" ל-{1} בשעה {2}?{3}", { 0: clientName, 1: dateLabel, 2: timeLabel, 3: isPast ? tx("\nשים לב — תאריך זה כבר עבר.") : "" }),
             onConfirm: async () => {
                 setDragConfirm(null);
                 try {
@@ -1039,7 +1039,7 @@ function Calendar() {
                         body: JSON.stringify({ starts_at: newStartStr, ends_at: newEndStr }),
                     });
                     setAppointments(prev => prev.map(a => a.id === eventId ? { ...a, starts_at: newStartStr, ends_at: newEndStr } : a));
-                    showToast(tx("התור הוזז בהצלחה ✅"));
+                    showToast(tx("התור הוזז בהצלחה"));
                 } catch (e: any) {
                     showToast(tx("שגיאה בהזזת התור: ") + (e?.message || ""), "error");
                 }
@@ -1178,7 +1178,7 @@ function Calendar() {
         setIsPaymentModalOpen(false);
         setIsModalOpen(false);
         loadData();
-        showToast(tx("✅ התשלום אושר בהצלחה!"));
+        showToast(tx("התשלום אושר בהצלחה!"));
     };
 
     // Cancel / delete: a scheduled appointment, or one marked done that paid nothing — a payment that closed it and was
@@ -1300,7 +1300,7 @@ function Calendar() {
             }
             setIsTaskModalOpen(false);
             loadData();
-            showToast(taskOccurrence.done ? tx("הסימון בוטל") : tx("✅ המשימה סומנה כבוצעה"));
+            showToast(taskOccurrence.done ? tx("הסימון בוטל") : tx("המשימה סומנה כבוצעה"));
         } catch (e: unknown) {
             showToast((e as { message?: string })?.message || tx("הסימון לא נשמר"), "error");
         }
@@ -1339,7 +1339,7 @@ function Calendar() {
             }
             setIsTaskModalOpen(false);
             loadData();
-            showToast(taskKind === "break" ? tx("✅ נשמר ביומן — השעות האלה נעולות לתורים") : selectedTaskId ? tx("✅ המשימה עודכנה") : tx("✅ המשימה נוספה"));
+            showToast(taskKind === "break" ? tx("נשמר ביומן — השעות האלה נעולות לתורים") : selectedTaskId ? tx("המשימה עודכנה") : tx("המשימה נוספה"));
         } catch (e: any) {
             showToast(e?.message || tx("שגיאה בשמירת המשימה"), "error");
         }
@@ -1391,16 +1391,16 @@ function Calendar() {
             <button
                 type="button"
                 onClick={() => { toggleHolidays(); }}
-                className={`w-full flex items-center justify-between px-3 py-2 rounded-lg border transition-all mb-3 min-h-11 ${showHolidays ? "bg-sky-50 border-sky-200 text-sky-800" : "bg-slate-50 border-slate-200 text-slate-500"}`}
+                className={`w-full flex items-center justify-between px-3 py-2 rounded-control border transition-all mb-3 min-h-11 ${showHolidays ? "bg-brand-soft border-brand/25 text-brand-text" : "bg-surface-muted border-line text-ink-muted"}`}
             >
-                <span>{tx("🗓️ הצגת חגים")}</span>
-                <Switch as="span" size="sm" checked={showHolidays} onColor="bg-sky-500" />
+                <span>{tx("הצגת חגים")}</span>
+                <Switch as="span" size="sm" checked={showHolidays} onColor="bg-brand" />
             </button>
             {showHolidays && (
-                <div className="mb-3 -mt-1 px-3 py-2 rounded-lg border border-slate-200 bg-white space-y-1.5">
+                <div className="mb-3 -mt-1 px-3 py-2 rounded-control border border-line bg-white space-y-1.5">
                     {HOLIDAY_CATS.map(c => (
-                        <label key={c.key} className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer min-h-6">
-                            <input type="checkbox" checked={holidayCats[c.key]} onChange={() => toggleHolidayCat(c.key)} className="accent-sky-600" />
+                        <label key={c.key} className="flex items-center gap-2 text-xs text-ink-muted cursor-pointer min-h-6">
+                            <input type="checkbox" checked={holidayCats[c.key]} onChange={() => toggleHolidayCat(c.key)} className="accent-brand" />
                             {c.label}
                         </label>
                     ))}
@@ -1410,27 +1410,27 @@ function Calendar() {
             {/* Start / End hour inputs — side by side, a gap between them */}
             <div className="grid grid-cols-2 gap-3 mb-2">
                 <div className="min-w-0">
-                    <div className="text-xs font-bold text-slate-500 mb-1 flex items-center gap-1"><Clock className="w-3.5 h-3.5" aria-hidden />{tx(" התחלה")}</div>
+                    <div className="text-xs font-bold text-ink-muted mb-1 flex items-center gap-1"><Clock className="w-3.5 h-3.5" aria-hidden />{tx(" התחלה")}</div>
                     <PickerBox type="time" label={tx("שעת התחלה")} value={draftStartHour} onChange={setDraftStartHour}
-                        className="border border-slate-200 rounded-lg px-2 py-2.5 text-sm font-semibold text-slate-700" />
+                        className="border border-line rounded-control px-2 py-2.5 text-sm font-semibold text-ink" />
                 </div>
                 <div className="min-w-0">
-                    <div className="text-xs font-bold text-slate-500 mb-1 flex items-center gap-1"><Clock className="w-3.5 h-3.5" aria-hidden />{tx(" סיום")}</div>
+                    <div className="text-xs font-bold text-ink-muted mb-1 flex items-center gap-1"><Clock className="w-3.5 h-3.5" aria-hidden />{tx(" סיום")}</div>
                     <PickerBox type="time" label={tx("שעת סיום")} value={draftEndHour} onChange={setDraftEndHour}
-                        className="border border-slate-200 rounded-lg px-2 py-2.5 text-sm font-semibold text-slate-700" />
+                        className="border border-line rounded-control px-2 py-2.5 text-sm font-semibold text-ink" />
                 </div>
             </div>
             <button
                 type="button"
                 onClick={saveCalendarHours}
-                className="w-full py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors min-h-11">
+                className="w-full py-1.5 rounded-control bg-brand hover:bg-brand-hover text-on-brand text-xs font-bold transition-colors min-h-11">
                 {tx("שמור שעות")}
             </button>
 
             {/* Same component /automation's policy tab uses — one set of
                 rules, reachable from both places, and live on the native app
                 too since it's the same site. */}
-            <div className="mt-3 pt-3 border-t border-slate-100">
+            <div className="mt-3 pt-3 border-t border-line">
                 <StaffReminderRulesSettings compact />
             </div>
         </>
@@ -1451,11 +1451,11 @@ function Calendar() {
                                 type="button"
                                 onClick={() => setShowFiltersSheet(true)}
                                 aria-label={tx("פילטרים")}
-                                className="relative w-11 h-11 flex items-center justify-center rounded-xl bg-white text-slate-700 hover:bg-slate-50 transition-colors border border-slate-200 shadow-sm"
+                                className="relative w-11 h-11 flex items-center justify-center rounded-control bg-white text-ink hover:bg-surface-muted transition-colors border border-line shadow-raised"
                             >
                                 <SlidersHorizontal className="h-5 w-5" strokeWidth={ICON_STROKE} aria-hidden />
                                 {activeFilterCount > 0 && (
-                                    <span className="absolute -top-1 -end-1 bg-sky-600 text-white text-[10px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1">
+                                    <span className="absolute -top-1 -end-1 bg-brand text-on-brand text-[10px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1">
                                         {activeFilterCount}
                                     </span>
                                 )}
@@ -1464,7 +1464,7 @@ function Calendar() {
                                 type="button"
                                 onClick={() => setShowCalSettings(true)}
                                 aria-label={tx("אפשרויות יומן")}
-                                className="w-11 h-11 flex items-center justify-center rounded-xl bg-white text-slate-700 hover:bg-slate-50 transition-colors border border-slate-200 shadow-sm"
+                                className="w-11 h-11 flex items-center justify-center rounded-control bg-white text-ink hover:bg-surface-muted transition-colors border border-line shadow-raised"
                             >
                                 <Settings className="h-5 w-5" strokeWidth={ICON_STROKE} aria-hidden />
                             </button>
@@ -1472,7 +1472,7 @@ function Calendar() {
                                 <button
                                     type="button"
                                     onClick={() => { setShowCalSettings(false); router.push("/clients?create=1"); }}
-                                    className="w-full flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg text-sm font-bold bg-sky-600 text-white hover:bg-sky-700 transition-colors mb-4 min-h-11"
+                                    className="w-full flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-control text-sm font-bold bg-brand text-on-brand hover:bg-brand-hover transition-colors mb-4 min-h-11"
                                 >
                                     <span className="text-base leading-none">+</span>
                                     {tx("לקוח חדש")}
@@ -1488,14 +1488,14 @@ function Calendar() {
                                         <button
                                             type="button"
                                             onClick={() => { setFilterArtistNames([]); setFilterTreatments([]); setFilterStatuses([]); setFilterRoomIds([]); }}
-                                            className="flex-1 min-h-11 rounded-xl bg-slate-100 text-slate-600 text-sm font-bold"
+                                            className="flex-1 min-h-11 rounded-control bg-surface-muted text-ink-muted text-sm font-bold"
                                         >
                                             {tx("נקה הכל")}
                                         </button>
                                         <button
                                             type="button"
                                             onClick={() => setShowFiltersSheet(false)}
-                                            className="flex-1 min-h-11 rounded-xl bg-sky-600 text-white text-sm font-bold"
+                                            className="flex-1 min-h-11 rounded-control bg-brand text-on-brand text-sm font-bold"
                                         >
                                             {tx("הצג תוצאות")}
                                         </button>
@@ -1504,7 +1504,7 @@ function Calendar() {
                             >
                                 {artists.length > 0 && (
                                     <div className="mb-4">
-                                        <div className="text-xs font-bold text-slate-400 mb-2">{tx("איש צוות")}</div>
+                                        <div className="text-xs font-bold text-ink-subtle mb-2">{tx("איש צוות")}</div>
                                         <div className="flex flex-wrap gap-2">
                                             {artists.map(a => {
                                                 const name = a.display_name || a.email;
@@ -1514,7 +1514,7 @@ function Calendar() {
                                                         key={a.id}
                                                         type="button"
                                                         onClick={() => setFilterArtistNames(prev => toggleInArray(prev, name))}
-                                                        className={`min-h-11 px-3 rounded-xl text-sm font-semibold border transition-colors ${active ? "bg-sky-600 border-sky-600 text-white" : "bg-white border-slate-200 text-slate-700"}`}
+                                                        className={`min-h-11 px-3 rounded-control text-sm font-semibold border transition-colors ${active ? "bg-brand border-brand-text text-on-brand" : "bg-white border-line text-ink"}`}
                                                     >
                                                         {name}
                                                     </button>
@@ -1526,7 +1526,7 @@ function Calendar() {
 
                                 {classRooms.length > 0 && (
                                     <div className="mb-4">
-                                        <div className="text-xs font-bold text-slate-400 mb-2">{tx("חדר (שיעורים)")}</div>
+                                        <div className="text-xs font-bold text-ink-subtle mb-2">{tx("חדר (שיעורים)")}</div>
                                         <div className="flex flex-wrap gap-2">
                                             {classRooms.filter(r => r.is_active).map(r => {
                                                 const active = filterRoomIds.includes(r.id);
@@ -1535,7 +1535,7 @@ function Calendar() {
                                                         key={r.id}
                                                         type="button"
                                                         onClick={() => setFilterRoomIds(prev => toggleInArray(prev, r.id))}
-                                                        className={`min-h-11 px-3 rounded-xl text-sm font-semibold border transition-colors ${active ? "bg-sky-600 border-sky-600 text-white" : "bg-white border-slate-200 text-slate-700"}`}
+                                                        className={`min-h-11 px-3 rounded-control text-sm font-semibold border transition-colors ${active ? "bg-brand border-brand-text text-on-brand" : "bg-white border-line text-ink"}`}
                                                     >
                                                         {r.name}
                                                     </button>
@@ -1547,7 +1547,7 @@ function Calendar() {
 
                                 {services.length > 0 && (
                                     <div className="mb-4">
-                                        <div className="text-xs font-bold text-slate-400 mb-2">{tx("סוג טיפול")}</div>
+                                        <div className="text-xs font-bold text-ink-subtle mb-2">{tx("סוג טיפול")}</div>
                                         <div className="flex flex-wrap gap-2">
                                             {services.map(s => {
                                                 const active = filterTreatments.includes(s.name);
@@ -1556,7 +1556,7 @@ function Calendar() {
                                                         key={s.id}
                                                         type="button"
                                                         onClick={() => setFilterTreatments(prev => toggleInArray(prev, s.name))}
-                                                        className={`min-h-11 px-3 rounded-xl text-sm font-semibold border transition-colors ${active ? "bg-sky-600 border-sky-600 text-white" : "bg-white border-slate-200 text-slate-700"}`}
+                                                        className={`min-h-11 px-3 rounded-control text-sm font-semibold border transition-colors ${active ? "bg-brand border-brand-text text-on-brand" : "bg-white border-line text-ink"}`}
                                                     >
                                                         {s.name}
                                                     </button>
@@ -1567,7 +1567,7 @@ function Calendar() {
                                 )}
 
                                 <div>
-                                    <div className="text-xs font-bold text-slate-400 mb-2">{tx("סטטוס")}</div>
+                                    <div className="text-xs font-bold text-ink-subtle mb-2">{tx("סטטוס")}</div>
                                     <div className="flex flex-wrap gap-2">
                                         {(["scheduled", "done", "canceled", "no_show"] as const).map(s => {
                                             const active = filterStatuses.includes(s);
@@ -1577,9 +1577,9 @@ function Calendar() {
                                                     key={s}
                                                     type="button"
                                                     onClick={() => setFilterStatuses(prev => toggleInArray(prev, s))}
-                                                    className={`min-h-11 px-3 rounded-xl text-sm font-semibold border transition-colors ${active ? "bg-sky-600 border-sky-600 text-white" : "bg-white border-slate-200 text-slate-700"}`}
+                                                    className={`min-h-11 px-3 rounded-control text-sm font-semibold border transition-colors ${active ? "bg-brand border-brand-text text-on-brand" : "bg-white border-line text-ink"}`}
                                                 >
-                                                    {meta.icon} {meta.label}
+                                                    <meta.Icon className="inline h-4 w-4 align-[-3px] me-1" aria-hidden />{meta.label}
                                                 </button>
                                             );
                                         })}
@@ -1597,42 +1597,42 @@ function Calendar() {
 
                 {/* Self-booking prompt banner — the management's setting, not a worker's */}
                 {selfBookingEnabled === false && !dismissedBookingBanner && canSetTasks && (
-                    <div className="mx-4 mt-3 md:mx-0 md:mt-0 mb-3 flex items-center gap-3 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5 text-sm">
-                        <span className="text-lg">📅</span>
+                    <div className="mx-4 mt-3 md:mx-0 md:mt-0 mb-3 flex items-center gap-3 bg-success-soft border border-success/25 rounded-control px-4 py-2.5 text-sm">
+                        <CalendarDays className="h-5 w-5 shrink-0 text-success" aria-hidden />
                         <div className="flex-1 min-w-0">
-                            <span className="font-bold text-emerald-900">{tx("רוצה שלקוחות יקבעו תורים עצמאית? ")}</span>
-                            <a href="/automation?tab=policy" className="text-emerald-700 underline font-semibold">{tx("הפעל קביעת תורים אונליין ←")}</a>
+                            <span className="font-bold text-success">{tx("רוצה שלקוחות יקבעו תורים עצמאית? ")}</span>
+                            <a href="/automation?tab=policy" className="text-success underline font-semibold">{tx("הפעל קביעת תורים אונליין ←")}</a>
                         </div>
                         <button type="button" onClick={() => { setDismissedBookingBanner(true); try { localStorage.setItem(HIDE_BOOKING_BANNER_KEY, "1"); } catch {} }}
-                            className="text-emerald-400 hover:text-emerald-600 font-bold text-base leading-none shrink-0">✕</button>
+                            className="text-success hover:text-success font-bold text-base leading-none shrink-0">✕</button>
                     </div>
                 )}
 
                 {/* Today's broadcast banner */}
                 {todayBroadcasts.length > 0 && (
-                    <div className="mb-3 flex items-center gap-3 bg-violet-50 border border-violet-200 rounded-xl px-4 py-2.5 text-sm">
-                        <span className="text-lg">📢</span>
+                    <div className="mb-3 flex items-center gap-3 bg-brand-soft border border-brand/25 rounded-control px-4 py-2.5 text-sm">
+                        <Megaphone className="h-5 w-5 shrink-0 text-brand-text" aria-hidden />
                         <div className="flex-1 min-w-0">
-                            <span className="font-bold text-violet-900">{tx("תפוצה מתוזמנת היום: ")}</span>
+                            <span className="font-bold text-brand-text">{tx("תפוצה מתוזמנת היום: ")}</span>
                             {todayBroadcasts.map((b, i) => (
-                                <span key={b.id} className="text-violet-700">
+                                <span key={b.id} className="text-brand-text">
                                     {b.title}
                                     {` · ${new Date(b.scheduled_at).toLocaleTimeString(intl(), { hour: "2-digit", minute: "2-digit" })}`}
                                     {i < todayBroadcasts.length - 1 ? " | " : ""}
                                 </span>
                             ))}
                         </div>
-                        <a href="/broadcasts" className="text-xs font-bold text-violet-700 hover:text-violet-900 shrink-0 border border-violet-300 rounded-lg px-2 py-1 hover:bg-violet-100 transition">
+                        <a href="/broadcasts" className="text-xs font-bold text-brand-text hover:text-brand-text shrink-0 border border-brand/25 rounded-control px-2 py-1 hover:bg-brand-soft-strong transition">
                             {tx("לניהול ←")}
                         </a>
-                        <button type="button" onClick={() => setTodayBroadcasts([])} className="text-violet-400 hover:text-violet-700 text-lg leading-none shrink-0">×</button>
+                        <button type="button" onClick={() => setTodayBroadcasts([])} className="text-brand-text hover:text-brand-text text-lg leading-none shrink-0">×</button>
                     </div>
                 )}
 
                 {/* Toast Notification */}
                 {toast && (
                     <div
-                        className={`fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom,0px))] left-1/2 -translate-x-1/2 z-[200] flex items-center gap-3 px-5 py-3 rounded-2xl shadow-2xl text-white text-sm font-bold transition-all animate-in fade-in slide-in-from-bottom-4 duration-300 ${toast.type === "success" ? "bg-emerald-600" : "bg-red-600"}`}
+                        className={`fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom,0px))] left-1/2 -translate-x-1/2 z-[200] flex items-center gap-3 px-5 py-3 rounded-card shadow-overlay text-white text-sm font-bold transition-all animate-in fade-in slide-in-from-bottom-4 duration-300 ${toast.type === "success" ? "bg-success" : "bg-danger"}`}
                     >
                         {toast.message}
                     </div>
@@ -1650,30 +1650,32 @@ function Calendar() {
                        the blocks draw their own card (components/calendar/look EventShell). Where a block sits and how
                        tall it is stays FullCalendar's. ── */
                     .bc-cal .fc {
-                        --fc-border-color: #e9eef5;
-                        --fc-page-bg-color: #ffffff;
-                        --fc-neutral-bg-color: #f8fafc;
-                        --fc-today-bg-color: rgba(239, 246, 255, 0.8);
-                        --fc-now-indicator-color: #ef4444;
-                        --fc-event-bg-color: #dbeafe;
-                        --fc-event-border-color: #93c5fd;
-                        --fc-event-text-color: #0f172a;
-                        --fc-highlight-color: rgba(37, 99, 235, 0.08);
+                        --bc-today-line: color-mix(in srgb, var(--primary) 25%, var(--surface));
+                        /* the design system's tokens (BizControl 2.0) — the theme's brand flows into today and the picks */
+                        --fc-border-color: var(--line);
+                        --fc-page-bg-color: var(--surface);
+                        --fc-neutral-bg-color: var(--surface-muted);
+                        --fc-today-bg-color: color-mix(in srgb, var(--primary) 5%, var(--surface));
+                        --fc-now-indicator-color: var(--danger);
+                        --fc-event-bg-color: var(--primary-soft-strong);
+                        --fc-event-border-color: color-mix(in srgb, var(--primary) 40%, var(--surface));
+                        --fc-event-text-color: var(--foreground);
+                        --fc-highlight-color: color-mix(in srgb, var(--primary) 8%, transparent);
                     }
                     .bc-cal .fc-theme-standard .fc-scrollgrid { border: 0; }
                     /* the half hours fainter than the hours */
-                    .bc-cal .fc .fc-timegrid-slot-minor { border-top-style: dashed; border-top-color: #f1f5f9; }
+                    .bc-cal .fc .fc-timegrid-slot-minor { border-top-style: dashed; border-top-color: color-mix(in srgb, var(--foreground) 6%, var(--surface)); }
                     /* the days' header */
-                    .bc-cal .fc .fc-col-header-cell { background: #ffffff; vertical-align: middle; }
+                    .bc-cal .fc .fc-col-header-cell { background: var(--surface); vertical-align: middle; }
                     .bc-cal .fc .fc-col-header-cell-cushion { display: block; padding: 4px 2px; color: inherit; text-decoration: none; }
-                    /* today — a light blue down its whole column, a fine blue frame */
-                    .bc-cal .fc .fc-col-header-cell.fc-day-today { background: #eff6ff; box-shadow: inset 1px 0 0 #bfdbfe, inset -1px 0 0 #bfdbfe, inset 0 1px 0 #bfdbfe; }
+                    /* today — a light tint of the brand down its whole column, a fine frame of it */
+                    .bc-cal .fc .fc-col-header-cell.fc-day-today { background: var(--primary-soft); box-shadow: inset 1px 0 0 var(--bc-today-line), inset -1px 0 0 var(--bc-today-line), inset 0 1px 0 var(--bc-today-line); }
                     .bc-cal .fc .fc-timegrid-col.fc-day-today,
-                    .bc-cal .fc .fc-timegrid .fc-daygrid-day.fc-day-today { box-shadow: inset 1px 0 0 #bfdbfe, inset -1px 0 0 #bfdbfe; }
+                    .bc-cal .fc .fc-timegrid .fc-daygrid-day.fc-day-today { box-shadow: inset 1px 0 0 var(--bc-today-line), inset -1px 0 0 var(--bc-today-line); }
                     /* the hours, and "כל היום" */
-                    .bc-cal .fc .fc-timegrid-slot-label { color: #475569; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+                    .bc-cal .fc .fc-timegrid-slot-label { color: var(--foreground-muted); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
                     .bc-cal .fc .fc-timegrid-slot-label-cushion { padding: 0 6px; }
-                    .bc-cal .fc .fc-timegrid-axis-cushion { color: #94a3b8; font-size: 11px; font-weight: 600; }
+                    .bc-cal .fc .fc-timegrid-axis-cushion { color: var(--foreground-subtle); font-size: 11px; font-weight: 600; }
                     /* a block's outer box only holds its card */
                     .bc-cal .fc .fc-event.bc-block,
                     .bc-cal .fc .fc-event.bc-block:hover { background: transparent !important; border: 0 !important; box-shadow: none !important; }
@@ -1682,20 +1684,20 @@ function Calendar() {
                     .bc-cal .fc .bc-block.fc-event-mirror { opacity: 0.85; }
                     .bc-cal .fc .holiday-event { border-radius: 8px !important; }
                     /* the red line now, and the time beside it on the hours' side */
-                    .bc-cal .fc .fc-timegrid-now-indicator-line { border-color: #ef4444; border-width: 2px 0 0; }
+                    .bc-cal .fc .fc-timegrid-now-indicator-line { border-color: var(--danger); border-width: 2px 0 0; }
                     .bc-cal .fc .fc-timegrid-now-indicator-arrow { border: 0 !important; margin-top: -10px !important; left: 0 !important; right: 0 !important; display: flex; justify-content: center; z-index: 5; }
-                    .bc-now-tag { display: inline-block; height: 20px; padding: 0 6px; border-radius: 9999px; background: #ef4444; color: #ffffff; font-size: 11px; font-weight: 700; line-height: 20px; font-variant-numeric: tabular-nums; box-shadow: 0 2px 6px -2px rgba(239, 68, 68, 0.6); }
+                    .bc-now-tag { display: inline-block; height: 20px; padding: 0 6px; border-radius: 9999px; background: var(--danger); color: #ffffff; font-size: 11px; font-weight: 700; line-height: 20px; font-variant-numeric: tabular-nums; box-shadow: 0 2px 6px -2px color-mix(in srgb, var(--danger) 60%, transparent); }
                     /* the month */
-                    .bc-cal .fc .fc-daygrid-day-number { font-size: 13px; font-weight: 700; color: #0f172a; padding: 6px 8px; text-decoration: none; }
-                    .bc-cal .fc .fc-daygrid-day.fc-day-today .fc-daygrid-day-number { margin: 4px; min-width: 26px; padding: 2px 7px; border-radius: 9999px; background: #2563eb; color: #ffffff; text-align: center; }
+                    .bc-cal .fc .fc-daygrid-day-number { font-size: 13px; font-weight: 700; color: var(--foreground); padding: 6px 8px; text-decoration: none; }
+                    .bc-cal .fc .fc-daygrid-day.fc-day-today .fc-daygrid-day-number { margin: 4px; min-width: 26px; padding: 2px 7px; border-radius: 9999px; background: var(--primary); color: var(--on-primary); text-align: center; }
                     .bc-cal .fc .fc-day-other .fc-daygrid-day-top { opacity: 0.45; }
-                    .bc-cal .fc .fc-daygrid-more-link { font-size: 11px; font-weight: 700; color: #2563eb; }
+                    .bc-cal .fc .fc-daygrid-more-link { font-size: 11px; font-weight: 700; color: var(--primary-text); }
 
                     @media (max-width: 768px) {
                         /* Bigger slots — comfortable finger tap */
                         .fc-timegrid-slot { height: 2.5rem !important; }
                         /* Readable time labels */
-                        .fc-timegrid-slot-label { font-size: 0.72rem !important; color: #475569 !important; font-weight: 600 !important; }
+                        .fc-timegrid-slot-label { font-size: 0.72rem !important; color: var(--foreground-muted) !important; font-weight: 600 !important; }
                         /* The hours and "כל היום" on the right side of their column; "כל היום" smaller, its row thin —
                            the room goes to the days (the owner, 2026-10-11) */
                         .fc-timegrid-axis { width: 2.5rem !important; }
@@ -1731,8 +1733,8 @@ function Calendar() {
                     {/* Minimal top bar — only error/loading, no date range or holidays toggle */}
                     {(loading || err) && (
                         <div className="flex items-center gap-2 mb-1">
-                            {loading && <div className="animate-spin h-4 w-4 border-2 border-slate-800 border-t-transparent rounded-full flex-shrink-0"></div>}
-                            {err && <div className="text-xs font-medium text-red-600 bg-red-50 px-2 py-1 rounded">{err}</div>}
+                            {loading && <div className="animate-spin h-4 w-4 border-2 border-ink-subtle border-t-transparent rounded-full flex-shrink-0"></div>}
+                            {err && <div className="text-xs font-medium text-danger bg-danger-soft px-2 py-1 rounded">{err}</div>}
                         </div>
                     )}
 
@@ -1755,12 +1757,12 @@ function Calendar() {
                                         <select
                                             value={filterArtistNames.length === 1 ? filterArtistNames[0] : ""}
                                             onChange={e => setFilterArtistNames(e.target.value ? [e.target.value] : [])}
-                                            className="h-10 rounded-xl border border-slate-200 bg-white shadow-sm transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 appearance-none ps-3 pe-8 text-sm font-semibold text-slate-700 cursor-pointer"
+                                            className="h-10 rounded-control border border-line bg-white shadow-raised transition hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-text/40 appearance-none ps-3 pe-8 text-sm font-semibold text-ink cursor-pointer"
                                         >
                                             <option value="">{tx("כל העובדים")}</option>
                                             {artists.map(a => { const name = a.display_name || a.email; return <option key={a.id} value={name}>{name}</option>; })}
                                         </select>
-                                        <ChevronDown className="pointer-events-none absolute end-2.5 h-4 w-4 text-slate-500" strokeWidth={ICON_STROKE} aria-hidden />
+                                        <ChevronDown className="pointer-events-none absolute end-2.5 h-4 w-4 text-ink-muted" strokeWidth={ICON_STROKE} aria-hidden />
                                     </label>
                                 )}
                                 {classRooms.length > 1 && (
@@ -1768,7 +1770,7 @@ function Calendar() {
                                         value={filterRoomIds[0] ?? ""}
                                         onChange={e => setFilterRoomIds(e.target.value ? [e.target.value] : [])}
                                         aria-label={tx("חדר")}
-                                        className="h-10 rounded-xl border border-slate-200 bg-white shadow-sm transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 px-3 text-sm font-semibold text-slate-700"
+                                        className="h-10 rounded-control border border-line bg-white shadow-raised transition hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-text/40 px-3 text-sm font-semibold text-ink"
                                     >
                                         <option value="">{tx("שיעורים: כל החדרים")}</option>
                                         {classRooms.filter(r => r.is_active).map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
@@ -1779,7 +1781,7 @@ function Calendar() {
                                     onClick={() => router.push("/clients?create=1")}
                                     aria-label={tx("לקוח חדש")}
                                     title={tx("לקוח חדש")}
-                                    className="h-10 rounded-xl border border-slate-200 bg-white shadow-sm transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 flex w-10 items-center justify-center text-slate-700"
+                                    className="h-10 rounded-control border border-line bg-white shadow-raised transition hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-text/40 flex w-10 items-center justify-center text-ink"
                                 >
                                     <UserPlus className="h-[18px] w-[18px]" strokeWidth={ICON_STROKE} aria-hidden />
                                 </button>
@@ -1790,20 +1792,20 @@ function Calendar() {
                                     aria-label={tx("הגדרות יומן")}
                                     aria-expanded={showCalSettings}
                                     title={tx("הגדרות יומן")}
-                                    className={`h-10 rounded-xl border border-slate-200 bg-white shadow-sm transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 flex w-10 items-center justify-center ${showCalSettings ? "text-blue-700" : "text-slate-700"}`}
+                                    className={`h-10 rounded-control border border-line bg-white shadow-raised transition hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-text/40 flex w-10 items-center justify-center ${showCalSettings ? "text-brand-text" : "text-ink"}`}
                                 >
                                     <SlidersHorizontal className="h-[18px] w-[18px]" strokeWidth={ICON_STROKE} aria-hidden />
                                 </button>
                                 {showCalSettings && (
-                                    <div className="absolute top-12 end-0 z-50 bg-white rounded-xl shadow-xl border border-slate-100 p-3 w-64 text-sm">
-                                        <div className="font-bold text-slate-700 mb-3 text-xs uppercase tracking-wide border-b pb-2">{tx("הגדרות יומן")}</div>
+                                    <div className="absolute top-12 end-0 z-50 bg-white rounded-control shadow-overlay border border-line p-3 w-64 text-sm">
+                                        <div className="font-bold text-ink mb-3 text-xs uppercase tracking-wide border-b pb-2">{tx("הגדרות יומן")}</div>
                                         {calendarSettingsBody}
                                     </div>
                                 )}
                                 <button
                                     type="button"
                                     onClick={openNewAppointmentNow}
-                                    className="flex h-10 items-center gap-1.5 rounded-xl bg-blue-600 px-4 text-sm font-bold text-white shadow-[0_6px_16px_-8px_rgba(37,99,235,0.7)] transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 focus-visible:ring-offset-2"
+                                    className="flex h-10 items-center gap-1.5 rounded-control bg-brand px-4 text-sm font-bold text-on-brand shadow-[0_6px_16px_-8px_rgba(37,99,235,0.7)] transition hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-text/40 focus-visible:ring-offset-2"
                                 >
                                     <Plus className="h-4 w-4" strokeWidth={2} aria-hidden />{tx("הוספת תור")}
                                 </button>
@@ -1814,7 +1816,7 @@ function Calendar() {
                     {/* Calendar Container */}
                     <div
                         data-tour="calendar-grid"
-                        className="bc-cal flex-1 min-h-0 bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.05),0_12px_32px_-20px_rgba(15,23,42,0.18)] overflow-hidden relative"
+                        className="bc-cal flex-1 min-h-0 bg-white rounded-card border border-line/80 shadow-[0_1px_3px_rgba(15,23,42,0.05),0_12px_32px_-20px_rgba(15,23,42,0.18)] overflow-hidden relative"
                         onTouchStart={handleTouchStart}
                         onTouchEnd={handleTouchEnd}
                     >
@@ -1847,7 +1849,7 @@ function Calendar() {
                             {...(intl() === "en-GB" ? { eventTimeFormat: HOUR_FORMAT } : {})}
                             // a day's header — the weekday, the date, how many appointments, "היום" (components/calendar/look)
                             dayHeaderContent={(arg: DayHeaderContentArg) => arg.view.type === "dayGridMonth"
-                                ? <span className="text-xs font-bold text-slate-500">{arg.text}</span>
+                                ? <span className="text-xs font-bold text-ink-muted">{arg.text}</span>
                                 : <DayHeader date={arg.date} isToday={arg.isToday} count={apptCountByDay.get(toLocalDateStr(arg.date)) ?? 0} />}
                             // the time now, on the hours' side, as a small red tag beside the red line
                             nowIndicatorContent={(arg: NowIndicatorContentArg) => arg.isAxis
@@ -1901,8 +1903,8 @@ function Calendar() {
                                     return (
                                         <EventShell accent={p.accent || "#3b82f6"} fit={inMonth ? "auto" : "fill"}>
                                         <div className="px-1.5 py-1 h-full w-full overflow-hidden text-[11px] leading-tight">
-                                            <div className="font-bold truncate"><span className="font-semibold tabular-nums text-slate-700">{arg.timeText}</span> {arg.event.title}</div>
-                                            <div className="flex items-center gap-1 text-slate-600 truncate">
+                                            <div className="font-bold truncate"><span className="font-semibold tabular-nums text-ink">{arg.timeText}</span> {arg.event.title}</div>
+                                            <div className="flex items-center gap-1 text-ink-muted truncate">
                                                 <Users className="w-3 h-3 shrink-0" aria-hidden />
                                                 <span className="tabular-nums">{p.booked}/{p.capacity}</span>
                                                 {p.room_name && <span className="truncate">· {p.room_name}</span>}
@@ -1930,7 +1932,7 @@ function Calendar() {
                                     // task with hours a block like an appointment's — both in the task's own colour
                                     return (
                                         <EventShell accent={p.accent || "#8b5cf6"} fit={arg.event.allDay || inMonth ? "auto" : "grow"} strip={!arg.event.allDay}
-                                            className={arg.event.allDay ? "rounded-lg" : ""}>
+                                            className={arg.event.allDay ? "rounded-control" : ""}>
                                         <div className="px-1 md:px-1.5 py-0.5 h-full w-full text-[11px] @max-[3.5rem]:text-[9.5px] font-semibold leading-tight whitespace-normal break-words @max-[1.75rem]:[writing-mode:vertical-rl] @max-[1.75rem]:rotate-180 @max-[1.75rem]:px-0">
                                             {!arg.event.allDay && (
                                                 <div className="tabular-nums whitespace-nowrap @max-[1.75rem]:hidden">
@@ -1990,14 +1992,14 @@ function Calendar() {
                     const mayApprove = may("payments");
                     return (
                         <BottomSheet open={true} onClose={() => setViewSheetAppt(null)} title={app.client_name || tx("ללא לקוח")}>
-                            <div className="space-y-1 mb-4 text-sm text-slate-600">
-                                <div className="flex items-center gap-2">📅 {dateStr(app.starts_at)}</div>
-                                <div className="flex items-center gap-2">🕒 {timeStr(app.starts_at)}–{timeStr(app.ends_at)}</div>
-                                {app.title && <div className="flex items-center gap-2">💈 {app.title}</div>}
-                                {app.artist_name && <div className="flex items-center gap-2">👤 {app.artist_name}</div>}
+                            <div className="space-y-1 mb-4 text-sm text-ink-muted">
+                                <div className="flex items-center gap-2"><CalendarDays className="h-4 w-4 shrink-0 text-ink-subtle" aria-hidden />{dateStr(app.starts_at)}</div>
+                                <div className="flex items-center gap-2"><Clock className="h-4 w-4 shrink-0 text-ink-subtle" aria-hidden /><span dir="ltr">{timeStr(app.starts_at)}–{timeStr(app.ends_at)}</span></div>
+                                {app.title && <div className="flex items-center gap-2"><Tag className="h-4 w-4 shrink-0 text-ink-subtle" aria-hidden />{app.title}</div>}
+                                {app.artist_name && <div className="flex items-center gap-2"><User className="h-4 w-4 shrink-0 text-ink-subtle" aria-hidden />{app.artist_name}</div>}
                                 {/* who set it, and when (the owner, 2026-12-13: "מי קבע את התור הזה") */}
                                 {app.created_by_name && app.created_at && (
-                                    <div className="text-xs text-slate-500">
+                                    <div className="text-xs text-ink-muted">
                                         {tx(app.created_via === "request" ? "אושר מבקשה אונליין על ידי {0} · {1}" : "נקבע על ידי {0} · {1}", {
                                             0: app.created_by_name,
                                             1: new Date(app.created_at).toLocaleString(intl(), { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }),
@@ -2005,14 +2007,14 @@ function Calendar() {
                                     </div>
                                 )}
                                 <div className="flex items-center gap-2">
-                                    <span style={{ color: meta.color }}>{meta.icon}</span>
+                                    <meta.Icon className="h-4 w-4 shrink-0" style={{ color: meta.color }} aria-hidden />
                                     <span>{meta.label}</span>
                                 </div>
                             </div>
 
                             {depositCents > 0 && (
-                                <div className={`mb-4 rounded-2xl border p-3 ${depositApproved ? "bg-emerald-50 border-emerald-200" : depositReported ? "bg-sky-50 border-sky-200" : "bg-amber-50 border-amber-200"}`}>
-                                    <div className={`flex items-center gap-2 text-sm font-bold ${depositApproved ? "text-emerald-700" : depositReported ? "text-sky-800" : "text-amber-800"}`}>
+                                <div className={`mb-4 rounded-card border p-3 ${depositApproved ? "bg-success-soft border-success/25" : depositReported ? "bg-brand-soft border-brand/25" : "bg-warning-soft border-warning/25"}`}>
+                                    <div className={`flex items-center gap-2 text-sm font-bold ${depositApproved ? "text-success" : depositReported ? "text-brand-text" : "text-warning"}`}>
                                         {depositApproved ? <CircleCheck className="w-4 h-4 shrink-0" aria-hidden />
                                             : depositReported ? <BellRing className="w-4 h-4 shrink-0" aria-hidden />
                                             : <Hourglass className="w-4 h-4 shrink-0" aria-hidden />}
@@ -2021,16 +2023,16 @@ function Calendar() {
                                             : tx("ממתין למקדמה של {0}", { 0: depositILS })}
                                     </div>
                                     {depositReported && (
-                                        <div className="text-xs text-sky-700 mt-0.5 ms-6">
+                                        <div className="text-xs text-brand-text mt-0.5 ms-6">
                                             {new Date(app.payment_sent_at).toLocaleString(intl(), { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })}
                                         </div>
                                     )}
                                     {!depositApproved && app.payment_proof_url && (
                                         <a href={imgUrl(app.payment_proof_url)} target="_blank" rel="noopener noreferrer"
-                                            className="mt-2 flex items-center gap-3 rounded-xl bg-white border border-slate-200 p-2 hover:bg-slate-50 transition">
+                                            className="mt-2 flex items-center gap-3 rounded-control bg-white border border-line p-2 hover:bg-surface-muted transition">
                                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                                            <img src={imgUrl(app.payment_proof_url)} alt={tx("צילום התשלום ששלח הלקוח")} className="w-12 h-16 object-cover rounded-lg border border-slate-200" />
-                                            <span className="text-sm font-semibold text-slate-700">{tx("הצילום ששלח הלקוח — לחיצה פותחת בגודל מלא")}</span>
+                                            <img src={imgUrl(app.payment_proof_url)} alt={tx("צילום התשלום ששלח הלקוח")} className="w-12 h-16 object-cover rounded-control border border-line" />
+                                            <span className="text-sm font-semibold text-ink">{tx("הצילום ששלח הלקוח — לחיצה פותחת בגודל מלא")}</span>
                                         </a>
                                     )}
                                     {!depositApproved && mayApprove && (
@@ -2040,7 +2042,7 @@ function Calendar() {
                                                                       proofUrl: app.payment_proof_url, reportedAt: app.payment_sent_at });
                                                 setViewSheetAppt(null);
                                             }}
-                                            className="mt-2 w-full min-h-11 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black transition">
+                                            className="mt-2 w-full min-h-11 rounded-control bg-success hover:bg-success/90 text-white text-sm font-black transition">
                                             {tx("אישור המקדמה")}
                                         </button>
                                     )}
@@ -2050,17 +2052,17 @@ function Calendar() {
                             <div className="grid grid-cols-2 gap-2 mb-4">
                                 <a
                                     href={client?.phone ? `tel:${client.phone}` : undefined}
-                                    className={`min-h-11 flex items-center justify-center gap-1.5 rounded-xl text-sm font-bold border ${client?.phone ? "bg-white border-slate-200 text-slate-700 hover:bg-slate-50" : "bg-slate-50 border-slate-100 text-slate-300 pointer-events-none"}`}
+                                    className={`min-h-11 flex items-center justify-center gap-1.5 rounded-control text-sm font-bold border ${client?.phone ? "bg-white border-line text-ink hover:bg-surface-muted" : "bg-surface-muted border-line text-ink-subtle pointer-events-none"}`}
                                 >
-                                    {tx("📞 התקשר")}
+                                    <Phone className="h-4 w-4" aria-hidden />{tx("התקשר")}
                                 </a>
                                 <a
                                     href={client?.phone ? `https://wa.me/${whatsappNumber(client.phone)}` : undefined}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className={`min-h-11 flex items-center justify-center gap-1.5 rounded-xl text-sm font-bold border ${client?.phone ? "bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100" : "bg-slate-50 border-slate-100 text-slate-300 pointer-events-none"}`}
+                                    className={`min-h-11 flex items-center justify-center gap-1.5 rounded-control text-sm font-bold border ${client?.phone ? "bg-success-soft border-success/25 text-success hover:bg-success/15" : "bg-surface-muted border-line text-ink-subtle pointer-events-none"}`}
                                 >
-                                    {tx("💬 וואטסאפ")}
+                                    <MessageCircle className="h-4 w-4" aria-hidden />{tx("וואטסאפ")}
                                 </a>
                             </div>
 
@@ -2068,18 +2070,18 @@ function Calendar() {
                                 by the backend the moment a full payment is recorded
                                 (app/crud/payment.py), via the payment button below. "No-show" stays
                                 a direct status toggle since it has nothing to do with payment. */}
-                            <div className="text-xs font-bold text-slate-400 mb-2">{tx("סטטוס")}</div>
+                            <div className="text-xs font-bold text-ink-subtle mb-2">{tx("סטטוס")}</div>
                             <div className="flex flex-wrap gap-2 mb-2">
-                                <span className="min-h-11 flex items-center px-3 rounded-xl text-sm font-semibold border bg-slate-50 border-slate-200 text-slate-500">
-                                    {statusMeta(app.status).icon} {statusMeta(app.status).label}
+                                <span className="min-h-11 flex items-center px-3 rounded-control text-sm font-semibold border bg-surface-muted border-line text-ink-muted">
+                                    {(() => { const M = statusMeta(app.status); return <><M.Icon className="h-4 w-4 me-1.5" aria-hidden />{M.label}</>; })()}
                                 </span>
                                 {app.status === "scheduled" && (
                                     <button
                                         type="button"
                                         onClick={() => handleQuickStatusChange(app.id, "no_show")}
-                                        className="min-h-11 px-3 rounded-xl text-sm font-semibold border bg-white border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors"
+                                        className="min-h-11 px-3 rounded-control text-sm font-semibold border bg-white border-line text-ink hover:bg-surface-muted transition-colors"
                                     >
-                                        {statusMeta("no_show").icon} {statusMeta("no_show").label}
+                                        <TriangleAlert className="h-4 w-4 me-1.5" aria-hidden />{statusMeta("no_show").label}
                                     </button>
                                 )}
                             </div>
@@ -2087,16 +2089,16 @@ function Calendar() {
                                 <button
                                     type="button"
                                     onClick={() => { setSelectedEventId(app.id); setViewSheetAppt(null); handlePaymentClick(app); }}
-                                    className="w-full min-h-11 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-sm font-bold transition-colors mb-4 flex items-center justify-center gap-1.5"
+                                    className="w-full min-h-11 rounded-control bg-success-soft hover:bg-success/15 text-success text-sm font-bold transition-colors mb-4 flex items-center justify-center gap-1.5"
                                 >
-                                    {tx("💳 חיוב לתשלום")}
+                                    <CreditCard className="h-4 w-4" aria-hidden />{tx("חיוב לתשלום")}
                                 </button>
                             )}
 
                             <label
-                                className={`w-full min-h-11 rounded-xl border text-sm font-bold transition-colors mb-4 flex items-center justify-center gap-1.5 cursor-pointer ${uploadingViewPhoto ? "bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed" : "bg-violet-50 border-violet-200 text-violet-700 hover:bg-violet-100"}`}
+                                className={`w-full min-h-11 rounded-control border text-sm font-bold transition-colors mb-4 flex items-center justify-center gap-1.5 cursor-pointer ${uploadingViewPhoto ? "bg-surface-muted border-line text-ink-subtle cursor-not-allowed" : "bg-brand-soft border-brand/25 text-brand-text hover:bg-brand-soft-strong"}`}
                             >
-                                {uploadingViewPhoto ? tx("⏳ מעלה...") : tx("📸 הוסף תמונת טיפול")}
+                                {uploadingViewPhoto ? <><Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden />{tx("מעלה...")}</> : <><Camera className="h-4 w-4" aria-hidden />{tx("הוסף תמונת טיפול")}</>}
                                 <input
                                     type="file"
                                     accept="image/*"
@@ -2109,24 +2111,24 @@ function Calendar() {
                             {/* the health declaration — fill and sign now, or send the link (owner, 2026-10-11) */}
                             {app.client_id && (
                                 <HealthDeclarations clientId={app.client_id} appointmentId={app.id}
-                                    boxClassName="mb-4 rounded-xl border border-slate-200 bg-slate-50 p-3" />
+                                    boxClassName="mb-4 rounded-control border border-line bg-surface-muted p-3" />
                             )}
 
                             <div className="space-y-2">
                                 <button
                                     type="button"
                                     onClick={() => { setViewSheetAppt(null); openEditModalFor(app); }}
-                                    className="w-full min-h-11 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold transition-colors"
+                                    className="w-full min-h-11 rounded-control bg-brand hover:bg-brand-hover text-on-brand text-sm font-bold transition-colors flex items-center justify-center gap-1.5"
                                 >
-                                    {tx("✏️ עריכה מלאה")}
+                                    <Pencil className="h-4 w-4" aria-hidden />{tx("עריכה מלאה")}
                                 </button>
                                 {cancellable(app) && (
                                     <button
                                         type="button"
                                         onClick={() => { setSelectedEventId(app.id); setViewSheetAppt(null); handleDeleteClick(); }}
-                                        className="w-full min-h-11 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-sm font-bold transition-colors"
+                                        className="w-full min-h-11 rounded-control bg-danger-soft hover:bg-danger/15 text-danger text-sm font-bold transition-colors flex items-center justify-center gap-1.5"
                                     >
-                                        {tx("❌ ביטול תור")}
+                                        <X className="h-4 w-4" aria-hidden />{tx("בטל תור")}
                                     </button>
                                 )}
                             </div>
@@ -2137,22 +2139,22 @@ function Calendar() {
                 {/* Appointment Modal — the owner's mockup (2026-12-18): a wide window on a computer, the whole screen on a
                     phone; the title and the buttons stay in place, only the form scrolls */}
                 {isModalOpen && (
-                    <div className={`fixed inset-0 z-[60] bg-slate-900/45 backdrop-blur-sm animate-in fade-in duration-200 ${isMobile ? "flex items-stretch" : "flex items-center justify-center p-4"}`}>
+                    <div className={`fixed inset-0 z-[60] bg-ink/45 backdrop-blur-sm animate-in fade-in duration-200 ${isMobile ? "flex items-stretch" : "flex items-center justify-center p-4"}`}>
                         <div data-tour="appointment-form" role="dialog" aria-modal="true" aria-labelledby="appt-form-title"
                             className={cn("@container/booking flex w-full flex-col overflow-hidden bg-white",
                                 isMobile ? "h-[100dvh] animate-in slide-in-from-bottom duration-300"
-                                    : "max-h-[90dvh] max-w-[1040px] rounded-3xl shadow-[0_24px_64px_-12px_rgba(15,23,42,0.35)] ring-1 ring-slate-900/5 animate-in zoom-in-95 duration-300")}>
+                                    : "max-h-[90dvh] max-w-[1040px] rounded-dialog shadow-[0_24px_64px_-12px_rgba(15,23,42,0.35)] ring-1 ring-ink-subtle/5 animate-in zoom-in-95 duration-300")}>
                             {/* the calendar icon, the title, the close button */}
-                            <div className="flex shrink-0 items-center gap-3 border-b border-blue-100/80 bg-gradient-to-b from-blue-50 to-blue-50/40 px-4 py-3.5 @3xl/booking:px-7 @3xl/booking:py-4"
+                            <div className="flex shrink-0 items-center gap-3 border-b border-line bg-brand-soft px-4 py-3.5 @3xl/booking:px-7 @3xl/booking:py-4"
                                 style={isMobile ? { paddingTop: "max(0.875rem, env(safe-area-inset-top))" } : undefined}>
-                                <span className="grid size-11 shrink-0 place-items-center rounded-xl border-2 border-blue-600/80 bg-white text-blue-600">
+                                <span className="grid size-11 shrink-0 place-items-center rounded-control border-2 border-brand-text/80 bg-white text-brand-text">
                                     <CalendarPlus className="size-5" strokeWidth={ICON_STROKE} aria-hidden />
                                 </span>
-                                <h3 id="appt-form-title" className="min-w-0 flex-1 text-center text-xl font-extrabold text-slate-900 @3xl/booking:text-start @3xl/booking:text-2xl">
+                                <h3 id="appt-form-title" className="min-w-0 flex-1 text-center text-xl font-extrabold text-ink @3xl/booking:text-start @3xl/booking:text-2xl">
                                     {selectedEventId ? tx("עריכת תור") : tx("קביעת תור חדש")}
                                 </h3>
                                 <button type="button" onClick={() => setIsModalOpen(false)} aria-label={tx("סגור")}
-                                    className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-slate-500 shadow-[0_1px_3px_rgba(15,23,42,0.14)] transition hover:text-slate-800 hover:shadow-md">
+                                    className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-ink-muted shadow-[0_1px_3px_rgba(15,23,42,0.14)] transition hover:text-ink hover:shadow-md">
                                     <X className="size-5" aria-hidden />
                                 </button>
                             </div>
@@ -2161,7 +2163,7 @@ function Calendar() {
                               <div className="flex flex-col gap-5">
                                 {/* The date and the two hours — one row on a wide screen, the date over the hours on a phone, so
                                     none of them is cut (the phone's own date box cut the 12 off — the owner, 2026-10-11) */}
-                                <section className="grid grid-cols-2 gap-3 @xl/booking:grid-cols-[1.7fr_1fr_1fr] @3xl/booking:rounded-2xl @3xl/booking:border @3xl/booking:border-slate-100 @3xl/booking:bg-slate-50/70 @3xl/booking:p-4">
+                                <section className="grid grid-cols-2 gap-3 @xl/booking:grid-cols-[1.7fr_1fr_1fr] @3xl/booking:rounded-card @3xl/booking:border @3xl/booking:border-line @3xl/booking:bg-surface-muted/70 @3xl/booking:p-4">
                                     <div className="col-span-2 min-w-0 @xl/booking:col-span-1">
                                         <FieldLabel icon={CalendarDays}>{tx("תאריך")}</FieldLabel>
                                         <PickerBox
@@ -2209,14 +2211,14 @@ function Calendar() {
                                 </section>
 
                                 {/* The client — its name beside the field on a wide screen (the mockup), over it on a phone */}
-                                <section className="border-t border-slate-100 pt-5 @3xl/booking:grid @3xl/booking:grid-cols-[8.5rem_1fr] @3xl/booking:items-start @3xl/booking:gap-4">
+                                <section className="border-t border-line pt-5 @3xl/booking:grid @3xl/booking:grid-cols-[8.5rem_1fr] @3xl/booking:items-start @3xl/booking:gap-4">
                                     <FieldLabel icon={User} required htmlFor="appt-client" className="@3xl/booking:mb-0 @3xl/booking:h-11">{tx("לקוח")}</FieldLabel>
                                     <div className="min-w-0">
                                         {/* relative, so the client list under the search is as wide as this row, not the page (2026-11-09) */}
                                         <div className="relative flex flex-wrap items-center gap-2">
                                             {/* a basis, not a min-width — on a phone globals.css zeroes every flex item's min-width */}
                                             <div className="relative flex-[1_1_11rem]">
-                                                <Search className="pointer-events-none absolute start-3.5 top-1/2 size-[1.1rem] -translate-y-1/2 text-slate-400" strokeWidth={ICON_STROKE} aria-hidden />
+                                                <Search className="pointer-events-none absolute start-3.5 top-1/2 size-[1.1rem] -translate-y-1/2 text-ink-subtle" strokeWidth={ICON_STROKE} aria-hidden />
                                                 <input
                                                     id="appt-client"
                                                     type="text"
@@ -2230,7 +2232,7 @@ function Calendar() {
                                                 />
                                                 {clientSearch && clientId && (
                                                     <button type="button" onClick={() => { setClientSearch(""); setClientId(""); setIsWalkIn(false); }} aria-label={tx("ניקוי")}
-                                                        className="absolute end-1.5 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-slate-400 transition hover:bg-rose-50 hover:text-rose-600">
+                                                        className="absolute end-1.5 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-ink-subtle transition hover:bg-danger-soft hover:text-danger">
                                                         <X className="size-4" aria-hidden />
                                                     </button>
                                                 )}
@@ -2239,8 +2241,8 @@ function Calendar() {
                                                 type="button"
                                                 onClick={() => setShowNewClientForm(v => !v)}
                                                 aria-pressed={showNewClientForm}
-                                                className={cn("inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border px-4 text-sm font-bold transition",
-                                                    showNewClientForm ? "border-blue-600 bg-blue-600 text-white" : "border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100")}
+                                                className={cn("inline-flex h-11 shrink-0 items-center gap-1.5 rounded-control border px-4 text-sm font-bold transition",
+                                                    showNewClientForm ? "border-brand-text bg-brand text-on-brand" : "border-brand/25 bg-brand-soft text-brand-text hover:bg-brand-soft-strong")}
                                             >
                                                 <Plus className="size-4" strokeWidth={2.5} aria-hidden />
                                                 {tx("לקוח חדש")}
@@ -2252,14 +2254,14 @@ function Calendar() {
                                                     try {
                                                         const wi = await apiFetch<Client>("/api/clients/walk-in");
                                                         setClientId(wi.id);
-                                                        setClientSearch(tx("לקוח מזדמן 🚶"));
+                                                        setClientSearch(tx("לקוח מזדמן"));
                                                         setIsWalkIn(true);
                                                         setIsClientDropdownOpen(false);
                                                         setShowNewClientForm(false);
                                                     } catch (e: any) { showToast(tx("שגיאה בלקוח מזדמן"), "error"); }
                                                 }}
-                                                className={cn("inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border px-3.5 text-sm font-bold transition",
-                                                    isWalkIn ? "border-orange-500 bg-orange-500 text-white" : "border-slate-200 bg-white text-slate-600 hover:border-orange-300 hover:text-orange-700")}
+                                                className={cn("inline-flex h-11 shrink-0 items-center gap-1.5 rounded-control border px-3.5 text-sm font-bold transition",
+                                                    isWalkIn ? "border-warning bg-warning text-white" : "border-line bg-white text-ink-muted hover:border-warning/25 hover:text-warning")}
                                             >
                                                 <Footprints className="size-4" strokeWidth={ICON_STROKE} aria-hidden />
                                                 {isWalkIn ? tx("מזדמן ✓") : tx("לקוח מזדמן")}
@@ -2274,25 +2276,25 @@ function Calendar() {
                                                         rel="noopener noreferrer"
                                                         title={tx("שלח וואטסאפ ללקוח")}
                                                         aria-label={tx("שלח וואטסאפ ללקוח")}
-                                                        className="grid size-11 shrink-0 place-items-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 transition hover:bg-emerald-100"
+                                                        className="grid size-11 shrink-0 place-items-center rounded-control border border-success/25 bg-success-soft text-success transition hover:bg-success/15"
                                                     >
                                                         <MessageCircle className="size-5" strokeWidth={ICON_STROKE} aria-hidden />
                                                     </a>
                                                 );
                                             })()}
                                             {isClientDropdownOpen && (
-                                                <div className="absolute inset-x-0 top-full z-20 mt-1 max-h-56 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-xl">
+                                                <div className="absolute inset-x-0 top-full z-20 mt-1 max-h-56 overflow-y-auto rounded-control border border-line bg-white shadow-overlay">
                                                     {filteredClients.filter(c => !c.is_walk_in).length > 0 ? (
                                                         filteredClients.filter(c => !c.is_walk_in).map(c => (
-                                                            <div key={c.id} className="cursor-pointer border-b border-slate-50 px-4 py-2 text-start last:border-0 hover:bg-slate-50"
+                                                            <div key={c.id} className="cursor-pointer border-b border-line px-4 py-2 text-start last:border-0 hover:bg-surface-muted"
                                                                 onMouseDown={() => { setClientId(c.id); setClientSearch(c.full_name || c.phone || ""); setIsWalkIn(false); setIsClientDropdownOpen(false); }}>
-                                                                <div className="text-sm font-semibold leading-tight text-slate-800">{c.full_name}</div>
+                                                                <div className="text-sm font-semibold leading-tight text-ink">{c.full_name}</div>
                                                                 {/* the number right under the name, on the name's side — only the number itself is LTR */}
-                                                                {c.phone && <div className="mt-0.5 text-xs leading-tight text-slate-500 tabular-nums"><span dir="ltr">{c.phone}</span></div>}
+                                                                {c.phone && <div className="mt-0.5 text-xs leading-tight text-ink-muted tabular-nums"><span dir="ltr">{c.phone}</span></div>}
                                                             </div>
                                                         ))
                                                     ) : (
-                                                        <div className="px-4 py-3 text-center text-sm text-slate-500">{tx("לא נמצאו לקוחות")}</div>
+                                                        <div className="px-4 py-3 text-center text-sm text-ink-muted">{tx("לא נמצאו לקוחות")}</div>
                                                     )}
                                                 </div>
                                             )}
@@ -2300,11 +2302,11 @@ function Calendar() {
 
                                         {/* the client's next appointments — open one instead of setting it again */}
                                         {!selectedEventId && clientUpcoming.length > 0 && (
-                                            <div className="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                                            <div className="mt-2 rounded-control border border-warning/25 bg-warning-soft px-3 py-2 text-sm text-warning">
                                                 <div className="font-bold">{tx("ללקוח כבר יש תור קרוב:")}</div>
                                                 {clientUpcoming.slice(0, 3).map(a => (
                                                     <button key={a.id} type="button" onClick={() => openUpcoming(a)}
-                                                        className="block min-h-9 w-full text-start underline underline-offset-2 hover:text-amber-700">
+                                                        className="block min-h-9 w-full text-start underline underline-offset-2 hover:text-warning">
                                                         {whenText(a.starts_at)} · {a.title}{a.artist_name ? ` · ${a.artist_name}` : ""}
                                                     </button>
                                                 ))}
@@ -2313,7 +2315,7 @@ function Calendar() {
 
                                         {/* New client mini-form — one form for every place a client is added (components/NewClientForm) */}
                                         {showNewClientForm && (
-                                            <div className="mt-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                                            <div className="mt-2 rounded-control border border-line bg-surface-muted p-3">
                                                 <NewClientForm handle={newClientForm} onCancel={() => setShowNewClientForm(false)} onCreated={created => {
                                                     const c = created as unknown as Client;
                                                     setClients(prev => [c, ...prev]);
@@ -2329,7 +2331,7 @@ function Calendar() {
                                             const sc = clients.find(c => c.id === clientId);
                                             if (sc && ((sc.cancellation_count || 0) > 0 || (sc.no_show_count || 0) > 0)) {
                                                 return (
-                                                    <div className="mt-2 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-sm font-medium text-amber-700">
+                                                    <div className="mt-2 flex items-start gap-2 rounded-control border border-warning/25 bg-warning-soft p-2.5 text-sm font-medium text-warning">
                                                         <TriangleAlert className="mt-0.5 size-4 shrink-0" strokeWidth={ICON_STROKE} aria-hidden />
                                                         <span>
                                                             {tx("לקוח מועד לפורענות:")}
@@ -2347,14 +2349,14 @@ function Calendar() {
 
                                 {/* The services — the business's categories, the services under them, several in one
                                     appointment (components/calendar/ServicePicker); a title of its own for anything else */}
-                                <section className="border-t border-slate-100 pt-5">
+                                <section className="border-t border-line pt-5">
                                     <ServicePicker services={services} picked={pickedServiceIds} onChange={choosePickedServices}
                                         startAt={startAt} endAt={endAt} onFitEnd={setEndAt}
                                         businessType={terms.business_type} showIcons={terms.show_service_icons !== false} />
                                     {services.length === 0 || freeTitle || (pickedServiceIds.length === 0 && !!title) ? (
                                         <div className="mt-3">
                                             {/* a name for this one appointment — it never adds a service to the list (the owner asked, 2026-12-18) */}
-                                            {services.length > 0 && <label htmlFor="appt-title" className="mb-1.5 block text-xs font-bold text-slate-500">{tx("שם לתור הזה בלבד — לא נוסף לרשימת השירותים")}</label>}
+                                            {services.length > 0 && <label htmlFor="appt-title" className="mb-1.5 block text-xs font-bold text-ink-muted">{tx("שם לתור הזה בלבד — לא נוסף לרשימת השירותים")}</label>}
                                             <input
                                                 id="appt-title"
                                                 value={title}
@@ -2363,11 +2365,11 @@ function Calendar() {
                                                 aria-label={tx("כותרת הטיפול")}
                                                 className={cn(FIELD, "font-medium")}
                                             />
-                                            {pickedServiceIds.length > 0 && <p className="mt-1 text-xs text-slate-500">{tx("כתיבה כאן מחליפה את השירותים שנבחרו")}</p>}
+                                            {pickedServiceIds.length > 0 && <p className="mt-1 text-xs text-ink-muted">{tx("כתיבה כאן מחליפה את השירותים שנבחרו")}</p>}
                                         </div>
                                     ) : (
                                         <button type="button" onClick={() => setFreeTitle(true)}
-                                            className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-slate-800">
+                                            className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-control px-2 text-sm font-semibold text-ink-muted transition hover:bg-surface-muted hover:text-ink">
                                             <Pencil className="size-3.5" strokeWidth={ICON_STROKE} aria-hidden />
                                             {tx("טיפול שלא ברשימה? שם לתור הזה בלבד")}
                                         </button>
@@ -2375,7 +2377,7 @@ function Calendar() {
                                 </section>
 
                                 {/* Staff member and deposit, side by side */}
-                                <section className="grid gap-4 border-t border-slate-100 pt-5 @md/booking:grid-cols-2 @3xl/booking:grid-cols-[1.25fr_1fr] @3xl/booking:gap-6">
+                                <section className="grid gap-4 border-t border-line pt-5 @md/booking:grid-cols-2 @3xl/booking:grid-cols-[1.25fr_1fr] @3xl/booking:gap-6">
                                     {/* Staff member — hidden for a worker (their own calendar, pre-filled by backend), unless the
                                         owner opened them the whole team's calendar */}
                                     {(myRole !== "artist" && myRole !== "staff" || may("all_calendars")) && (() => {
@@ -2397,10 +2399,10 @@ function Calendar() {
                                                         <option value="">{tx("בחירה...")}</option>
                                                         {artists.map(a => <option key={a.id} value={a.id}>{a.display_name || a.email}</option>)}
                                                     </select>
-                                                    <ChevronDown className="pointer-events-none absolute end-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-500" strokeWidth={ICON_STROKE} aria-hidden />
+                                                    <ChevronDown className="pointer-events-none absolute end-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-muted" strokeWidth={ICON_STROKE} aria-hidden />
                                                 </div>
                                                 {notTheirs.length > 0 && (
-                                                    <p className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-amber-700">
+                                                    <p className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-warning">
                                                         <TriangleAlert className="mt-px size-3.5 shrink-0" strokeWidth={ICON_STROKE} aria-hidden />
                                                         {tx("בדף השירותים {0} לא מסומן/ת כמבצע/ת: {1}", { 0: name, 1: notTheirs.map(s => s.name).join(", ") })}
                                                     </p>
@@ -2416,9 +2418,9 @@ function Calendar() {
                                             <div className="min-w-0">
                                                 <div className="mb-1.5 flex items-center justify-between gap-2">
                                                     <FieldLabel icon={CreditCard} htmlFor="appt-deposit" className="mb-0">{tx("מקדמה (₪)")}</FieldLabel>
-                                                    <span className="flex items-center gap-2 text-xs font-semibold text-slate-600">
+                                                    <span className="flex items-center gap-2 text-xs font-semibold text-ink-muted">
                                                         <span aria-hidden className="hidden @3xl/booking:inline">{tx("גביית מקדמה")}</span>
-                                                        <Switch checked={depositOn} label={tx("גביית מקדמה")} onColor="bg-blue-600" onChange={on => {
+                                                        <Switch checked={depositOn} label={tx("גביית מקדמה")} onColor="bg-brand" onChange={on => {
                                                             if (!on) {
                                                                 depositStash.current = depositAmount;
                                                                 setDepositAmount("");
@@ -2444,7 +2446,7 @@ function Calendar() {
                                                         placeholder={tx("ללא מקדמה")}
                                                         className={cn(FIELD, "pe-9 tabular-nums")}
                                                     />
-                                                    <span aria-hidden className="pointer-events-none absolute end-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">₪</span>
+                                                    <span aria-hidden className="pointer-events-none absolute end-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-ink-subtle">₪</span>
                                                 </div>
                                             </div>
                                         );
@@ -2456,12 +2458,12 @@ function Calendar() {
                                     const saved = selectedEventId ? appointments.find(a => a.id === selectedEventId) : null;
                                     return saved?.client_id ? (
                                         <HealthDeclarations clientId={saved.client_id} appointmentId={saved.id}
-                                            boxClassName="rounded-xl border border-slate-200 bg-slate-50 p-3" />
+                                            boxClassName="rounded-control border border-line bg-surface-muted p-3" />
                                     ) : null;
                                 })()}
 
                                 {/* Internal notes — never shown to the client */}
-                                <section className="border-t border-slate-100 pt-5 @3xl/booking:grid @3xl/booking:grid-cols-[8.5rem_1fr] @3xl/booking:items-start @3xl/booking:gap-4">
+                                <section className="border-t border-line pt-5 @3xl/booking:grid @3xl/booking:grid-cols-[8.5rem_1fr] @3xl/booking:items-start @3xl/booking:gap-4">
                                     <FieldLabel icon={FileText} htmlFor="appt-notes" className="@3xl/booking:mb-0 @3xl/booking:pt-3">{tx("הערות פנימיות")}</FieldLabel>
                                     <textarea id="appt-notes" value={notes} onChange={e => setNotes(e.target.value)} rows={2}
                                         placeholder={tx("הוסף הערה לשימוש פנימי (לא מוצג ללקוח)...")}
@@ -2471,11 +2473,11 @@ function Calendar() {
                             </div>
 
                             {/* The buttons — always in sight; an existing appointment's own actions beside them */}
-                            <div className="flex shrink-0 flex-col gap-2 border-t border-slate-100 bg-white px-4 pt-3 @3xl/booking:flex-row @3xl/booking:items-center @3xl/booking:justify-between @3xl/booking:px-7 @3xl/booking:py-4"
+                            <div className="flex shrink-0 flex-col gap-2 border-t border-line bg-white px-4 pt-3 @3xl/booking:flex-row @3xl/booking:items-center @3xl/booking:justify-between @3xl/booking:px-7 @3xl/booking:py-4"
                                 style={{ paddingBottom: isMobile ? "max(0.75rem, env(safe-area-inset-bottom))" : undefined }}>
                                 <div className="flex flex-wrap items-center gap-1 empty:hidden">
                                     {selectedEventId && cancellable({ status, paid_cents: appointments.find(a => a.id === selectedEventId)?.paid_cents }) && (
-                                        <button onClick={handleDeleteClick} className="px-4 py-2 text-sm font-bold text-red-600 hover:bg-red-50 rounded-xl transition-colors flex items-center gap-1">
+                                        <button onClick={handleDeleteClick} className="px-4 py-2 text-sm font-bold text-danger hover:bg-danger-soft rounded-control transition-colors flex items-center gap-1">
                                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                                             {tx("מחק תור")}
                                         </button>
@@ -2484,9 +2486,9 @@ function Calendar() {
                                     {selectedEventId && new Date(startAt) < new Date() && status === "scheduled" && may("payments") && (
                                         <button
                                             onClick={handlePaymentClick}
-                                            className="px-4 py-2 text-sm font-bold text-emerald-600 hover:bg-emerald-50 rounded-xl transition-colors flex items-center gap-1"
+                                            className="px-4 py-2 text-sm font-bold text-success hover:bg-success-soft rounded-control transition-colors flex items-center gap-1"
                                         >
-                                            <span className="text-lg">💳</span>
+                                            <CreditCard className="h-4 w-4" aria-hidden />
                                             {tx("לחייב לתשלום")}
                                         </button>
                                     )}
@@ -2518,8 +2520,8 @@ function Calendar() {
                                                         printInv(invData);
                                                     } catch { showToast(tx("שגיאה בטעינת קבלה"), "error"); }
                                                 }}
-                                                className="px-4 py-2 text-sm font-bold text-violet-600 hover:bg-violet-50 rounded-xl transition-colors flex items-center gap-1">
-                                                <span>📄</span> {tx("הדפסה / הורד קבלה")}
+                                                className="px-4 py-2 text-sm font-bold text-brand-text hover:bg-brand-soft rounded-control transition-colors flex items-center gap-1">
+                                                <Printer className="h-4 w-4" aria-hidden /> {tx("הדפסה / הורד קבלה")}
                                             </button>
                                         ) : (
                                             <button type="button" disabled={creatingApptInvoice}
@@ -2546,8 +2548,8 @@ function Calendar() {
                                                         showToast(e?.message || tx("שגיאה בהפקת קבלה"), "error");
                                                     } finally { setCreatingApptInvoice(false); }
                                                 }}
-                                                className="px-4 py-2 text-sm font-bold text-violet-600 hover:bg-violet-50 rounded-xl transition-colors flex items-center gap-1 disabled:opacity-50">
-                                                <span>🧾</span>
+                                                className="px-4 py-2 text-sm font-bold text-brand-text hover:bg-brand-soft rounded-control transition-colors flex items-center gap-1 disabled:opacity-50">
+                                                <Receipt className="h-4 w-4" aria-hidden />
                                                 {creatingApptInvoice ? tx("מפיק...") : tx("הפק קבלה")}
                                             </button>
                                         );
@@ -2556,11 +2558,11 @@ function Calendar() {
                                 {/* a phone: save on the right and wide (the mockup); a computer: ביטול, then save at the end */}
                                 <div className="flex gap-3">
                                     <button type="button" onClick={() => setIsModalOpen(false)}
-                                        className="order-2 h-12 flex-1 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-4 text-[15px] font-bold text-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.05)] transition hover:bg-slate-50 @3xl/booking:order-1 @3xl/booking:min-w-[8.5rem] @3xl/booking:flex-none @3xl/booking:px-6">
+                                        className="order-2 h-12 flex-1 whitespace-nowrap rounded-control border border-line bg-white px-4 text-[15px] font-bold text-ink shadow-[0_1px_2px_rgba(15,23,42,0.05)] transition hover:bg-surface-muted @3xl/booking:order-1 @3xl/booking:min-w-[8.5rem] @3xl/booking:flex-none @3xl/booking:px-6">
                                         {tx("ביטול")}
                                     </button>
                                     <button type="button" onClick={saveOnce} disabled={savingAppt} aria-busy={savingAppt}
-                                        className="order-1 inline-flex h-12 flex-[2] items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-blue-600 px-4 text-[15px] font-bold text-white shadow-lg shadow-blue-600/25 transition hover:bg-blue-700 disabled:opacity-60 @3xl/booking:order-2 @3xl/booking:px-7 @3xl/booking:min-w-[15rem] @3xl/booking:flex-none">
+                                        className="order-1 inline-flex h-12 flex-[2] items-center justify-center gap-2 whitespace-nowrap rounded-control bg-brand px-4 text-[15px] font-bold text-on-brand shadow-raised transition hover:bg-brand-hover disabled:opacity-60 @3xl/booking:order-2 @3xl/booking:px-7 @3xl/booking:min-w-[15rem] @3xl/booking:flex-none">
                                         <CalendarCheck className="size-5" strokeWidth={ICON_STROKE} aria-hidden />
                                         {savingAppt ? tx("שומר…") : selectedEventId ? tx("שמור שינויים") : tx("שמור וקבע תור")}
                                     </button>
@@ -2572,42 +2574,42 @@ function Calendar() {
 
                 {/* Delete Confirmation Modal */}
                 {isDeleteModalOpen && (
-                    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-                        <div className="bg-white rounded-3xl w-full max-w-sm shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
+                    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+                        <div className="bg-white rounded-dialog w-full max-w-sm shadow-overlay overflow-hidden animate-in zoom-in-95 duration-200">
                             <div className="p-6">
-                                <h3 className="text-xl font-bold text-slate-800 mb-2">{tx("מחיקת תור")}</h3>
-                                <p className="text-sm text-slate-500 mb-5">{tx("מדוע התור נמחק מיומן המערכת?")}</p>
+                                <h3 className="text-xl font-bold text-ink mb-2">{tx("מחיקת תור")}</h3>
+                                <p className="text-sm text-ink-muted mb-5">{tx("מדוע התור נמחק מיומן המערכת?")}</p>
 
                                 <div className="space-y-3">
-                                    <label className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-colors ${deleteReason === "" ? "border-slate-800 bg-slate-50" : "border-slate-200 hover:bg-slate-50"}`}>
+                                    <label className={`flex items-start gap-3 p-3 rounded-control border cursor-pointer transition-colors ${deleteReason === "" ? "border-ink-subtle bg-surface-muted" : "border-line hover:bg-surface-muted"}`}>
                                         <input type="radio" name="deleteReason" checked={deleteReason === ""} onChange={() => setDeleteReason("")} className="mt-1" />
                                         <div>
-                                            <div className="font-semibold text-slate-800 text-sm">{tx("ביטול רגיל / טעות ברישום")}</div>
-                                            <div className="text-xs text-slate-500">{tx("התור פשוט יימחק מבלי להשפיע על הלקוח.")}</div>
+                                            <div className="font-semibold text-ink text-sm">{tx("ביטול רגיל / טעות ברישום")}</div>
+                                            <div className="text-xs text-ink-muted">{tx("התור פשוט יימחק מבלי להשפיע על הלקוח.")}</div>
                                         </div>
                                     </label>
 
-                                    <label className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-colors ${deleteReason === "client_cancelled" ? "border-orange-500 bg-orange-50" : "border-slate-200 hover:bg-slate-50"}`}>
+                                    <label className={`flex items-start gap-3 p-3 rounded-control border cursor-pointer transition-colors ${deleteReason === "client_cancelled" ? "border-warning bg-warning-soft" : "border-line hover:bg-surface-muted"}`}>
                                         <input type="radio" name="deleteReason" checked={deleteReason === "client_cancelled"} onChange={() => setDeleteReason("client_cancelled")} className="mt-1" />
                                         <div>
-                                            <div className="font-semibold text-orange-800 text-sm">{tx("הלקוח הודיע על ביטול")}</div>
-                                            <div className="text-xs text-orange-600/80">{tx("ייספר ללקוח כביטול תור.")}</div>
+                                            <div className="font-semibold text-warning text-sm">{tx("הלקוח הודיע על ביטול")}</div>
+                                            <div className="text-xs text-warning/80">{tx("ייספר ללקוח כביטול תור.")}</div>
                                         </div>
                                     </label>
 
-                                    <label className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-colors ${deleteReason === "no_show" ? "border-red-500 bg-red-50" : "border-slate-200 hover:bg-slate-50"}`}>
+                                    <label className={`flex items-start gap-3 p-3 rounded-control border cursor-pointer transition-colors ${deleteReason === "no_show" ? "border-danger bg-danger-soft" : "border-line hover:bg-surface-muted"}`}>
                                         <input type="radio" name="deleteReason" checked={deleteReason === "no_show"} onChange={() => setDeleteReason("no_show")} className="mt-1" />
                                         <div>
-                                            <div className="font-semibold text-red-800 text-sm">{tx("הלקוח לא הגיע (No-Show)")}</div>
-                                            <div className="text-xs text-red-600/80">{tx("ייספר ללקוח כהברזה.")}</div>
+                                            <div className="font-semibold text-danger text-sm">{tx("הלקוח לא הגיע (No-Show)")}</div>
+                                            <div className="text-xs text-danger/80">{tx("ייספר ללקוח כהברזה.")}</div>
                                         </div>
                                     </label>
                                 </div>
                             </div>
 
-                            <div className="bg-slate-50 p-4 flex justify-end gap-3 rounded-b-3xl border-t border-slate-100">
-                                <button onClick={() => setIsDeleteModalOpen(false)} className="px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-200 rounded-xl transition-colors">{tx("בטל החלטה")}</button>
-                                <button onClick={confirmDelete} className="px-5 py-2 text-sm font-bold text-white bg-red-600 shadow-lg shadow-red-600/20 hover:bg-red-700 hover:-translate-y-0.5 rounded-xl transition-all">
+                            <div className="bg-surface-muted p-4 flex justify-end gap-3 rounded-b-dialog border-t border-line">
+                                <button onClick={() => setIsDeleteModalOpen(false)} className="px-4 py-2 text-sm font-bold text-ink-muted hover:bg-line rounded-control transition-colors">{tx("בטל החלטה")}</button>
+                                <button onClick={confirmDelete} className="px-5 py-2 text-sm font-bold text-white bg-danger shadow-raised hover:bg-danger/90 hover:-translate-y-0.5 rounded-control transition-all">
                                     {tx("אישור מחיקה")}
                                 </button>
                             </div>
@@ -2619,25 +2621,25 @@ function Calendar() {
                 {refundOffer && (() => {
                     const days = (n: number) => n === 1 ? tx("יום אחד") : tx("{0} ימים", { 0: n });
                     return (
-                        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-                            <div className="bg-white rounded-3xl w-full max-w-sm shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
+                        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+                            <div className="bg-white rounded-dialog w-full max-w-sm shadow-overlay overflow-hidden animate-in zoom-in-95 duration-200">
                                 <div className="p-6">
-                                    <div className="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-3">
+                                    <div className="w-11 h-11 rounded-card bg-warning-soft text-warning flex items-center justify-center mb-3">
                                         <Undo2 size={22} />
                                     </div>
-                                    <h3 className="text-xl font-bold text-slate-800 mb-2">{tx("להחזיר את המקדמה?")}</h3>
-                                    <p className="text-sm text-slate-600 leading-relaxed">
+                                    <h3 className="text-xl font-bold text-ink mb-2">{tx("להחזיר את המקדמה?")}</h3>
+                                    <p className="text-sm text-ink-muted leading-relaxed">
                                         {tx("על התור של {0} התקבלה מקדמה של ₪{1}. הוא בוטל {2} לפני מועדו — בתוך זמן הביטול שלך ({3} לפני), ולפי מדיניות הביטולים מגיע החזר מלא.", {
                                             0: refundOffer.client_name || tx("הלקוח"), 1: refundOffer.amount.toLocaleString(),
                                             2: days(refundOffer.days_before), 3: days(refundOffer.free_days),
                                         })}
                                     </p>
-                                    <p className="text-xs text-slate-400 mt-2">{tx("בלחיצה על זיכוי תעבור לקבלה של המקדמה — שם בוחרים איך הכסף מוחזר ומפיקים את הזיכוי.")}</p>
+                                    <p className="text-xs text-ink-subtle mt-2">{tx("בלחיצה על זיכוי תעבור לקבלה של המקדמה — שם בוחרים איך הכסף מוחזר ומפיקים את הזיכוי.")}</p>
                                 </div>
-                                <div className="bg-slate-50 p-4 flex justify-end gap-3 rounded-b-3xl border-t border-slate-100">
-                                    <button onClick={() => setRefundOffer(null)} className="px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-200 rounded-xl transition-colors">{tx("לא עכשיו")}</button>
+                                <div className="bg-surface-muted p-4 flex justify-end gap-3 rounded-b-dialog border-t border-line">
+                                    <button onClick={() => setRefundOffer(null)} className="px-4 py-2 text-sm font-bold text-ink-muted hover:bg-line rounded-control transition-colors">{tx("לא עכשיו")}</button>
                                     <button onClick={() => router.push(`/invoices?credit=${refundOffer.invoice_id}`)}
-                                        className="px-5 py-2 text-sm font-bold text-white bg-red-600 shadow-lg shadow-red-600/20 hover:bg-red-700 rounded-xl transition-all">
+                                        className="px-5 py-2 text-sm font-bold text-white bg-danger shadow-raised hover:bg-danger/90 rounded-control transition-all">
                                         {tx("כן, לזיכוי המקדמה")}
                                     </button>
                                 </div>
@@ -2648,20 +2650,20 @@ function Calendar() {
 
                 {/* Type Chooser — appointment vs task */}
                 {showTypeChooser && (
-                    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-150"
+                    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/50 backdrop-blur-sm p-4 animate-in fade-in duration-150"
                         onClick={() => setShowTypeChooser(false)}>
-                        <div className={`bg-white rounded-3xl shadow-2xl p-6 w-full ${canSetTasks || (classesOn && canSetUpClasses) ? "max-w-sm" : "max-w-xs"} animate-in zoom-in-95 duration-200`}
+                        <div className={`bg-white rounded-dialog shadow-overlay p-6 w-full ${canSetTasks || (classesOn && canSetUpClasses) ? "max-w-sm" : "max-w-xs"} animate-in zoom-in-95 duration-200`}
                             onClick={e => e.stopPropagation()}>
-                            <h3 className="text-lg font-bold text-slate-800 mb-1 text-center">{tx("מה תרצה להוסיף?")}</h3>
-                            <p className="text-xs text-slate-400 text-center mb-5">{tx("בחר סוג האירוע ביומן")}</p>
+                            <h3 className="text-lg font-bold text-ink mb-1 text-center">{tx("מה תרצה להוסיף?")}</h3>
+                            <p className="text-xs text-ink-subtle text-center mb-5">{tx("בחר סוג האירוע ביומן")}</p>
                             <div className="flex gap-3">
                                 <button
                                     data-tour="type-appointment"
                                     onClick={() => { setShowTypeChooser(false); openAppointmentModal(pendingSelectInfo); }}
-                                    className="flex-1 flex flex-col items-center gap-2 p-4 rounded-2xl border-2 border-sky-200 bg-sky-50 hover:bg-sky-100 transition-colors"
+                                    className="flex-1 flex flex-col items-center gap-2 p-4 rounded-card border-2 border-brand/25 bg-brand-soft hover:bg-brand-soft-strong transition-colors"
                                 >
-                                    <CalendarPlus className="w-7 h-7 text-sky-600" aria-hidden />
-                                    <span className="text-sm font-bold text-sky-700">{tx("קביעת תור")}</span>
+                                    <CalendarPlus className="w-7 h-7 text-brand-text" aria-hidden />
+                                    <span className="text-sm font-bold text-brand-text">{tx("קביעת תור")}</span>
                                 </button>
                                 {canSetTasks && (<button
                                     data-tour="type-task"
@@ -2675,10 +2677,10 @@ function Calendar() {
                                         const endMatch = pendingSelectInfo?.endStr?.match(/T(\d{2}:\d{2})/);
                                         openNewTaskModal(dateStr, startMatch?.[1] || "", endMatch?.[1] || "");
                                     }}
-                                    className="flex-1 flex flex-col items-center gap-2 p-4 rounded-2xl border-2 border-violet-200 bg-violet-50 hover:bg-violet-100 transition-colors"
+                                    className="flex-1 flex flex-col items-center gap-2 p-4 rounded-card border-2 border-brand/25 bg-brand-soft hover:bg-brand-soft-strong transition-colors"
                                 >
-                                    <Pin className="w-7 h-7 text-violet-600" aria-hidden />
-                                    <span className="text-sm font-bold text-violet-700">{tx("משימה / תזכורת")}</span>
+                                    <Pin className="w-7 h-7 text-brand-text" aria-hidden />
+                                    <span className="text-sm font-bold text-brand-text">{tx("משימה / תזכורת")}</span>
                                 </button>)}
                                 {canSetTasks && (<button
                                     onClick={() => {
@@ -2688,18 +2690,18 @@ function Calendar() {
                                         const endMatch = pendingSelectInfo?.endStr?.match(/T(\d{2}:\d{2})/);
                                         openNewTaskModal(dateStr, startMatch?.[1] || "", endMatch?.[1] || "", "break");
                                     }}
-                                    className="flex-1 flex flex-col items-center gap-2 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 transition-colors"
+                                    className="flex-1 flex flex-col items-center gap-2 p-4 rounded-card border-2 border-line bg-surface-muted hover:bg-line/70 transition-colors"
                                 >
-                                    <Coffee className="w-7 h-7 text-slate-600" aria-hidden />
-                                    <span className="text-sm font-bold text-slate-700">{tx("הפסקה / פגישה")}</span>
+                                    <Coffee className="w-7 h-7 text-ink-muted" aria-hidden />
+                                    <span className="text-sm font-bold text-ink">{tx("הפסקה / פגישה")}</span>
                                 </button>)}
                                 {classesOn && canSetUpClasses && (
                                     <button
                                         onClick={() => { setShowTypeChooser(false); openNewClass(pendingSelectInfo); }}
-                                        className="flex-1 flex flex-col items-center gap-2 p-4 rounded-2xl border-2 border-indigo-200 bg-indigo-50 hover:bg-indigo-100 transition-colors"
+                                        className="flex-1 flex flex-col items-center gap-2 p-4 rounded-card border-2 border-brand/25 bg-brand-soft hover:bg-brand-soft-strong transition-colors"
                                     >
-                                        <UsersRound className="w-7 h-7 text-indigo-600" aria-hidden />
-                                        <span className="text-sm font-bold text-indigo-700">{tx("שיעור")}</span>
+                                        <UsersRound className="w-7 h-7 text-brand-text" aria-hidden />
+                                        <span className="text-sm font-bold text-brand-text">{tx("שיעור")}</span>
                                     </button>
                                 )}
                             </div>
@@ -2720,61 +2722,61 @@ function Calendar() {
 
                 {/* Task Modal */}
                 {isTaskModalOpen && (
-                    <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm sm:p-4 animate-in fade-in duration-200">
-                        <div className="bg-white rounded-t-3xl sm:rounded-3xl w-full sm:max-w-md shadow-2xl overflow-hidden max-h-[85dvh] flex flex-col animate-in slide-in-from-bottom sm:zoom-in-95 duration-300">
-                            <div className="bg-violet-50 border-b border-violet-100 p-5 flex items-center justify-between flex-shrink-0">
-                                <h3 className="text-xl font-bold text-violet-900">{taskKind === "break" ? (selectedTaskId && canSetTasks ? tx("עריכת הפסקה / פגישה") : tx("הפסקה / פגישה"))
+                    <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-ink/50 backdrop-blur-sm sm:p-4 animate-in fade-in duration-200">
+                        <div className="bg-white rounded-t-dialog sm:rounded-dialog w-full sm:max-w-md shadow-overlay overflow-hidden max-h-[85dvh] flex flex-col animate-in slide-in-from-bottom sm:zoom-in-95 duration-300">
+                            <div className="bg-brand-soft border-b border-brand/25 p-5 flex items-center justify-between flex-shrink-0">
+                                <h3 className="text-xl font-bold text-brand-text">{taskKind === "break" ? (selectedTaskId && canSetTasks ? tx("עריכת הפסקה / פגישה") : tx("הפסקה / פגישה"))
                                     : !canSetTasks ? tx("משימה") : selectedTaskId ? tx("עריכת משימה") : tx("משימה / תזכורת חדשה")}</h3>
-                                <button onClick={() => setIsTaskModalOpen(false)} className="text-slate-400 hover:text-slate-600 p-2 bg-white rounded-full shadow-sm">✕</button>
+                                <button onClick={() => setIsTaskModalOpen(false)} className="text-ink-subtle hover:text-ink-muted p-2 bg-white rounded-full shadow-raised">✕</button>
                             </div>
 
                             <div className="p-5 space-y-4 overflow-y-auto flex-1 min-h-0">
                                 {/* this occurrence: whose, done or late — and marking it */}
                                 {selectedTaskId && taskOccurrence && taskKind === "task" && (
-                                    <div className={`rounded-2xl border p-3 ${taskOccurrence.done ? "bg-emerald-50 border-emerald-200" : taskOccurrence.overdue ? "bg-red-50 border-red-200" : "bg-slate-50 border-slate-200"}`}>
-                                        <div className={`flex items-center gap-2 text-sm font-bold ${taskOccurrence.done ? "text-emerald-700" : taskOccurrence.overdue ? "text-red-700" : "text-slate-700"}`}>
+                                    <div className={`rounded-card border p-3 ${taskOccurrence.done ? "bg-success-soft border-success/25" : taskOccurrence.overdue ? "bg-danger-soft border-danger/25" : "bg-surface-muted border-line"}`}>
+                                        <div className={`flex items-center gap-2 text-sm font-bold ${taskOccurrence.done ? "text-success" : taskOccurrence.overdue ? "text-danger" : "text-ink"}`}>
                                             {taskOccurrence.done ? <CircleCheck className="w-4 h-4 shrink-0" aria-hidden />
                                                 : taskOccurrence.overdue ? <TriangleAlert className="w-4 h-4 shrink-0" aria-hidden />
                                                 : <Clock className="w-4 h-4 shrink-0" aria-hidden />}
                                             {taskOccurrence.done ? tx("בוצע") : taskOccurrence.overdue ? tx("עבר הזמן — עוד לא בוצע") : tx("עוד לא בוצע")}
-                                            <span className="ms-auto text-xs font-semibold text-slate-500">
+                                            <span className="ms-auto text-xs font-semibold text-ink-muted">
                                                 {taskOccurrence.assigneeName ? tx("ל{0}", { 0: taskOccurrence.assigneeName }) : tx("לכל הצוות")} · {new Date(taskOccurrence.date).toLocaleDateString(intl(), { day: "numeric", month: "numeric" })}
                                             </span>
                                         </div>
                                         <button type="button" onClick={toggleTaskDone}
-                                            className={`mt-2 w-full min-h-11 rounded-xl text-sm font-black transition ${taskOccurrence.done ? "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100" : "bg-emerald-600 hover:bg-emerald-700 text-white"}`}>
+                                            className={`mt-2 w-full min-h-11 rounded-control text-sm font-black transition ${taskOccurrence.done ? "bg-white border border-line text-ink-muted hover:bg-line/70" : "bg-success hover:bg-success/90 text-white"}`}>
                                             {taskOccurrence.done ? tx("ביטול הסימון") : tx("בוצע")}
                                         </button>
                                     </div>
                                 )}
 
                                 {!canSetTasks ? (
-                                    <div className="space-y-2 text-sm text-slate-700">
-                                        <div className="text-lg font-bold text-slate-900">{taskTitle}</div>
+                                    <div className="space-y-2 text-sm text-ink">
+                                        <div className="text-lg font-bold text-ink">{taskTitle}</div>
                                         {(taskStartTime || taskEndTime) && (
-                                            <div className="flex items-center gap-2"><Clock className="w-4 h-4 text-slate-400" aria-hidden />{taskStartTime}{taskEndTime ? `–${taskEndTime}` : ""}</div>
+                                            <div className="flex items-center gap-2"><Clock className="w-4 h-4 text-ink-subtle" aria-hidden />{taskStartTime}{taskEndTime ? `–${taskEndTime}` : ""}</div>
                                         )}
-                                        {taskNotes && <p className="whitespace-pre-line bg-slate-50 rounded-xl p-3">{taskNotes}</p>}
+                                        {taskNotes && <p className="whitespace-pre-line bg-surface-muted rounded-control p-3">{taskNotes}</p>}
                                     </div>
                                 ) : (<>
                                 {/* Title */}
                                 <div>
-                                    <label className="block text-sm font-semibold text-slate-700 mb-1">{tx("כותרת *")}</label>
+                                    <label className="block text-sm font-semibold text-ink mb-1">{tx("כותרת *")}</label>
                                     <input value={taskTitle} onChange={e => setTaskTitle(e.target.value)}
                                         placeholder={taskKind === "break" ? tx("לדוגמה: הפסקת צהריים, פגישה עם ספק...") : tx("לדוגמה: ארנונה, מרפאה, חופשה...")}
-                                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-violet-400 text-sm" />
+                                        className="w-full bg-surface-muted border border-line rounded-control px-4 py-2.5 outline-none focus:ring-2 focus:ring-brand-text text-sm" />
                                 </div>
 
                                 {/* For whom — a worker hears at once, and is reminded until it's marked done */}
                                 <div data-tour="task-assignee">
-                                    <label className="block text-sm font-semibold text-slate-700 mb-1">{taskKind === "break" ? tx("למי") : tx("למי המשימה")}</label>
+                                    <label className="block text-sm font-semibold text-ink mb-1">{taskKind === "break" ? tx("למי") : tx("למי המשימה")}</label>
                                     <select value={taskAssigneeId} onChange={e => setTaskAssigneeId(e.target.value)}
-                                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 outline-none focus:ring-2 focus:ring-violet-400 text-sm">
+                                        className="w-full bg-surface-muted border border-line rounded-control px-3 py-2.5 outline-none focus:ring-2 focus:ring-brand-text text-sm">
                                         <option value="">{tx("כל הצוות")}</option>
                                         {artists.map(a => <option key={a.id} value={a.id}>{a.display_name || a.email}</option>)}
                                     </select>
                                     {taskAssigneeId && (
-                                        <p className="text-xs text-slate-500 mt-1">{taskKind === "break"
+                                        <p className="text-xs text-ink-muted mt-1">{taskKind === "break"
                                             ? tx("היומן שלו נעול בשעות האלה — לא ייקבעו לו תורים")
                                             : tx("העובד מקבל הודעה כשהמשימה נמסרת לו, ותזכורת כל עוד היא לא סומנה כבוצעה")}</p>
                                     )}
@@ -2782,11 +2784,11 @@ function Calendar() {
 
                                 {/* Recurrence */}
                                 <div>
-                                    <label className="block text-sm font-semibold text-slate-700 mb-2">{tx("סוג חזרה")}</label>
+                                    <label className="block text-sm font-semibold text-ink mb-2">{tx("סוג חזרה")}</label>
                                     <div className="flex gap-2">
                                         {(["none","weekly","monthly","yearly"] as const).map(r => (
                                             <button key={r} type="button" onClick={() => setTaskRecurrence(r)}
-                                                className={`flex-1 py-2 rounded-xl text-xs font-bold border-2 transition-all ${taskRecurrence === r ? "bg-violet-600 border-violet-600 text-white" : "bg-slate-50 border-slate-200 text-slate-600 hover:border-violet-300"}`}>
+                                                className={`flex-1 py-2 rounded-control text-xs font-bold border-2 transition-all ${taskRecurrence === r ? "bg-brand border-brand-text text-on-brand" : "bg-surface-muted border-line text-ink-muted hover:border-brand/25"}`}>
                                                 {r === "none" ? tx("חד פעמי") : r === "weekly" ? tx("שבועי") : r === "monthly" ? tx("חודשי") : tx("שנתי")}
                                             </button>
                                         ))}
@@ -2796,13 +2798,13 @@ function Calendar() {
                                 {/* Date / Recurrence day */}
                                 {taskRecurrence === "none" && (
                                     <div>
-                                        <label className="block text-sm font-semibold text-slate-700 mb-1">{tx("תאריך *")}</label>
-                                        <PickerBox type="date" label={tx("תאריך המשימה")} value={taskDate} onChange={v => setTaskDate(v)} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-violet-400 text-sm text-start" />
+                                        <label className="block text-sm font-semibold text-ink mb-1">{tx("תאריך *")}</label>
+                                        <PickerBox type="date" label={tx("תאריך המשימה")} value={taskDate} onChange={v => setTaskDate(v)} className="w-full bg-surface-muted border border-line rounded-control px-4 py-2.5 outline-none focus:ring-2 focus:ring-brand-text text-sm text-start" />
                                     </div>
                                 )}
                                 {taskRecurrence === "weekly" && (
                                     <div>
-                                        <label className="block text-sm font-semibold text-slate-700 mb-2">{tx("בימים * (אפשר לבחור כמה)")}</label>
+                                        <label className="block text-sm font-semibold text-ink mb-2">{tx("בימים * (אפשר לבחור כמה)")}</label>
                                         <div className="flex gap-1.5">
                                             {[tx("ראשון"),tx("שני"),tx("שלישי"),tx("רביעי"),tx("חמישי"),tx("שישי"),tx("שבת")].map((label, jsDay) => {
                                                 const active = taskRecurrenceDaysOfWeek.includes(jsDay);
@@ -2811,7 +2813,7 @@ function Calendar() {
                                                         onClick={() => setTaskRecurrenceDaysOfWeek(prev =>
                                                             prev.includes(jsDay) ? prev.filter(d => d !== jsDay) : [...prev, jsDay]
                                                         )}
-                                                        className={`flex-1 py-2 rounded-lg text-[11px] font-bold border-2 transition-all ${active ? "bg-violet-600 border-violet-600 text-white" : "bg-slate-50 border-slate-200 text-slate-600 hover:border-violet-300"}`}>
+                                                        className={`flex-1 py-2 rounded-control text-[11px] font-bold border-2 transition-all ${active ? "bg-brand border-brand-text text-on-brand" : "bg-surface-muted border-line text-ink-muted hover:border-brand/25"}`}>
                                                         {label[0]}
                                                     </button>
                                                 );
@@ -2821,19 +2823,19 @@ function Calendar() {
                                 )}
                                 {taskRecurrence === "monthly" && (
                                     <div>
-                                        <label className="block text-sm font-semibold text-slate-700 mb-1">{tx("ביום ה-__ לכל חודש *")}</label>
+                                        <label className="block text-sm font-semibold text-ink mb-1">{tx("ביום ה-__ לכל חודש *")}</label>
                                         <input type="number" min={1} max={31} value={taskRecurrenceDay}
                                             onChange={e => setTaskRecurrenceDay(e.target.value === "" ? "" : Number(e.target.value))}
                                             placeholder="1–31"
-                                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-violet-400 text-sm" dir="ltr" />
+                                            className="w-full bg-surface-muted border border-line rounded-control px-4 py-2.5 outline-none focus:ring-2 focus:ring-brand-text text-sm" dir="ltr" />
                                     </div>
                                 )}
                                 {taskRecurrence === "yearly" && (
                                     <div className="flex gap-3">
                                         <div className="flex-1">
-                                            <label className="block text-sm font-semibold text-slate-700 mb-1">{tx("חודש *")}</label>
+                                            <label className="block text-sm font-semibold text-ink mb-1">{tx("חודש *")}</label>
                                             <select value={taskRecurrenceMonth} onChange={e => setTaskRecurrenceMonth(Number(e.target.value))}
-                                                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 outline-none focus:ring-2 focus:ring-violet-400 text-sm">
+                                                className="w-full bg-surface-muted border border-line rounded-control px-3 py-2.5 outline-none focus:ring-2 focus:ring-brand-text text-sm">
                                                 <option value="">{tx("בחר...")}</option>
                                                 {[tx("ינואר"),tx("פברואר"),tx("מרץ"),tx("אפריל"),tx("מאי"),tx("יוני"),tx("יולי"),tx("אוגוסט"),tx("ספטמבר"),tx("אוקטובר"),tx("נובמבר"),tx("דצמבר")].map((m,i) => (
                                                     <option key={i} value={i+1}>{m}</option>
@@ -2841,11 +2843,11 @@ function Calendar() {
                                             </select>
                                         </div>
                                         <div className="w-28">
-                                            <label className="block text-sm font-semibold text-slate-700 mb-1">{tx("יום *")}</label>
+                                            <label className="block text-sm font-semibold text-ink mb-1">{tx("יום *")}</label>
                                             <input type="number" min={1} max={31} value={taskRecurrenceDay}
                                                 onChange={e => setTaskRecurrenceDay(e.target.value === "" ? "" : Number(e.target.value))}
                                                 placeholder="1–31"
-                                                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 outline-none focus:ring-2 focus:ring-violet-400 text-sm" dir="ltr" />
+                                                className="w-full bg-surface-muted border border-line rounded-control px-3 py-2.5 outline-none focus:ring-2 focus:ring-brand-text text-sm" dir="ltr" />
                                         </div>
                                     </div>
                                 )}
@@ -2853,37 +2855,37 @@ function Calendar() {
                                 {/* Recurring end date */}
                                 {taskRecurrence !== "none" && (
                                     <div>
-                                        <label className="block text-sm font-semibold text-slate-700 mb-1">{tx("תאריך סיום חזרה (אופציונלי)")}</label>
-                                        <PickerBox type="date" label={tx("תאריך סיום החזרה")} value={taskRecurrenceEndDate} onChange={v => setTaskRecurrenceEndDate(v)} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-violet-400 text-sm text-start" />
+                                        <label className="block text-sm font-semibold text-ink mb-1">{tx("תאריך סיום חזרה (אופציונלי)")}</label>
+                                        <PickerBox type="date" label={tx("תאריך סיום החזרה")} value={taskRecurrenceEndDate} onChange={v => setTaskRecurrenceEndDate(v)} className="w-full bg-surface-muted border border-line rounded-control px-4 py-2.5 outline-none focus:ring-2 focus:ring-brand-text text-sm text-start" />
                                     </div>
                                 )}
 
                                 {/* Time — side by side, a gap between them */}
                                 <div className="grid grid-cols-2 gap-3">
                                     <div className="min-w-0">
-                                        <label className="block text-sm font-semibold text-slate-700 mb-1">{tx("שעת התחלה")}</label>
+                                        <label className="block text-sm font-semibold text-ink mb-1">{tx("שעת התחלה")}</label>
                                         <PickerBox type="time" label={tx("שעת התחלה")} value={taskStartTime} onChange={setTaskStartTime}
-                                            className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm" />
+                                            className="bg-surface-muted border border-line rounded-control px-3 py-2.5 text-sm" />
                                     </div>
                                     <div className="min-w-0">
-                                        <label className="block text-sm font-semibold text-slate-700 mb-1">{tx("שעת סיום")}</label>
+                                        <label className="block text-sm font-semibold text-ink mb-1">{tx("שעת סיום")}</label>
                                         <PickerBox type="time" label={tx("שעת סיום")} value={taskEndTime} onChange={setTaskEndTime}
-                                            className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm" />
+                                            className="bg-surface-muted border border-line rounded-control px-3 py-2.5 text-sm" />
                                     </div>
                                 </div>
 
                                 {/* Locking the calendar — a break always; a task with hours unless switched off */}
                                 {taskKind === "break" ? (
-                                    <div className="flex items-start gap-2 rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-600">
-                                        <Lock className="w-4 h-4 shrink-0 text-slate-500" aria-hidden />
+                                    <div className="flex items-start gap-2 rounded-control bg-surface-muted border border-line p-3 text-xs text-ink-muted">
+                                        <Lock className="w-4 h-4 shrink-0 text-ink-muted" aria-hidden />
                                         <span>{tx("נועל את היומן ")}{taskAssigneeId ? tx("של {0}", { 0: artists.find(a => a.id === taskAssigneeId)?.display_name || tx("העובד") }) : tx("של כל הצוות")}{tx(" בשעות האלה — לא ייקבעו תורים, גם לא בקביעה עצמית של לקוחות.")}</span>
                                     </div>
                                 ) : taskStartTime && taskEndTime ? (
-                                    <div className="flex items-start gap-3 rounded-xl bg-slate-50 border border-slate-200 p-3">
-                                        <Switch size="sm" checked={taskLocks} onChange={setTaskLocks} onColor="bg-violet-600"
+                                    <div className="flex items-start gap-3 rounded-control bg-surface-muted border border-line p-3">
+                                        <Switch size="sm" checked={taskLocks} onChange={setTaskLocks} onColor="bg-brand"
                                             title={taskLocks ? tx("לבטל את נעילת היומן") : tx("לנעול את היומן")} />
-                                        <span className="text-xs text-slate-600">
-                                            <span className="block font-semibold text-slate-700">{tx("נועל את היומן בשעות האלה")}</span>
+                                        <span className="text-xs text-ink-muted">
+                                            <span className="block font-semibold text-ink">{tx("נועל את היומן בשעות האלה")}</span>
                                             {taskLocks
                                                 ? tx("לא ייקבעו תורים {0} בשעות האלה, גם לא בקביעה עצמית של לקוחות.", { 0: taskAssigneeId ? tx("ל{0}", { 0: artists.find(a => a.id === taskAssigneeId)?.display_name || tx("עובד") }) : tx("לאף אחד בצוות") })
                                                 : tx("אפשר לקבוע תורים בשעות האלה.")}
@@ -2893,36 +2895,36 @@ function Calendar() {
 
                                 {/* Color */}
                                 <div>
-                                    <label className="block text-sm font-semibold text-slate-700 mb-2">{tx("צבע")}</label>
+                                    <label className="block text-sm font-semibold text-ink mb-2">{tx("צבע")}</label>
                                     <div className="flex gap-2 flex-wrap">
                                         {["#8b5cf6","#3b82f6","#10b981","#f59e0b","#ef4444","#f97316","#ec4899","#6b7280"].map(c => (
                                             <button key={c} type="button" onClick={() => setTaskColor(c)}
                                                 style={{ backgroundColor: c }}
-                                                className={`w-8 h-8 rounded-full transition-transform ${taskColor === c ? "scale-125 ring-2 ring-offset-2 ring-slate-400" : "hover:scale-110"}`} />
+                                                className={`w-8 h-8 rounded-full transition-transform ${taskColor === c ? "scale-125 ring-2 ring-offset-2 ring-line-strong" : "hover:scale-110"}`} />
                                         ))}
                                     </div>
                                 </div>
 
                                 {/* Notes */}
                                 <div>
-                                    <label className="block text-sm font-semibold text-slate-700 mb-1">{tx("הערות")}</label>
+                                    <label className="block text-sm font-semibold text-ink mb-1">{tx("הערות")}</label>
                                     <textarea value={taskNotes} onChange={e => setTaskNotes(e.target.value)} rows={2}
-                                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 outline-none focus:ring-2 focus:ring-violet-400 text-sm" />
+                                        className="w-full bg-surface-muted border border-line rounded-control px-4 py-2 outline-none focus:ring-2 focus:ring-brand-text text-sm" />
                                 </div>
                                 </>)}
                             </div>
 
-                            <div className="bg-slate-50 px-4 py-3 flex justify-between items-center border-t border-slate-100 flex-shrink-0">
+                            <div className="bg-surface-muted px-4 py-3 flex justify-between items-center border-t border-line flex-shrink-0">
                                 <div>
                                     {selectedTaskId && canSetTasks && (
-                                        <button onClick={handleDeleteTask} className="px-4 py-2 text-sm font-bold text-red-600 hover:bg-red-50 rounded-xl transition-colors">
-                                            {tx("🗑️ מחק")}
+                                        <button onClick={handleDeleteTask} className="px-4 py-2 text-sm font-bold text-danger hover:bg-danger-soft rounded-control transition-colors flex items-center gap-1.5">
+                                            <Trash2 className="h-4 w-4" aria-hidden />{tx("מחק")}
                                         </button>
                                     )}
                                 </div>
                                 <div className="flex gap-3">
-                                    <button onClick={() => setIsTaskModalOpen(false)} className="px-5 py-2 text-sm font-bold text-slate-600 hover:bg-slate-200 rounded-xl transition-colors">{tx("סגור")}</button>
-                                    {canSetTasks && <button onClick={handleSaveTask} className="px-6 py-2 text-sm font-bold text-white bg-violet-600 shadow-lg shadow-violet-600/20 hover:bg-violet-700 hover:-translate-y-0.5 rounded-xl transition-all">
+                                    <button onClick={() => setIsTaskModalOpen(false)} className="px-5 py-2 text-sm font-bold text-ink-muted hover:bg-line rounded-control transition-colors">{tx("סגור")}</button>
+                                    {canSetTasks && <button onClick={handleSaveTask} className="px-6 py-2 text-sm font-bold text-on-brand bg-brand shadow-raised hover:bg-brand-hover hover:-translate-y-0.5 rounded-control transition-all">
                                         {selectedTaskId ? tx("שמור שינויים") : taskKind === "break" ? tx("הוסף ליומן") : tx("הוסף משימה")}
                                     </button>}
                                 </div>
@@ -2933,21 +2935,21 @@ function Calendar() {
 
                 {/* Holiday popup */}
                 {holidayPopup && (
-                    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 animate-in fade-in duration-200" onClick={() => setHolidayPopup(null)}>
-                        <div className="bg-white rounded-3xl shadow-2xl p-6 max-w-xs w-full text-center animate-in zoom-in-95 duration-200" onClick={e => e.stopPropagation()}>
+                    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/40 backdrop-blur-sm p-4 animate-in fade-in duration-200" onClick={() => setHolidayPopup(null)}>
+                        <div className="bg-white rounded-dialog shadow-overlay p-6 max-w-xs w-full text-center animate-in zoom-in-95 duration-200" onClick={e => e.stopPropagation()}>
                             <div className="text-4xl mb-2">{holidayPopup.emoji}</div>
-                            <h3 className="text-lg font-bold text-slate-900 mb-1">{holidayPopup.name}</h3>
-                            <p className="text-sm text-slate-500 mb-4">{holidayPopup.info}</p>
+                            <h3 className="text-lg font-bold text-ink mb-1">{holidayPopup.name}</h3>
+                            <p className="text-sm text-ink-muted mb-4">{holidayPopup.info}</p>
                             <div className="flex gap-2">
                                 <button
                                     onClick={() => { toggleHolidays(); setHolidayPopup(null); }}
-                                    className="flex-1 py-2 rounded-xl text-sm border border-slate-200 text-slate-500 hover:bg-slate-50 transition-colors"
+                                    className="flex-1 py-2 rounded-control text-sm border border-line text-ink-muted hover:bg-surface-muted transition-colors"
                                 >
                                     {tx("הסתר חגים")}
                                 </button>
                                 <button
                                     onClick={() => setHolidayPopup(null)}
-                                    className="flex-1 py-2 rounded-xl text-sm bg-sky-600 text-white font-semibold hover:bg-slate-700 transition-colors"
+                                    className="flex-1 py-2 rounded-control text-sm bg-brand text-on-brand font-semibold hover:bg-ink-muted transition-colors"
                                 >
                                     {tx("סגור")}
                                 </button>
@@ -2959,7 +2961,7 @@ function Calendar() {
                 {/* Mobile FAB */}
                 <button
                     data-tour="appointment-new"
-                    className="fixed bottom-28 end-4 z-40 sm:hidden w-14 h-14 bg-sky-600 text-white rounded-full shadow-2xl shadow-slate-900/40 flex items-center justify-center text-3xl font-light active:scale-95 transition-transform"
+                    className="fixed bottom-28 end-4 z-40 sm:hidden w-14 h-14 bg-brand text-on-brand rounded-full shadow-overlay flex items-center justify-center text-3xl font-light active:scale-95 transition-transform"
                     aria-label={tx("הוספת תור")}
                     onClick={() => openNewAppointmentNow(mobileDayList ? viewDate : undefined)}
                 >
@@ -2980,23 +2982,23 @@ function Calendar() {
 
                 {/* Past-date confirmation dialog */}
                 {dragConfirm && (
-                    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40">
-                        <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 overflow-hidden">
-                            <div className="bg-blue-50 border-b border-blue-200 px-5 py-4 flex items-start gap-3">
-                                <span className="text-2xl mt-0.5">📅</span>
+                    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-ink/40">
+                        <div className="bg-white rounded-card shadow-overlay w-full max-w-sm mx-4 overflow-hidden">
+                            <div className="bg-brand-soft border-b border-brand/25 px-5 py-4 flex items-start gap-3">
+                                <CalendarDays className="h-6 w-6 shrink-0 mt-0.5 text-brand-text" aria-hidden />
                                 <div>
-                                    <div className="font-bold text-blue-900 text-base">{tx("אישור הזזת תור")}</div>
-                                    <div className="text-sm text-blue-700 mt-1 whitespace-pre-line">{dragConfirm.label}</div>
+                                    <div className="font-bold text-brand-text text-base">{tx("אישור הזזת תור")}</div>
+                                    <div className="text-sm text-brand-text mt-1 whitespace-pre-line">{dragConfirm.label}</div>
                                 </div>
                             </div>
                             <div className="flex gap-3 px-5 py-4">
                                 <button onClick={dragConfirm.onCancel}
-                                    className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition-colors">
+                                    className="flex-1 py-2.5 rounded-control border border-line text-ink font-semibold text-sm hover:bg-surface-muted transition-colors">
                                     {tx("ביטול")}
                                 </button>
                                 <button onClick={dragConfirm.onConfirm}
-                                    className="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition-colors">
-                                    {tx("✅ כן, הזז תור")}
+                                    className="flex-1 py-2.5 rounded-control bg-brand hover:bg-brand-hover text-on-brand font-bold text-sm transition-colors">
+                                    {tx("כן, הזז תור")}
                                 </button>
                             </div>
                         </div>
@@ -3004,13 +3006,13 @@ function Calendar() {
                 )}
 
                 {pastDateConfirm && (
-                    <div className="fixed inset-0 z-9999 flex items-center justify-center bg-black/40">
-                        <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 overflow-hidden">
-                            <div className="bg-amber-50 border-b border-amber-200 px-5 py-4 flex items-start gap-3">
-                                <TriangleAlert className="w-6 h-6 mt-0.5 shrink-0 text-amber-600" aria-hidden />
+                    <div className="fixed inset-0 z-9999 flex items-center justify-center bg-ink/40">
+                        <div className="bg-white rounded-card shadow-overlay w-full max-w-sm mx-4 overflow-hidden">
+                            <div className="bg-warning-soft border-b border-warning/25 px-5 py-4 flex items-start gap-3">
+                                <TriangleAlert className="w-6 h-6 mt-0.5 shrink-0 text-warning" aria-hidden />
                                 <div>
-                                    <div className="font-bold text-amber-900 text-base">{tx("תאריך שעבר")}</div>
-                                    <div className="text-sm text-amber-700 mt-1">
+                                    <div className="font-bold text-warning text-base">{tx("תאריך שעבר")}</div>
+                                    <div className="text-sm text-warning mt-1">
                                         {tx("התאריך שבחרת כבר עבר. האם אתה בטוח שברצונך לשמור תור בעבר?")}
                                     </div>
                                 </div>
@@ -3018,13 +3020,13 @@ function Calendar() {
                             <div className="flex gap-3 px-5 py-4">
                                 <button
                                     onClick={pastDateConfirm.onCancel}
-                                    className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition-colors"
+                                    className="flex-1 py-2.5 rounded-control border border-line text-ink font-semibold text-sm hover:bg-surface-muted transition-colors"
                                 >
                                     {tx("ביטול")}
                                 </button>
                                 <button
                                     onClick={pastDateConfirm.onConfirm}
-                                    className="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm transition-colors"
+                                    className="flex-1 py-2.5 rounded-control bg-warning hover:bg-warning/90 text-white font-bold text-sm transition-colors"
                                 >
                                     {tx("כן, שמור בכל זאת")}
                                 </button>

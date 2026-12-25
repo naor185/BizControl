@@ -71,7 +71,7 @@ export default function DayList({ items, onOpen, showMoney, iconFor }: {
                 <div className="mb-2.5 flex flex-wrap gap-1.5">
                     {allDay.map(i => (
                         <button key={i.id} type="button" onClick={() => onOpen(i.props)}
-                            className="inline-flex max-w-full items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700">
+                            className="inline-flex max-w-full items-center gap-1 rounded-full border border-line bg-white px-2.5 py-1 text-xs font-semibold text-ink">
                             <span className="truncate">{i.title}</span>
                         </button>
                     ))}
@@ -79,10 +79,10 @@ export default function DayList({ items, onOpen, showMoney, iconFor }: {
             )}
 
             {timed.length === 0 ? (
-                <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-10 text-center">
-                    <CalendarX2 className="size-7 text-slate-300" strokeWidth={ICON_STROKE} aria-hidden />
-                    <p className="text-sm font-semibold text-slate-600">{tx("אין תורים ביום הזה")}</p>
-                    <p className="text-xs text-slate-500">{tx("לתור חדש — הכפתור + למטה")}</p>
+                <div className="flex flex-col items-center gap-2 rounded-card border border-dashed border-line bg-surface-muted/60 px-4 py-10 text-center">
+                    <CalendarX2 className="size-7 text-ink-subtle" strokeWidth={ICON_STROKE} aria-hidden />
+                    <p className="text-sm font-semibold text-ink-muted">{tx("אין תורים ביום הזה")}</p>
+                    <p className="text-xs text-ink-muted">{tx("לתור חדש — הכפתור + למטה")}</p>
                 </div>
             ) : (
                 <ul className="flex flex-col gap-2">
@@ -100,8 +100,8 @@ export default function DayList({ items, onOpen, showMoney, iconFor }: {
 
 function Pill({ icon: Icon, title, children }: { icon: LucideIcon; title?: string; children: React.ReactNode }) {
     return (
-        <div title={title} className="flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2 text-sm font-bold text-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-            <Icon className="size-4 shrink-0 text-slate-500" strokeWidth={ICON_STROKE} aria-hidden />
+        <div title={title} className="flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-control border border-line bg-white px-2 text-sm font-bold text-ink shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+            <Icon className="size-4 shrink-0 text-ink-muted" strokeWidth={ICON_STROKE} aria-hidden />
             <span className="truncate tabular-nums">{children}</span>
         </div>
     );
@@ -121,26 +121,26 @@ function Appointment({ item: i, onOpen, icon }: {
     const deposit = p.deposit_amount_cents > 0 && !p.payment_verified_at && p.status === "scheduled"
         ? (p.payment_sent_at ? "reported" : "waiting") : null;
     const chips: { icon: LucideIcon; text: string; look: string }[] = [];
-    if (deposit === "waiting") chips.push({ icon: Hourglass, text: tx("ממתין למקדמה"), look: "border-amber-200 bg-amber-50 text-amber-800" });
-    if (deposit === "reported") chips.push({ icon: BellRing, text: tx("מקדמה לאישור"), look: "border-sky-200 bg-sky-50 text-sky-800" });
-    if (paid > 0 && remaining !== null && remaining <= 0) chips.push({ icon: CircleCheck, text: tx("שולם"), look: "border-emerald-200 bg-emerald-50 text-emerald-800" });
-    else if (paid > 0) chips.push({ icon: Wallet, text: tx("שולם חלקית"), look: "border-amber-200 bg-amber-50 text-amber-800" });
-    if (p.status && p.status !== "scheduled") chips.push({ icon: TriangleAlert, text: statusMeta(p.status).label, look: "border-slate-200 bg-slate-50 text-slate-700" });
+    if (deposit === "waiting") chips.push({ icon: Hourglass, text: tx("ממתין למקדמה"), look: "border-warning/25 bg-warning-soft text-warning" });
+    if (deposit === "reported") chips.push({ icon: BellRing, text: tx("מקדמה לאישור"), look: "border-brand/25 bg-brand-soft text-brand-text" });
+    if (paid > 0 && remaining !== null && remaining <= 0) chips.push({ icon: CircleCheck, text: tx("שולם"), look: "border-success/25 bg-success-soft text-success" });
+    else if (paid > 0) chips.push({ icon: Wallet, text: tx("שולם חלקית"), look: "border-warning/25 bg-warning-soft text-warning" });
+    if (p.status && p.status !== "scheduled") chips.push({ icon: TriangleAlert, text: statusMeta(p.status).label, look: "border-line bg-surface-muted text-ink" });
     const min = minutesOf(i);
 
     return (
         <button type="button" onClick={() => onOpen(p)}
-            className="relative flex min-h-[78px] w-full items-center gap-2.5 overflow-hidden rounded-2xl border py-2 pe-3 ps-1.5 text-start shadow-[0_1px_2px_rgba(15,23,42,0.05)] transition active:scale-[0.99]"
+            className="relative flex min-h-[78px] w-full items-center gap-2.5 overflow-hidden rounded-card border py-2 pe-3 ps-1.5 text-start shadow-[0_1px_2px_rgba(15,23,42,0.05)] transition active:scale-[0.99]"
             style={{ background: tint(accent, 0.07), borderColor: tint(accent, 0.38) }}>
             <span aria-hidden className="absolute inset-y-0 end-0 w-1" style={{ background: accent }} />
-            <EllipsisVertical className="size-5 shrink-0 text-slate-400" strokeWidth={ICON_STROKE} aria-hidden />
+            <EllipsisVertical className="size-5 shrink-0 text-ink-subtle" strokeWidth={ICON_STROKE} aria-hidden />
             {client && (
-                <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-sm font-extrabold ring-1 ring-slate-900/5"
+                <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-sm font-extrabold ring-1 ring-ink-subtle/5"
                     style={{ color: accent }}>{initials(client)}</span>
             )}
             <span className="min-w-0 flex-1">
-                <span className="block truncate text-[15px] font-bold leading-snug text-slate-900">{client || service}</span>
-                {client && <span className="block truncate text-[13px] leading-snug text-slate-600">{service}</span>}
+                <span className="block truncate text-[15px] font-bold leading-snug text-ink">{client || service}</span>
+                {client && <span className="block truncate text-[13px] leading-snug text-ink-muted">{service}</span>}
                 {chips.length > 0 && (
                     <span className="mt-1 flex flex-wrap gap-1">
                         {chips.map(c => { const C = c.icon; return (
@@ -152,11 +152,11 @@ function Appointment({ item: i, onOpen, icon }: {
                 )}
             </span>
             {icon && <IconGlyph iconKey={icon} className="size-6 shrink-0" />}
-            <span aria-hidden className="h-12 w-px shrink-0 bg-slate-200" />
+            <span aria-hidden className="h-12 w-px shrink-0 bg-line" />
             <span className="flex w-[3.25rem] shrink-0 flex-col items-center text-center tabular-nums leading-tight">
-                <span className="text-[15px] font-extrabold text-slate-900">{time(i.start)}</span>
-                {i.end && <span className="text-[13px] font-semibold text-slate-600">{time(i.end)}</span>}
-                {min > 0 && <span className="text-[11px] text-slate-500">({tx("{0} דק'", { 0: min })})</span>}
+                <span className="text-[15px] font-extrabold text-ink">{time(i.start)}</span>
+                {i.end && <span className="text-[13px] font-semibold text-ink-muted">{time(i.end)}</span>}
+                {min > 0 && <span className="text-[11px] text-ink-muted">({tx("{0} דק'", { 0: min })})</span>}
             </span>
         </button>
     );
@@ -172,13 +172,13 @@ function Other({ item: i, onOpen }: {
     const accent: string = p.accent || "#8b5cf6";
     return (
         <button type="button" onClick={() => onOpen(p)}
-            className="flex w-full items-center gap-2.5 rounded-xl border border-dashed px-3 py-2 text-start"
+            className="flex w-full items-center gap-2.5 rounded-control border border-dashed px-3 py-2 text-start"
             style={{ background: tint(accent, 0.06), borderColor: tint(accent, 0.45) }}>
             <Icon className="size-4 shrink-0" style={{ color: accent }} strokeWidth={ICON_STROKE} aria-hidden />
-            <span className={cn("min-w-0 flex-1 truncate text-sm font-semibold text-slate-800", p.done && "line-through")}>
+            <span className={cn("min-w-0 flex-1 truncate text-sm font-semibold text-ink", p.done && "line-through")}>
                 {p.isClass ? `${i.title} · ${p.booked}/${p.capacity}` : `${p.title ?? i.title}${p.assignee_name ? ` · ${p.assignee_name}` : ""}`}
             </span>
-            <span className="shrink-0 text-xs font-semibold tabular-nums text-slate-600">{time(i.start)}{i.end ? `–${time(i.end)}` : ""}</span>
+            <span className="shrink-0 text-xs font-semibold tabular-nums text-ink-muted">{time(i.start)}{i.end ? `–${time(i.end)}` : ""}</span>
         </button>
     );
 }

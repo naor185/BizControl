@@ -33,7 +33,7 @@ export function EventShell({ accent, fit = "fill", strip = true, title, classNam
     const container = fit === "fill" ? "@container [container-type:size]" : "@container";
     return (
         <div title={title}
-            className={`${container} relative w-full overflow-hidden rounded-[10px] border text-slate-900 ${height} ${className}`}
+            className={`${container} relative w-full overflow-hidden rounded-[10px] border text-ink ${height} ${className}`}
             style={{ backgroundColor: tint(accent, 0.14), borderColor: tint(accent, 0.42), boxShadow: "0 0 0 1px #fff, 0 1px 2px rgba(15,23,42,0.06)" }}>
             {strip && <span aria-hidden className="absolute inset-y-0 start-0 w-[3px]" style={{ backgroundColor: accent }} />}
             <div className={`${height} ${strip ? "ps-[3px]" : ""}`}>{children}</div>
@@ -53,12 +53,12 @@ export function DayHeader({ date, isToday, count }: { date: Date; isToday: boole
     const dm = date.toLocaleDateString(intl(), { day: "numeric", month: "numeric" });
     return (
         <div className="@container flex w-full flex-col items-center gap-0.5 py-1.5">
-            <span className="text-[13px] font-bold leading-tight text-slate-900 @max-[4.5rem]:text-[11px]">{weekday}</span>
-            <span className="text-lg font-extrabold leading-tight tabular-nums text-slate-900 @max-[4.5rem]:text-[13px]">{dm}</span>
-            <span className="flex min-h-5 items-center gap-1.5 text-[11px] font-medium text-slate-500">
-                {isToday && <span className="rounded-full bg-blue-600 px-2 py-px text-[11px] font-bold leading-4 text-white @max-[4.5rem]:px-1.5 @max-[4.5rem]:text-[10px]">{tx("היום")}</span>}
+            <span className="text-[13px] font-bold leading-tight text-ink @max-[4.5rem]:text-[11px]">{weekday}</span>
+            <span className="text-lg font-extrabold leading-tight tabular-nums text-ink @max-[4.5rem]:text-[13px]">{dm}</span>
+            <span className="flex min-h-5 items-center gap-1.5 text-[11px] font-medium text-ink-muted">
+                {isToday && <span className="rounded-full bg-brand px-2 py-px text-[11px] font-bold leading-4 text-on-brand @max-[4.5rem]:px-1.5 @max-[4.5rem]:text-[10px]">{tx("היום")}</span>}
                 <span className="flex items-center gap-1 @max-[4.5rem]:hidden">
-                    {!(isToday && count === 0) && <CalendarDays className="h-3.5 w-3.5 shrink-0 text-slate-400" strokeWidth={ICON_STROKE} aria-hidden />}
+                    {!(isToday && count === 0) && <CalendarDays className="h-3.5 w-3.5 shrink-0 text-ink-subtle" strokeWidth={ICON_STROKE} aria-hidden />}
                     {!(isToday && count === 0) && <span className="whitespace-nowrap">{countText(count)}</span>}
                 </span>
                 {/* a narrow column (a week on a phone): the count alone, small — today has its tag there instead */}

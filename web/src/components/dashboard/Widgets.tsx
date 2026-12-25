@@ -35,32 +35,32 @@ export function TodayAppointments({ list }: { list: TodayAppt[] }) {
         <Widget title={tx("תורים היום")} icon={CalendarDays}>
             {list.length === 0 ? (
                 // a calendar free today — a short note and the way to the calendar, no big empty card
-                <div className="flex items-center gap-3 rounded-xl bg-[var(--background)] px-3 py-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-50">
-                        <CalendarDays className="h-5 w-5 text-blue-600" strokeWidth={ICON_STROKE} aria-hidden />
+                <div className="flex items-center gap-3 rounded-control bg-canvas px-3 py-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-soft">
+                        <CalendarDays className="h-5 w-5 text-brand-text" strokeWidth={ICON_STROKE} aria-hidden />
                     </span>
                     <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-bold text-[var(--foreground)]">{tx("אין תורים להיום")}</span>
-                        <span className="block text-xs text-[var(--foreground-muted)]">{tx("היומן שלך פנוי כרגע.")}</span>
+                        <span className="block text-sm font-bold text-ink">{tx("אין תורים להיום")}</span>
+                        <span className="block text-xs text-ink-muted">{tx("היומן שלך פנוי כרגע.")}</span>
                     </span>
                 </div>
             ) : (
-                <ul className="flex-1 divide-y divide-slate-100">
+                <ul className="flex-1 divide-y divide-line">
                     {list.slice(0, SHOWN).map(a => {
                         const state = a.status === "done"
-                            ? { dot: "bg-slate-300", label: tx("בוצע") }
-                            : a.deposit_pending ? { dot: "bg-amber-400", label: tx("ממתין למקדמה") }
-                            : { dot: "bg-emerald-500", label: tx("מתוכנן") };
+                            ? { dot: "bg-line-strong", label: tx("בוצע") }
+                            : a.deposit_pending ? { dot: "bg-warning", label: tx("ממתין למקדמה") }
+                            : { dot: "bg-success", label: tx("מתוכנן") };
                         return (
                             <li key={a.id}>
                                 {/* opens the appointment itself in the calendar */}
                                 <Link href={`/calendar?appt=${a.id}`}
-                                    className="flex items-center gap-3 rounded-xl px-1.5 py-2.5 transition-colors hover:bg-[var(--background)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40">
-                                    <span className="shrink-0 rounded-lg bg-blue-50 px-2 py-1 text-sm font-bold tabular-nums text-blue-700" dir="ltr">{time(a.starts_at)}</span>
+                                    className="flex items-center gap-3 rounded-control px-1.5 py-2.5 transition-colors hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-text/40">
+                                    <span className="shrink-0 rounded-control bg-brand-soft px-2 py-1 text-sm font-bold tabular-nums text-brand-text" dir="ltr">{time(a.starts_at)}</span>
                                     <Initials name={a.client_name} />
                                     <span className="min-w-0 flex-1">
-                                        <span className="block truncate text-sm font-bold text-[var(--foreground)]">{a.client_name}</span>
-                                        <span className="block truncate text-xs text-[var(--foreground-muted)]">
+                                        <span className="block truncate text-sm font-bold text-ink">{a.client_name}</span>
+                                        <span className="block truncate text-xs text-ink-muted">
                                             {a.title}{manyArtists && a.artist_name ? ` · ${a.artist_name}` : ""}
                                         </span>
                                     </span>
@@ -73,7 +73,7 @@ export function TodayAppointments({ list }: { list: TodayAppt[] }) {
                 </ul>
             )}
             {list.length > SHOWN && (
-                <p className="pt-2 text-center text-xs font-semibold text-[var(--foreground-muted)]">
+                <p className="pt-2 text-center text-xs font-semibold text-ink-muted">
                     {list.length - SHOWN === 1 ? tx("ועוד תור אחד") : tx("ועוד {0} תורים", { 0: list.length - SHOWN })}
                 </p>
             )}
@@ -108,23 +108,23 @@ export function RevenueChart({ monthDays, days30, total30, change30 }: {
     const empty = shown.every(d => d.cents === 0);
     const tab = (value: "month" | "30", label: string) => (
         <button type="button" role="radio" aria-checked={period === value} onClick={() => setPeriod(value)}
-            className={`rounded-lg px-2.5 py-1 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 ${
-                period === value ? "bg-[var(--surface)] text-blue-700 shadow-sm" : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]"}`}>
+            className={`rounded-control px-2.5 py-1 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-text/40 ${
+                period === value ? "bg-surface text-brand-text shadow-raised" : "text-ink-muted hover:text-ink"}`}>
             {label}
         </button>
     );
     return (
         <Widget title={period === "month" ? tx("הכנסות החודש") : tx("הכנסות — 30 ימים אחרונים")} icon={ChartColumn}
             side={
-                <div role="radiogroup" aria-label={tx("תקופה")} className="flex shrink-0 gap-0.5 rounded-xl bg-slate-100 p-0.5">
+                <div role="radiogroup" aria-label={tx("תקופה")} className="flex shrink-0 gap-0.5 rounded-control bg-surface-muted p-0.5">
                     {tab("month", tx("החודש"))}{tab("30", tx("30 ימים אחרונים"))}
                 </div>
             }>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span className="text-xs font-semibold text-[var(--foreground-muted)]">{range}</span>
+                <span className="text-xs font-semibold text-ink-muted">{range}</span>
                 {period === "30" && (
                     <>
-                        <span className="text-lg font-black tabular-nums text-[var(--foreground)]" dir="ltr">{ils(total30)}</span>
+                        <span className="text-lg font-black tabular-nums text-ink" dir="ltr">{ils(total30)}</span>
                         <Change pct={change30} label={tx("לעומת 30 הימים שלפני")} />
                     </>
                 )}
@@ -157,7 +157,7 @@ export function RevenueChart({ monthDays, days30, total30, change30 }: {
                 </ResponsiveContainer>
                 {empty && (
                     <figcaption className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                        <span className="rounded-lg bg-[var(--surface)]/90 px-3 py-1.5 text-sm text-[var(--foreground-muted)]">
+                        <span className="rounded-control bg-surface/90 px-3 py-1.5 text-sm text-ink-muted">
                             {period === "month" ? tx("עוד אין הכנסות החודש") : tx("עוד אין הכנסות ב-30 הימים האחרונים")}
                         </span>
                     </figcaption>
@@ -169,13 +169,13 @@ export function RevenueChart({ monthDays, days30, total30, change30 }: {
 
 // ── the latest leads ──
 const SOURCE_ICON: Record<string, { icon: LucideIcon; tone: string }> = {
-    whatsapp:  { icon: MessageCircle, tone: "bg-emerald-50 text-emerald-600" },
-    instagram: { icon: Camera,        tone: "bg-pink-50 text-pink-600" },
-    facebook:  { icon: ThumbsUp,      tone: "bg-blue-50 text-blue-600" },
-    tiktok:    { icon: Music2,        tone: "bg-slate-100 text-slate-700" },
-    google:    { icon: Search,        tone: "bg-sky-50 text-sky-600" },
-    bizfind:   { icon: Compass,       tone: "bg-violet-50 text-violet-600" },
-    manual:    { icon: PencilLine,    tone: "bg-slate-100 text-slate-600" },
+    whatsapp:  { icon: MessageCircle, tone: "bg-success-soft text-success" },
+    instagram: { icon: Camera,        tone: "bg-brand-soft text-brand-text" },
+    facebook:  { icon: ThumbsUp,      tone: "bg-brand-soft text-brand-text" },
+    tiktok:    { icon: Music2,        tone: "bg-surface-muted text-ink" },
+    google:    { icon: Search,        tone: "bg-brand-soft text-brand-text" },
+    bizfind:   { icon: Compass,       tone: "bg-brand-soft text-brand-text" },
+    manual:    { icon: PencilLine,    tone: "bg-surface-muted text-ink-muted" },
 };
 
 function when(iso: string): string {
@@ -196,30 +196,30 @@ export function RecentLeads({ leads, unseen, onAll }: { leads: RecentLead[]; uns
             )}>
             {leads.length === 0 ? (
                 <div className="flex flex-1 flex-col items-center justify-center gap-2 py-8 text-center">
-                    <CircleCheck className="h-8 w-8 text-slate-300" strokeWidth={ICON_STROKE} aria-hidden />
-                    <p className="text-sm text-[var(--foreground-muted)]">{tx("עוד אין לידים")}</p>
+                    <CircleCheck className="h-8 w-8 text-ink-subtle" strokeWidth={ICON_STROKE} aria-hidden />
+                    <p className="text-sm text-ink-muted">{tx("עוד אין לידים")}</p>
                 </div>
             ) : (
-                <ul className="flex-1 divide-y divide-slate-100">
+                <ul className="flex-1 divide-y divide-line">
                     {leads.map(l => {
                         const s = SOURCE_ICON[l.source] ?? SOURCE_ICON.manual;
                         return (
                             <li key={l.id}>
                                 <button type="button" onClick={onAll}
-                                    className="flex w-full items-center gap-3 rounded-xl px-1.5 py-2.5 text-start transition-colors hover:bg-[var(--background)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40">
+                                    className="flex w-full items-center gap-3 rounded-control px-1.5 py-2.5 text-start transition-colors hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-text/40">
                                     <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${s.tone}`}>
                                         <s.icon className="h-[18px] w-[18px]" strokeWidth={ICON_STROKE} aria-hidden />
                                     </span>
                                     <span className="min-w-0 flex-1">
                                         <span className="flex items-center gap-1.5">
-                                            <span className="truncate text-sm font-bold text-[var(--foreground)]">{l.name}</span>
+                                            <span className="truncate text-sm font-bold text-ink">{l.name}</span>
                                             {!l.seen && <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: "var(--accent)" }} title={tx("חדש")} />}
                                         </span>
-                                        <span className="block truncate text-xs text-[var(--foreground-muted)]">
+                                        <span className="block truncate text-xs text-ink-muted">
                                             {srcOf(l.source).label}{l.service_interest ? ` · ${l.service_interest}` : ""}
                                         </span>
                                     </span>
-                                    <span className="shrink-0 text-xs tabular-nums text-[var(--foreground-muted)]" dir="ltr">{when(l.created_at)}</span>
+                                    <span className="shrink-0 text-xs tabular-nums text-ink-muted" dir="ltr">{when(l.created_at)}</span>
                                 </button>
                             </li>
                         );

@@ -1,3 +1,4 @@
+import { CircleCheck, CircleX, Clock, TriangleAlert, type LucideIcon } from "lucide-react";
 import { tx } from "@/lib/i18n";
 
 // Single source of truth for appointment status → color/label/icon.
@@ -6,11 +7,12 @@ import { tx } from "@/lib/i18n";
 // breaks color-matching without any visible error.
 export type AppointmentStatus = "scheduled" | "done" | "canceled" | "no_show";
 
-export const STATUS_META: Record<AppointmentStatus, { color: string; label: string; icon: string }> = {
-    scheduled: { color: "#3b82f6", label: "מתוכנן", icon: "🕒" },
-    done:      { color: "#10b981", label: "בוצע",   icon: "✅" },
-    canceled:  { color: "#ef4444", label: "בוטל",   icon: "✕" },
-    no_show:   { color: "#f59e0b", label: "לא הגיע", icon: "⚠️" },
+// the icon is a Lucide icon, never an emoji (BizControl 2.0)
+export const STATUS_META: Record<AppointmentStatus, { color: string; label: string; Icon: LucideIcon }> = {
+    scheduled: { color: "#3b82f6", label: "מתוכנן", Icon: Clock },
+    done:      { color: "#10b981", label: "בוצע",   Icon: CircleCheck },
+    canceled:  { color: "#ef4444", label: "בוטל",   Icon: CircleX },
+    no_show:   { color: "#f59e0b", label: "לא הגיע", Icon: TriangleAlert },
 };
 
 /** The status's color, icon and label — the label in the user's language (lib/i18n tx). */

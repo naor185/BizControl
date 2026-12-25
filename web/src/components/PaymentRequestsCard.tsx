@@ -65,40 +65,40 @@ export default function PaymentRequestsCard({ onCount }: {
     return (
         <>
         {list.length > 0 && (
-        <div id="payment-requests" className="bg-white rounded-2xl border-2 border-sky-300 shadow-sm overflow-hidden scroll-mt-24">
-            <div className="px-5 py-4 bg-sky-50 border-b border-sky-200 flex items-center gap-3">
-                <Link2 className="w-5 h-5 text-sky-700" aria-hidden />
+        <div id="payment-requests" className="bg-white rounded-card border-2 border-brand/25 shadow-raised overflow-hidden scroll-mt-24">
+            <div className="px-5 py-4 bg-brand-soft border-b border-brand/25 flex items-center gap-3">
+                <Link2 className="w-5 h-5 text-brand-text" aria-hidden />
                 <div className="flex-1">
-                    <div className="font-bold text-sky-900">{tx("קישורים לתשלום")}</div>
-                    <div className="text-xs text-sky-700">{tx("קישורים שנשלחו ללקוחות בוואטסאפ — מי שלחץ \"שילמתי\" מסומן, עם הצילום ששלח")}</div>
+                    <div className="font-bold text-brand-text">{tx("קישורים לתשלום")}</div>
+                    <div className="text-xs text-brand-text">{tx("קישורים שנשלחו ללקוחות בוואטסאפ — מי שלחץ \"שילמתי\" מסומן, עם הצילום ששלח")}</div>
                 </div>
             </div>
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-line">
                 {list.map(r => (
                     <div key={r.id} className="px-5 py-4 flex items-center gap-3 flex-wrap">
                         <div className="flex-1 min-w-0">
-                            <div className="font-semibold text-slate-800 truncate">{r.client_name || tx("לקוח")} · <span dir="ltr">{ils(r.amount_cents)}</span></div>
-                            <div className="text-xs text-slate-500 truncate">{r.what}</div>
-                            {takenOff(r) && <div className="text-xs text-violet-700 truncate">{takenOff(r)}</div>}
+                            <div className="font-semibold text-ink truncate">{r.client_name || tx("לקוח")} · <span dir="ltr">{ils(r.amount_cents)}</span></div>
+                            <div className="text-xs text-ink-muted truncate">{r.what}</div>
+                            {takenOff(r) && <div className="text-xs text-brand-text truncate">{takenOff(r)}</div>}
                             {r.status === "reported" ? (
-                                <div className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2 py-0.5">
+                                <div className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-success bg-success-soft border border-success/25 rounded-full px-2 py-0.5">
                                     <CircleCheck className="w-3.5 h-3.5" aria-hidden />{tx("הלקוח דיווח ששילם")}
                                 </div>
                             ) : (
-                                <div className="mt-1 inline-block text-xs font-semibold text-slate-500 bg-slate-100 rounded-full px-2 py-0.5">{tx("נשלח — מחכה לתשלום")}</div>
+                                <div className="mt-1 inline-block text-xs font-semibold text-ink-muted bg-surface-muted rounded-full px-2 py-0.5">{tx("נשלח — מחכה לתשלום")}</div>
                             )}
-                            {r.client_note && <div className="text-xs text-slate-600 mt-1">“{r.client_note}”</div>}
+                            {r.client_note && <div className="text-xs text-ink-muted mt-1">“{r.client_note}”</div>}
                         </div>
                         {r.proof_url && (
                             <a href={imgUrl(r.proof_url)} target="_blank" rel="noopener noreferrer" className="shrink-0">
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img src={imgUrl(r.proof_url)} alt={tx("צילום התשלום")} className="w-10 h-14 object-cover rounded-lg border border-slate-200" />
+                                <img src={imgUrl(r.proof_url)} alt={tx("צילום התשלום")} className="w-10 h-14 object-cover rounded-control border border-line" />
                             </a>
                         )}
                         <button type="button" onClick={() => setApproving(r)}
-                            className="px-3 py-1.5 bg-emerald-600 text-white text-xs font-bold rounded-lg hover:bg-emerald-700">{tx("קיבלתי")}</button>
+                            className="px-3 py-1.5 bg-success text-white text-xs font-bold rounded-control hover:bg-success/90">{tx("קיבלתי")}</button>
                         <button type="button" onClick={() => cancel(r)}
-                            className="px-3 py-1.5 bg-white border border-slate-200 text-slate-600 text-xs font-semibold rounded-lg hover:bg-slate-50">{tx("ביטול")}</button>
+                            className="px-3 py-1.5 bg-white border border-line text-ink-muted text-xs font-semibold rounded-control hover:bg-surface-muted">{tx("ביטול")}</button>
                     </div>
                 ))}
             </div>
@@ -131,43 +131,43 @@ function ApproveWindow({ req, onClose, onDone }: { req: Req; onClose: () => void
     };
 
     return (
-        <div className="fixed inset-0 bg-black/50 z-[60] flex items-end sm:items-center justify-center p-4" onClick={onClose}>
-            <div className="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl" onClick={e => e.stopPropagation()}>
+        <div className="fixed inset-0 bg-ink/50 z-[60] flex items-end sm:items-center justify-center p-4" onClick={onClose}>
+            <div className="bg-white rounded-dialog w-full max-w-sm p-6 shadow-overlay" onClick={e => e.stopPropagation()}>
                 {done ? (
                     <div className="text-center py-2">
-                        <CircleCheck className="w-12 h-12 mx-auto mb-3 text-emerald-600" aria-hidden />
-                        <div className="text-xl font-black text-slate-800 mb-1">{tx("התשלום התקבל")}</div>
-                        <div className="text-sm text-slate-500 mb-6">
+                        <CircleCheck className="w-12 h-12 mx-auto mb-3 text-success" aria-hidden />
+                        <div className="text-xl font-black text-ink mb-1">{tx("התשלום התקבל")}</div>
+                        <div className="text-sm text-ink-muted mb-6">
                             {req.from === "till" ? tx("המכירה נרשמה בקופה והקבלה הופקה") : tx("התשלום נרשם בתור והקבלה הופקה")}
                         </div>
-                        <button type="button" onClick={onClose} className="w-full py-3 rounded-2xl bg-slate-900 text-white font-black text-sm">{tx("סגור")}</button>
+                        <button type="button" onClick={onClose} className="w-full py-3 rounded-card bg-ink text-white font-black text-sm">{tx("סגור")}</button>
                     </div>
                 ) : (
                     <>
                         <div className="text-center mb-4">
-                            <div className="text-lg font-black text-slate-800">{tx("אישור קבלת תשלום")}</div>
-                            <div className="text-sm text-slate-500">{req.client_name}</div>
-                            <div className="text-3xl font-black text-emerald-700 mt-1" dir="ltr">{ils(req.amount_cents)}</div>
-                            {takenOff(req) && <div className="text-xs font-semibold text-violet-700 mt-1">{tx("{0} — יירדו עם האישור", { 0: takenOff(req) })}</div>}
+                            <div className="text-lg font-black text-ink">{tx("אישור קבלת תשלום")}</div>
+                            <div className="text-sm text-ink-muted">{req.client_name}</div>
+                            <div className="text-3xl font-black text-success mt-1" dir="ltr">{ils(req.amount_cents)}</div>
+                            {takenOff(req) && <div className="text-xs font-semibold text-brand-text mt-1">{tx("{0} — יירדו עם האישור", { 0: takenOff(req) })}</div>}
                         </div>
-                        <div className="text-xs font-bold text-slate-500 mb-2">{tx("באיזה אמצעי קיבלת?")}</div>
+                        <div className="text-xs font-bold text-ink-muted mb-2">{tx("באיזה אמצעי קיבלת?")}</div>
                         <div className="grid grid-cols-3 gap-2 mb-4">
                             {METHODS.map(m => (
                                 <button key={m.value} type="button" onClick={() => setMethod(m.value)}
-                                    className={`rounded-2xl border-2 py-3 flex flex-col items-center gap-1 text-sm font-bold ${method === m.value ? "border-emerald-500 bg-emerald-50 text-emerald-700" : "border-slate-200 text-slate-600"}`}>
+                                    className={`rounded-card border-2 py-3 flex flex-col items-center gap-1 text-sm font-bold ${method === m.value ? "border-success bg-success-soft text-success" : "border-line text-ink-muted"}`}>
                                     <m.icon className="w-5 h-5" aria-hidden />{m.label}
                                 </button>
                             ))}
                         </div>
-                        <div className="flex items-center justify-between rounded-2xl bg-sky-50 border border-sky-200 px-4 py-3 mb-4">
-                            <span className="text-sm font-semibold text-slate-700">{tx("שלח קישור קבלה ללקוח")}</span>
-                            <Switch size="sm" checked={sendReceipt} onChange={setSendReceipt} onColor="bg-sky-500" />
+                        <div className="flex items-center justify-between rounded-card bg-brand-soft border border-brand/25 px-4 py-3 mb-4">
+                            <span className="text-sm font-semibold text-ink">{tx("שלח קישור קבלה ללקוח")}</span>
+                            <Switch size="sm" checked={sendReceipt} onChange={setSendReceipt} onColor="bg-brand" />
                         </div>
-                        {error && <div className="text-sm text-rose-600 font-semibold mb-3">{error}</div>}
+                        {error && <div className="text-sm text-danger font-semibold mb-3">{error}</div>}
                         <div className="flex gap-3">
-                            <button type="button" onClick={onClose} className="flex-1 py-3 rounded-2xl border border-slate-200 text-slate-600 font-semibold text-sm">{tx("ביטול")}</button>
+                            <button type="button" onClick={onClose} className="flex-1 py-3 rounded-card border border-line text-ink-muted font-semibold text-sm">{tx("ביטול")}</button>
                             <button type="button" onClick={approve} disabled={busy}
-                                className="flex-[2] py-3 rounded-2xl bg-emerald-600 text-white font-black text-sm disabled:opacity-50">
+                                className="flex-[2] py-3 rounded-card bg-success text-white font-black text-sm disabled:opacity-50">
                                 {busy ? tx("מאשר...") : tx("אשר וצור קבלה")}
                             </button>
                         </div>

@@ -42,13 +42,13 @@ export default function ClientCouponOffer({ clientId, amountCents, activeCode, o
     if (dismissed || shown.length === 0) return null;
 
     return (
-        <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 space-y-2">
+        <div role="status" className="rounded-control border border-warning/25 bg-warning-soft p-3 space-y-2">
             <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 text-sm font-bold text-amber-900">
+                <div className="flex items-center gap-1.5 text-sm font-bold text-warning">
                     <TicketPercent className="w-4 h-4 shrink-0" aria-hidden />
                     {shown.length === 1 ? tx("ללקוח יש קופון — להשתמש בו?") : tx("ללקוח יש {0} קופונים — להשתמש באחד?", { 0: shown.length })}
                 </div>
-                <button type="button" onClick={() => setDismissed(true)} aria-label={tx("לא עכשיו")} className="w-8 h-8 flex items-center justify-center rounded-full text-amber-700 hover:bg-amber-100">
+                <button type="button" onClick={() => setDismissed(true)} aria-label={tx("לא עכשיו")} className="w-8 h-8 flex items-center justify-center rounded-full text-warning hover:bg-warning/15">
                     <X className="w-4 h-4" aria-hidden />
                 </button>
             </div>
@@ -56,19 +56,19 @@ export default function ClientCouponOffer({ clientId, amountCents, activeCode, o
                 const short = !!o.min_amount_cents && amountCents > 0 && amountCents < o.min_amount_cents;
                 const min = o.min_amount_cents ? (o.min_amount_cents / 100).toLocaleString(intl()) : null;
                 return (
-                    <div key={o.code} className="flex items-center justify-between gap-2 rounded-lg bg-white border border-amber-100 px-3 py-2">
+                    <div key={o.code} className="flex items-center justify-between gap-2 rounded-control bg-white border border-warning/25 px-3 py-2">
                         <div className="min-w-0 text-sm">
-                            <div className="font-bold text-slate-800">
+                            <div className="font-bold text-ink">
                                 {tx(KIND[o.kind])} <span className="font-mono" dir="ltr">{o.code}</span> · {o.discount_percent}%
                             </div>
                             {min && (
-                                <div className={`text-xs ${short ? "text-rose-600 font-semibold" : "text-slate-500"}`}>
+                                <div className={`text-xs ${short ? "text-danger font-semibold" : "text-ink-muted"}`}>
                                     {short ? tx("לא חל כאן — הקופון מ-{0} ₪ ומעלה", { 0: min }) : tx("מ-{0} ₪ ומעלה", { 0: min })}
                                 </div>
                             )}
                         </div>
                         <button type="button" disabled={short} onClick={() => onUse(o.code)}
-                            className="shrink-0 min-h-9 px-3 rounded-lg bg-amber-500 text-white text-sm font-bold hover:bg-amber-600 disabled:opacity-40 disabled:cursor-not-allowed">
+                            className="shrink-0 min-h-9 px-3 rounded-control bg-warning text-white text-sm font-bold hover:bg-warning/90 disabled:opacity-40 disabled:cursor-not-allowed">
                             {tx("השתמש")}
                         </button>
                     </div>

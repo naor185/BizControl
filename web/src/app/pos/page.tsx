@@ -11,7 +11,7 @@ import AppShell from "@/components/AppShell";
 import RequireAuth from "@/components/RequireAuth";
 import PinModal from "@/components/PinModal";
 import ClientCouponOffer from "@/components/ClientCouponOffer";
-import { Tag, Gift, X } from "lucide-react";
+import { Tag, Gift, X, Banknote, CreditCard, Smartphone, Landmark, CircleCheck, Package, Crown, ShoppingCart, Star } from "lucide-react";
 
 import { tx, intl } from "@/lib/i18n";
 import InstallmentsPicker from "@/components/pay/InstallmentsPicker";
@@ -28,11 +28,11 @@ type TransactionOut = {
 };
 
 const PAYMENT_METHODS = [
-    { key: "cash",          label: tx("מזומן"),   icon: "💵" },
-    { key: "credit",        label: tx("אשראי"),   icon: "💳" },
-    { key: "bit",           label: "Bit",     icon: "📱" },
-    { key: "paybox",        label: "PayBox",  icon: "📲" },
-    { key: "bank_transfer", label: tx("העברה"),   icon: "🏦" },
+    { key: "cash",          label: tx("מזומן"),   icon: Banknote },
+    { key: "credit",        label: tx("אשראי"),   icon: CreditCard },
+    { key: "bit",           label: "Bit",     icon: Smartphone },
+    { key: "paybox",        label: "PayBox",  icon: Smartphone },
+    { key: "bank_transfer", label: tx("העברה"),   icon: Landmark },
 ];
 const METHOD_LABELS: Record<string, string> = { cash:tx("מזומן"), credit:tx("אשראי"), bit:"Bit", paybox:"PayBox", bank_transfer:tx("העברה בנקאית"), credit_card:tx("אשראי"), other:tx("אחר") };
 
@@ -112,52 +112,52 @@ function ReceiptModal({ txn, clientId, onClose, onBack }: { txn: TransactionOut;
     };
 
     return (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
-            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-xs overflow-hidden" onClick={e => e.stopPropagation()}>
-                <div className="bg-emerald-600 text-white px-5 py-4 text-center">
-                    <div className="text-2xl mb-1">✅</div>
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/50 p-4" onClick={onClose}>
+            <div className="bg-white rounded-card shadow-overlay w-full max-w-xs overflow-hidden" onClick={e => e.stopPropagation()}>
+                <div className="bg-success text-white px-5 py-4 text-center">
+                    <CircleCheck className="mx-auto mb-1 h-7 w-7" aria-hidden />
                     <div className="text-lg font-bold">{tx("תשלום בוצע!")}</div>
-                    {txn.client_name && <div className="text-emerald-100 text-xs mt-0.5">{txn.client_name}</div>}
+                    {txn.client_name && <div className="text-white/80 text-xs mt-0.5">{txn.client_name}</div>}
                 </div>
                 <div className="p-4 space-y-2">
                     <div className="space-y-1">
                         {txn.items.map((item, i) => (
                             <div key={i} className="flex justify-between text-sm">
-                                <span className="text-slate-600">{item.description} ×{item.quantity}</span>
+                                <span className="text-ink-muted">{item.description} ×{item.quantity}</span>
                                 <span className="font-semibold">₪{(item.total_price_cents/100).toFixed(2)}</span>
                             </div>
                         ))}
                     </div>
                     <div className="border-t pt-2">
                         {txn.discount_cents > 0 && (
-                            <div className="flex justify-between text-sm text-rose-600">
+                            <div className="flex justify-between text-sm text-danger">
                                 <span>{tx("הנחה")}</span><span>-₪{(txn.discount_cents/100).toFixed(2)}</span>
                             </div>
                         )}
                         <div className="flex justify-between font-bold text-base">
                             <span>{tx("סה״כ")}</span>
-                            <span className="text-emerald-700">₪{(txn.total_cents/100).toFixed(2)}</span>
+                            <span className="text-success">₪{(txn.total_cents/100).toFixed(2)}</span>
                         </div>
-                        <div className="flex justify-between text-xs text-slate-400 mt-0.5">
+                        <div className="flex justify-between text-xs text-ink-subtle mt-0.5">
                             <span>{tx("אמצעי תשלום")}</span><span>{METHOD_LABELS[txn.method] || txn.method}</span>
                         </div>
                     </div>
                     {txn.points_earned > 0 && (
-                        <div className="bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5 text-center text-xs text-amber-700 font-bold">
+                        <div className="bg-warning-soft border border-warning/25 rounded-control px-3 py-1.5 text-center text-xs text-warning font-bold">
                             +{txn.points_earned} {tx("נקודות נוספו")}
                         </div>
                     )}
                     {txn.receipt_message_job_id && !receiptCanceled && (
-                        <div className="flex items-center justify-between bg-blue-50 border border-blue-200 rounded-lg px-3 py-1.5 text-xs">
-                            <span className="text-blue-700 font-semibold">{tx("📲 קבלה נשלחת בוואטסאפ ללקוח...")}</span>
+                        <div className="flex items-center justify-between bg-brand-soft border border-brand/25 rounded-control px-3 py-1.5 text-xs">
+                            <span className="text-brand-text font-semibold">{tx("קבלה נשלחת בוואטסאפ ללקוח...")}</span>
                             <button type="button" onClick={cancelReceiptSend} disabled={cancelingReceipt}
-                                className="text-rose-600 font-bold underline disabled:opacity-50 shrink-0 ms-2">
+                                className="text-danger font-bold underline disabled:opacity-50 shrink-0 ms-2">
                                 {cancelingReceipt ? tx("מבטל...") : tx("בטל שליחה")}
                             </button>
                         </div>
                     )}
                     {receiptCanceled && (
-                        <div className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-center text-xs text-slate-500 font-semibold">
+                        <div className="bg-surface-muted border border-line rounded-control px-3 py-1.5 text-center text-xs text-ink-muted font-semibold">
                             {tx("שליחת הקבלה בוואטסאפ בוטלה")}
                         </div>
                     )}
@@ -166,20 +166,20 @@ function ReceiptModal({ txn, clientId, onClose, onBack }: { txn: TransactionOut;
                     {/* the documents are the management's (a worker at the till: the sale's receipt goes out by itself) */}
                     {isWorker() ? null : !invoiceId ? (
                         <button type="button" onClick={createInvoice} disabled={creating}
-                            className="w-full bg-violet-600 hover:bg-violet-700 disabled:opacity-60 text-white font-bold py-2.5 rounded-xl text-sm transition-colors">
-                            {creating ? tx("מפיק...") : tx("🧾 הפק קבלה")}
+                            className="w-full bg-brand hover:bg-brand-hover disabled:opacity-60 text-on-brand font-bold py-2.5 rounded-control text-sm transition-colors">
+                            {creating ? tx("מפיק...") : tx("הפק קבלה")}
                         </button>
                     ) : (
                         <button type="button" onClick={downloadPdf}
-                            className="w-full bg-violet-600 hover:bg-violet-700 text-white font-bold py-2.5 rounded-xl text-sm transition-colors">
-                            {tx("📄 הורד PDF")}
+                            className="w-full bg-brand hover:bg-brand-hover text-on-brand font-bold py-2.5 rounded-control text-sm transition-colors">
+                            {tx("הורד PDF")}
                         </button>
                     )}
-                    <button onClick={onClose} className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm transition-colors">
+                    <button onClick={onClose} className="w-full bg-success hover:bg-success/90 text-white font-bold py-2.5 rounded-control text-sm transition-colors">
                         {tx("מכירה חדשה")}
                     </button>
                     {/* back to where the till was opened from — the calendar, לוח בקרה (the owner, 2026-10-27) */}
-                    <button type="button" onClick={onBack} className="w-full border border-slate-200 hover:bg-slate-50 text-slate-600 font-bold py-2.5 rounded-xl text-sm transition-colors">
+                    <button type="button" onClick={onBack} className="w-full border border-line hover:bg-surface-muted text-ink-muted font-bold py-2.5 rounded-control text-sm transition-colors">
                         {tx("חזרה")}
                     </button>
                 </div>
@@ -528,8 +528,8 @@ export default function PosPage() {
     const LeftPanel = (
         <div className="flex flex-col h-full overflow-hidden bg-white">
             {/* Calc display */}
-            <div className="bg-slate-900 text-white px-4 py-2 shrink-0">
-                <div className="text-xs text-slate-400 h-4 truncate">{itemDesc || " "}</div>
+            <div className="bg-ink text-white px-4 py-2 shrink-0">
+                <div className="text-xs text-ink-subtle h-4 truncate">{itemDesc || " "}</div>
                 <div className="text-2xl font-mono font-bold text-start">
                     ₪{parseFloat(calcDisplay || "0").toLocaleString(intl(), { minimumFractionDigits: calcDisplay.includes(".") ? calcDisplay.split(".")[1]?.length || 0 : 0 })}
                 </div>
@@ -537,7 +537,7 @@ export default function PosPage() {
             {/* Desc input */}
             <div className="px-4 md:px-2 pt-2 shrink-0">
                 <input value={itemDesc} onChange={e => setItemDesc(e.target.value)} placeholder={tx("תיאור...")}
-                    className="w-full border border-slate-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                    className="w-full border border-line rounded-control px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-success"
                     onKeyDown={e => e.key === "Enter" && handleAddItem()} />
             </div>
             {/* Numpad — compact, with "add to cart" right under it: on a short screen the services above the pad pushed
@@ -545,15 +545,15 @@ export default function PosPage() {
             <div data-tour="pos-pad" className="grid grid-cols-3 gap-1.5 px-4 md:px-3 pt-2 shrink-0">
                 {[["7","8","9"],["4","5","6"],["1","2","3"],[".", "0","⌫"]].flat().map(k => (
                     <button key={k} type="button" onClick={() => handleNumKey(k)}
-                        className={`h-11 rounded-xl font-bold text-lg transition-all active:scale-95 ${k === "⌫" ? "bg-rose-50 text-rose-500 border border-rose-200 hover:bg-rose-100" : "bg-slate-50 border border-slate-200 text-slate-800 hover:bg-emerald-50 hover:border-emerald-300"}`}>
+                        className={`h-11 rounded-control font-bold text-lg transition-all active:scale-95 ${k === "⌫" ? "bg-danger-soft text-danger border border-danger/25 hover:bg-danger/15" : "bg-surface-muted border border-line text-ink hover:bg-success-soft hover:border-success/25"}`}>
                         {k}
                     </button>
                 ))}
             </div>
             {/* Add button */}
-            <div className="px-4 md:px-3 pt-2 pb-2 shrink-0 border-b border-slate-100">
+            <div className="px-4 md:px-3 pt-2 pb-2 shrink-0 border-b border-line">
                 <button type="button" data-tour="pos-add" onClick={handleAddItem} disabled={calcDisplay === "0" || parseFloat(calcDisplay) <= 0}
-                    className="w-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white font-bold min-h-11 rounded-xl text-sm transition-all active:scale-95 shadow-sm">
+                    className="w-full bg-success hover:bg-success/90 disabled:opacity-40 text-white font-bold min-h-11 rounded-control text-sm transition-all active:scale-95 shadow-raised">
                     {tx("+ הוסף לעגלה")}
                 </button>
             </div>
@@ -561,13 +561,13 @@ export default function PosPage() {
             <div className="flex-1 min-h-0 overflow-y-auto">
                 {services.length > 0 && (
                     <div data-tour="pos-services" className="px-4 md:px-3 pt-2">
-                        <div className="text-[11px] font-bold text-slate-400 mb-1.5">{tx("טיפולים")}</div>
+                        <div className="text-[11px] font-bold text-ink-subtle mb-1.5">{tx("טיפולים")}</div>
                         <div className="flex flex-wrap gap-1.5" role="group" aria-label={tx("טיפולים מוכנים")}>
                             {services.map(svc => {
                                 const on = pickedNames.includes(svc.name);
                                 return (
                                     <button key={svc.id} type="button" onClick={() => toggleService(svc.name)} aria-pressed={on}
-                                        className={`min-h-9 px-3 rounded-full text-sm font-semibold border transition-colors ${on ? "bg-emerald-600 text-white border-emerald-600" : "bg-white text-slate-700 border-slate-200 hover:border-emerald-300 hover:bg-emerald-50"}`}>
+                                        className={`min-h-9 px-3 rounded-full text-sm font-semibold border transition-colors ${on ? "bg-success text-white border-success" : "bg-white text-ink border-line hover:border-success/25 hover:bg-success-soft"}`}>
                                         {svc.name}
                                     </button>
                                 );
@@ -579,7 +579,7 @@ export default function PosPage() {
                 <div className="flex gap-1 px-4 md:px-3 pt-3 overflow-x-auto">
                     {[null, ...categories].map(cat => (
                         <button key={cat ?? "all"} type="button" onClick={() => setCategoryFilter(cat)}
-                            className={`shrink-0 px-2 py-1 rounded-lg text-xs font-medium transition-colors ${categoryFilter === cat ? "bg-slate-800 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>
+                            className={`shrink-0 px-2 py-1 rounded-control text-xs font-medium transition-colors ${categoryFilter === cat ? "bg-ink text-white" : "bg-surface-muted text-ink-muted hover:bg-line"}`}>
                             {cat ?? tx("הכל")}
                         </button>
                     ))}
@@ -587,21 +587,21 @@ export default function PosPage() {
                 {/* Products */}
                 <div className="px-4 py-2 md:p-3">
                     {filteredProducts.length === 0 ? (
-                        <div className="text-center text-slate-300 mt-4 text-xs">
-                            <div className="text-2xl mb-1">📦</div>{tx("אין מוצרים")}
-                            <a href="/products" className="block text-blue-400 hover:underline mt-1">{tx("הוסף מוצרים")}</a>
+                        <div className="text-center text-ink-subtle mt-4 text-xs">
+                            <Package className="mx-auto mb-1 h-6 w-6" aria-hidden />{tx("אין מוצרים")}
+                            <a href="/products" className="block text-brand-text hover:underline mt-1">{tx("הוסף מוצרים")}</a>
                         </div>
                     ) : (
                         <div className="grid grid-cols-2 gap-1.5">
                             {filteredProducts.map(p => (
                                 <button key={p.id} type="button" onClick={() => addProduct(p)} disabled={p.stock_quantity === 0}
-                                    className={`bg-white rounded-xl border p-2 text-start transition-all active:scale-95 ${p.stock_quantity === 0 ? "opacity-40 cursor-not-allowed border-slate-100" : "border-slate-200 hover:border-emerald-400 hover:shadow-sm"}`}>
+                                    className={`bg-white rounded-control border p-2 text-start transition-all active:scale-95 ${p.stock_quantity === 0 ? "opacity-40 cursor-not-allowed border-line" : "border-line hover:border-success hover:shadow-raised"}`}>
                                     {p.image_url
-                                        ? <img src={p.image_url} alt={p.name} className="w-full h-10 object-cover rounded-lg mb-1" />
-                                        : <div className="w-full h-10 bg-slate-100 rounded-lg mb-1 flex items-center justify-center text-base">📦</div>}
-                                    <div className="font-semibold text-slate-800 text-xs truncate leading-tight">{p.name}</div>
-                                    <div className="text-emerald-700 font-bold text-xs">₪{Number(p.price).toFixed(2)}</div>
-                                    <div className={`text-[9px] ${p.stock_quantity <= 3 ? "text-rose-500" : "text-slate-400"}`}>
+                                        ? <img src={p.image_url} alt={p.name} className="w-full h-10 object-cover rounded-control mb-1" />
+                                        : <div className="w-full h-10 bg-surface-muted rounded-control mb-1 flex items-center justify-center"><Package className="h-5 w-5 text-ink-subtle" aria-hidden /></div>}
+                                    <div className="font-semibold text-ink text-xs truncate leading-tight">{p.name}</div>
+                                    <div className="text-success font-bold text-xs">₪{Number(p.price).toFixed(2)}</div>
+                                    <div className={`text-[9px] ${p.stock_quantity <= 3 ? "text-danger" : "text-ink-subtle"}`}>
                                         {p.stock_quantity === 0 ? tx("אזל") : tx("{0} במלאי", { 0: p.stock_quantity })}
                                     </div>
                                 </button>
@@ -615,38 +615,38 @@ export default function PosPage() {
 
     // ── Right Panel (Cart + Checkout) ─────────────────────────────────────────
     const RightPanel = (
-        <div className="flex flex-col h-full overflow-hidden bg-slate-50">
+        <div className="flex flex-col h-full overflow-hidden bg-surface-muted">
             {/* Client — prominent */}
-            <div className="bg-white border-b border-slate-200 px-4 py-3 shrink-0">
+            <div className="bg-white border-b border-line px-4 py-3 shrink-0">
                 <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-bold text-slate-700">{tx("👤 לקוח")}</span>
-                    <button type="button" onClick={() => setShowAddClient(true)} className="text-sm text-emerald-600 font-bold hover:text-emerald-700">{tx("+ לקוח חדש")}</button>
+                    <span className="text-sm font-bold text-ink">{tx("לקוח")}</span>
+                    <button type="button" onClick={() => setShowAddClient(true)} className="text-sm text-success font-bold hover:text-success">{tx("+ לקוח חדש")}</button>
                 </div>
                 {client ? (
-                    <div className="flex items-center gap-2 bg-emerald-50 border-2 border-emerald-300 rounded-xl px-4 py-2.5">
+                    <div className="flex items-center gap-2 bg-success-soft border-2 border-success/25 rounded-control px-4 py-2.5">
                         <div className="flex-1 min-w-0">
-                            <div className="text-base font-bold text-emerald-800 truncate flex items-center gap-1.5">
+                            <div className="text-base font-bold text-success truncate flex items-center gap-1.5">
                                 {client.full_name || client.name}
-                                {client.is_club_member && <span className="text-xs bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full font-bold">👑 VIP</span>}
+                                {client.is_club_member && <span className="text-xs bg-warning-soft text-warning px-1.5 py-0.5 rounded-full font-bold inline-flex items-center gap-0.5"><Crown className="h-3 w-3" aria-hidden />VIP</span>}
                             </div>
                         </div>
-                        <button type="button" onClick={() => { setClient(null); setClientSearch(""); }} className="text-emerald-300 hover:text-rose-500 text-xl leading-none">×</button>
+                        <button type="button" onClick={() => { setClient(null); setClientSearch(""); }} className="text-success/60 hover:text-danger text-xl leading-none">×</button>
                     </div>
                 ) : (
                     <div className="relative">
                         <input value={clientSearch} onChange={e => setClientSearch(e.target.value)} placeholder={tx("חפש שם או טלפון...")}
-                            className="w-full border-2 border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400" />
-                        {searchLoading && <div className="absolute end-3 top-1/2 -translate-y-1/2 w-4 h-4 border-2 border-slate-300 border-t-emerald-500 rounded-full animate-spin" />}
+                            className="w-full border-2 border-line rounded-control px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-success focus:border-success" />
+                        {searchLoading && <div className="absolute end-3 top-1/2 -translate-y-1/2 w-4 h-4 border-2 border-line-strong border-t-success rounded-full animate-spin" />}
                         {clientResults.length > 0 && (
-                            <div className="absolute top-full mt-1 w-full bg-white border border-slate-200 rounded-xl shadow-lg overflow-hidden z-30">
+                            <div className="absolute top-full mt-1 w-full bg-white border border-line rounded-control shadow-lg overflow-hidden z-30">
                                 {clientResults.map(c => (
                                     <button key={c.id} type="button" onClick={() => { setClient({ ...c, name: c.full_name }); setClientSearch(""); setClientResults([]); }}
-                                        className="w-full text-start px-4 py-2.5 hover:bg-emerald-50 transition-colors border-b border-slate-100 last:border-0">
-                                        <div className="text-sm font-semibold text-slate-800 flex items-center gap-1.5">
+                                        className="w-full text-start px-4 py-2.5 hover:bg-success-soft transition-colors border-b border-line last:border-0">
+                                        <div className="text-sm font-semibold text-ink flex items-center gap-1.5">
                                             {c.full_name}
-                                            {c.is_club_member && <span className="text-[10px] bg-amber-100 text-amber-700 px-1.5 rounded-full">👑</span>}
+                                            {c.is_club_member && <span className="inline-flex items-center bg-warning-soft text-warning px-1.5 py-0.5 rounded-full" role="img" aria-label={tx("מועדון")}><Crown className="h-3 w-3" aria-hidden /></span>}
                                         </div>
-                                        {c.phone && <div className="text-xs text-slate-400">{c.phone}</div>}
+                                        {c.phone && <div className="text-xs text-ink-subtle">{c.phone}</div>}
                                     </button>
                                 ))}
                             </div>
@@ -658,52 +658,52 @@ export default function PosPage() {
             {/* Cart items — fills available height */}
             <div className="flex-1 min-h-0 overflow-y-auto px-3 py-2 space-y-2">
                 {cart.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center h-full text-slate-300 py-12">
-                        <div className="text-6xl mb-3">🛒</div>
+                    <div className="flex flex-col items-center justify-center h-full text-ink-subtle py-12">
+                        <ShoppingCart className="mb-3 h-12 w-12" aria-hidden />
                         <div className="text-sm font-medium">{tx("העגלה ריקה")}</div>
                     </div>
                 ) : cart.map(item => (
-                    <div key={item.key} className="flex items-center gap-3 bg-white rounded-xl border border-slate-100 px-4 py-3 shadow-sm">
+                    <div key={item.key} className="flex items-center gap-3 bg-white rounded-control border border-line px-4 py-3 shadow-raised">
                         <div className="flex-1 min-w-0">
-                            <div className="text-sm font-semibold text-slate-800 truncate">{item.description}</div>
-                            <div className="text-xs text-slate-400 mt-0.5">₪{(item.unit_price_cents/100).toFixed(2)}</div>
+                            <div className="text-sm font-semibold text-ink truncate">{item.description}</div>
+                            <div className="text-xs text-ink-subtle mt-0.5">₪{(item.unit_price_cents/100).toFixed(2)}</div>
                         </div>
                         <div className="flex items-center gap-1.5">
-                            <button type="button" onClick={() => updateQty(item.key, -1)} className="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 text-base font-bold">−</button>
+                            <button type="button" onClick={() => updateQty(item.key, -1)} className="w-8 h-8 rounded-control bg-surface-muted hover:bg-line flex items-center justify-center text-ink-muted text-base font-bold">−</button>
                             <span className="w-6 text-center text-sm font-bold">{item.quantity}</span>
-                            <button type="button" onClick={() => updateQty(item.key, 1)} className="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 text-base font-bold">+</button>
+                            <button type="button" onClick={() => updateQty(item.key, 1)} className="w-8 h-8 rounded-control bg-surface-muted hover:bg-line flex items-center justify-center text-ink-muted text-base font-bold">+</button>
                         </div>
-                        <div className="text-sm font-bold text-slate-900 min-w-[4rem] text-left" dir="ltr">₪{((item.unit_price_cents*item.quantity)/100).toFixed(2)}</div>
-                        <button type="button" onClick={() => removeItem(item.key)} className="text-slate-300 hover:text-rose-400 text-lg leading-none">×</button>
+                        <div className="text-sm font-bold text-ink min-w-[4rem] text-left" dir="ltr">₪{((item.unit_price_cents*item.quantity)/100).toFixed(2)}</div>
+                        <button type="button" onClick={() => removeItem(item.key)} className="text-ink-subtle hover:text-danger text-lg leading-none">×</button>
                     </div>
                 ))}
             </div>
 
             {/* Bottom: totals + payment + checkout — scrolls on a short screen instead of being cut off */}
-            <div className="bg-white border-t border-slate-100 px-3 py-2 space-y-2 shrink-0 max-h-[70%] overflow-y-auto">
+            <div className="bg-white border-t border-line px-3 py-2 space-y-2 shrink-0 max-h-[70%] overflow-y-auto">
                 {/* Discount + Coupon — same row */}
                 <div className="flex gap-2 items-center">
                     {/* Discount toggle */}
                     <div className="relative">
                         <button type="button" onClick={() => discountUnlocked ? setShowDiscountPicker(s => !s) : setAskOwnerPin(true)}
-                            className={`flex items-center gap-1.5 text-sm font-bold px-3 min-h-11 rounded-xl border transition-all ${discountPct > 0 ? "bg-rose-50 border-rose-300 text-rose-700" : "bg-slate-50 border-slate-200 text-slate-600"}`}>
+                            className={`flex items-center gap-1.5 text-sm font-bold px-3 min-h-11 rounded-control border transition-all ${discountPct > 0 ? "bg-danger-soft border-danger/25 text-danger" : "bg-surface-muted border-line text-ink-muted"}`}>
                             <Tag className="w-4 h-4" aria-hidden /> {discountPct > 0 ? `${discountPct}%` : tx("הנחה")}
-                            {discountPct > 0 && <span role="button" aria-label={tx("בטל הנחה")} onClick={e => { e.stopPropagation(); setDiscountPct(0); }} className="ms-0.5 hover:text-rose-600"><X className="w-4 h-4" aria-hidden /></span>}
+                            {discountPct > 0 && <span role="button" aria-label={tx("בטל הנחה")} onClick={e => { e.stopPropagation(); setDiscountPct(0); }} className="ms-0.5 hover:text-danger"><X className="w-4 h-4" aria-hidden /></span>}
                         </button>
                         {showDiscountPicker && (
-                            <div className="absolute bottom-full mb-1 start-0 z-40 bg-white border border-slate-200 rounded-xl shadow-xl p-2 w-64">
+                            <div className="absolute bottom-full mb-1 start-0 z-40 bg-white border border-line rounded-control shadow-overlay p-2 w-64">
                                 <div className="grid grid-cols-3 gap-1.5 mb-2">
                                     {[5,10,15,20,25,30].map(pct => (
                                         <button key={pct} type="button" onClick={() => { setDiscountPct(pct); setShowDiscountPicker(false); }}
-                                            className={`min-h-10 rounded-lg text-sm font-bold border transition-all ${discountPct === pct ? "bg-rose-500 text-white border-rose-500" : "bg-white border-slate-200 text-slate-700 hover:border-rose-300"}`}>
+                                            className={`min-h-10 rounded-control text-sm font-bold border transition-all ${discountPct === pct ? "bg-danger text-white border-danger" : "bg-white border-line text-ink hover:border-danger/25"}`}>
                                             {pct}%
                                         </button>
                                     ))}
                                 </div>
                                 <div className="flex gap-1">
-                                    <input type="number" inputMode="decimal" min="0" max="100" placeholder={tx("אחוז אחר")} className="flex-1 min-w-0 min-h-10 border border-slate-200 rounded-lg px-2 text-base focus:outline-none focus:ring-1 focus:ring-rose-400"
+                                    <input type="number" inputMode="decimal" min="0" max="100" placeholder={tx("אחוז אחר")} className="flex-1 min-w-0 min-h-10 border border-line rounded-control px-2 text-base focus:outline-none focus:ring-1 focus:ring-danger"
                                         onKeyDown={e => { if (e.key === "Enter") { setDiscountPct(parseFloat((e.target as HTMLInputElement).value) || 0); setShowDiscountPicker(false); } }} />
-                                    <button type="button" onClick={() => setShowDiscountPicker(false)} aria-label={tx("סגור")} className="w-10 min-h-10 flex items-center justify-center text-slate-400"><X className="w-4 h-4" aria-hidden /></button>
+                                    <button type="button" onClick={() => setShowDiscountPicker(false)} aria-label={tx("סגור")} className="w-10 min-h-10 flex items-center justify-center text-ink-subtle"><X className="w-4 h-4" aria-hidden /></button>
                                 </div>
                             </div>
                         )}
@@ -711,7 +711,7 @@ export default function PosPage() {
                     {/* a coupon or a gift card — folded until asked for (the owner, 2026-12-13: "the till is complicated") */}
                     {!codesOpen && (
                         <button type="button" onClick={() => setShowCodes(true)}
-                            className="flex items-center gap-1.5 text-sm font-bold px-3 min-h-11 rounded-xl border bg-slate-50 border-slate-200 text-slate-600">
+                            className="flex items-center gap-1.5 text-sm font-bold px-3 min-h-11 rounded-control border bg-surface-muted border-line text-ink-muted">
                             <Gift className="w-4 h-4" aria-hidden /> {tx("קופון / גיפט קארד")}
                         </button>
                     )}
@@ -719,17 +719,17 @@ export default function PosPage() {
                     {codesOpen && <div className="flex-1 flex gap-1 items-center">
                         <input value={couponCode} onChange={e => { setCouponCode(e.target.value.toUpperCase()); setCouponDiscount(0); setCouponError(""); }}
                             placeholder={tx("קוד קופון...")}
-                            className={`flex-1 min-w-0 min-h-11 border rounded-xl px-3 text-base font-mono focus:outline-none focus:ring-1 ${couponDiscount > 0 ? "border-emerald-400 bg-emerald-50" : couponError ? "border-rose-400" : "border-slate-200"}`}
+                            className={`flex-1 min-w-0 min-h-11 border rounded-control px-3 text-base font-mono focus:outline-none focus:ring-1 ${couponDiscount > 0 ? "border-success bg-success-soft" : couponError ? "border-danger" : "border-line"}`}
                             onKeyDown={e => e.key === "Enter" && validateCoupon()} />
                         <button type="button" onClick={() => validateCoupon()} disabled={!couponCode.trim() || couponLoading}
-                            className="shrink-0 bg-slate-800 text-white px-4 min-h-11 rounded-xl text-sm font-bold disabled:opacity-40">
+                            className="shrink-0 bg-ink text-white px-4 min-h-11 rounded-control text-sm font-bold disabled:opacity-40">
                             {couponLoading ? "..." : tx("אמת")}
                         </button>
                     </div>}
                 </div>
                 {(couponError || couponDiscount > 0) && (
-                    <div className={`text-xs -mt-1 ${couponDiscount > 0 ? "text-emerald-600" : "text-rose-500"}`}>
-                        {couponDiscount > 0 ? tx("✓ קופון {0}% הופעל", { 0: couponDiscount }) : couponError}
+                    <div className={`text-xs -mt-1 ${couponDiscount > 0 ? "text-success" : "text-danger"}`}>
+                        {couponDiscount > 0 ? tx("קופון {0}% הופעל", { 0: couponDiscount }) : couponError}
                     </div>
                 )}
                 {couponDiscount === 0 && (
@@ -738,35 +738,35 @@ export default function PosPage() {
 
                 {/* Gift card redemption */}
                 {codesOpen && <div className="flex-1 flex gap-2 items-center">
-                    <Gift className="w-5 h-5 shrink-0 text-violet-600" aria-hidden />
+                    <Gift className="w-5 h-5 shrink-0 text-brand-text" aria-hidden />
                     <input value={giftCardCode}
                         onChange={e => { setGiftCardCode(e.target.value.toUpperCase()); setGiftCardInfo(null); setGiftCardDiscount(0); setGiftCardError(""); }}
                         placeholder={tx("קוד גיפט קארד...")}
-                        className={`flex-1 min-w-0 min-h-11 border rounded-xl px-3 text-base font-mono focus:outline-none focus:ring-1 ${giftCardInfo ? "border-violet-400 bg-violet-50" : giftCardError ? "border-rose-400" : "border-slate-200"}`}
+                        className={`flex-1 min-w-0 min-h-11 border rounded-control px-3 text-base font-mono focus:outline-none focus:ring-1 ${giftCardInfo ? "border-brand-text bg-brand-soft" : giftCardError ? "border-danger" : "border-line"}`}
                         onKeyDown={e => e.key === "Enter" && validateGiftCard()} />
                     <button type="button" onClick={validateGiftCard} disabled={!giftCardCode.trim() || giftCardLoading}
-                        className="shrink-0 bg-violet-700 text-white px-4 min-h-11 rounded-xl text-sm font-bold disabled:opacity-40">
+                        className="shrink-0 bg-brand hover:bg-brand-hover text-on-brand px-4 min-h-11 rounded-control text-sm font-bold disabled:opacity-40">
                         {giftCardLoading ? "..." : tx("אמת")}
                     </button>
                 </div>}
                 {(giftCardError || giftCardInfo) && (
-                    <div className={`text-xs -mt-1 ${giftCardInfo ? "text-violet-600" : "text-rose-500"}`}>
+                    <div className={`text-xs -mt-1 ${giftCardInfo ? "text-brand-text" : "text-danger"}`}>
                         {giftCardInfo
-                            ? tx("✓ כרטיס של {0} · יתרה ₪{1} · ינוכה ₪{2}", { 0: giftCardInfo.recipient_name, 1: giftCardInfo.balance_ils, 2: (giftCardDiscountCents / 100).toFixed(0) })
+                            ? tx("כרטיס של {0} · יתרה ₪{1} · ינוכה ₪{2}", { 0: giftCardInfo.recipient_name, 1: giftCardInfo.balance_ils, 2: (giftCardDiscountCents / 100).toFixed(0) })
                             : giftCardError}
                     </div>
                 )}
 
                 {/* Points redemption — only when club member with points */}
                 {client && availablePoints > 0 && plan.has("customer_club") && (
-                    <div className={`rounded-xl border-2 transition-all px-3 py-2 ${usePoints ? "border-amber-400 bg-amber-50" : "border-slate-100 bg-slate-50"}`}>
+                    <div className={`rounded-control border-2 transition-all px-3 py-2 ${usePoints ? "border-warning bg-warning-soft" : "border-line bg-surface-muted"}`}>
                         <div className="flex items-center justify-between">
-                            <Switch size="sm" checked={usePoints} onColor="bg-amber-400"
+                            <Switch size="sm" checked={usePoints} onColor="bg-warning"
                                 title={usePoints ? tx("בטל ניצול נקודות") : tx("נצל נקודות")}
                                 onChange={() => { setUsePoints(v => !v); if (!usePoints) setPointsRedeemed(maxRedeemPoints || availablePoints); else setPointsRedeemed(0); }} />
                             <div className="text-start">
-                                <span className="text-xs font-bold text-slate-700">{tx("⭐ ניצול נקודות")}</span>
-                                <span className="text-[10px] text-slate-400 ms-1">({availablePoints}{tx(" זמינות)")}</span>
+                                <span className="text-xs font-bold text-ink">{tx("ניצול נקודות")}</span>
+                                <span className="text-[10px] text-ink-subtle ms-1">({availablePoints}{tx(" זמינות)")}</span>
                             </div>
                         </div>
                         {usePoints && (
@@ -774,9 +774,9 @@ export default function PosPage() {
                                 <input type="range" min={0} max={availablePoints} value={pointsRedeemed}
                                     title={tx("כמות נקודות לניצול")}
                                     onChange={e => setPointsRedeemed(parseInt(e.target.value))}
-                                    className="flex-1 accent-amber-400" />
-                                <span className="text-xs font-bold text-amber-600 shrink-0 min-w-14 text-left" dir="ltr">
-                                    {pointsRedeemed} ⭐ = ₪{pointsDiscount}
+                                    className="flex-1 accent-warning" />
+                                <span className="text-xs font-bold text-warning shrink-0 min-w-14 text-left" dir="ltr">
+                                    <span className="inline-flex items-center gap-0.5">{pointsRedeemed}<Star className="h-3 w-3" aria-hidden /> = ₪{pointsDiscount}</span>
                                 </span>
                             </div>
                         )}
@@ -784,30 +784,30 @@ export default function PosPage() {
                 )}
 
                 {/* Totals — compact */}
-                <div className="bg-slate-50 rounded-xl px-3 py-2 border border-slate-100">
-                    <div className="flex justify-between text-xs text-slate-500">
+                <div className="bg-surface-muted rounded-control px-3 py-2 border border-line">
+                    <div className="flex justify-between text-xs text-ink-muted">
                         <span>{tx("סכום ביניים")}</span><span>₪{(subtotal/100).toFixed(2)}</span>
                     </div>
                     {discountCents > 0 && (
-                        <div className="flex justify-between text-xs text-rose-600">
+                        <div className="flex justify-between text-xs text-danger">
                             <span>{tx("הנחה (")}{discountPct + couponDiscount}%)</span><span>-₪{(discountCents/100).toFixed(2)}</span>
                         </div>
                     )}
                     {pointsDiscount > 0 && (
-                        <div className="flex justify-between text-xs text-amber-600 font-bold">
+                        <div className="flex justify-between text-xs text-warning font-bold">
                             <span>-₪{pointsDiscount.toFixed(2)}</span>
-                            <span>{tx("ניצול ")}{pointsDiscount}{tx(" נקודות ⭐")}</span>
+                            <span>{tx("ניצול ")}{pointsDiscount}{tx(" נקודות")}</span>
                         </div>
                     )}
                     {giftCardDiscountCents > 0 && (
-                        <div className="flex justify-between text-xs text-violet-600 font-bold">
+                        <div className="flex justify-between text-xs text-brand-text font-bold">
                             <span>-₪{(giftCardDiscountCents / 100).toFixed(2)}</span>
-                            <span>{tx("גיפט קארד 🎁")}</span>
+                            <span>{tx("גיפט קארד")}</span>
                         </div>
                     )}
-                    <div className="flex justify-between font-bold text-sm text-slate-900 border-t border-slate-200 pt-1.5 mt-1">
+                    <div className="flex justify-between font-bold text-sm text-ink border-t border-line pt-1.5 mt-1">
                         <span>{tx("סה״כ לתשלום")}</span>
-                        <span className="text-emerald-700">₪{(total/100).toFixed(2)}</span>
+                        <span className="text-success">₪{(total/100).toFixed(2)}</span>
                     </div>
                 </div>
 
@@ -815,8 +815,8 @@ export default function PosPage() {
                 <div className={`grid gap-1.5 ${payme?.bit ? "grid-cols-4" : "grid-cols-5"}`}>
                     {PAYMENT_METHODS.filter(pm => !(pm.key === "bit" && payme?.bit)).map(pm => (
                         <button key={pm.key} type="button" onClick={() => setMethod(pm.key)}
-                            className={`rounded-2xl py-3 text-center transition-all border-2 active:scale-95 ${method === pm.key ? "bg-emerald-600 text-white border-emerald-600 shadow-md" : "bg-white text-slate-600 border-slate-200 hover:border-emerald-400 hover:bg-emerald-50"}`}>
-                            <div className="text-xl leading-none">{pm.icon}</div>
+                            className={`rounded-card py-3 text-center transition-all border-2 active:scale-95 ${method === pm.key ? "bg-success text-white border-success shadow-md" : "bg-white text-ink-muted border-line hover:border-success hover:bg-success-soft"}`}>
+                            <pm.icon className="mx-auto h-5 w-5" aria-hidden />
                             <div className="text-[10px] font-bold mt-1 leading-tight">{pm.label}</div>
                         </button>
                     ))}
@@ -824,7 +824,7 @@ export default function PosPage() {
 
                 {/* credit through PayMe: the installments here, the card or Bit on the screen once "חיוב" is tapped */}
                 {method === "credit" && payme?.card && cart.length > 0 && (linkBlocked
-                    ? <p className="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs font-semibold text-amber-800">
+                    ? <p className="rounded-control bg-warning-soft border border-warning/25 px-3 py-2 text-xs font-semibold text-warning">
                         {tx("חיוב באשראי דרך PayMe — בלי נקודות, גיפט קארד או קופון. אפשר לרשום תשלום ממסוף אחר.")}
                       </p>
                     : <InstallmentsPicker value={installments} onChange={setInstallments} amountCents={total} />)}
@@ -833,9 +833,9 @@ export default function PosPage() {
 
                 {/* Send receipt toggle — only when client has phone */}
                 {client?.phone && (
-                    <div className={`flex items-center justify-between rounded-xl px-3 py-2 border transition-all ${sendReceipt ? "bg-blue-50 border-blue-200" : "bg-slate-50 border-slate-200"}`}>
-                        <span className="text-xs font-semibold text-slate-700">{tx("📲 שלח קבלה בוואטסאפ")}</span>
-                        <Switch size="sm" checked={sendReceipt} onChange={setSendReceipt} onColor="bg-blue-500"
+                    <div className={`flex items-center justify-between rounded-control px-3 py-2 border transition-all ${sendReceipt ? "bg-brand-soft border-brand/25" : "bg-surface-muted border-line"}`}>
+                        <span className="text-xs font-semibold text-ink">{tx("שלח קבלה בוואטסאפ")}</span>
+                        <Switch size="sm" checked={sendReceipt} onChange={setSendReceipt} onColor="bg-brand"
                             title={sendReceipt ? tx("בטל שליחת קבלה") : tx("שלח קבלה")} />
                     </div>
                 )}
@@ -844,18 +844,18 @@ export default function PosPage() {
                 {cardAtTill && !linkBlocked ? (
                     <>
                         <button type="button" data-tour="pos-checkout" onClick={() => startSale("card")} disabled={loading || cart.length === 0}
-                            className="w-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold py-3 rounded-2xl text-sm transition-all shadow-md active:scale-95">
+                            className="w-full bg-success hover:bg-success/90 disabled:opacity-50 text-white font-bold py-3 rounded-card text-sm transition-all shadow-md active:scale-95">
                             {loading ? tx("מעבד...") : payme?.bit ? tx("חיוב באשראי / ביט ₪{0}", { 0: (total/100).toFixed(2) }) : tx("חיוב באשראי ₪{0}", { 0: (total/100).toFixed(2) })}
                         </button>
                         <button type="button" onClick={() => startSale("charge")} disabled={loading}
-                            className="w-full text-xs font-semibold text-slate-500 underline py-1">
+                            className="w-full text-xs font-semibold text-ink-muted underline py-1">
                             {tx("נגבה במסוף אחר — רישום בלבד")}
                         </button>
                     </>
                 ) : (
                     <button type="button" data-tour="pos-checkout" onClick={() => startSale("charge")} disabled={loading || cart.length === 0}
-                        className="w-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold py-3 rounded-2xl text-sm transition-all shadow-md active:scale-95">
-                        {loading ? tx("מעבד...") : tx("💳 גבה ₪{0}", { 0: (total/100).toFixed(2) })}
+                        className="w-full bg-success hover:bg-success/90 disabled:opacity-50 text-white font-bold py-3 rounded-card text-sm transition-all shadow-md active:scale-95">
+                        {loading ? tx("מעבד...") : tx("גבה ₪{0}", { 0: (total/100).toFixed(2) })}
                     </button>
                 )}
                 {client?.phone && cart.length > 0 && !linkBlocked && !(method === "credit" && payme?.card) && (
@@ -864,8 +864,8 @@ export default function PosPage() {
                 {client?.phone && cart.length > 0 && (
                     <button type="button" onClick={() => startSale("link")} disabled={sendingLink || linkBlocked}
                         title={linkBlocked ? tx("קישור לתשלום — בלי גיפט קארד") : undefined}
-                        className="w-full bg-white border-2 border-sky-500 text-sky-700 hover:bg-sky-50 disabled:opacity-50 font-bold py-2.5 rounded-2xl text-sm transition-all">
-                        {sendingLink ? tx("שולח...") : tx("📲 שליחת קישור לתשלום בוואטסאפ")}
+                        className="w-full bg-white border-2 border-brand-text text-brand-text hover:bg-brand-soft disabled:opacity-50 font-bold py-2.5 rounded-card text-sm transition-all">
+                        {sendingLink ? tx("שולח...") : tx("שליחת קישור לתשלום בוואטסאפ")}
                     </button>
                 )}
             </div>
@@ -875,27 +875,27 @@ export default function PosPage() {
     return (
         <RequireAuth>
         <AppShell title={tx("קופה")} fullBleed>
-        <div className="h-full overflow-hidden bg-slate-100">
+        <div className="h-full overflow-hidden bg-surface-muted">
 
             {/* ── DESKTOP: 2 columns side by side ── */}
             <div className="hidden md:flex h-full">
-                <div className="w-80 shrink-0 border-e border-slate-200 shadow-sm">{LeftPanel}</div>
+                <div className="w-80 shrink-0 border-e border-line shadow-raised">{LeftPanel}</div>
                 <div className="flex-1 min-w-0">{RightPanel}</div>
             </div>
 
             {/* ── MOBILE: Tab switching ── */}
             <div className="flex flex-col md:hidden h-full">
                 {/* Mobile tab bar */}
-                <div className="flex bg-white border-b border-slate-200 shrink-0">
+                <div className="flex bg-white border-b border-line shrink-0">
                     <button type="button" onClick={() => setMobileTab("pad")}
-                        className={`flex-1 py-2.5 text-sm font-bold transition-colors ${mobileTab === "pad" ? "text-emerald-600 border-b-2 border-emerald-600" : "text-slate-500"}`}>
-                        {tx("🧮 מחשבון")}
+                        className={`flex-1 py-2.5 text-sm font-bold transition-colors ${mobileTab === "pad" ? "text-success border-b-2 border-success" : "text-ink-muted"}`}>
+                        {tx("מחשבון")}
                     </button>
                     <button type="button" onClick={() => setMobileTab("cart")}
-                        className={`flex-1 py-2.5 text-sm font-bold transition-colors relative ${mobileTab === "cart" ? "text-emerald-600 border-b-2 border-emerald-600" : "text-slate-500"}`}>
-                        {tx("🛒 עגלה")}
+                        className={`flex-1 py-2.5 text-sm font-bold transition-colors relative ${mobileTab === "cart" ? "text-success border-b-2 border-success" : "text-ink-muted"}`}>
+                        {tx("עגלה")}
                         {cartCount > 0 && (
-                            <span className="absolute top-1.5 start-6 bg-emerald-600 text-white text-[9px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
+                            <span className="absolute top-1.5 start-6 bg-success text-white text-[9px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
                                 {cartCount}
                             </span>
                         )}
@@ -910,22 +910,22 @@ export default function PosPage() {
 
         {/* Modals */}
         {askWho && (
-            <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4" onClick={() => setAskWho(null)}>
-                <div role="dialog" aria-modal="true" aria-labelledby="pos-who-title" className="bg-white rounded-2xl shadow-2xl w-full max-w-xs p-5" onClick={e => e.stopPropagation()}>
-                    <div id="pos-who-title" className="text-base font-bold text-slate-900">{tx("למי לשייך את העסקה?")}</div>
-                    <p className="mt-1 text-xs text-slate-500">
+            <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/50 p-4" onClick={() => setAskWho(null)}>
+                <div role="dialog" aria-modal="true" aria-labelledby="pos-who-title" className="bg-white rounded-card shadow-overlay w-full max-w-xs p-5" onClick={e => e.stopPropagation()}>
+                    <div id="pos-who-title" className="text-base font-bold text-ink">{tx("למי לשייך את העסקה?")}</div>
+                    <p className="mt-1 text-xs text-ink-muted">
                         {tx("₪{0} — נספר במכירות של מי שתבחר", { 0: (total / 100).toFixed(2) })}
                     </p>
                     <div className="mt-4 grid gap-2">
                         {team.map(m => (
                             <button key={m.id} type="button" onClick={() => pickWho(m.id)} disabled={loading || sendingLink}
-                                className={`min-h-12 rounded-xl border-2 px-4 text-start text-sm font-bold transition-colors disabled:opacity-50 ${m.id === performerId ? "border-emerald-500 bg-emerald-50 text-emerald-800" : "border-slate-200 text-slate-800 hover:border-emerald-400 hover:bg-emerald-50"}`}>
+                                className={`min-h-12 rounded-control border-2 px-4 text-start text-sm font-bold transition-colors disabled:opacity-50 ${m.id === performerId ? "border-success bg-success-soft text-success" : "border-line text-ink hover:border-success hover:bg-success-soft"}`}>
                                 {m.display_name || m.email}
                             </button>
                         ))}
                     </div>
                     <button type="button" onClick={() => setAskWho(null)}
-                        className="mt-3 w-full min-h-10 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50">
+                        className="mt-3 w-full min-h-10 rounded-control text-sm font-semibold text-ink-muted hover:bg-surface-muted">
                         {tx("ביטול")}
                     </button>
                 </div>
@@ -934,16 +934,16 @@ export default function PosPage() {
         {receipt && <ReceiptModal txn={receipt} clientId={client?.id ?? null} onClose={() => setReceipt(null)}
             onBack={() => { setReceipt(null); if (window.history.length > 1) router.back(); else router.push("/dashboard"); }} />}
         {tillCharge && payme?.setup && (
-            <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
+            <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/50 p-4">
                 <div role="dialog" aria-modal="true" aria-label={tx("חיוב באשראי")}
-                    className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[92dvh] overflow-y-auto p-4 space-y-3">
+                    className="bg-white rounded-card shadow-overlay w-full max-w-md max-h-[92dvh] overflow-y-auto p-4 space-y-3">
                     <div className="flex items-center justify-between gap-2">
-                        <div className="font-black text-slate-900">
+                        <div className="font-black text-ink">
                             {tx("חיוב ₪{0}", { 0: (tillCharge.amount / 100).toFixed(2) })}
-                            {tillCharge.installments > 1 && <span className="font-semibold text-slate-500"> · {tx("{0} תשלומים", { 0: tillCharge.installments })}</span>}
+                            {tillCharge.installments > 1 && <span className="font-semibold text-ink-muted"> · {tx("{0} תשלומים", { 0: tillCharge.installments })}</span>}
                         </div>
                         <button type="button" onClick={closeTillCharge} aria-label={tx("סגור")}
-                            className="w-10 h-10 flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100">
+                            className="w-10 h-10 flex items-center justify-center rounded-control text-ink-muted hover:bg-line/70">
                             <X className="w-5 h-5" aria-hidden />
                         </button>
                     </div>
@@ -954,9 +954,9 @@ export default function PosPage() {
             </div>
         )}
         {showAddClient && (
-            <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4" onClick={() => setShowAddClient(false)}>
-                <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-5 max-h-[90dvh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-                    <div className="text-sm font-bold text-slate-800 mb-3">{tx("הוסף לקוח חדש")}</div>
+            <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/50 p-4" onClick={() => setShowAddClient(false)}>
+                <div className="bg-white rounded-card shadow-overlay w-full max-w-sm p-5 max-h-[90dvh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+                    <div className="text-sm font-bold text-ink mb-3">{tx("הוסף לקוח חדש")}</div>
                     {/* one form for every place a client is added (components/NewClientForm) — e-mail, birthday and the club too */}
                     <NewClientForm onCancel={() => setShowAddClient(false)}
                         onCreated={c => { setClient({ ...c, name: c.full_name }); setShowAddClient(false); }} />

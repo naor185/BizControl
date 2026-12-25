@@ -14,13 +14,13 @@ export default function NoPointsSwitch({ value, onChange }: { value: boolean; on
             type="button"
             onClick={() => onChange(!value)}
             aria-pressed={value}
-            className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border transition-colors ${value ? "bg-amber-50 border-amber-300" : "bg-slate-50 border-slate-200"}`}
+            className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-control border transition-colors ${value ? "bg-warning-soft border-warning/25" : "bg-surface-muted border-line"}`}
         >
-            <span className={`flex items-center gap-1.5 text-xs font-bold ${value ? "text-amber-800" : "text-slate-500"}`}>
+            <span className={`flex items-center gap-1.5 text-xs font-bold ${value ? "text-warning" : "text-ink-muted"}`}>
                 <Crown className="w-3.5 h-3.5 shrink-0" aria-hidden />
                 {tx("בלי נקודות מועדון על התשלום הזה")}
             </span>
-            <Switch as="span" size="sm" checked={value} onColor="bg-amber-500" />
+            <Switch as="span" size="sm" checked={value} onColor="bg-warning" />
         </button>
     );
 }

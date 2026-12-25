@@ -1,6 +1,6 @@
 # רשימת מעקב — כל הנתיבים
 
-נוצר אוטומטית מריצת סביבת הבדיקה המבודדת (2026-12-25T01-48-49-687Z). 104 נתיבים (81 ב-BizControl, 23 ב-BizFind) ועוד תצוגות לפי תפקיד.
+נוצר אוטומטית מריצת סביבת הבדיקה המבודדת (2026-12-25T02-20-05-801Z). 104 נתיבים (81 ב-BizControl, 23 ב-BizFind) ועוד תצוגות לפי תפקיד.
 
 **סימנים:** ✅ צולם, נתוני דמה מלאים · ⚠️ צולם, חלק מהנתונים חסרים (המסך ביקש משהו שאין לו נתוני דמה) · ❌ שגיאה בדף או ניסיון פנייה החוצה · ↪ הפניה (נבדק לאן היא מובילה) · — לא נבדק בריצה הזו.
 
@@ -33,7 +33,7 @@
 | 23 | BizControl | `/wallet` | מסך | בעלים | ⚠️ | ⚠️ | חסרים נתוני דמה: /api/wallet-design, /api/studio/automation/settings, /api/wallet-design/status | — |
 | 24 | BizControl | `/wait-list` | מסך | בעלים | ✅ | ✅ |  | — |
 | 25 | BizControl | `/classes` | מסך | בעלים | ⚠️ | ⚠️ | חסרים נתוני דמה: /api/classes/rooms, /api/classes/settings | — |
-| 26 | BizControl | `/classes/settings` | מסך | בעלים | ⚠️ | ⚠️ | חסרים נתוני דמה: /api/classes/settings, /api/classes/notifications | — |
+| 26 | BizControl | `/classes/settings` | מסך | בעלים | ⚠️ | ⚠️ | חסרים נתוני דמה: /api/classes/settings, /api/classes/notifications · חסרים נתוני דמה: /api/classes/notifications, /api/classes/settings | — |
 | 27 | BizControl | `/broadcasts` | מסך | בעלים | ⚠️ | ⚠️ | חסרים נתוני דמה: /api/broadcasts/templates | — |
 | 28 | BizControl | `/message-templates` | מסך | בעלים | ✅ | ✅ |  | — |
 | 29 | BizControl | `/calls` | מסך | בעלים | ⚠️ | ⚠️ | חסרים נתוני דמה: /api/calls | — |
@@ -119,7 +119,7 @@
 ## סיכום הריצה
 
 - צילומים: 102 מלאים, 92 עם נתונים חלקיים, 0 עם שגיאה; 20 בדיקות הפניה; 214 בדיקות מסך בסך הכול.
-- בידוד: 56 תהליכי שרת רצו עם השומר; 0 ניסיונות פנייה החוצה (חייב להיות 0); 207 פניות לכתובת ייצור שקבועה בקוד נענו מקומית ולא יצאו מהמחשב.
+- בידוד: 56 תהליכי שרת רצו עם השומר; 0 ניסיונות פנייה החוצה (חייב להיות 0); 209 פניות לכתובת ייצור שקבועה בקוד נענו מקומית ולא יצאו מהמחשב.
 - נחסמו גם פניות של כלי הפיתוח עצמם (לא האתר, לא נתונים): `registry.npmjs.org/-/npm/v1/security/advisories/bulk`
 - כתובות ייצור קבועות בקוד שנתפסו: `web-production-68695.up.railway.app/api/public/platform-theme`, `api.biz-control.com/api/public/payment/00000000-0000-4000-8000-000000000308`, `api.biz-control.com/api/public/receipts/00000000-0000-4000-8000-00000000d000`
 

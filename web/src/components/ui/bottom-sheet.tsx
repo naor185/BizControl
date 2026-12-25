@@ -7,7 +7,7 @@ import { useBackButtonClose } from "@/lib/backButtonStack";
 
 import { tx } from "@/lib/i18n";
 // The single reusable bottom-sheet the app was missing — this exact pattern
-// (backdrop + rounded-t-3xl + drag handle + slide-in-from-bottom) was
+// (backdrop + rounded-t-dialog + drag handle + slide-in-from-bottom) was
 // previously copy-pasted independently in 9+ files with inconsistent details
 // (some missing the drag handle, max-height varying 85dvh/90dvh/92dvh).
 // Bakes in every mobile-modal fix already made this session: z-[60] (matches
@@ -60,25 +60,25 @@ export default function BottomSheet({ open, onClose, title, children, footer, cl
 
     return createPortal(
         <div
-            className={`fixed inset-0 ${layer} bg-black/50 backdrop-blur-sm flex items-end justify-center animate-in fade-in duration-200`}
+            className={`fixed inset-0 ${layer} bg-ink/50 backdrop-blur-sm flex items-end justify-center animate-in fade-in duration-200`}
             onClick={onClose}
         >
             <div
                 className={cn(
-                    "bg-white w-full sm:max-w-md sm:mb-6 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90dvh] animate-in slide-in-from-bottom duration-300",
+                    "bg-white w-full sm:max-w-md sm:mb-6 rounded-t-dialog sm:rounded-dialog shadow-overlay overflow-hidden flex flex-col max-h-[90dvh] animate-in slide-in-from-bottom duration-300",
                     className
                 )}
                 style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="relative flex justify-center pt-3 pb-1 flex-shrink-0">
-                    <div className="w-10 h-1 rounded-full bg-slate-300" />
+                    <div className="w-10 h-1 rounded-full bg-line-strong" />
                     {!title && (
                         <button
                             type="button"
                             onClick={onClose}
                             aria-label={tx("סגור")}
-                            className="absolute end-1.5 top-0.5 w-9 h-9 flex items-center justify-center text-slate-400 hover:text-slate-600"
+                            className="absolute end-1.5 top-0.5 w-9 h-9 flex items-center justify-center text-ink-subtle hover:text-ink-muted"
                         >
                             ✕
                         </button>
@@ -86,13 +86,13 @@ export default function BottomSheet({ open, onClose, title, children, footer, cl
                 </div>
 
                 {title && (
-                    <div className="px-5 pb-3 flex items-center justify-between flex-shrink-0 border-b border-slate-100">
-                        <h3 className="text-lg font-bold text-slate-800">{title}</h3>
+                    <div className="px-5 pb-3 flex items-center justify-between flex-shrink-0 border-b border-line">
+                        <h3 className="text-lg font-bold text-ink">{title}</h3>
                         <button
                             type="button"
                             onClick={onClose}
                             aria-label={tx("סגור")}
-                            className="w-11 h-11 flex items-center justify-center text-slate-400 hover:text-slate-600 -me-2"
+                            className="w-11 h-11 flex items-center justify-center text-ink-subtle hover:text-ink-muted -me-2"
                         >
                             ✕
                         </button>
@@ -104,7 +104,7 @@ export default function BottomSheet({ open, onClose, title, children, footer, cl
                 </div>
 
                 {footer && (
-                    <div className="border-t border-slate-100 p-4 flex-shrink-0 bg-slate-50">
+                    <div className="border-t border-line p-4 flex-shrink-0 bg-surface-muted">
                         {footer}
                     </div>
                 )}

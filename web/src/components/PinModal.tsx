@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { apiFetch } from "@/lib/api";
 import { useBackButtonClose } from "@/lib/backButtonStack";
 
+import { Lock } from "lucide-react";
 import { tx } from "@/lib/i18n";
 type Mode = "verify" | "set" | "change";
 
@@ -163,28 +164,28 @@ export default function PinModal({ mode, onSuccess, onClose, heading, hint }: Pr
         <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center">
             {/* Backdrop */}
             <div
-                className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+                className="absolute inset-0 bg-ink/60 backdrop-blur-sm"
                 onClick={onClose}
             />
 
             {/* Modal */}
-            <div className={`relative w-full sm:w-96 bg-white sm:rounded-3xl rounded-t-3xl shadow-2xl overflow-hidden transition-all ${shake ? "animate-[shake_0.5s_ease-in-out]" : ""}`}
+            <div className={`relative w-full sm:w-96 bg-white sm:rounded-dialog rounded-t-dialog shadow-overlay overflow-hidden transition-all ${shake ? "animate-[shake_0.5s_ease-in-out]" : ""}`}
                 style={{ boxShadow: "0 25px 60px -12px rgba(0,0,0,0.4)", paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
 
                 {/* Top bar */}
-                <div className="h-1 w-full bg-gradient-to-r from-violet-500 via-purple-500 to-indigo-500" />
+                <div className="h-1 w-full bg-brand" />
 
                 {/* Header */}
                 <div className="pt-7 pb-4 px-6 text-center">
-                    <div className="w-14 h-14 bg-gradient-to-br from-violet-600 to-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-violet-500/30">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" className="text-white">
+                    <div className="w-14 h-14 bg-brand rounded-card flex items-center justify-center mx-auto mb-4 shadow-raised">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" className="text-on-brand">
                             <rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" strokeWidth="2" fill="none" />
                             <path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                             <circle cx="12" cy="16" r="1.5" fill="currentColor" />
                         </svg>
                     </div>
-                    <h2 className="text-lg font-bold text-slate-900">{heading ?? tx("קוד PIN")}</h2>
-                    <p className="text-sm text-slate-500 mt-1">{stepHint}</p>
+                    <h2 className="text-lg font-bold text-ink">{heading ?? tx("קוד PIN")}</h2>
+                    <p className="text-sm text-ink-muted mt-1">{stepHint}</p>
 
                     {/* Step indicator for set/change */}
                     {(mode === "set" || mode === "change") && (
@@ -192,7 +193,7 @@ export default function PinModal({ mode, onSuccess, onClose, heading, hint }: Pr
                             {(mode === "change" ? ["current", "new", "confirm"] : ["new", "confirm"]).map((s, i) => (
                                 <div key={s} className={`h-1 w-8 rounded-full transition-colors ${
                                     (mode === "change" ? ["current", "new", "confirm"] : ["new", "confirm"]).indexOf(step) >= i
-                                        ? "bg-violet-500" : "bg-slate-200"
+                                        ? "bg-brand" : "bg-line"
                                 }`} />
                             ))}
                         </div>
@@ -206,8 +207,8 @@ export default function PinModal({ mode, onSuccess, onClose, heading, hint }: Pr
                             key={i}
                             className={`w-4 h-4 rounded-full border-2 transition-all duration-150 ${
                                 currentDots.length > i
-                                    ? "bg-violet-600 border-violet-600 scale-110"
-                                    : "bg-transparent border-slate-300"
+                                    ? "bg-brand border-brand-text scale-110"
+                                    : "bg-transparent border-line-strong"
                             }`}
                         />
                     ))}
@@ -215,14 +216,14 @@ export default function PinModal({ mode, onSuccess, onClose, heading, hint }: Pr
 
                 {/* Error */}
                 {error && (
-                    <div className="mx-6 mb-3 text-center text-sm font-medium text-rose-600 bg-rose-50 rounded-xl py-2 px-3">
+                    <div className="mx-6 mb-3 text-center text-sm font-medium text-danger bg-danger-soft rounded-control py-2 px-3">
                         {error}
                     </div>
                 )}
 
                 {locked && (
-                    <div className="mx-6 mb-3 text-center text-sm font-medium text-orange-700 bg-orange-50 rounded-xl py-3 px-3 space-y-1">
-                        <div className="font-bold">🔒 {lockMessage}</div>
+                    <div className="mx-6 mb-3 text-center text-sm font-medium text-warning bg-warning-soft rounded-control py-3 px-3 space-y-1">
+                        <div className="font-bold flex items-center justify-center gap-1.5"><Lock className="h-4 w-4 shrink-0" aria-hidden />{lockMessage}</div>
                     </div>
                 )}
 
@@ -235,18 +236,18 @@ export default function PinModal({ mode, onSuccess, onClose, heading, hint }: Pr
                                 onClick={() => handleDigit(d)}
                                 disabled={loading || !d && d !== "0"}
                                 className={`
-                                    h-16 rounded-2xl text-xl font-semibold transition-all active:scale-90
+                                    h-16 rounded-card text-xl font-semibold transition-all active:scale-90
                                     ${d === "⌫"
-                                        ? "bg-slate-100 text-slate-500 hover:bg-slate-200"
+                                        ? "bg-surface-muted text-ink-muted hover:bg-line"
                                         : d === ""
                                             ? ""
-                                            : "bg-slate-100 text-slate-900 hover:bg-violet-50 hover:text-violet-700 hover:border hover:border-violet-200 shadow-sm"
+                                            : "bg-surface-muted text-ink hover:bg-brand-soft hover:text-brand-text hover:border hover:border-brand/25 shadow-raised"
                                     }
                                     ${loading ? "opacity-50 cursor-not-allowed" : ""}
                                 `}
                             >
                                 {loading && d === "0" ? (
-                                    <span className="inline-block w-5 h-5 border-2 border-violet-300 border-t-violet-600 rounded-full animate-spin" />
+                                    <span className="inline-block w-5 h-5 border-2 border-brand/25 border-t-brand-text rounded-full animate-spin" />
                                 ) : d}
                             </button>
                         ))}
@@ -254,14 +255,14 @@ export default function PinModal({ mode, onSuccess, onClose, heading, hint }: Pr
                 )}
 
                 {/* Footer: cancel + forgot */}
-                <div className="border-t border-slate-100 px-6 py-4 flex justify-between items-center">
+                <div className="border-t border-line px-6 py-4 flex justify-between items-center">
                     {onClose ? (
-                        <button onClick={onClose} className="text-sm text-slate-400 hover:text-slate-600 transition-colors">
+                        <button onClick={onClose} className="text-sm text-ink-subtle hover:text-ink-muted transition-colors">
                             {tx("ביטול")}
                         </button>
                     ) : <span />}
                     {mode === "verify" && (
-                        <span className="text-xs text-slate-400">{tx("5 ניסיונות מקסימום")}</span>
+                        <span className="text-xs text-ink-subtle">{tx("5 ניסיונות מקסימום")}</span>
                     )}
                 </div>
             </div>

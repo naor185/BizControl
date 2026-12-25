@@ -58,7 +58,7 @@ export default function PickerBox({ type, value, onChange, label, display, class
     const [open, setOpen] = useState(false);
     const box = cn("w-full text-center tabular-nums", className);
     const words = WORDS[locale] ?? WORDS.he;
-    const button = cn(box, "block disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500");
+    const button = cn(box, "block disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-text");
 
     if (type === "datetime") {
         const [d, t] = (value || "").split("T");
@@ -130,16 +130,16 @@ function TimeSheet({ value, label, clearable, onChange, onClose }: {
     const two = (n: number) => String(n).padStart(2, "0");
     const minutes = Array.from(new Set([...Array.from({ length: 12 }, (_, i) => i * 5), ...(minute != null ? [minute] : [])])).sort((a, b) => a - b);
     const put = (h: number, m: number) => onChange(`${two(h)}:${two(m)}`);
-    const cell = (on: boolean) => cn("h-11 rounded-xl text-base font-bold tabular-nums transition-colors",
-        on ? "bg-sky-600 text-white" : "bg-slate-50 text-slate-700 hover:bg-slate-100");
+    const cell = (on: boolean) => cn("h-11 rounded-control text-base font-bold tabular-nums transition-colors",
+        on ? "bg-brand text-on-brand" : "bg-surface-muted text-ink hover:bg-line/70");
 
     return (
         <BottomSheet open onClose={onClose} title={label} layer="z-[2000]">
             <div className="select-none">
-                <div dir="ltr" className="text-center text-4xl font-black tabular-nums text-slate-800 mb-4">
+                <div dir="ltr" className="text-center text-4xl font-black tabular-nums text-ink mb-4">
                     {hour != null ? two(hour) : "--"}:{minute != null ? two(minute) : "--"}
                 </div>
-                <div className="text-xs font-bold text-slate-500 mb-1.5">{words.hour}</div>
+                <div className="text-xs font-bold text-ink-muted mb-1.5">{words.hour}</div>
                 <div dir="ltr" className="grid grid-cols-6 gap-1.5">
                     {Array.from({ length: 24 }, (_, h) => (
                         <button key={h} type="button" aria-pressed={hour === h} className={cell(hour === h)}
@@ -148,7 +148,7 @@ function TimeSheet({ value, label, clearable, onChange, onClose }: {
                         </button>
                     ))}
                 </div>
-                <div className="text-xs font-bold text-slate-500 mt-4 mb-1.5">{words.minute}</div>
+                <div className="text-xs font-bold text-ink-muted mt-4 mb-1.5">{words.minute}</div>
                 <div dir="ltr" className="grid grid-cols-6 gap-1.5">
                     {minutes.map(m => (
                         <button key={m} type="button" aria-pressed={minute === m} className={cell(minute === m)}
@@ -159,12 +159,12 @@ function TimeSheet({ value, label, clearable, onChange, onClose }: {
                 </div>
                 <div className="mt-4 flex gap-2">
                     <button type="button" onClick={onClose}
-                        className="flex-1 min-h-11 rounded-xl bg-slate-900 text-white text-sm font-bold hover:bg-slate-800">
+                        className="flex-1 min-h-11 rounded-control bg-ink text-white text-sm font-bold hover:bg-ink/90">
                         {words.done}
                     </button>
                     {clearable && value && (
                         <button type="button" onClick={() => { onChange(""); onClose(); }}
-                            className="flex-1 min-h-11 rounded-xl border border-slate-200 text-sm font-bold text-slate-500 hover:bg-slate-50">
+                            className="flex-1 min-h-11 rounded-control border border-line text-sm font-bold text-ink-muted hover:bg-surface-muted">
                             {words.clear}
                         </button>
                     )}
@@ -188,10 +188,10 @@ function YearSheet({ value, label, onPick, onClose }: { value: string; label: st
             <div dir={dir} className="select-none">
                 <div className="flex items-center justify-between mb-3">
                     <button type="button" onClick={() => setYear(y => y - 1)} aria-label={words.prevYear}
-                        className="w-11 h-11 flex items-center justify-center rounded-xl hover:bg-slate-100 text-slate-600"><Back className="w-5 h-5" aria-hidden /></button>
-                    <div className="text-lg font-black tabular-nums text-slate-800">{year}</div>
+                        className="w-11 h-11 flex items-center justify-center rounded-control hover:bg-line/70 text-ink-muted"><Back className="w-5 h-5" aria-hidden /></button>
+                    <div className="text-lg font-black tabular-nums text-ink">{year}</div>
                     <button type="button" onClick={() => setYear(y => y + 1)} aria-label={words.nextYear}
-                        className="w-11 h-11 flex items-center justify-center rounded-xl hover:bg-slate-100 text-slate-600"><Forward className="w-5 h-5" aria-hidden /></button>
+                        className="w-11 h-11 flex items-center justify-center rounded-control hover:bg-line/70 text-ink-muted"><Forward className="w-5 h-5" aria-hidden /></button>
                 </div>
                 <div className="grid grid-cols-3 gap-2">
                     {Array.from({ length: 12 }, (_, i) => {
@@ -199,8 +199,8 @@ function YearSheet({ value, label, onPick, onClose }: { value: string; label: st
                         const isNow = year === now.getFullYear() && i === now.getMonth();
                         return (
                             <button key={v} type="button" onClick={() => onPick(v)} aria-pressed={v === chosen}
-                                className={cn("min-h-11 rounded-xl text-sm font-bold transition-colors",
-                                    v === chosen ? "bg-sky-600 text-white" : isNow ? "text-sky-700 ring-1 ring-inset ring-sky-300 hover:bg-sky-50" : "bg-slate-50 text-slate-700 hover:bg-slate-100")}>
+                                className={cn("min-h-11 rounded-control text-sm font-bold transition-colors",
+                                    v === chosen ? "bg-brand text-on-brand" : isNow ? "text-brand-text ring-1 ring-inset ring-brand/25 hover:bg-brand-soft" : "bg-surface-muted text-ink hover:bg-line/70")}>
                                 {new Intl.DateTimeFormat(locale, { month: "long" }).format(new Date(year, i, 1))}
                             </button>
                         );
@@ -244,14 +244,14 @@ function MonthSheet({ value, label, min, max, clearable, onPick, onClose }: {
     // in a right-to-left language the next month is to the left
     const Back = dir === "rtl" ? ChevronRight : ChevronLeft;
     const Forward = dir === "rtl" ? ChevronLeft : ChevronRight;
-    const select = "min-h-11 rounded-xl border border-slate-200 bg-white px-2 text-base font-bold text-slate-800";
+    const select = "min-h-11 rounded-control border border-line bg-white px-2 text-base font-bold text-ink";
 
     return (
         <BottomSheet open onClose={onClose} title={label} layer="z-[2000]">
             <div dir={dir} className="select-none">
                 <div className="flex items-center justify-between gap-2 mb-3">
                     <button type="button" onClick={() => go(month.getFullYear(), month.getMonth() - 1)} aria-label={words.prev}
-                        className="w-11 h-11 shrink-0 flex items-center justify-center rounded-xl hover:bg-slate-100 text-slate-600">
+                        className="w-11 h-11 shrink-0 flex items-center justify-center rounded-control hover:bg-line/70 text-ink-muted">
                         <Back className="w-5 h-5" aria-hidden />
                     </button>
                     <div className="flex items-center gap-2 min-w-0">
@@ -263,12 +263,12 @@ function MonthSheet({ value, label, min, max, clearable, onPick, onClose }: {
                         </select>
                     </div>
                     <button type="button" onClick={() => go(month.getFullYear(), month.getMonth() + 1)} aria-label={words.next}
-                        className="w-11 h-11 shrink-0 flex items-center justify-center rounded-xl hover:bg-slate-100 text-slate-600">
+                        className="w-11 h-11 shrink-0 flex items-center justify-center rounded-control hover:bg-line/70 text-ink-muted">
                         <Forward className="w-5 h-5" aria-hidden />
                     </button>
                 </div>
                 <div className="grid grid-cols-7 gap-1 text-center">
-                    {weekdays.map((w, i) => <div key={i} className="text-xs font-semibold text-slate-400 py-1">{w}</div>)}
+                    {weekdays.map((w, i) => <div key={i} className="text-xs font-semibold text-ink-subtle py-1">{w}</div>)}
                     {cells.map((d, i) => {
                         if (!d) return <div key={`e${i}`} />;
                         const v = iso(d);
@@ -277,10 +277,10 @@ function MonthSheet({ value, label, min, max, clearable, onPick, onClose }: {
                             <button key={v} type="button" onClick={() => onPick(v)} disabled={!ok}
                                 aria-label={new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(d)}
                                 aria-pressed={v === chosen}
-                                className={cn("h-11 rounded-full text-base font-semibold tabular-nums transition-colors disabled:text-slate-300 disabled:hover:bg-transparent",
-                                    v === chosen ? "bg-sky-600 text-white"
-                                        : v === today ? "text-sky-700 ring-1 ring-inset ring-sky-300 hover:bg-sky-50"
-                                            : "text-slate-700 hover:bg-slate-100")}>
+                                className={cn("h-11 rounded-full text-base font-semibold tabular-nums transition-colors disabled:text-ink-subtle disabled:hover:bg-transparent",
+                                    v === chosen ? "bg-brand text-on-brand"
+                                        : v === today ? "text-brand-text ring-1 ring-inset ring-brand/25 hover:bg-brand-soft"
+                                            : "text-ink hover:bg-line/70")}>
                                 {d.getDate()}
                             </button>
                         );
@@ -289,13 +289,13 @@ function MonthSheet({ value, label, min, max, clearable, onPick, onClose }: {
                 <div className="mt-4 flex gap-2">
                     {allowed(today) && (
                         <button type="button" onClick={() => onPick(today)}
-                            className="flex-1 min-h-11 rounded-xl border border-slate-200 text-sm font-bold text-slate-700 hover:bg-slate-50">
+                            className="flex-1 min-h-11 rounded-control border border-line text-sm font-bold text-ink hover:bg-surface-muted">
                             {words.today}
                         </button>
                     )}
                     {clearable && chosen && (
                         <button type="button" onClick={() => onPick("")}
-                            className="flex-1 min-h-11 rounded-xl border border-slate-200 text-sm font-bold text-slate-500 hover:bg-slate-50">
+                            className="flex-1 min-h-11 rounded-control border border-line text-sm font-bold text-ink-muted hover:bg-surface-muted">
                             {words.clear}
                         </button>
                     )}

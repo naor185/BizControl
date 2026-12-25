@@ -177,34 +177,34 @@ export default function CardPay({ kind, id, card, amountCents, label, returning,
 
     if (phase === "unavailable" && !bitOk) return null;     // PayMe's boxes didn't load — the other ways stay
     if (phase === "checking" || phase === "slow") return (
-        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6 text-center space-y-2" role="status" aria-live="polite">
+        <div className="rounded-card border border-line bg-surface-muted p-6 text-center space-y-2" role="status" aria-live="polite">
             {phase === "checking"
-                ? <LoaderCircle className="w-8 h-8 mx-auto animate-spin text-slate-500" aria-hidden />
-                : <Lock className="w-8 h-8 mx-auto text-slate-500" aria-hidden />}
-            <p className="font-bold text-slate-800">{phase === "checking" ? tx("בודקים את התשלום מול חברת האשראי…") : tx("עוד לא קיבלנו אישור מחברת האשראי")}</p>
-            {phase === "slow" && <p className="text-sm text-slate-600">{tx("אל תשלמו שוב. רעננו את הדף בעוד דקה כדי לראות אם התשלום עבר.")}</p>}
+                ? <LoaderCircle className="w-8 h-8 mx-auto animate-spin text-ink-muted" aria-hidden />
+                : <Lock className="w-8 h-8 mx-auto text-ink-muted" aria-hidden />}
+            <p className="font-bold text-ink">{phase === "checking" ? tx("בודקים את התשלום מול חברת האשראי…") : tx("עוד לא קיבלנו אישור מחברת האשראי")}</p>
+            {phase === "slow" && <p className="text-sm text-ink-muted">{tx("אל תשלמו שוב. רעננו את הדף בעוד דקה כדי לראות אם התשלום עבר.")}</p>}
         </div>
     );
 
     const busy = phase === "paying" || phase === "loading";
-    const input = "w-full h-12 rounded-xl border border-slate-200 bg-slate-50 px-4 text-[16px] text-slate-900 placeholder:text-slate-400 outline-none focus:border-slate-900 focus:bg-white transition-colors";
-    const box = "h-12 rounded-xl border border-slate-200 bg-slate-50 px-3 overflow-hidden [&_iframe]:w-full [&_iframe]:h-full";
+    const input = "w-full h-12 rounded-control border border-line bg-surface-muted px-4 text-[16px] text-ink placeholder:text-ink-subtle outline-none focus:border-ink-subtle focus:bg-white transition-colors";
+    const box = "h-12 rounded-control border border-line bg-surface-muted px-3 overflow-hidden [&_iframe]:w-full [&_iframe]:h-full";
 
     return (
-        <section aria-labelledby={`${uid}-title`} className="rounded-2xl border border-slate-200 bg-white p-5 text-start space-y-4">
+        <section aria-labelledby={`${uid}-title`} className="rounded-card border border-line bg-white p-5 text-start space-y-4">
             <div className="flex items-center gap-2">
-                <CreditCard className="w-5 h-5 text-slate-700" aria-hidden />
-                <h3 id={`${uid}-title`} className="flex-1 text-lg font-black text-slate-900">{bitOk ? tx("תשלום באשראי או בביט") : tx("תשלום באשראי")}</h3>
-                <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
+                <CreditCard className="w-5 h-5 text-ink" aria-hidden />
+                <h3 id={`${uid}-title`} className="flex-1 text-lg font-black text-ink">{bitOk ? tx("תשלום באשראי או בביט") : tx("תשלום באשראי")}</h3>
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-success">
                     <Lock className="w-3.5 h-3.5" aria-hidden />{tx("מאובטח")}
                 </span>
             </div>
             {bitOk && (
-                <div role="tablist" aria-label={tx("אמצעי תשלום")} className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1">
+                <div role="tablist" aria-label={tx("אמצעי תשלום")} className="grid grid-cols-2 gap-1 rounded-control bg-surface-muted p-1">
                     {(["card", "bit"] as const).map(m => (
                         <button key={m} type="button" role="tab" aria-selected={(phase === "unavailable" ? "bit" : mode) === m}
                             onClick={() => { setMode(m); setError(null); if (m === "card") { setPhase("loading"); setRound(r => r + 1); } }}
-                            className={`min-h-10 rounded-lg text-sm font-bold transition-colors ${(phase === "unavailable" ? "bit" : mode) === m ? "bg-white text-slate-900 shadow-sm" : "text-slate-500"}`}>
+                            className={`min-h-10 rounded-control text-sm font-bold transition-colors ${(phase === "unavailable" ? "bit" : mode) === m ? "bg-white text-ink shadow-raised" : "text-ink-muted"}`}>
                             {m === "card" ? tx("כרטיס אשראי") : tx("ביט")}
                         </button>
                     ))}
@@ -214,19 +214,19 @@ export default function CardPay({ kind, id, card, amountCents, label, returning,
                 ? <BitPay kind={kind} id={id} amountCents={amountCents} embedded={embedded} onPaid={onPaid} />
                 : <>
             {card.installments > 1 && (
-                <p className="rounded-xl bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-700">
+                <p className="rounded-control bg-surface-muted px-3 py-2 text-sm font-semibold text-ink">
                     {tx("{0} תשלומים של כ-{1}", { 0: card.installments, 1: ils(Math.round(amountCents / card.installments)) })}
                 </p>
             )}
 
             <div className="grid gap-3">
                 <label className="grid gap-1.5">
-                    <span className="text-sm font-bold text-slate-700">{tx("שם בעל הכרטיס")}</span>
+                    <span className="text-sm font-bold text-ink">{tx("שם בעל הכרטיס")}</span>
                     <input className={input} value={name} onChange={e => setName(e.target.value)} autoComplete="cc-name" />
                 </label>
                 {askPhone && (
                     <label className="grid gap-1.5">
-                        <span className="text-sm font-bold text-slate-700">{tx("טלפון")}</span>
+                        <span className="text-sm font-bold text-ink">{tx("טלפון")}</span>
                         <input className={input} value={phone} onChange={e => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" dir="ltr" />
                     </label>
                 )}
@@ -234,16 +234,16 @@ export default function CardPay({ kind, id, card, amountCents, label, returning,
                 {/* PayMe's secure boxes — a new set after every try */}
                 <div key={round} className="grid gap-3">
                     <div className="grid gap-1.5">
-                        <span className="text-sm font-bold text-slate-700">{tx("מספר כרטיס")}</span>
+                        <span className="text-sm font-bold text-ink">{tx("מספר כרטיס")}</span>
                         <div id={`${uid}-n${round}`} className={box} />
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                         <div className="grid gap-1.5">
-                            <span className="text-sm font-bold text-slate-700">{tx("תוקף")}</span>
+                            <span className="text-sm font-bold text-ink">{tx("תוקף")}</span>
                             <div id={`${uid}-e${round}`} className={box} />
                         </div>
                         <div className="grid gap-1.5">
-                            <span className="text-sm font-bold text-slate-700">CVV</span>
+                            <span className="text-sm font-bold text-ink">CVV</span>
                             <div id={`${uid}-c${round}`} className={box} />
                         </div>
                     </div>
@@ -251,20 +251,20 @@ export default function CardPay({ kind, id, card, amountCents, label, returning,
 
                 {needId && (
                     <label className="grid gap-1.5">
-                        <span className="text-sm font-bold text-slate-700">{tx("תעודת זהות של בעל הכרטיס")}</span>
+                        <span className="text-sm font-bold text-ink">{tx("תעודת זהות של בעל הכרטיס")}</span>
                         <input className={input} value={socialId} onChange={e => setSocialId(e.target.value.replace(/\D/g, "").slice(0, 9))} inputMode="numeric" dir="ltr" autoFocus />
                     </label>
                 )}
             </div>
 
-            {error && <p role="alert" className="rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-sm font-semibold text-rose-700">{error}</p>}
+            {error && <p role="alert" className="rounded-control bg-danger-soft border border-danger/25 px-3 py-2 text-sm font-semibold text-danger">{error}</p>}
 
             <button type="button" onClick={pay} disabled={busy}
-                className="w-full min-h-14 rounded-2xl bg-slate-900 text-white text-lg font-black shadow-lg shadow-slate-900/20 inline-flex items-center justify-center gap-2 hover:bg-slate-800 disabled:opacity-60 transition-colors">
+                className="w-full min-h-14 rounded-card bg-ink text-white text-lg font-black shadow-raised inline-flex items-center justify-center gap-2 hover:bg-ink/90 disabled:opacity-60 transition-colors">
                 {phase === "paying" && <LoaderCircle className="w-5 h-5 animate-spin" aria-hidden />}
                 {phase === "loading" ? tx("טוען…") : phase === "paying" ? tx("מבצע תשלום…") : tx("לתשלום {0}", { 0: ils(amountCents) })}
             </button>
-            <p className="text-[11px] text-slate-400 leading-relaxed text-center">
+            <p className="text-[11px] text-ink-subtle leading-relaxed text-center">
                 {tx("פרטי הכרטיס עוברים ישירות לחברת הסליקה בחיבור מוצפן ולא נשמרים אצלנו.")}
             </p>
                 </>}
@@ -319,26 +319,26 @@ function BitPay({ kind, id, amountCents, embedded, onPaid }: {
 
     if (url) return (
         <div className="space-y-3">
-            <p className="text-sm font-bold text-slate-700 text-center">{tx("סרקו את הברקוד באפליקציית ביט בטלפון")}</p>
-            <iframe src={url} title={tx("תשלום בביט")} className="w-full h-[560px] rounded-xl border border-slate-200 bg-white" />
-            <p className="flex items-center justify-center gap-2 text-xs text-slate-500" role="status" aria-live="polite">
+            <p className="text-sm font-bold text-ink text-center">{tx("סרקו את הברקוד באפליקציית ביט בטלפון")}</p>
+            <iframe src={url} title={tx("תשלום בביט")} className="w-full h-[560px] rounded-control border border-line bg-white" />
+            <p className="flex items-center justify-center gap-2 text-xs text-ink-muted" role="status" aria-live="polite">
                 <LoaderCircle className="w-4 h-4 animate-spin" aria-hidden />{tx("ממתינים לתשלום בביט…")}
             </p>
             <button type="button" onClick={() => { run.current++; setUrl(null); }}
-                className="w-full min-h-11 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">
+                className="w-full min-h-11 rounded-control border border-line text-sm font-semibold text-ink-muted hover:bg-surface-muted">
                 {tx("חזרה")}
             </button>
         </div>
     );
     return (
         <div className="space-y-3">
-            <p className="text-sm text-slate-600 leading-relaxed">
+            <p className="text-sm text-ink-muted leading-relaxed">
                 {embedded ? tx("הלקוח סורק ברקוד באפליקציית ביט ומאשר — התשלום נרשם לבד.")
                     : tx("תשלום מאובטח באפליקציית ביט — בטלפון היא תיפתח לבד, במחשב יוצג ברקוד לסריקה.")}
             </p>
-            {error && <p role="alert" className="rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-sm font-semibold text-rose-700">{error}</p>}
+            {error && <p role="alert" className="rounded-control bg-danger-soft border border-danger/25 px-3 py-2 text-sm font-semibold text-danger">{error}</p>}
             <button type="button" onClick={start} disabled={busy}
-                className="w-full min-h-14 rounded-2xl bg-slate-900 text-white text-lg font-black shadow-lg shadow-slate-900/20 inline-flex items-center justify-center gap-2 hover:bg-slate-800 disabled:opacity-60 transition-colors">
+                className="w-full min-h-14 rounded-card bg-ink text-white text-lg font-black shadow-raised inline-flex items-center justify-center gap-2 hover:bg-ink/90 disabled:opacity-60 transition-colors">
                 {busy && <LoaderCircle className="w-5 h-5 animate-spin" aria-hidden />}
                 {tx("תשלום בביט {0}", { 0: ils(amountCents) })}
             </button>

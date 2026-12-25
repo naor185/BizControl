@@ -55,7 +55,7 @@ export default function AppointmentCard({
         return (
             <EventShell accent="#64748b" fit={inMonth ? "auto" : "fill"} title={title}>
                 <div className="flex items-center gap-1 px-1.5 py-0.5 text-[11px] font-semibold">
-                    <CalendarDays className="h-3 w-3 shrink-0 text-slate-500" aria-hidden /><span className="truncate">{title}</span>
+                    <CalendarDays className="h-3 w-3 shrink-0 text-ink-muted" aria-hidden /><span className="truncate">{title}</span>
                 </div>
             </EventShell>
         );
@@ -72,26 +72,26 @@ export default function AppointmentCard({
 
     // the small marks: a deposit to approve, the payment, a status other than "scheduled"
     const depositMark = deposit === "reported"
-        ? <span key="dep" title={tx("הלקוח דיווח ששילם מקדמה — לאישור")} className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-sky-600 text-white"><BellRing className="h-2.5 w-2.5" aria-hidden /></span>
+        ? <span key="dep" title={tx("הלקוח דיווח ששילם מקדמה — לאישור")} className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-brand text-on-brand"><BellRing className="h-2.5 w-2.5" aria-hidden /></span>
         : deposit === "waiting"
-            ? <span key="dep" title={tx("ממתין למקדמה")}><Hourglass className="h-3.5 w-3.5 text-amber-600" aria-hidden /></span>
+            ? <span key="dep" title={tx("ממתין למקדמה")}><Hourglass className="h-3.5 w-3.5 text-warning" aria-hidden /></span>
             : null;
     const paidMark = isFullyPaid
-        ? <span key="paid" title={tx("שולם")}><CircleCheck className="h-3.5 w-3.5 text-emerald-600" aria-hidden /></span>
+        ? <span key="paid" title={tx("שולם")}><CircleCheck className="h-3.5 w-3.5 text-success" aria-hidden /></span>
         : isPartiallyPaid
-            ? <span key="paid" title={tx("שולם חלקית")}><Wallet className="h-3.5 w-3.5 text-amber-600" aria-hidden /></span>
+            ? <span key="paid" title={tx("שולם חלקית")}><Wallet className="h-3.5 w-3.5 text-warning" aria-hidden /></span>
             : null;
     const StatusIcon = status === "done" ? CircleCheck : status === "canceled" ? CircleX : status === "no_show" ? TriangleAlert : null;
-    const statusFg = status === "done" ? "text-emerald-600" : status === "canceled" ? "text-red-600" : "text-amber-600";
+    const statusFg = status === "done" ? "text-success" : status === "canceled" ? "text-danger" : "text-warning";
     const statusMark = StatusIcon && !(status === "done" && isFullyPaid)
         ? <span key="st" title={meta.label}><StatusIcon className={`h-3.5 w-3.5 ${statusFg}`} aria-hidden /></span> : null;
-    const walkIn = isWalkIn ? <Footprints className="me-0.5 inline h-3 w-3 align-[-2px] text-slate-500" aria-label={tx("לקוח מזדמן")} /> : null;
+    const walkIn = isWalkIn ? <Footprints className="me-0.5 inline h-3 w-3 align-[-2px] text-ink-muted" aria-label={tx("לקוח מזדמן")} /> : null;
 
     if (inMonth) {
         return (
             <EventShell accent={accent} fit="auto" title={full}>
                 <div className="flex items-center gap-1 px-1.5 py-0.5 text-[11px] leading-tight">
-                    <span className="shrink-0 font-semibold tabular-nums text-slate-700">{startText}</span>
+                    <span className="shrink-0 font-semibold tabular-nums text-ink">{startText}</span>
                     <span className="min-w-0 truncate font-bold">{walkIn}{clientName}</span>
                     <span className="ms-auto flex shrink-0 items-center gap-0.5">{depositMark}{paidMark}{statusMark}</span>
                 </div>
@@ -105,10 +105,10 @@ export default function AppointmentCard({
     // (a mark beside the time below that)
     const chip = deposit
         ? (deposit === "waiting"
-            ? <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-amber-200 bg-white/90 px-2 py-0.5 text-[11px] font-bold text-amber-800" title={tx("ממתין למקדמה")}>
+            ? <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-warning/25 bg-white/90 px-2 py-0.5 text-[11px] font-bold text-warning" title={tx("ממתין למקדמה")}>
                   <Hourglass className="h-3 w-3 shrink-0" aria-hidden /><span className="truncate">{depositCents > 0 ? tx("מקדמה {0}", { 0: money(depositCents) }) : tx("ממתין למקדמה")}</span>
               </span>
-            : <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-sky-200 bg-white/90 px-2 py-0.5 text-[11px] font-bold text-sky-800" title={tx("הלקוח דיווח ששילם מקדמה — לאישור")}>
+            : <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-brand/25 bg-white/90 px-2 py-0.5 text-[11px] font-bold text-brand-text" title={tx("הלקוח דיווח ששילם מקדמה — לאישור")}>
                   <BellRing className="h-3 w-3 shrink-0" aria-hidden /><span className="truncate">{tx("מקדמה לאישור")}</span>
               </span>)
         : null;
@@ -120,17 +120,17 @@ export default function AppointmentCard({
     const firstName = clientName.trim().split(/\s+/)[0] ?? "";
     const parts = title.split(" + ");
     const shortService = parts.length > 1 ? `${parts[0]} +${parts.length - 1}` : title;
-    const dot = deposit === "waiting" ? { c: "bg-amber-500", t: tx("ממתין למקדמה") }
-        : deposit === "reported" ? { c: "bg-sky-500", t: tx("הלקוח דיווח ששילם מקדמה — לאישור") }
-            : isFullyPaid ? { c: "bg-emerald-500", t: tx("שולם") }
-                : isPartiallyPaid ? { c: "bg-amber-400", t: tx("שולם חלקית") } : null;
+    const dot = deposit === "waiting" ? { c: "bg-warning", t: tx("ממתין למקדמה") }
+        : deposit === "reported" ? { c: "bg-brand", t: tx("הלקוח דיווח ששילם מקדמה — לאישור") }
+            : isFullyPaid ? { c: "bg-success", t: tx("שולם") }
+                : isPartiallyPaid ? { c: "bg-warning", t: tx("שולם חלקית") } : null;
     const narrow = (
         <div className="relative hidden h-full w-full flex-col items-center gap-px overflow-hidden px-0.5 py-1 text-center leading-tight @max-[6rem]:flex [@container(max-height:1.6rem)]:justify-center [@container(max-height:1.6rem)]:py-0">
-            {icon && <span className="mb-px text-blue-600 [@container(max-height:4.4rem)]:hidden @max-[2.25rem]:hidden">{icon}</span>}
-            <span className="w-full truncate text-[11px] font-bold text-slate-900 @max-[2.25rem]:hidden">{walkIn}{firstName}</span>
-            <span className="hidden w-full truncate text-[10px] font-bold text-slate-900 @max-[2.25rem]:block">{initials(clientName)}</span>
-            <span className="w-full truncate text-[10px] text-slate-600 [@container(max-height:3.3rem)]:hidden">{shortService}</span>
-            <span className="w-full truncate text-[10px] font-semibold tabular-nums text-slate-500 [@container(max-height:1.6rem)]:hidden @max-[2.25rem]:hidden">{startText}</span>
+            {icon && <span className="mb-px text-brand-text [@container(max-height:4.4rem)]:hidden @max-[2.25rem]:hidden">{icon}</span>}
+            <span className="w-full truncate text-[11px] font-bold text-ink @max-[2.25rem]:hidden">{walkIn}{firstName}</span>
+            <span className="hidden w-full truncate text-[10px] font-bold text-ink @max-[2.25rem]:block">{initials(clientName)}</span>
+            <span className="w-full truncate text-[10px] text-ink-muted [@container(max-height:3.3rem)]:hidden">{shortService}</span>
+            <span className="w-full truncate text-[10px] font-semibold tabular-nums text-ink-muted [@container(max-height:1.6rem)]:hidden @max-[2.25rem]:hidden">{startText}</span>
             {dot && <span title={dot.t} className={`absolute end-0.5 top-0.5 size-1.5 rounded-full ring-1 ring-white ${dot.c}`} />}
         </div>
     );
@@ -143,11 +143,11 @@ export default function AppointmentCard({
             <div className="flex h-full w-full flex-col gap-px overflow-hidden px-1.5 py-1 md:px-2 md:py-1.5 @max-[6rem]:hidden [@container(max-height:2.6rem)]:py-0.5 [@container(max-height:1.3rem)]:py-0 @max-[1.75rem]:[writing-mode:vertical-rl] @max-[1.75rem]:rotate-180 @max-[1.75rem]:px-0">
                 {/* a quarter of an hour is barely a line high — smaller letters, no gap, so it reads whole */}
                 <div className="flex min-w-0 items-center gap-1 text-[12px] leading-tight [@container(max-height:1.3rem)]:text-[10px] [@container(max-height:1.3rem)]:leading-none @max-[3.5rem]:text-[9px]">
-                    <span className="shrink-0 whitespace-nowrap font-semibold tabular-nums text-slate-700">
+                    <span className="shrink-0 whitespace-nowrap font-semibold tabular-nums text-ink">
                         <span className="@max-[6rem]:hidden [@container(max-height:2.6rem)]:hidden">{timeText}</span>
                         <span className="hidden @max-[6rem]:inline [@container(max-height:2.6rem)]:inline">{startText}</span>
                     </span>
-                    <span className="hidden min-w-0 truncate font-bold text-slate-900 [@container(max-height:2.6rem)]:inline @max-[6rem]:hidden">{walkIn}{clientName}</span>
+                    <span className="hidden min-w-0 truncate font-bold text-ink [@container(max-height:2.6rem)]:inline @max-[6rem]:hidden">{walkIn}{clientName}</span>
                     <span className="ms-auto flex shrink-0 items-center gap-0.5 @max-[6rem]:hidden">
                         {chip ? <span className="contents [@container(min-height:6rem)]:hidden">{depositMark}</span> : depositMark}{paidMark}{statusMark}
                     </span>
@@ -156,11 +156,11 @@ export default function AppointmentCard({
                             style={{ color: accent, borderColor: "rgba(15,23,42,0.08)" }}>{initials(clientName)}</span>
                     )}
                 </div>
-                <div className="min-w-0 truncate text-[13px] font-bold leading-tight text-slate-900 [@container(max-height:2.6rem)]:hidden @max-[6rem]:whitespace-normal @max-[6rem]:break-words @max-[6rem]:text-[11px] @max-[3.5rem]:text-[9px]">
+                <div className="min-w-0 truncate text-[13px] font-bold leading-tight text-ink [@container(max-height:2.6rem)]:hidden @max-[6rem]:whitespace-normal @max-[6rem]:break-words @max-[6rem]:text-[11px] @max-[3.5rem]:text-[9px]">
                     {walkIn}{clientName}
                 </div>
                 {service && (
-                    <div className="min-w-0 truncate text-[12px] leading-tight text-slate-600 [@container(max-height:4rem)]:hidden @max-[6rem]:whitespace-normal @max-[6rem]:break-words @max-[6rem]:text-[10px] @max-[3.5rem]:text-[8.5px]">
+                    <div className="min-w-0 truncate text-[12px] leading-tight text-ink-muted [@container(max-height:4rem)]:hidden @max-[6rem]:whitespace-normal @max-[6rem]:break-words @max-[6rem]:text-[10px] @max-[3.5rem]:text-[8.5px]">
                         {service}
                     </div>
                 )}

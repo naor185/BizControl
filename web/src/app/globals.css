@@ -165,6 +165,12 @@ html {
   box-sizing: border-box;
 }
 
+/* A border given no colour of its own takes the system's quiet line — Tailwind v4 would give it the text's colour, a
+   dark frame (BizControl 2.0). In the base layer, so any border-* class still wins. */
+@layer base {
+  *, ::before, ::after, ::backdrop, ::file-selector-button { border-color: var(--line); }
+}
+
 /* A field typed left to right (phone, e-mail, an amount — dir="ltr") still lines up with the page: on the right in
    Hebrew, on the left in English. text-start would follow the field's own direction (always left). */
 html[dir="rtl"] .text-page-start { text-align: right; }

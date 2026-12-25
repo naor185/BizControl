@@ -57,19 +57,19 @@ export default function ClientPrizes({ clientId }: { clientId: string }) {
 
     if (!on || prizes.length === 0) return null;
     return (
-        <div className="rounded-xl border border-amber-200 bg-amber-50/40 p-4 shadow-sm">
-            <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-900">
-                <Trophy className="h-4 w-4 text-amber-500" aria-hidden /> {tx("פרסים מהגרלות")}
+        <div className="rounded-control border border-warning/25 bg-warning-soft/40 p-4 shadow-raised">
+            <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-ink">
+                <Trophy className="h-4 w-4 text-warning" aria-hidden /> {tx("פרסים מהגרלות")}
             </h3>
             <ul className="space-y-2.5">
                 {prizes.map(p => {
                     const left = p.status === "pending" ? daysLeft(p.expires_on) : null;
                     return (
-                        <li key={p.id} className="rounded-lg border border-slate-200 bg-white p-3 text-sm">
+                        <li key={p.id} className="rounded-control border border-line bg-white p-3 text-sm">
                             <div className="flex flex-wrap items-start justify-between gap-2">
                                 <div className="min-w-0">
-                                    <div className="font-bold text-slate-900">{p.prize_title}</div>
-                                    <div className="text-xs text-slate-500">
+                                    <div className="font-bold text-ink">{p.prize_title}</div>
+                                    <div className="text-xs text-ink-muted">
                                         {p.in_history
                                             ? <Link href={`/clients/lucky/${p.draw_id}`} className="hover:underline">{p.draw_name}</Link>
                                             : p.draw_name} · {placeLabel(p.place)}
@@ -78,24 +78,24 @@ export default function ClientPrizes({ clientId }: { clientId: string }) {
                                 <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${PRIZE_STATUS[p.status].chip}`}>{PRIZE_STATUS[p.status].label}</span>
                             </div>
                             {prizeDetails(p).length > 0 && (
-                                <div className="mt-1 flex flex-wrap gap-x-3 text-xs text-slate-600">
+                                <div className="mt-1 flex flex-wrap gap-x-3 text-xs text-ink-muted">
                                     {prizeDetails(p).map(t => <span key={t} dir="auto">{t}</span>)}
                                 </div>
                             )}
                             {left !== null && left <= 7 && (
-                                <p className="mt-1 text-xs font-semibold text-rose-600">
+                                <p className="mt-1 text-xs font-semibold text-danger">
                                     {left === 0 ? tx("היום היום האחרון למימוש") : left === 1 ? tx("נשאר יום אחד למימוש") : tx("נשארו {0} ימים למימוש", { 0: left })}
                                 </p>
                             )}
                             {p.status === "pending" && (
                                 <div className="mt-2 flex flex-wrap gap-1.5">
                                     <button type="button" onClick={() => remind(p)} disabled={busy === p.id}
-                                        className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-slate-200 px-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-60">
+                                        className="inline-flex min-h-9 items-center gap-1 rounded-control border border-line px-2.5 text-xs font-bold text-ink hover:bg-surface-muted disabled:opacity-60">
                                         <Send className="h-3.5 w-3.5" aria-hidden /> {p.notified_at ? tx("תזכורת בוואטסאפ") : tx("הודעה בוואטסאפ")}
                                     </button>
                                     {p.prize_kind !== "points" && (
                                         <button type="button" onClick={() => markUsed(p)} disabled={busy === p.id}
-                                            className="inline-flex min-h-9 items-center gap-1 rounded-lg bg-emerald-600 px-2.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-60">
+                                            className="inline-flex min-h-9 items-center gap-1 rounded-control bg-success px-2.5 text-xs font-bold text-white hover:bg-success/90 disabled:opacity-60">
                                             <Check className="h-3.5 w-3.5" aria-hidden /> {tx("סימון כמומש")}
                                         </button>
                                     )}

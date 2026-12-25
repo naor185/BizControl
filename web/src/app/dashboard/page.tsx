@@ -165,18 +165,18 @@ export default function Page() {
     }, [loading, openSection]);
 
     const countLinks = useCallback((open: number, reported: number) => setPayLinks({ open, reported }), []);
-    const handlePaymentSuccess = () => { setIsPaymentModalOpen(false); toast.success(tx("✅ התשלום אושר בהצלחה!")); fetchData(true); };
+    const handlePaymentSuccess = () => { setIsPaymentModalOpen(false); toast.success(tx("התשלום אושר בהצלחה!")); fetchData(true); };
 
     const today = new Date().toLocaleDateString(intl(), { weekday: "short", day: "numeric", month: "long", year: "numeric" });
     const header = {
         title: (
             <span className="flex items-center gap-2">
-                <House className="h-5 w-5 shrink-0 text-blue-600" strokeWidth={ICON_STROKE} aria-hidden />
+                <House className="h-5 w-5 shrink-0 text-brand-text" strokeWidth={ICON_STROKE} aria-hidden />
                 <span className="text-xl font-black">{tx("לוח בקרה")}</span>
             </span>
         ),
         titleAction: (
-            <span className="ms-2 hidden lg:inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-[var(--surface)] px-3 py-1 text-sm text-[var(--foreground-muted)]">
+            <span className="ms-2 hidden lg:inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-sm text-ink-muted">
                 <CalendarDays className="h-4 w-4" strokeWidth={ICON_STROKE} aria-hidden />{today}
             </span>
         ),
@@ -187,7 +187,7 @@ export default function Page() {
             <div className="space-y-4" aria-busy="true" aria-label={tx("טוען")}>
                 <Skeleton className="-mx-5 -mt-5 h-36 rounded-none" />
                 <div className="-mt-12 grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 relative">
-                    {[0, 1, 2, 3].map(i => <Skeleton key={i} className="h-[124px] bg-slate-200/80" />)}
+                    {[0, 1, 2, 3].map(i => <Skeleton key={i} className="h-[124px] bg-line/80" />)}
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                     {[0, 1, 2].map(i => <Skeleton key={i} className="h-[340px]" />)}
@@ -198,7 +198,7 @@ export default function Page() {
 
     if (error) return (
         <RequireAuth><AppShell title={header.title} titleAction={header.titleAction}>
-            <div className="bg-red-50 text-red-600 p-4 rounded-xl">{error}</div>
+            <div className="bg-danger-soft text-danger p-4 rounded-control">{error}</div>
         </AppShell></RequireAuth>
     );
 
@@ -299,7 +299,7 @@ export default function Page() {
                         <DashSection id="actions" title={tx("פעולות שדורשות טיפול — פירוט")} icon={BellRing} keepMounted
                             open={actionsOpen} onToggle={() => setActionsOpen(o => !o)}
                             hint={tx("מקדמות, דיווחי תשלום, קישורים לתשלום וגיפט קארד — עם כל הפעולות")}>
-                            <div className="divide-y divide-slate-200">
+                            <div className="divide-y divide-line">
                                 <DepositsList deposits={pendingDeposits} onApprove={openDepositCashier}
                                     onReminder={sendDepositReminder} sendingReminder={sendingReminder}
                                     onWaive={waiveDeposit} waiving={waivingDeposit} />

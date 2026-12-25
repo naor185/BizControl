@@ -23,10 +23,10 @@ export default function InstallmentsPicker({ value, onChange, amountCents }: {
     useEffect(() => { if (!usable && value !== 1) onChange(1); }, [usable, value, onChange]);
     if (!usable || !card) return null;
     return (
-        <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-            <span className="text-sm font-semibold text-slate-700">{tx("תשלומים באשראי")}</span>
+        <label className="flex items-center justify-between gap-3 rounded-control border border-line bg-surface-muted px-3 py-2">
+            <span className="text-sm font-semibold text-ink">{tx("תשלומים באשראי")}</span>
             <select value={value} onChange={e => onChange(Number(e.target.value))}
-                className="min-h-10 rounded-lg border border-slate-200 bg-white px-2 text-sm font-bold text-slate-900">
+                className="min-h-10 rounded-control border border-line bg-white px-2 text-sm font-bold text-ink">
                 {Array.from({ length: card.max_installments }, (_, i) => i + 1).map(n => (
                     <option key={n} value={n}>
                         {n === 1 ? tx("תשלום אחד") : tx("{0} תשלומים", { 0: n })}{n > card.team_max ? ` ${tx("(מנהל)")}` : ""}

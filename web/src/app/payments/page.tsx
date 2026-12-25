@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import RequireAuth from "@/components/RequireAuth";
 import AppShell from "@/components/AppShell";
 import { apiFetch, downloadReceipt, downloadPosReceipt, voidPosTransaction, getCurrentUserRole } from "@/lib/api";
-import { Receipt, Banknote, CreditCard, Smartphone, Wallet, Landmark, MoreHorizontal, Calendar, type LucideIcon } from "lucide-react";
+import { Receipt, Banknote, CreditCard, Smartphone, Wallet, Landmark, MoreHorizontal, Calendar, ChevronLeft, type LucideIcon } from "lucide-react";
 
 import Link from "next/link";
 
@@ -81,7 +81,7 @@ const METHOD_LABELS: Record<string, string> = {
 // One neutral style for every method — no per-method rainbow, matching the
 // rest of the app's move to a monochrome palette. Only the monthly total
 // itself keeps its green/red color (see mTotal below).
-const METHOD_PILL_CLASS = "bg-slate-100 text-slate-600";
+const METHOD_PILL_CLASS = "bg-surface-muted text-ink-muted";
 
 const currentMonthKey = (() => {
     const now = new Date();
@@ -290,16 +290,16 @@ export default function Page() {
                     {/* Current month totals */}
                     {!loading && !err && entries.length > 0 && (
                         <div>
-                            <div className="flex items-center gap-1.5 text-xs text-slate-400 font-semibold mb-2 px-1">
+                            <div className="flex items-center gap-1.5 text-xs text-ink-subtle font-semibold mb-2 px-1">
                                 <Calendar className="w-3.5 h-3.5" />
                                 {new Date().toLocaleDateString(intl(), { month: "long", year: "numeric" })} {tx("— סיכום חודש נוכחי")}
                             </div>
                             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-3">
                                 {METHODS.filter(m => m.key !== "all").map(m => (
-                                    <div key={m.key} className="bg-white rounded-2xl border border-slate-100 shadow-sm p-2.5 sm:p-4 min-w-0">
-                                        <m.icon className="w-5 h-5 sm:w-6 sm:h-6 mb-0.5 sm:mb-1 text-slate-400" />
-                                        <div className="text-xs text-slate-500 font-medium truncate">{m.label}</div>
-                                        <div className="text-base sm:text-lg font-black text-slate-800 mt-0.5 sm:mt-1" dir="ltr">
+                                    <div key={m.key} className="bg-white rounded-card border border-line shadow-raised p-2.5 sm:p-4 min-w-0">
+                                        <m.icon className="w-5 h-5 sm:w-6 sm:h-6 mb-0.5 sm:mb-1 text-ink-subtle" />
+                                        <div className="text-xs text-ink-muted font-medium truncate">{m.label}</div>
+                                        <div className="text-base sm:text-lg font-black text-ink mt-0.5 sm:mt-1" dir="ltr">
                                             {fmt(totals[m.key] || 0)}
                                         </div>
                                     </div>
@@ -308,10 +308,10 @@ export default function Page() {
                         </div>
                     )}
 
-                    <div className="bg-white rounded-3xl border border-slate-100 shadow-xl overflow-hidden">
-                        <div className="px-6 py-5 border-b border-slate-100 bg-slate-50/50">
-                            <h3 className="flex items-center gap-2 text-xl font-bold text-slate-800 mb-4">
-                                <Calendar className="w-5 h-5 text-slate-400" />
+                    <div className="bg-white rounded-dialog border border-line shadow-overlay overflow-hidden">
+                        <div className="px-6 py-5 border-b border-line bg-surface-muted/50">
+                            <h3 className="flex items-center gap-2 text-xl font-bold text-ink mb-4">
+                                <Calendar className="w-5 h-5 text-ink-subtle" />
                                 {tx("היסטוריית עסקאות לפי חודש")}
                             </h3>
 
@@ -326,11 +326,11 @@ export default function Page() {
                                             "flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-bold transition-all border",
                                             m.key === "all"
                                                 ? selectedMethods.size === 0
-                                                    ? "bg-slate-900 text-white border-slate-900 shadow-lg"
-                                                    : "bg-white text-slate-600 border-slate-200 hover:border-slate-400"
+                                                    ? "bg-ink text-white border-ink-subtle shadow-lg"
+                                                    : "bg-white text-ink-muted border-line hover:border-line-strong"
                                                 : selectedMethods.has(m.key)
-                                                    ? "bg-slate-900 text-white border-slate-900 shadow-lg"
-                                                    : "bg-white text-slate-600 border-slate-200 hover:border-slate-400",
+                                                    ? "bg-ink text-white border-ink-subtle shadow-lg"
+                                                    : "bg-white text-ink-muted border-line hover:border-line-strong",
                                         ].join(" ")}
                                     >
                                         <m.icon className="w-4 h-4" /> {m.label}
@@ -340,13 +340,13 @@ export default function Page() {
                         </div>
 
                         {loading ? (
-                            <div className="p-12 text-center text-slate-400">{tx("טוען נתונים...")}</div>
+                            <div className="p-12 text-center text-ink-subtle">{tx("טוען נתונים...")}</div>
                         ) : err ? (
-                            <div className="p-8 text-rose-500 bg-rose-50 m-6 rounded-2xl border border-rose-100">{err}</div>
+                            <div className="p-8 text-danger bg-danger-soft m-6 rounded-card border border-danger/25">{err}</div>
                         ) : byMonth.length === 0 ? (
-                            <div className="p-12 text-center text-slate-400 italic">{tx("לא נמצאו עסקאות")}</div>
+                            <div className="p-12 text-center text-ink-subtle italic">{tx("לא נמצאו עסקאות")}</div>
                         ) : (
-                            <div className="divide-y divide-slate-100">
+                            <div className="divide-y divide-line">
                                 {byMonth.map(([monthKey, es]) => {
                                     const mTotal = monthTotal(es);
                                     const mByMethod = monthByMethod(es);
@@ -357,54 +357,54 @@ export default function Page() {
                                             <button
                                                 type="button"
                                                 onClick={() => toggleMonth(monthKey)}
-                                                className={`w-full px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-start transition-colors ${isCurrentMonth ? "bg-slate-100/70 hover:bg-slate-100" : "bg-slate-50 hover:bg-slate-100/70"}`}
+                                                className={`w-full px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-start transition-colors ${isCurrentMonth ? "bg-surface-muted/70 hover:bg-line/70" : "bg-surface-muted hover:bg-surface-muted/70"}`}
                                             >
                                                 <div className="flex items-center gap-3 min-w-0">
-                                                    <span className={`text-lg transition-transform duration-200 shrink-0 ${isExpanded ? "rotate-90" : ""}`}>▶</span>
+                                                    <ChevronLeft className={`h-5 w-5 text-ink-subtle transition-transform duration-200 motion-reduce:transition-none shrink-0 ${isExpanded ? "-rotate-90" : "ltr:rotate-180"}`} aria-hidden />
                                                     <div className="min-w-0">
                                                         <div className="flex flex-wrap items-center gap-2">
-                                                            <span className="font-bold text-slate-800 text-base shrink-0">{monthLabel(monthKey)}</span>
-                                                            {isCurrentMonth && <span className="text-[10px] bg-slate-700 text-white px-2 py-0.5 rounded-full font-bold shrink-0">{tx("חודש נוכחי")}</span>}
+                                                            <span className="font-bold text-ink text-base shrink-0">{monthLabel(monthKey)}</span>
+                                                            {isCurrentMonth && <span className="text-[10px] bg-ink-muted text-white px-2 py-0.5 rounded-full font-bold shrink-0">{tx("חודש נוכחי")}</span>}
                                                         </div>
-                                                        <div className="flex flex-wrap items-center divide-x divide-slate-200 mt-1.5">
+                                                        <div className="flex flex-wrap items-center divide-x divide-line mt-1.5">
                                                             {Object.entries(mByMethod).map(([method, cents]) => (
-                                                                <span key={method} className="text-xs font-semibold text-slate-500 whitespace-nowrap shrink-0 px-2.5 first:ps-0">
-                                                                    {METHOD_LABELS[method] || method}: <span dir="ltr" className="text-slate-700">{fmt(cents)}</span>
+                                                                <span key={method} className="text-xs font-semibold text-ink-muted whitespace-nowrap shrink-0 px-2.5 first:ps-0">
+                                                                    {METHOD_LABELS[method] || method}: <span dir="ltr" className="text-ink">{fmt(cents)}</span>
                                                                 </span>
                                                             ))}
                                                         </div>
                                                     </div>
                                                 </div>
                                                 <div className="text-start shrink-0">
-                                                    <div className="text-xs text-slate-400 font-medium">{tx("סה״כ חודשי")}</div>
-                                                    <div className={`text-xl font-black ${mTotal >= 0 ? "text-emerald-600" : "text-rose-600"}`} dir="ltr">
+                                                    <div className="text-xs text-ink-subtle font-medium">{tx("סה״כ חודשי")}</div>
+                                                    <div className={`text-xl font-black ${mTotal >= 0 ? "text-success" : "text-danger"}`} dir="ltr">
                                                         {fmt(Math.abs(mTotal))}
                                                     </div>
                                                 </div>
                                             </button>
 
-                                            <div className={isExpanded ? "divide-y divide-slate-50" : "hidden"}>
+                                            <div className={isExpanded ? "divide-y divide-line" : "hidden"}>
                                                 {[...es].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).map(e => (
-                                                    <div key={e.id} className="px-4 sm:px-6 py-3 hover:bg-slate-50/60 transition-colors group space-y-1.5">
+                                                    <div key={e.id} className="px-4 sm:px-6 py-3 hover:bg-surface-muted/60 transition-colors group space-y-1.5">
                                                         {/* Row 1: who / how (right) — amount (left, own dir="ltr" element so RTL bidi never reorders the digits/₪) */}
                                                         <div className="flex items-center justify-between gap-2">
                                                             <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
                                                                 {e.clientId ? (
-                                                                    <Link href={`/clients/${e.clientId}`} className="text-sm font-bold text-blue-600 hover:underline truncate max-w-40 shrink">
+                                                                    <Link href={`/clients/${e.clientId}`} className="text-sm font-bold text-brand-text hover:underline truncate max-w-40 shrink">
                                                                         {e.clientName || tx("ללא שם")}
                                                                     </Link>
                                                                 ) : e.clientName ? (
-                                                                    <span className="text-sm font-bold text-slate-700 truncate max-w-40 shrink">{e.clientName}</span>
+                                                                    <span className="text-sm font-bold text-ink truncate max-w-40 shrink">{e.clientName}</span>
                                                                 ) : (
-                                                                    <span className="text-sm font-bold text-slate-400 italic shrink-0">{tx("אנונימי")}</span>
+                                                                    <span className="text-sm font-bold text-ink-subtle italic shrink-0">{tx("אנונימי")}</span>
                                                                 )}
-                                                                {e.isWalkIn && <span className="bg-slate-100 text-slate-500 text-[10px] px-1.5 py-0.5 rounded font-normal shrink-0">{tx("מזדמן")}</span>}
+                                                                {e.isWalkIn && <span className="bg-surface-muted text-ink-muted text-[10px] px-1.5 py-0.5 rounded font-normal shrink-0">{tx("מזדמן")}</span>}
                                                                 <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold shrink-0 ${METHOD_PILL_CLASS}`}>
                                                                     {METHOD_LABELS[e.method] || e.method}
                                                                 </span>
                                                             </div>
                                                             <div className={`font-black text-base shrink-0`} dir="ltr">
-                                                                <span className={e.type === "refund" ? "text-rose-600" : "text-slate-800"}>
+                                                                <span className={e.type === "refund" ? "text-danger" : "text-ink"}>
                                                                     {e.type === "refund" ? "-" : ""}{fmt(e.amount_cents)}
                                                                 </span>
                                                             </div>
@@ -413,19 +413,19 @@ export default function Page() {
                                                         {/* Row 2: date + status (right) — action icons (left) */}
                                                         <div className="flex items-center justify-between gap-2">
                                                             <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-                                                                <span className="text-xs text-slate-400 shrink-0">
+                                                                <span className="text-xs text-ink-subtle shrink-0">
                                                                     {new Date(e.created_at).toLocaleDateString(intl())}
                                                                 </span>
                                                                 <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold shrink-0 ${
-                                                                    e.type === "refund" ? "bg-rose-100 text-rose-700" :
-                                                                    e.type === "deposit" ? "bg-amber-100 text-amber-700" :
-                                                                    e.type === "pos_sale" ? "bg-violet-100 text-violet-700" :
-                                                                    "bg-emerald-100 text-emerald-700"
+                                                                    e.type === "refund" ? "bg-danger-soft text-danger" :
+                                                                    e.type === "deposit" ? "bg-warning-soft text-warning" :
+                                                                    e.type === "pos_sale" ? "bg-brand-soft-strong text-brand-text" :
+                                                                    "bg-success-soft text-success"
                                                                 }`}>
                                                                     {e.type === "refund" ? tx("זיכוי") : e.type === "deposit" ? tx("מקדמה") : e.type === "pos_sale" ? tx("קופה") : tx("תשלום")}
                                                                 </span>
                                                                 {e.notes && !e.notes.startsWith("[מערכת]") && (
-                                                                    <span className="text-xs text-slate-400 italic truncate max-w-45 hidden sm:inline">{e.notes}</span>
+                                                                    <span className="text-xs text-ink-subtle italic truncate max-w-45 hidden sm:inline">{e.notes}</span>
                                                                 )}
                                                             </div>
                                                             <div className="flex items-center gap-1 shrink-0">
@@ -435,7 +435,7 @@ export default function Page() {
                                                                     <button
                                                                         type="button"
                                                                         onClick={() => downloadReceipt(e.paymentId!)}
-                                                                        className="text-slate-700 hover:text-blue-600 transition-colors p-1.5 rounded-lg hover:bg-blue-50"
+                                                                        className="text-ink hover:text-brand-text transition-colors p-1.5 rounded-control hover:bg-brand-soft"
                                                                         title={tx("הורד קבלה PDF")}
                                                                     >
                                                                         <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -447,7 +447,7 @@ export default function Page() {
                                                                         <button
                                                                             type="button"
                                                                             onClick={() => setCreditingId(e.paymentId!)}
-                                                                            className="text-slate-700 hover:text-amber-600 transition-colors p-1.5 rounded-lg hover:bg-amber-50"
+                                                                            className="text-ink hover:text-warning transition-colors p-1.5 rounded-control hover:bg-warning-soft"
                                                                             title={tx("הוצא זיכוי")}
                                                                         >
                                                                             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -460,7 +460,7 @@ export default function Page() {
                                                                         <button
                                                                             type="button"
                                                                             onClick={() => setDeletingId(e.paymentId!)}
-                                                                            className="text-slate-700 hover:text-red-600 transition-colors p-1.5 rounded-lg hover:bg-red-50"
+                                                                            className="text-ink hover:text-danger transition-colors p-1.5 rounded-control hover:bg-danger-soft"
                                                                             title={tx("מחק תשלום לצמיתות (סופר-אדמין)")}
                                                                         >
                                                                             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -476,7 +476,7 @@ export default function Page() {
                                                                     <button
                                                                         type="button"
                                                                         onClick={() => downloadPosReceipt(e.posTxnId!)}
-                                                                        className="text-slate-700 hover:text-blue-600 transition-colors p-1.5 rounded-lg hover:bg-blue-50"
+                                                                        className="text-ink hover:text-brand-text transition-colors p-1.5 rounded-control hover:bg-brand-soft"
                                                                         title={tx("הורד קבלה PDF")}
                                                                     >
                                                                         <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -488,7 +488,7 @@ export default function Page() {
                                                                         <button
                                                                             type="button"
                                                                             onClick={() => setVoidingPosId(e.posTxnId!)}
-                                                                            className="text-slate-700 hover:text-red-600 transition-colors p-1.5 rounded-lg hover:bg-red-50"
+                                                                            className="text-ink hover:text-danger transition-colors p-1.5 rounded-control hover:bg-danger-soft"
                                                                             title={tx("בטל עסקת קופה")}
                                                                         >
                                                                             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -513,18 +513,18 @@ export default function Page() {
 
                 {/* Credit Note Confirmation Modal */}
                 {creditingId && (
-                    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-                        <div className="bg-white rounded-3xl w-full max-w-sm shadow-xl overflow-hidden p-6 text-center animate-in zoom-in-95 duration-200">
-                            <div className="w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/50 backdrop-blur-sm p-4">
+                        <div className="bg-white rounded-dialog w-full max-w-sm shadow-overlay overflow-hidden p-6 text-center animate-in zoom-in-95 duration-200">
+                            <div className="w-16 h-16 bg-warning-soft text-warning rounded-full flex items-center justify-center mx-auto mb-4">
                                 <svg xmlns="http://www.w3.org/2000/svg" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
                                 </svg>
                             </div>
-                            <h3 className="text-xl font-bold text-slate-800 mb-2">{tx("הוצאת זיכוי")}</h3>
-                            <p className="text-sm text-slate-500 mb-6">
+                            <h3 className="text-xl font-bold text-ink mb-2">{tx("הוצאת זיכוי")}</h3>
+                            <p className="text-sm text-ink-muted mb-6">
                                 {tx("יופק מסמך זיכוי מול הקבלה המקורית של תשלום זה.")}
                                 <br />
-                                <span className="text-amber-600 font-semibold mt-2 block">
+                                <span className="text-warning font-semibold mt-2 block">
                                     {tx("הקבלה המקורית תסומן כ\"זוכתה\" ולא ניתן לבטל פעולה זו.")}
                                 </span>
                             </p>
@@ -533,7 +533,7 @@ export default function Page() {
                                     type="button"
                                     onClick={() => setCreditingId(null)}
                                     disabled={isCrediting}
-                                    className="px-5 py-2.5 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
+                                    className="px-5 py-2.5 text-sm font-semibold text-ink-muted bg-surface-muted hover:bg-line rounded-control transition-colors"
                                 >
                                     {tx("ביטול")}
                                 </button>
@@ -541,7 +541,7 @@ export default function Page() {
                                     type="button"
                                     onClick={handleCredit}
                                     disabled={isCrediting}
-                                    className="px-5 py-2.5 text-sm font-semibold text-white bg-amber-500 hover:bg-amber-600 rounded-xl shadow-lg ring-1 ring-amber-600 transition-colors disabled:opacity-50"
+                                    className="px-5 py-2.5 text-sm font-semibold text-white bg-warning hover:bg-warning/90 rounded-control shadow-lg ring-1 ring-warning transition-colors disabled:opacity-50"
                                 >
                                     {isCrediting ? tx("מפיק זיכוי...") : tx("כן, הוצא זיכוי")}
                                 </button>
@@ -552,18 +552,18 @@ export default function Page() {
 
                 {/* Void POS Transaction Confirmation Modal — owner/admin/superadmin */}
                 {voidingPosId && (
-                    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-                        <div className="bg-white rounded-3xl w-full max-w-sm shadow-xl overflow-hidden p-6 text-center animate-in zoom-in-95 duration-200">
-                            <div className="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/50 backdrop-blur-sm p-4">
+                        <div className="bg-white rounded-dialog w-full max-w-sm shadow-overlay overflow-hidden p-6 text-center animate-in zoom-in-95 duration-200">
+                            <div className="w-16 h-16 bg-danger-soft text-danger rounded-full flex items-center justify-center mx-auto mb-4">
                                 <svg xmlns="http://www.w3.org/2000/svg" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                                 </svg>
                             </div>
-                            <h3 className="text-xl font-bold text-slate-800 mb-2">{tx("ביטול עסקת קופה")}</h3>
-                            <p className="text-sm text-slate-500 mb-6">
+                            <h3 className="text-xl font-bold text-ink mb-2">{tx("ביטול עסקת קופה")}</h3>
+                            <p className="text-sm text-ink-muted mb-6">
                                 {tx("העסקה תבוטל והמלאי שנוכה יוחזר אוטומטית.")}
                                 <br />
-                                <span className="text-red-500 font-bold mt-2 block">
+                                <span className="text-danger font-bold mt-2 block">
                                     {tx("לא ניתן לבטל פעולה זו.")}
                                 </span>
                             </p>
@@ -572,7 +572,7 @@ export default function Page() {
                                     type="button"
                                     onClick={() => setVoidingPosId(null)}
                                     disabled={isVoidingPos}
-                                    className="px-5 py-2.5 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
+                                    className="px-5 py-2.5 text-sm font-semibold text-ink-muted bg-surface-muted hover:bg-line rounded-control transition-colors"
                                 >
                                     {tx("ביטול")}
                                 </button>
@@ -580,7 +580,7 @@ export default function Page() {
                                     type="button"
                                     onClick={handleVoidPos}
                                     disabled={isVoidingPos}
-                                    className="px-5 py-2.5 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-xl shadow-lg ring-1 ring-red-700 transition-colors disabled:opacity-50"
+                                    className="px-5 py-2.5 text-sm font-semibold text-white bg-danger hover:bg-danger/90 rounded-control shadow-lg ring-1 ring-danger transition-colors disabled:opacity-50"
                                 >
                                     {isVoidingPos ? tx("מבטל...") : tx("כן, בטל עסקה")}
                                 </button>
@@ -591,18 +591,18 @@ export default function Page() {
 
                 {/* Hard Delete Confirmation Modal — superadmin only */}
                 {deletingId && (
-                    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-                        <div className="bg-white rounded-3xl w-full max-w-sm shadow-xl overflow-hidden p-6 text-center animate-in zoom-in-95 duration-200">
-                            <div className="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/50 backdrop-blur-sm p-4">
+                        <div className="bg-white rounded-dialog w-full max-w-sm shadow-overlay overflow-hidden p-6 text-center animate-in zoom-in-95 duration-200">
+                            <div className="w-16 h-16 bg-danger-soft text-danger rounded-full flex items-center justify-center mx-auto mb-4">
                                 <svg xmlns="http://www.w3.org/2000/svg" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                 </svg>
                             </div>
-                            <h3 className="text-xl font-bold text-slate-800 mb-2">{tx("מחיקה מלאה — סופר-אדמין")}</h3>
-                            <p className="text-sm text-slate-500 mb-6">
+                            <h3 className="text-xl font-bold text-ink mb-2">{tx("מחיקה מלאה — סופר-אדמין")}</h3>
+                            <p className="text-sm text-ink-muted mb-6">
                                 {tx("פעולה זו תמחק לצמיתות את התשלום, הקבלה/חשבונית, וכל זיכוי מקושר.")}
                                 <br />
-                                <span className="text-red-500 font-bold mt-2 block">
+                                <span className="text-danger font-bold mt-2 block">
                                     {tx("לא ניתן לבטל פעולה זו. השתמש רק לצורכי בדיקות ופיתוח.")}
                                 </span>
                             </p>
@@ -611,7 +611,7 @@ export default function Page() {
                                     type="button"
                                     onClick={() => setDeletingId(null)}
                                     disabled={isDeleting}
-                                    className="px-5 py-2.5 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
+                                    className="px-5 py-2.5 text-sm font-semibold text-ink-muted bg-surface-muted hover:bg-line rounded-control transition-colors"
                                 >
                                     {tx("ביטול")}
                                 </button>
@@ -619,7 +619,7 @@ export default function Page() {
                                     type="button"
                                     onClick={handleDelete}
                                     disabled={isDeleting}
-                                    className="px-5 py-2.5 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-xl shadow-lg ring-1 ring-red-700 transition-colors disabled:opacity-50"
+                                    className="px-5 py-2.5 text-sm font-semibold text-white bg-danger hover:bg-danger/90 rounded-control shadow-lg ring-1 ring-danger transition-colors disabled:opacity-50"
                                 >
                                     {isDeleting ? tx("מוחק...") : tx("מחק לצמיתות")}
                                 </button>

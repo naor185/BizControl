@@ -15,15 +15,15 @@ export function IconGlyph({ iconKey, className }: { iconKey: IconKey; className?
 }
 
 const SIZES = {
-    sm: "size-8 rounded-lg [&>svg]:size-4",
-    md: "size-10 rounded-xl [&>svg]:size-5",
-    lg: "size-16 rounded-2xl [&>svg]:size-8",
+    sm: "size-8 rounded-control [&>svg]:size-4",
+    md: "size-10 rounded-control [&>svg]:size-5",
+    lg: "size-16 rounded-card [&>svg]:size-8",
 } as const;
 
 /** The icon on its light square — a service in a list, the service form's preview */
 export function IconTile({ iconKey, size = "md", className }: { iconKey: IconKey; size?: keyof typeof SIZES; className?: string }) {
     return (
-        <span className={cn("grid shrink-0 place-items-center bg-blue-50 text-blue-600 ring-1 ring-inset ring-blue-100", SIZES[size], className)}>
+        <span className={cn("grid shrink-0 place-items-center bg-brand-soft text-brand-text ring-1 ring-inset ring-brand/25", SIZES[size], className)}>
             <IconGlyph iconKey={iconKey} className="size-auto" />
         </span>
     );

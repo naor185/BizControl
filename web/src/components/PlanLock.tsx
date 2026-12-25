@@ -23,15 +23,15 @@ export default function PlanLock({ module, feature, compact = false, children }:
     const upgrade = isNative ? null : plan.upgrade(module);
     return (
         <div className={compact
-            ? "flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-2xl px-5 py-4 md:col-span-2"
-            : "max-w-md mx-auto my-10 text-center bg-white border border-slate-200 rounded-2xl p-8"}>
-            <Lock className={compact ? "w-5 h-5 text-slate-400 shrink-0" : "w-8 h-8 mx-auto text-slate-400 mb-3"} aria-hidden />
+            ? "flex items-center gap-3 bg-surface-muted border border-line rounded-card px-5 py-4 md:col-span-2"
+            : "max-w-md mx-auto my-10 text-center bg-white border border-line rounded-card p-8"}>
+            <Lock className={compact ? "w-5 h-5 text-ink-subtle shrink-0" : "w-8 h-8 mx-auto text-ink-subtle mb-3"} aria-hidden />
             <div className={compact ? "flex-1 min-w-0" : ""}>
-                <p className="font-bold text-slate-800">{feature}</p>
-                <p className="text-sm text-slate-500 mt-0.5">{upgrade ? tx("זמין במסלול {0}.", { 0: upgrade }) : tx("לא כלול במסלול שלך.")}</p>
+                <p className="font-bold text-ink">{feature}</p>
+                <p className="text-sm text-ink-muted mt-0.5">{upgrade ? tx("זמין במסלול {0}.", { 0: upgrade }) : tx("לא כלול במסלול שלך.")}</p>
             </div>
             {upgrade && (
-                <Link href="/billing" className={`inline-block text-sm font-semibold text-white bg-slate-900 hover:bg-slate-700 rounded-xl px-4 py-2 ${compact ? "shrink-0" : "mt-4"}`}>
+                <Link href="/billing" className={`inline-block text-sm font-semibold text-white bg-ink hover:bg-ink-muted rounded-control px-4 py-2 ${compact ? "shrink-0" : "mt-4"}`}>
                     {tx("למסלולים")}
                 </Link>
             )}

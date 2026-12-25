@@ -16,7 +16,7 @@ export type CreatedClient = {
     is_club_member: boolean; loyalty_points?: number;
 };
 
-const FIELD = "w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-black/10 transition";
+const FIELD = "w-full bg-surface-muted border border-line rounded-control px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ink/10 transition";
 
 /** Lets the screen around the form save it — the calendar's "קבע תור חדש" saves a client typed in here, and only
  *  then the appointment (the owner, 2026-12-14: filled in name + phone, tapped "קבע תור חדש", nothing was saved —
@@ -64,7 +64,7 @@ export default function NewClientForm({ onCreated, onCancel, phoneRequired = fal
                     birth_date: birthDate || null, notes: notes.trim() || null, is_club_member: club,
                 }),
             });
-            toast.success(created.is_club_member ? tx("הלקוח נוסף כחבר מועדון ✅") : tx("לקוח נוסף בהצלחה ✅"));
+            toast.success(created.is_club_member ? tx("הלקוח נוסף כחבר מועדון") : tx("לקוח נוסף בהצלחה"));
             onCreated(created);
             return created;
         } catch (e) {
@@ -82,46 +82,46 @@ export default function NewClientForm({ onCreated, onCancel, phoneRequired = fal
     return (
         <div className="space-y-3.5">
             <label className="block">
-                <span className="block text-xs font-semibold text-slate-600 mb-1.5">{tx("שם מלא *")}</span>
+                <span className="block text-xs font-semibold text-ink-muted mb-1.5">{tx("שם מלא *")}</span>
                 <input value={name} onChange={e => setName(e.target.value)} className={FIELD} autoFocus />
             </label>
             <label className="block">
-                <span className="block text-xs font-semibold text-slate-600 mb-1.5">{phoneRequired ? tx("טלפון *") : tx("טלפון")}</span>
+                <span className="block text-xs font-semibold text-ink-muted mb-1.5">{phoneRequired ? tx("טלפון *") : tx("טלפון")}</span>
                 <input value={phone} onChange={e => setPhone(e.target.value)} type="tel" inputMode="tel" dir="ltr" className={FIELD} />
             </label>
             <label className="block">
-                <span className="block text-xs font-semibold text-slate-600 mb-1.5">{tx("אימייל")}</span>
+                <span className="block text-xs font-semibold text-ink-muted mb-1.5">{tx("אימייל")}</span>
                 <input value={email} onChange={e => setEmail(e.target.value)} type="email" dir="ltr" className={FIELD} />
             </label>
             <div>
-                <span className="block text-xs font-semibold text-slate-600 mb-1.5">{tx("תאריך לידה")}</span>
+                <span className="block text-xs font-semibold text-ink-muted mb-1.5">{tx("תאריך לידה")}</span>
                 <BirthDateBox label={tx("תאריך לידה")} value={birthDate} onChange={setBirthDate}
-                    className="bg-slate-50 border border-slate-200 rounded-xl px-2 py-2.5 text-sm outline-none focus:ring-2 focus:ring-black/10 transition text-start" />
+                    className="bg-surface-muted border border-line rounded-control px-2 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ink/10 transition text-start" />
             </div>
             <label className="block">
-                <span className="block text-xs font-semibold text-slate-600 mb-1.5">{tx("הערות")}</span>
+                <span className="block text-xs font-semibold text-ink-muted mb-1.5">{tx("הערות")}</span>
                 <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2} className={`${FIELD} resize-none`} />
             </label>
-            <label className="flex items-center gap-3 cursor-pointer p-3 bg-amber-50 rounded-xl border border-amber-100">
+            <label className="flex items-center gap-3 cursor-pointer p-3 bg-warning-soft rounded-control border border-warning/25">
                 <input type="checkbox" checked={club} onChange={e => setClub(e.target.checked)} className="w-4 h-4 rounded accent-black" />
-                <Crown className="w-4 h-4 text-amber-700 shrink-0" aria-hidden />
+                <Crown className="w-4 h-4 text-warning shrink-0" aria-hidden />
                 <span>
-                    <span className="block text-sm font-bold text-amber-800">{tx("חבר מועדון")}</span>
-                    <span className="block text-xs text-amber-600">{tx("מקבל הטבות ונקודות")}</span>
+                    <span className="block text-sm font-bold text-warning">{tx("חבר מועדון")}</span>
+                    <span className="block text-xs text-warning">{tx("מקבל הטבות ונקודות")}</span>
                 </span>
             </label>
 
-            {error && <p ref={errorRef} role="alert" className="px-4 py-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700 font-medium">{error}</p>}
+            {error && <p ref={errorRef} role="alert" className="px-4 py-3 bg-danger-soft border border-danger/25 rounded-control text-sm text-danger font-medium">{error}</p>}
 
             <div className="flex gap-3">
                 {onCancel && (
                     <button type="button" onClick={onCancel}
-                        className="flex-1 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">
+                        className="flex-1 py-2.5 text-sm font-semibold text-ink bg-surface-muted hover:bg-line rounded-control transition">
                         {tx("ביטול")}
                     </button>
                 )}
                 <button type="button" onClick={save} disabled={saving}
-                    className="flex-1 py-2.5 text-sm font-semibold text-white bg-black hover:bg-slate-800 rounded-xl transition disabled:opacity-50">
+                    className="flex-1 py-2.5 text-sm font-semibold text-on-brand bg-brand hover:bg-brand-hover rounded-control transition disabled:opacity-50">
                     {saving ? tx("שומר...") : tx("שמור")}
                 </button>
             </div>

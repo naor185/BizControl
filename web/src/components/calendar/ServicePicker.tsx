@@ -132,7 +132,7 @@ export default function ServicePicker({ services, picked, onChange, startAt, end
             </div>
 
             {services.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-500">
+                <p className="rounded-control border border-dashed border-line bg-surface-muted px-3.5 py-3 text-sm text-ink-muted">
                     {tx("עוד לא הוגדרו שירותים — כתבו את הטיפול בכותרת למטה. שירותים מוסיפים בדף השירותים.")}
                 </p>
             ) : view === "all" ? (
@@ -151,16 +151,16 @@ export default function ServicePicker({ services, picked, onChange, startAt, end
                             return (
                                 <button key={g.key || "-"} type="button" aria-pressed={on} aria-expanded={single ? undefined : open}
                                     onClick={() => single ? onToggle(g.list[0].id) : tapList(g)}
-                                    className={cn("relative flex min-h-[5.25rem] w-[5.75rem] shrink-0 snap-start flex-col items-center justify-center gap-1.5 rounded-2xl border px-2 py-2.5 text-center transition @xl/svc:w-auto @xl/svc:max-w-[11rem] @xl/svc:flex-[1_1_7.5rem]",
-                                        on ? "border-blue-500 bg-blue-50/80 text-blue-700 ring-1 ring-blue-500/40"
-                                            : open ? "border-blue-300 bg-white text-slate-800"
-                                                : "border-slate-200 bg-white text-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-blue-300 hover:bg-slate-50")}>
-                                    {g.icon && <IconGlyph iconKey={g.icon} className={cn("size-6", on ? "text-blue-600" : "text-slate-500")} />}
+                                    className={cn("relative flex min-h-[5.25rem] w-[5.75rem] shrink-0 snap-start flex-col items-center justify-center gap-1.5 rounded-card border px-2 py-2.5 text-center transition @xl/svc:w-auto @xl/svc:max-w-[11rem] @xl/svc:flex-[1_1_7.5rem]",
+                                        on ? "border-brand-text bg-brand-soft/80 text-brand-text ring-1 ring-brand-text/40"
+                                            : open ? "border-brand/25 bg-white text-ink"
+                                                : "border-line bg-white text-ink shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-brand/25 hover:bg-surface-muted")}>
+                                    {g.icon && <IconGlyph iconKey={g.icon} className={cn("size-6", on ? "text-brand-text" : "text-ink-muted")} />}
                                     <span className="line-clamp-2 text-[13px] font-bold leading-tight">{g.name}</span>
                                     {/* one service under another name — said under it */}
-                                    {single && g.list[0].name !== g.name && <span className="line-clamp-1 text-[11px] font-medium text-slate-500">{g.list[0].name}</span>}
+                                    {single && g.list[0].name !== g.name && <span className="line-clamp-1 text-[11px] font-medium text-ink-muted">{g.list[0].name}</span>}
                                     {n > 0 && (
-                                        <span className="absolute -top-1.5 -start-1.5 grid size-6 place-items-center rounded-full bg-blue-600 text-[11px] font-bold text-white ring-2 ring-white"
+                                        <span className="absolute -top-1.5 -start-1.5 grid size-6 place-items-center rounded-full bg-brand text-[11px] font-bold text-on-brand ring-2 ring-white"
                                             aria-label={tx("נבחרו {0}", { 0: n })}>
                                             {n > 1 ? n : <Check className="size-3.5" strokeWidth={3} aria-hidden />}
                                         </span>
@@ -170,17 +170,17 @@ export default function ServicePicker({ services, picked, onChange, startAt, end
                         })}
                     </div>
                     {active && (
-                        <div className="mt-3 rounded-2xl border border-slate-200/80 bg-slate-50/70">
+                        <div className="mt-3 rounded-card border border-line/80 bg-surface-muted/70">
                             <button type="button" onClick={() => setOpenKey(null)} aria-expanded
-                                className="flex w-full items-center gap-3 rounded-2xl px-3.5 py-3 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500">
+                                className="flex w-full items-center gap-3 rounded-card px-3.5 py-3 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-text">
                                 {active.icon && <IconTile iconKey={active.icon} className="bg-white shadow-[0_1px_2px_rgba(15,23,42,0.06)] ring-0 @xl/svc:hidden" />}
                                 <span className="min-w-0 flex-1">
-                                    <span className="block font-bold text-slate-900">{active.name}</span>
-                                    <span className="block text-xs text-slate-500">
+                                    <span className="block font-bold text-ink">{active.name}</span>
+                                    <span className="block text-xs text-ink-muted">
                                         {generalOf(active) ? tx("בחרו סוג — או השאירו רק \"{0}\"", { 0: generalOf(active)!.name }) : tx("אפשר לבחור כמה — גם מקטגוריות שונות")}
                                     </span>
                                 </span>
-                                <ChevronDown className="size-5 shrink-0 rotate-180 text-slate-500" strokeWidth={ICON_STROKE} aria-hidden />
+                                <ChevronDown className="size-5 shrink-0 rotate-180 text-ink-muted" strokeWidth={ICON_STROKE} aria-hidden />
                             </button>
                             <div className="px-3 pb-3"><Options list={active.list} picked={picked} onToggle={id => pickInList(active, id)} /></div>
                         </div>
@@ -198,7 +198,7 @@ export default function ServicePicker({ services, picked, onChange, startAt, end
                             <Options list={shown} picked={picked} onToggle={onToggle} iconOf={iconOf} />
                             {more > 0 && (
                                 <button type="button" onClick={() => setView("all")}
-                                    className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-sm font-bold text-blue-700 hover:bg-blue-50">
+                                    className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-control px-2 text-sm font-bold text-brand-text hover:bg-brand-soft">
                                     <LayoutGrid className="size-4" strokeWidth={ICON_STROKE} aria-hidden />
                                     {tx("עוד {0} שירותים", { 0: more })}
                                 </button>
@@ -220,8 +220,8 @@ function Tab({ on, icon: Icon, onClick, children }: { on: boolean; icon: LucideI
         <button type="button" onClick={onClick} aria-pressed={on}
             className={cn("inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-bold transition",
                 // the view now — a light shade, not a pressed button (the owner: nothing looks pressed unless tapped)
-                on ? "border-blue-200 bg-blue-50 text-blue-700"
-                    : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50")}>
+                on ? "border-brand/25 bg-brand-soft text-brand-text"
+                    : "border-line bg-white text-ink-muted hover:border-line-strong hover:bg-surface-muted")}>
             <Icon className="size-4" strokeWidth={ICON_STROKE} aria-hidden />
             {children}
         </button>
@@ -243,19 +243,19 @@ function Options({ list, picked, onToggle, iconOf }: {
 /** One service — a tap anywhere on the row picks it, another takes it off */
 function Option({ service: s, on, onToggle, icon }: { service: PickService; on: boolean; onToggle: (id: string) => void; icon: IconKey | null }) {
     return (
-        <label className={cn("flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue-500",
-            on ? "border-blue-500 bg-blue-50/70" : "border-slate-200 bg-white hover:border-blue-300")}>
+        <label className={cn("flex min-h-12 cursor-pointer items-center gap-3 rounded-control border px-3 py-2 transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-text",
+            on ? "border-brand-text bg-brand-soft/70" : "border-line bg-white hover:border-brand/25")}>
             <input type="checkbox" className="sr-only" checked={on} onChange={() => onToggle(s.id)} />
             <span aria-hidden className={cn("grid size-5 shrink-0 place-items-center rounded-md border-2 transition",
-                on ? "border-blue-600 bg-blue-600 text-white" : "border-slate-300 bg-white")}>
+                on ? "border-brand-text bg-brand text-on-brand" : "border-line-strong bg-white")}>
                 {on && <Check className="size-3.5" strokeWidth={3} />}
             </span>
             {icon && <IconTile iconKey={icon} size="sm" />}
-            <span className={cn("min-w-0 flex-1 text-[15px] font-semibold leading-snug", on ? "text-blue-900" : "text-slate-800")}>{s.name}</span>
-            <span className="flex shrink-0 items-center gap-2 text-xs font-semibold tabular-nums text-slate-500">
+            <span className={cn("min-w-0 flex-1 text-[15px] font-semibold leading-snug", on ? "text-brand-text" : "text-ink")}>{s.name}</span>
+            <span className="flex shrink-0 items-center gap-2 text-xs font-semibold tabular-nums text-ink-muted">
                 {lengthText(s) && <span>{lengthText(s)}</span>}
-                {lengthText(s) && s.price_cents > 0 && <span aria-hidden className="h-3 w-px bg-slate-300" />}
-                {s.price_cents > 0 && <span className="text-slate-700">{money(s.price_cents)}</span>}
+                {lengthText(s) && s.price_cents > 0 && <span aria-hidden className="h-3 w-px bg-line-strong" />}
+                {s.price_cents > 0 && <span className="text-ink">{money(s.price_cents)}</span>}
             </span>
         </label>
     );
@@ -273,22 +273,22 @@ function AllServices({ groups, withHeadings, query, onQuery, picked, onToggle, i
     return (
         <div>
             <div className="relative mb-3">
-                <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" strokeWidth={ICON_STROKE} aria-hidden />
+                <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-subtle" strokeWidth={ICON_STROKE} aria-hidden />
                 <input type="search" value={query} onChange={e => onQuery(e.target.value)} placeholder={tx("חיפוש שירות לפי שם...")}
                     aria-label={tx("חיפוש שירות")} className={cn(FIELD, "ps-9 font-medium")} />
             </div>
             {found.length === 0 ? (
-                <p className="py-3 text-center text-sm text-slate-500">{tx("לא נמצא שירות בשם \"{0}\"", { 0: query.trim() })}</p>
+                <p className="py-3 text-center text-sm text-ink-muted">{tx("לא נמצא שירות בשם \"{0}\"", { 0: query.trim() })}</p>
             ) : (
                 <div className="space-y-3">
                     {found.map(g => {
                         return (
                             <section key={g.key || "-"}>
                                 {withHeadings && (
-                                    <h4 className="mb-2 flex items-center gap-1.5 text-xs font-bold text-slate-500">
-                                        {g.icon && <IconGlyph iconKey={g.icon} className="size-4 text-slate-400" />}
+                                    <h4 className="mb-2 flex items-center gap-1.5 text-xs font-bold text-ink-muted">
+                                        {g.icon && <IconGlyph iconKey={g.icon} className="size-4 text-ink-subtle" />}
                                         {g.name}
-                                        <span className="font-medium text-slate-400 tabular-nums">({g.list.length})</span>
+                                        <span className="font-medium text-ink-subtle tabular-nums">({g.list.length})</span>
                                     </h4>
                                 )}
                                 <Options list={g.list} picked={picked} onToggle={onToggle} iconOf={iconOf} />
@@ -312,34 +312,34 @@ function Summary({ chosen, onToggle, startAt, endAt, onFitEnd }: {
     const now = minutesBetween(startAt, endAt);
     const fit = !varies && total > 0 && now !== total ? endAfter(startAt, total) : null;
     return (
-        <div className="mt-3 rounded-2xl border border-blue-100 bg-blue-50/50 px-3.5 py-3">
-            <div className="mb-2 text-xs font-bold text-slate-500">{tx("השירותים שנבחרו")} <span className="tabular-nums">({chosen.length})</span></div>
+        <div className="mt-3 rounded-card border border-brand/25 bg-brand-soft/50 px-3.5 py-3">
+            <div className="mb-2 text-xs font-bold text-ink-muted">{tx("השירותים שנבחרו")} <span className="tabular-nums">({chosen.length})</span></div>
             <ul className="flex flex-wrap gap-1.5">
                 {chosen.map(s => (
-                    <li key={s.id} className="flex items-center gap-1.5 rounded-full border border-blue-200 bg-white py-0.5 pe-0.5 ps-3 text-sm font-semibold text-slate-800">
+                    <li key={s.id} className="flex items-center gap-1.5 rounded-full border border-brand/25 bg-white py-0.5 pe-0.5 ps-3 text-sm font-semibold text-ink">
                         <span>{s.name}</span>
-                        {lengthText(s) && <span className="text-xs font-medium tabular-nums text-slate-500">· {lengthText(s)}</span>}
+                        {lengthText(s) && <span className="text-xs font-medium tabular-nums text-ink-muted">· {lengthText(s)}</span>}
                         <button type="button" onClick={() => onToggle(s.id)} aria-label={tx("הסרת {0}", { 0: s.name })}
-                            className="grid size-7 place-items-center rounded-full text-slate-400 transition hover:bg-rose-50 hover:text-rose-600">
+                            className="grid size-7 place-items-center rounded-full text-ink-subtle transition hover:bg-danger-soft hover:text-danger">
                             <X className="size-3.5" strokeWidth={2.5} aria-hidden />
                         </button>
                     </li>
                 ))}
             </ul>
-            <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-slate-600">
+            <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-ink-muted">
                 {/* a total length only when every service picked has one — otherwise it says nothing true */}
                 {!varies && total > 0 && (
-                    <span>{tx("משך כולל:")} <b className="tabular-nums text-slate-900">{durationText(total)}</b></span>
+                    <span>{tx("משך כולל:")} <b className="tabular-nums text-ink">{durationText(total)}</b></span>
                 )}
                 {priced.length > 0 && (
                     <span>
-                        {tx("מחיר לפי המחירון:")} <b className="tabular-nums text-slate-900">{money(sum)}</b>
-                        {priced.length < chosen.length && <span className="text-slate-500"> {tx("(בלי השירותים שאין להם מחיר)")}</span>}
+                        {tx("מחיר לפי המחירון:")} <b className="tabular-nums text-ink">{money(sum)}</b>
+                        {priced.length < chosen.length && <span className="text-ink-muted"> {tx("(בלי השירותים שאין להם מחיר)")}</span>}
                     </span>
                 )}
                 {fit && (
                     <button type="button" onClick={() => onFitEnd(fit)}
-                        className="inline-flex min-h-8 items-center rounded-lg px-1.5 font-bold text-blue-700 underline-offset-2 hover:bg-blue-100/60 hover:underline">
+                        className="inline-flex min-h-8 items-center rounded-control px-1.5 font-bold text-brand-text underline-offset-2 hover:bg-brand-soft-strong/60 hover:underline">
                         {tx("קביעת שעת הסיום ל-{0}", { 0: fit.slice(11, 16) })}
                     </button>
                 )}

@@ -36,7 +36,7 @@ function ClientsTabsInner({ clubCount }: { clubCount?: number }) {
 
     return (
         <div className="overflow-x-auto">
-            <div className="flex bg-slate-100 rounded-xl p-1 gap-1 w-fit">
+            <div className="flex bg-surface-muted rounded-control p-1 gap-1 w-fit">
                 {TABS.filter(t => !(t.managersOnly && isFieldStaff) && !(t.module && isNative && !plan.has(t.module))).map(t => {
                     const active = t.isActive(pathname, tab);
                     const Icon = t.module && !plan.has(t.module) ? Lock : t.icon;
@@ -44,12 +44,12 @@ function ClientsTabsInner({ clubCount }: { clubCount?: number }) {
                         <Link
                             key={t.href}
                             href={t.href}
-                            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-all ${active ? "bg-white shadow text-slate-900" : "text-slate-500 hover:text-slate-700"}`}
+                            className={`flex items-center gap-2 px-4 py-2 rounded-control text-sm font-semibold whitespace-nowrap transition-all ${active ? "bg-white shadow text-ink" : "text-ink-muted hover:text-ink"}`}
                         >
                             <Icon className="h-4 w-4" />
                             {t.label}
                             {t.href === "/clients?tab=club" && (clubCount ?? 0) > 0 && (
-                                <span className="text-xs bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded-full">{clubCount}</span>
+                                <span className="text-xs bg-line text-ink-muted px-1.5 py-0.5 rounded-full">{clubCount}</span>
                             )}
                         </Link>
                     );

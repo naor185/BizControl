@@ -28,17 +28,17 @@ const SIZES = {
 };
 
 export function Switch(props: Interactive | Drawn) {
-    const { checked, size = "md", onColor = "bg-emerald-500" } = props;
+    const { checked, size = "md", onColor = "bg-success" } = props;
     const s = SIZES[size];
-    const track = `relative inline-flex shrink-0 items-center rounded-full p-0.5 transition-colors duration-200 ${s.track} ${checked ? onColor : "bg-slate-300"}`;
-    const knob = <span aria-hidden className={`${s.knob} rounded-full bg-white shadow-sm transition-transform duration-200 ${checked ? s.on : "translate-x-0"}`} />;
+    const track = `relative inline-flex shrink-0 items-center rounded-full p-0.5 transition-colors duration-200 ${s.track} ${checked ? onColor : "bg-line-strong"}`;
+    const knob = <span aria-hidden className={`${s.knob} rounded-full bg-white shadow-raised transition-transform duration-200 ${checked ? s.on : "translate-x-0"}`} />;
     if (props.as === "span") return <span aria-hidden className={track}>{knob}</span>;
 
     const { onChange, disabled, label, labelledBy, title, id } = props;
     return (
         <button type="button" role="switch" aria-checked={checked} aria-label={label} aria-labelledby={labelledBy} title={title} id={id}
             disabled={disabled} onClick={() => onChange(!checked)}
-            className={`${track} cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2`}>
+            className={`${track} cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-line-strong focus-visible:ring-offset-2`}>
             {knob}
         </button>
     );
