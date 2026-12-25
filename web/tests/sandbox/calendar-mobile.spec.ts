@@ -30,29 +30,32 @@ for (const [width,height] of [[390,844],[430,932],[1440,900]]) {
   expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
   expect(await page.locator(".fc").getAttribute("class")).toContain("fc-direction-rtl");
   if(process.env.DOT_BASELINE!=="1" && width<768){
-   const group=page.locator("[data-overlap-card]").filter({hasText:"נועה"}).first();
-   await expect(group).toBeVisible();
-   await expect(group).toContainText("דניאל");
-   await expect(group).toContainText("מיה");
-   expect((await group.boundingBox())!.width).toBeGreaterThan(30);
-   await group.click();
-   const picker=page.locator("[data-overlap-picker]");
-   await expect(picker).toBeVisible();
-   await page.screenshot({path:path.join(RUN_DIR,"calendar-"+width+"-overlap.png"),animations:"disabled"});
-   for (const [name,id] of [["נועה דמו","dot-demo-1"],["דניאל דמו","dot-demo-2"],["מיה דמו","dot-demo-3"]]){
-    await picker.locator("[data-overlap-choice='"+id+"']").click();
-    await expect(page.getByRole("heading",{name,exact:true})).toBeVisible();
-    await page.keyboard.press("Escape");
-    await group.click();
-    await expect(picker).toBeVisible();
+   const stack=page.locator("[data-stacked-appointments]").filter({has:page.locator("[data-stacked-appointment='dot-demo-1']")});
+   await expect(stack).toBeVisible();
+   const cards=stack.locator("button[data-stacked-appointment]");
+   await expect(cards).toHaveCount(3);
+   const rects=await cards.evaluateAll(els=>els.map(e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,bottom:r.bottom,bg:getComputedStyle(e).backgroundColor}}));
+   for(let i=0;i<rects.length;i++){
+    expect(rects[i].width).toBeGreaterThan(30);
+    expect(rects[i].height).toBeGreaterThanOrEqual(43);
+    if(i) { expect(rects[i].y).toBeGreaterThanOrEqual(rects[i-1].bottom-1); expect(Math.abs(rects[i].x-rects[0].x)).toBeLessThan(2); }
    }
-   await page.keyboard.press("Escape");
+   await expect(page.locator("[data-overlap-picker]")).toHaveCount(0);
+   for (const id of ["dot-demo-1","dot-demo-2","dot-demo-3"]){
+    const card=stack.locator("[data-stacked-appointment='"+id+"']");
+    await expect(card).toBeVisible();
+    const label=await card.getAttribute("aria-label");
+    await card.click();
+    // Read the expected full client name from the fixture's accessible label.
+    await expect(page.getByRole("heading",{name:(label||"").split(" · ")[0],exact:true})).toBeVisible();
+    await page.keyboard.press("Escape");
+   }
    const more=page.locator(".fc-daygrid-more-link").first();
    await expect(more).toBeVisible();await more.click();
    await expect(page.locator(".fc-popover")).toBeVisible();
    await page.keyboard.press("Escape");
   }
-  if(width>=768) expect(await page.locator("[data-overlap-card]").count()).toBe(0);
+  if(width>=768) expect(await page.locator("[data-stacked-appointments]").count()).toBe(0);
   expect(wall.blocked).toEqual([]);expect(wall.pageErrors).toEqual([]);
  });
 }

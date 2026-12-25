@@ -3,7 +3,8 @@
 import type { EventInput } from "@fullcalendar/core";
 import { toLocalDateStr } from "@/lib/format";
 import { intl, tx } from "@/lib/i18n";
-import { solidAccent } from "./look";
+import { tint } from "./look";
+import { statusMeta } from "@/lib/appointment-status";
 
 type AppointmentProps = {
     client_name?: string | null;
@@ -12,6 +13,8 @@ type AppointmentProps = {
     accent?: string;
     status?: string;
     isExternalGoogle?: boolean;
+    deposit_amount_cents?: number; payment_verified_at?: string | null; payment_sent_at?: string | null;
+    paid_cents?: number; remaining_cents?: number | null;
 };
 export type OverlapMember = {
     id: string; start: string; end: string; title: string; extendedProps: AppointmentProps;
@@ -63,29 +66,44 @@ export function mobileOverlapEvents<T extends OverlapMember>(appointments: T[]):
 export const overlapTime = (iso: string) => new Date(iso).toLocaleTimeString(intl(),{hour:"2-digit",minute:"2-digit",hour12:false});
 const memberName = (m:OverlapMember) => m.extendedProps.client_name || tx("ללא לקוח");
 
-export default function OverlapCard({ members }: { members: OverlapMember[] }) {
-    const start = Math.min(...members.map(m=>+new Date(m.start)));
-    const end = Math.max(...members.map(m=>+new Date(m.end)));
-    const range = Math.max(1,end-start);
-    const label = tx("{0} תורים במקביל", {0:members.length});
+/** Keep every card readable even for short overlapping appointments. The slot scale
+ * is changed only for the mobile week; the original appointment timestamps remain intact. */
+export function mobileStackSlotHeight(events: EventInput[]): number {
+    let slotHeight = 40;
+    for (const e of events) {
+        const members = e.extendedProps?.overlapMembers as OverlapMember[] | undefined;
+        if (!members?.length) continue;
+        const minutes = (Math.max(...members.map(m=>+new Date(m.end))) - Math.min(...members.map(m=>+new Date(m.start)))) / 60000;
+        if (minutes > 0) slotHeight = Math.max(slotHeight, Math.ceil(30 * members.length * 46 / minutes));
+    }
+    return slotHeight;
+}
+export default function OverlapCard({ members, onSelect }: { members: OverlapMember[]; onSelect: (member: OverlapMember) => void }) {
     return (
-        <div data-overlap-card aria-label={label} title={members.map(m=>memberName(m)+" "+overlapTime(m.start)+"–"+overlapTime(m.end)).join("\n")}
-            className="@container [container-type:size] flex h-full w-full flex-col overflow-hidden rounded-[7px] border border-line-strong bg-surface-muted shadow-sm">
-            <div className="shrink-0 bg-ink px-px py-0.5 text-center text-[10.5px] font-bold leading-tight text-white" aria-hidden>
-                {members.length} <span className="block text-[9.5px]"> {tx("במקביל")}</span>
-            </div>
-            <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-hidden p-0.5 [@container(max-height:2.6rem)]:hidden">
-                {members.map(m => {
-                    const offset = 100*(+new Date(m.start)-start)/range;
-                    const length = 100*(+new Date(m.end)- +new Date(m.start))/range;
-                    return <div key={m.id} className="shrink-0 rounded-[4px] px-0.5 py-1 text-center text-white leading-tight"
-                        style={{backgroundColor:solidAccent(m.extendedProps.accent || "#3b82f6")}}>
-                        <div className="text-[10.5px] font-bold [overflow-wrap:anywhere]">{memberName(m).trim().split(/\s+/)[0]}</div>
-                        <div className="whitespace-nowrap text-[10px] tabular-nums" dir="ltr">{overlapTime(m.start)}</div>
-                        <div aria-hidden className="relative mt-1 h-[3px] rounded bg-white/35" dir="ltr"><span className="absolute h-full rounded bg-white" style={{left:offset+"%",width:length+"%"}}/></div>
-                    </div>;
-                })}
-            </div>
+        <div data-stacked-appointments className="flex h-full w-full flex-col gap-0.5">
+            {members.map(m => {
+                const p = m.extendedProps;
+                const name = memberName(m);
+                const accent = p.accent || "#3b82f6";
+                const time = overlapTime(m.start) + "–" + overlapTime(m.end);
+                const paid = !!p.paid_cents && p.remaining_cents != null && p.remaining_cents <= 0;
+                const waiting = !!p.deposit_amount_cents && !p.payment_verified_at && p.status === "scheduled";
+                const partial = !!p.paid_cents && !paid;
+                const mark = waiting ? "#d97706" : paid ? "#16a34a" : partial ? "#d97706" : null;
+                const label = [name,time,p.title,p.artist_name,p.status && p.status !== "scheduled" ? statusMeta(p.status).label : "",waiting ? tx("ממתין למקדמה") : paid ? tx("שולם") : partial ? tx("שולם חלקית") : ""].filter(Boolean).join(" · ");
+                return <button type="button" key={m.id} data-stacked-appointment={m.id}
+                    aria-label={label} title={label}
+                    onClick={e => { e.preventDefault(); e.stopPropagation(); onSelect(m); }}
+                    className="relative flex min-h-[44px] min-w-0 flex-1 flex-col justify-center overflow-hidden rounded-[8px] border text-center text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
+                    style={{backgroundColor:tint(accent,.14),borderColor:tint(accent,.42),boxShadow:"0 0 0 1px #fff, 0 1px 2px rgba(15,23,42,.06)"}}>
+                    <span aria-hidden className="absolute inset-y-0 start-0 w-[3px]" style={{backgroundColor:accent}} />
+                    {mark && <span aria-hidden className="absolute end-0.5 top-0.5 size-1.5 rounded-full ring-1 ring-white" style={{backgroundColor:mark}} />}
+                    <span className="w-full ps-[3px] pe-px text-[11px] font-bold leading-tight [overflow-wrap:anywhere]">{name.trim().split(/\s+/)[0]}</span>
+                    <span className="w-full ps-[3px] pe-px text-[10px] font-semibold tabular-nums leading-tight text-ink-muted" dir="ltr">{overlapTime(m.start)}</span>
+                    <span className="w-full ps-[3px] pe-px text-[10px] tabular-nums leading-tight text-ink-muted" dir="ltr">–{overlapTime(m.end)}</span>
+                    <span className="hidden w-full truncate px-1 text-[10px] text-ink-muted sm:block">{p.title}</span>
+                </button>;
+            })}
         </div>
     );
 }
