@@ -7,7 +7,7 @@ import {
 import { GLASS_CARD, PRIMARY_BTN } from "@/lib/look";
 
 const FEATURES: { icon: LucideIcon; title: string; desc: string }[] = [
-    { icon: MapPin,       title: "חשיפה ללקוחות", desc: "הופיעו בחיפוש של אלפי לקוחות שמחפשים עסקים כמו שלכם באזורכם" },
+    { icon: MapPin,       title: "חשיפה ללקוחות", desc: "הופיעו בחיפוש של לקוחות שמחפשים עסקים כמו שלכם באזורכם" },
     { icon: CalendarDays, title: "הזמנות אונליין", desc: "לקוחות יכולים לקבוע תור ישירות מהפרופיל שלכם — 24/7" },
     { icon: Star,         title: "ביקורות ודירוג", desc: "בנו אמינות עם ביקורות אמיתיות שמוצגות בפרופיל הציבורי" },
     { icon: BarChart3,    title: "סטטיסטיקות", desc: "ראו כמה אנשים צפו בעמוד שלכם, חייגו ובקשו תורים" },
@@ -128,8 +128,8 @@ export default function ForBusinessPage() {
                         <span className="bfx-rise bfx-shine" style={{ display: "block", ["--delay" as string]: "260ms" }}>לקוחות חדשים כל יום.</span>
                     </h1>
                     <p className="bfx-rise" style={{ fontSize: "clamp(1rem,2.2vw,1.2rem)", color: "var(--bf-muted)", lineHeight: 1.7, marginBottom: "2.25rem", maxWidth: 600, marginInline: "auto", ["--delay" as string]: "420ms" }}>
-                        הציגו את העסק שלכם לאלפי לקוחות שמחפשים, קבלו הזמנות תורים אונליין,
-                        ונהלו את הפרופיל שלכם בקלות — ללא עלות.
+                        הציגו את העסק שלכם ללקוחות שמחפשים, קבלו הזמנות תורים אונליין,
+                        ונהלו את הפרופיל שלכם בקלות.
                     </p>
                     <div className="bfx-rise" style={{ display: "flex", gap: "0.75rem", justifyContent: "center", flexWrap: "wrap", ["--delay" as string]: "560ms" }}>
                         <Link href="/for-business/register?plan=trial" style={{ ...PRIMARY_BTN, padding: "0.9rem 2.1rem", fontSize: "1rem" }}>
@@ -140,26 +140,16 @@ export default function ForBusinessPage() {
                         </a>
                     </div>
                     <p className="bfx-rise" style={{ color: "var(--bf-faint)", fontSize: "0.82rem", marginTop: "1.1rem", display: "flex", gap: "0.9rem", justifyContent: "center", flexWrap: "wrap", ["--delay" as string]: "680ms" }}>
-                        {["חינמי לחלוטין", "ללא כרטיס אשראי", "מתחילים תוך דקות"].map(t => (
+                        {["ללא כרטיס אשראי", "מתחילים תוך דקות"].map(t => (
                             <span key={t} style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}><Check size={13} aria-hidden /> {t}</span>
                         ))}
                     </p>
                 </div>
             </section>
 
-            {/* Stats bar */}
-            <div style={{ borderTop: "1px solid var(--bf-line)", borderBottom: "1px solid var(--bf-line)", padding: "1.5rem", display: "flex", justifyContent: "center", gap: "3rem", flexWrap: "wrap" }}>
-                {[
-                    { n: "500+", l: "עסקים בפלטפורמה" },
-                    { n: "10K+", l: "חיפושים בחודש" },
-                    { n: "∞", l: "צמיחה אפשרית" },
-                ].map((s, i) => (
-                    <div key={s.l} data-reveal="" style={{ textAlign: "center", ["--d" as string]: `${i * 120}ms` }}>
-                        <div style={{ fontSize: "1.8rem", fontWeight: 900 }}>{s.n}</div>
-                        <div style={{ fontSize: "0.82rem", color: "var(--bf-muted)" }}>{s.l}</div>
-                    </div>
-                ))}
-            </div>
+            {/* The stats bar ("500+ businesses", "10K+ searches a month") came off — the numbers weren't true (the
+                owner, 2026-12-25: remove them, no other made-up numbers in their place). */}
+            <div style={{ borderTop: "1px solid var(--bf-line)" }} />
 
             {/* Growth — the bars rise and the line draws itself as it comes into view */}
             <section style={{ padding: "6rem 1.5rem 5rem" }}>
