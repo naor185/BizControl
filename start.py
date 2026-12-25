@@ -3548,6 +3548,27 @@ def ensure_schema():
                 WHERE d.id = w.draw_id AND s.id = w.studio_id AND s.slug = 'naor'
                   AND d.hidden_at IS NOT NULL AND d.status = 'done' AND w.status = 'pending'
             """)
+
+        if _once("platform_theme_deep_green_v1"):
+            # The owner (2026-12-25, approved in the chat — "do the switch yourself"): BizControl 2.0's chosen direction,
+            # Deep Green, as the platform theme the superadmin controls ("הגדרות BizControl"). Read-only check before:
+            # one platform row, at #62cfe4 / #a6d4f7 / #f59e0b / #f8fafc / #ffffff / #0f172a / #64748b, Varela Round.
+            # Only the platform row's BizControl colours and fonts — BizFind reads its own part (bizfind_theme), and the
+            # superadmin can change any of these again afterwards. The fonts live in landing_page_title/desc_font
+            # (superadmin_routes.update_platform_settings).
+            cur.execute("""
+                UPDATE studio_settings ss SET
+                    theme_primary_color = '#176b60',
+                    theme_secondary_color = '#0f4c44',
+                    theme_accent_color = '#f59e0b',
+                    theme_background_color = '#f7f9f8',
+                    theme_surface_color = '#ffffff',
+                    theme_text_color = '#1c2321',
+                    theme_text_muted_color = '#5a6561',
+                    landing_page_title_font = 'Assistant',
+                    landing_page_desc_font = 'Assistant'
+                FROM studios s WHERE s.id = ss.studio_id AND s.is_platform
+            """)
         conn.commit()
         cur.close()
         conn.close()
