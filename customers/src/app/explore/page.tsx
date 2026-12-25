@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useCallback, useRef, Suspense } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { API, imgUrl } from "@/lib/api";
 import { ArrowRight, CalendarDays, ChevronLeft, LayoutGrid, List, LoaderCircle, LocateFixed, MapPin, Search, SlidersHorizontal, Star, X } from "lucide-react";
 import BusinessTypeIcon from "@/components/BusinessTypeIcon";
@@ -28,14 +29,16 @@ const SORT_OPTIONS: { key: SortKey; label: string }[] = [
 ];
 
 function ExploreContent() {
+    // a search can arrive in the address (?q=…&city=…&type=…) — the BizControl site's search box sends one here
+    const params = useSearchParams();
     const [studios, setStudios] = useState<StudioCard[]>([]);
     const [categories, setCategories] = useState<Category[]>([]);
     const [loading, setLoading] = useState(true);
-    const [q, setQ] = useState("");
-    const [city, setCity] = useState("");
+    const [q, setQ] = useState(() => (params.get("q") || "").trim().slice(0, 80));
+    const [city, setCity] = useState(() => (params.get("city") || "").trim().slice(0, 60));
     const [citySuggestions, setCitySuggestions] = useState<string[]>([]);
     const [showCitySuggestions, setShowCitySuggestions] = useState(false);
-    const [selectedType, setSelectedType] = useState("");
+    const [selectedType, setSelectedType] = useState(() => (params.get("type") || "").trim().slice(0, 40));
     const [sort, setSort] = useState<SortKey>("default");
     const [view, setView] = useState<ViewMode>("grid");
     const [bookingOnly, setBookingOnly] = useState(false);

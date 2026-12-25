@@ -184,7 +184,20 @@ get(/^\/api\/marketplace\/categories$/, () => [{ key: "tattoo", label: "קעקו
 get(/^\/api\/marketplace\/cities$/, () => [{ name: "תל אביב", count: 1 }]);
 get(/^\/api\/marketplace\/areas$/, () => []);
 get(/^\/api\/marketplace\/hero-slides$/, () => []);
-get(/^\/api\/marketplace\/plans$/, () => []);
+// the plans as the public list shows them (the marketing site and BizFind's pricing page) — demo prices
+const F = (key, label, enabled = true, limit = null) => ({ key, label, enabled, limit });
+get(/^\/api\/marketplace\/plans$/, () => [
+    { key: "trial", label: "חודש ראשון חינם", price_ils: 0, days: 30, scope_bizcontrol: true, is_trial: true,
+      features: [F("bizcontrol_calendar", "יומן BizControl"), F("bizcontrol_crm", "CRM לקוחות"), F("bizcontrol_automations", "אוטומציות ו-WhatsApp"),
+          F("bizcontrol_pos", "קופה"), F("bizfind_listing", "פרופיל עסקי ב-BizFind"), F("trial_days", "ימי ניסיון", true, 14)] },
+    { key: "starter", label: "עסק קטן", price_ils: 119, days: 30, scope_bizcontrol: true, is_trial: false,
+      features: [F("bizcontrol_calendar", "יומן BizControl"), F("bizcontrol_crm", "CRM לקוחות"), F("bizcontrol_automations", "אוטומציות", false),
+          F("bizcontrol_pos", "קופה", false), F("bizfind_listing", "פרופיל עסקי ב-BizFind"), F("max_artists", "מספר מקסימלי של אמנים", true, 2)] },
+    { key: "pro", label: "פרו", price_ils: 249, days: 30, scope_bizcontrol: true, is_trial: false,
+      features: [F("bizcontrol_calendar", "יומן BizControl"), F("bizcontrol_crm", "CRM לקוחות"), F("bizcontrol_automations", "אוטומציות ו-WhatsApp"),
+          F("bizcontrol_pos", "קופה"), F("bizfind_listing", "פרופיל עסקי ב-BizFind"), F("max_artists", "מספר מקסימלי של אמנים", true, 5)] },
+    { key: "enterprise", label: "חברה גדולה", price_ils: 449, days: 30, scope_bizcontrol: true, is_trial: false, features: [] },
+]);
 get(/^\/api\/public\/business-types$/, () => [{ key: "tattoo", label: "סטודיו לקעקועים" }]);
 get(/^\/api\/public\/bizfind-app$/, () => ({ ios: null, android: null }));
 get(/^\/api\/marketplace$/, () => ({ items: [D.LISTING], total: 1 }));
