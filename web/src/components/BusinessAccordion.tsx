@@ -13,7 +13,7 @@ import { useLang } from "@/components/LanguageProvider";
 
 import { ICON_STROKE } from "@/lib/design";       // one line weight for every icon on the page
 export { ICON_STROKE };
-const ACCENT = "text-blue-600";                 // #2563EB — the mockup's blue
+const ACCENT = "text-brand-text";               // the brand, readable (the design system — was the mockup's blue)
 
 type Group = { groupLabel: string; icon: LucideIcon; items: BusinessItem[] };
 
@@ -22,22 +22,22 @@ function Row({ item, lockedIn }: { item: BusinessItem; lockedIn: string | null }
     return (
         <li>
             <Link href={item.href}
-                className="group flex items-center gap-3 sm:gap-4 min-h-[60px] px-3 sm:px-4 py-2.5 rounded-xl transition-colors duration-200 hover:bg-[var(--background)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40">
-                <item.icon className="w-6 h-6 shrink-0 text-[var(--foreground)]" strokeWidth={ICON_STROKE} aria-hidden />
+                className="group flex items-center gap-3 sm:gap-4 min-h-[60px] px-3 sm:px-4 py-2.5 rounded-xl transition-colors duration-200 hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-text/40">
+                <item.icon className="w-6 h-6 shrink-0 text-ink" strokeWidth={ICON_STROKE} aria-hidden />
                 <span className="min-w-0 flex-1 sm:flex-none sm:w-56 lg:w-72">
                     <span className="flex items-center gap-2">
-                        <span className="text-base font-bold text-[var(--foreground)]">{item.label}</span>
+                        <span className="text-base font-bold text-ink">{item.label}</span>
                         {lockedIn && (
-                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-[var(--foreground-muted)]">
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-line bg-surface-muted px-2 py-0.5 text-caption font-semibold text-ink-muted">
                                 <Lock className="w-3 h-3" strokeWidth={ICON_STROKE} aria-hidden />{tr("במסלול {0}", { 0: lockedIn })}
                             </span>
                         )}
                     </span>
                     {/* on the phone the description goes under the name, one line */}
-                    <span className="block sm:hidden mt-0.5 truncate text-xs text-[var(--foreground-muted)]">{item.description}</span>
+                    <span className="block sm:hidden mt-0.5 truncate text-xs text-ink-muted">{item.description}</span>
                 </span>
-                <span className="hidden sm:block flex-1 min-w-0 text-[15px] text-[var(--foreground-muted)]">{item.description}</span>
-                <ChevronRight className="w-5 h-5 shrink-0 text-[var(--foreground)] transition-colors group-hover:text-blue-600" strokeWidth={ICON_STROKE} aria-hidden />
+                <span className="hidden sm:block flex-1 min-w-0 text-[15px] text-ink-muted">{item.description}</span>
+                <ChevronRight className="w-5 h-5 shrink-0 text-ink transition-colors group-hover:text-brand-text" strokeWidth={ICON_STROKE} aria-hidden />
             </Link>
         </li>
     );
@@ -49,17 +49,17 @@ function Category({ group, open, onToggle, lockedIn }: {
     const id = useId();
     const summary = group.items.map(i => i.label).join(", ");      // what's inside — said while it's closed
     return (
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-[var(--surface)] shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <section className="overflow-hidden rounded-card border border-line bg-surface shadow-raised">
             <h2 className="m-0">
                 <button type="button" id={`${id}-head`} aria-expanded={open} aria-controls={`${id}-panel`} onClick={onToggle}
-                    className={`flex w-full items-center gap-3 sm:gap-4 min-h-16 px-4 sm:px-6 py-3 text-start transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600/40 ${
-                        open ? "bg-blue-50" : "hover:bg-[var(--background)]"}`}>
+                    className={`flex w-full items-center gap-3 sm:gap-4 min-h-16 px-4 sm:px-6 py-3 text-start transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-text/40 ${
+                        open ? "bg-brand-soft" : "hover:bg-surface-muted"}`}>
                     <group.icon className={`w-7 h-7 shrink-0 ${ACCENT}`} strokeWidth={ICON_STROKE} aria-hidden />
-                    <span className="min-w-0 flex-1 sm:flex-none sm:w-56 lg:w-72 text-xl font-bold text-[var(--foreground)]">{group.groupLabel}</span>
-                    <span className="hidden sm:block flex-1 min-w-0 truncate text-[15px] text-[var(--foreground-muted)]" title={open ? undefined : summary}>
+                    <span className="min-w-0 flex-1 sm:flex-none sm:w-56 lg:w-72 text-xl font-bold text-ink">{group.groupLabel}</span>
+                    <span className="hidden sm:block flex-1 min-w-0 truncate text-[15px] text-ink-muted" title={open ? undefined : summary}>
                         {open ? "" : summary}
                     </span>
-                    <ChevronDown className={`w-5 h-5 shrink-0 text-[var(--foreground)] transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
+                    <ChevronDown className={`w-5 h-5 shrink-0 text-ink transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
                         strokeWidth={ICON_STROKE} aria-hidden />
                 </button>
             </h2>
@@ -67,7 +67,7 @@ function Category({ group, open, onToggle, lockedIn }: {
             <div id={`${id}-panel`} role="region" aria-labelledby={`${id}-head`} inert={!open}
                 className={`grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
                 <div className="min-h-0 overflow-hidden">
-                    <ul className="mx-2 sm:mx-4 py-1 divide-y divide-slate-200">
+                    <ul className="mx-2 sm:mx-4 py-1 divide-y divide-line">
                         {group.items.map(item => <Row key={item.href} item={item} lockedIn={lockedIn(item)} />)}
                     </ul>
                 </div>
@@ -96,7 +96,7 @@ export default function BusinessAccordion({ query = "" }: { query?: string }) {
 
     if (q && shown.length === 0) {
         return (
-            <p className="rounded-2xl border border-slate-200 bg-[var(--surface)] px-6 py-10 text-center text-sm text-[var(--foreground-muted)]">
+            <p className="rounded-card border border-line bg-surface px-6 py-10 text-center text-small text-ink-muted">
                 {tr("לא נמצא כלי בשם הזה")}
             </p>
         );

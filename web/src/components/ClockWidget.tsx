@@ -91,16 +91,16 @@ export default function ClockWidget() {
             {activeCount > 0 && (
                 <button
                     onClick={() => setExpanded(o => !o)}
-                    className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 transition-colors"
+                    className="hidden sm:flex items-center gap-1.5 px-2.5 min-h-8 rounded-full bg-success-soft text-success hover:bg-success-soft/70 transition-colors"
                 >
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-                    <span className="text-xs font-semibold text-emerald-700">{activeCount}{tx(" פעילים")}</span>
+                    <span className="w-2 h-2 rounded-full bg-success animate-pulse motion-reduce:animate-none shrink-0" />
+                    <span className="text-caption font-semibold">{activeCount}{tx(" פעילים")}</span>
                 </button>
             )}
 
             {/* With the barcode clock: where they stand, not a button — clocking is a scan at the door */}
             {showClock && myStatus.nfc && (
-                <span className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-bold ${onBreakSince ? "bg-amber-50 text-amber-800 border border-amber-200" : isClockedIn ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-slate-100 text-slate-500"}`}
+                <span className={`flex items-center gap-1.5 px-3 min-h-8 rounded-full text-small font-bold ${onBreakSince ? "bg-warning-soft text-warning" : isClockedIn ? "bg-success-soft text-success" : "bg-surface-muted text-ink-muted"}`}
                     title={tx("כניסה ויציאה — סורקים את הברקוד שבכניסה (או נוגעים בטלפון במדבקה)")}>
                     {onBreakSince ? tx("בהפסקה מ-{0}", { 0: hm(onBreakSince) })
                         : isClockedIn && myStatus.active_session ? tx("בעבודה מ-{0}", { 0: hm(myStatus.active_session.start_time) })
@@ -111,7 +111,7 @@ export default function ClockWidget() {
             {/* On shift: a break, and back from it */}
             {showClock && isClockedIn && (
                 <button type="button" onClick={() => handleBreak(onBreakSince ? "end" : "start")} disabled={loading}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-sm transition-all active:scale-95 disabled:opacity-50 ${onBreakSince ? "bg-amber-500 text-white hover:bg-amber-600" : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"}`}>
+                    className={`flex items-center gap-1.5 px-3 min-h-8 rounded-control font-bold text-small transition-colors disabled:opacity-50 ${onBreakSince ? "bg-warning text-white hover:bg-warning/90" : "bg-surface border border-line text-ink hover:bg-surface-muted"}`}>
                     {onBreakSince ? <Play className="w-4 h-4" aria-hidden /> : <Coffee className="w-4 h-4" aria-hidden />}
                     {onBreakSince ? tx("חזרה") : tx("הפסקה")}
                 </button>
@@ -122,10 +122,10 @@ export default function ClockWidget() {
                 <button
                     onClick={handleClockToggle}
                     disabled={loading}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-sm transition-all active:scale-95 disabled:opacity-50 ${
+                    className={`flex items-center gap-1.5 px-3 min-h-8 rounded-control font-bold text-small transition-colors disabled:opacity-50 ${
                         isClockedIn
-                            ? "bg-rose-500 text-white hover:bg-rose-600"
-                            : "bg-emerald-600 text-white hover:bg-emerald-700"
+                            ? "bg-danger text-white hover:bg-danger/90"
+                            : "bg-success text-white hover:bg-success/90"
                     }`}
                 >
                     <Timer className="w-4 h-4" aria-hidden />
@@ -137,18 +137,18 @@ export default function ClockWidget() {
             {expanded && activeCount > 0 && (
                 <>
                     <div className="fixed inset-0 z-30" onClick={() => setExpanded(false)} />
-                    <div className="absolute top-full end-0 mt-2 bg-white rounded-2xl shadow-2xl border border-slate-100 min-w-64 z-40 overflow-hidden">
-                        <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-100">
-                            <div className="text-xs font-bold text-slate-500">{tx("בעבודה עכשיו")}</div>
+                    <div className="absolute top-full end-0 mt-2 bg-surface rounded-card shadow-overlay border border-line min-w-64 z-40 overflow-hidden">
+                        <div className="px-4 py-2.5 bg-surface-muted border-b border-line">
+                            <div className="text-caption font-bold text-ink-muted">{tx("בעבודה עכשיו")}</div>
                         </div>
                         <PresenceList entries={presence} />
                         {/* the owner and a manager: straight to the workers center (the owner, 2026-10-19) */}
                         {(getCurrentUserRole() === "owner" || getCurrentUserRole() === "admin") && (
-                            <div className="grid grid-cols-3 border-t border-slate-100 bg-slate-50/60">
+                            <div className="grid grid-cols-3 border-t border-line bg-surface-muted">
                                 {([["/team?tab=schedule", tx("סידור עבודה"), CalendarRange], ["/team?tab=reports", tx("דוחות"), BarChart3], ["/team", tx("מרכז העובדים"), Users]] as const).map(([href, label, Icon]) => (
                                     <Link key={href} href={href} onClick={() => setExpanded(false)}
-                                        className="flex flex-col items-center gap-1 px-2 py-2.5 text-xs font-semibold text-slate-700 hover:bg-white">
-                                        <Icon className="w-4 h-4 text-sky-700" aria-hidden /> {label}
+                                        className="flex flex-col items-center gap-1 px-2 py-2.5 text-caption font-semibold text-ink hover:bg-surface">
+                                        <Icon className="w-4 h-4 text-brand-text" aria-hidden /> {label}
                                     </Link>
                                 ))}
                             </div>

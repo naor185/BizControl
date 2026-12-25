@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { VIKI_TELLS, speaking } from "@/components/viki/vikiPrefs";
+import { Bell, BellOff, MessageCircle, Target, UserPlus, X, type LucideIcon } from "lucide-react";
+import { tx } from "@/lib/i18n";
 
 type Notif = {
     id: string;
@@ -14,12 +16,13 @@ type Notif = {
     created_at: string;
 };
 
-const TYPE_CONFIG: Record<string, { icon: string; borderColor: string; bg: string; titleColor: string }> = {
-    new_member:  { icon: "👤", borderColor: "border-green-300",  bg: "bg-green-50",  titleColor: "text-green-800" },
-    new_lead:    { icon: "🎯", borderColor: "border-orange-300", bg: "bg-orange-50", titleColor: "text-orange-800" },
-    new_message: { icon: "💬", borderColor: "border-blue-300",   bg: "bg-blue-50",   titleColor: "text-blue-800" },
-    client_optout: { icon: "🔕", borderColor: "border-rose-300", bg: "bg-rose-50",   titleColor: "text-rose-800" },
-    system:      { icon: "🔔", borderColor: "border-slate-300",  bg: "bg-slate-50",  titleColor: "text-slate-800" },
+// a notification popping up (the bell's — BizControl 2.0, Phase 2): a white card, the type's icon in its meaning's colour
+const TYPE_CONFIG: Record<string, { icon: LucideIcon; color: string }> = {
+    new_member:    { icon: UserPlus,      color: "text-success" },
+    new_lead:      { icon: Target,        color: "text-warning" },
+    new_message:   { icon: MessageCircle, color: "text-info" },
+    client_optout: { icon: BellOff,       color: "text-danger" },
+    system:        { icon: Bell,          color: "text-ink-muted" },
 };
 
 const STORAGE_KEY = "biz_seen_notif_ids";
@@ -54,25 +57,25 @@ function ToastItem({
     }, []);
 
     return (
-        <div
-            className={`animate-toast-in relative flex gap-3 items-start px-4 py-3 rounded-2xl border shadow-xl ${cfg.bg} ${cfg.borderColor} cursor-pointer max-w-xs w-full`}
+        <div role="status"
+            className="animate-toast-in relative flex gap-3 items-start px-4 py-3 rounded-card border border-line bg-surface shadow-overlay cursor-pointer max-w-xs w-full"
             onClick={() => {
                 if (notif.action_url) window.location.href = notif.action_url;
                 onDismiss();
             }}
         >
-            <span className="text-2xl flex-shrink-0 mt-0.5">{cfg.icon}</span>
+            <cfg.icon className={`size-5 shrink-0 mt-0.5 ${cfg.color}`} aria-hidden />
             <div className="flex-1 min-w-0">
-                <div className={`font-bold text-sm leading-tight ${cfg.titleColor}`}>{notif.title}</div>
+                <div className="font-bold text-small text-ink leading-tight">{notif.title}</div>
                 {notif.body && (
-                    <div className="text-xs text-slate-600 mt-0.5 line-clamp-2 leading-snug">{notif.body}</div>
+                    <div className="text-caption text-ink-muted mt-0.5 line-clamp-2 leading-snug">{notif.body}</div>
                 )}
             </div>
-            <button
+            <button type="button" aria-label={tx("סגירה")}
                 onClick={e => { e.stopPropagation(); onDismiss(); }}
-                className="text-slate-400 hover:text-slate-600 text-xs flex-shrink-0 mt-0.5 leading-none"
+                className="-me-1 grid size-7 shrink-0 place-items-center rounded-control text-ink-subtle hover:bg-surface-muted hover:text-ink"
             >
-                ✕
+                <X className="size-4" aria-hidden />
             </button>
         </div>
     );

@@ -1,0 +1,151 @@
+{
+  "desktop": {
+    "owner": {
+      "side": [
+        "/dashboard",
+        "/calendar",
+        "/pos",
+        "/clients",
+        "/team",
+        "/business"
+      ],
+      "business": [
+        "/activity",
+        "/analytics/business",
+        "/automation",
+        "/billing",
+        "/broadcasts",
+        "/classes",
+        "/classes/settings",
+        "/clients",
+        "/clients/analytics",
+        "/clients?tab=club",
+        "/expenses",
+        "/export",
+        "/gift-cards",
+        "/help",
+        "/invoices",
+        "/message-templates",
+        "/migration",
+        "/obligations",
+        "/payments",
+        "/products",
+        "/services",
+        "/settings/health-form",
+        "/team",
+        "/team?tab=pay",
+        "/wait-list",
+        "/wallet"
+      ]
+    },
+    "admin": {
+      "side": [
+        "/dashboard",
+        "/calendar",
+        "/pos",
+        "/clients",
+        "/team",
+        "/business"
+      ],
+      "business": [
+        "/billing",
+        "/broadcasts",
+        "/classes",
+        "/classes/settings",
+        "/clients",
+        "/clients/analytics",
+        "/clients?tab=club",
+        "/gift-cards",
+        "/help",
+        "/migration",
+        "/payments",
+        "/products",
+        "/services",
+        "/settings/health-form",
+        "/team",
+        "/wait-list",
+        "/wallet"
+      ]
+    },
+    "artist": {
+      "side": [
+        "/calendar",
+        "/clients",
+        "/leads",
+        "/my-shifts"
+      ],
+      "business": []
+    },
+    "staff": {
+      "side": [
+        "/calendar",
+        "/pos",
+        "/clients",
+        "/leads",
+        "/my-shifts"
+      ],
+      "business": []
+    }
+  },
+  "mobile": {
+    "owner": {
+      "bar": [
+        "/calendar",
+        "/pos",
+        "/clients",
+        "/team",
+        "/dashboard"
+      ],
+      "hasBusinessSheet": true,
+      "sheet": [
+        "סקירה ודוחות2 מסכים",
+        "כספים4 מסכים",
+        "לקוחות ושיווק6 מסכים",
+        "תורים ושירותים4 מסכים",
+        "צוות ושכר3 מסכים",
+        "מוצרים ומלאימסך אחד",
+        "הגדרות5 מסכים",
+        "מרכז עזרהמסך אחד"
+      ]
+    },
+    "admin": {
+      "bar": [
+        "/calendar",
+        "/pos",
+        "/clients",
+        "/team",
+        "/dashboard"
+      ],
+      "hasBusinessSheet": true,
+      "sheet": [
+        "סקירה ודוחותמסך אחד",
+        "כספיםמסך אחד",
+        "לקוחות ושיווק5 מסכים",
+        "תורים ושירותים4 מסכים",
+        "צוות ושכרמסך אחד",
+        "מוצרים ומלאימסך אחד",
+        "הגדרות3 מסכים",
+        "מרכז עזרהמסך אחד"
+      ]
+    },
+    "artist": {
+      "bar": [
+        "/calendar",
+        "/my-shifts",
+        "/clients"
+      ],
+      "hasBusinessSheet": false,
+      "sheet": []
+    },
+    "staff": {
+      "bar": [
+        "/calendar",
+        "/my-shifts",
+        "/pos",
+        "/clients"
+      ],
+      "hasBusinessSheet": false,
+      "sheet": []
+    }
+  }
+}

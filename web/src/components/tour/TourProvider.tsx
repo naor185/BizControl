@@ -52,7 +52,7 @@ export function TourButton() {
     if (!tour.available) return null;
     return (
         <button type="button" onClick={tour.open} title={tx("ויקי — העוזרת האישית שלך")} aria-label={tx("ויקי — הדרכה צעד אחר צעד")}
-            className="w-9 h-9 flex items-center justify-center rounded-full ring-2 ring-sky-200 hover:ring-sky-400 hover:scale-105 transition">
+            className="w-9 h-9 flex items-center justify-center rounded-full ring-2 ring-brand-soft-strong hover:ring-brand transition">
             <VikiAvatar size={36} />
         </button>
     );

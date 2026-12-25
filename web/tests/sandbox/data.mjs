@@ -125,9 +125,18 @@ export const MODULES = Object.fromEntries([
     "team_management", "health", "calls", "leads", "multi_location",
 ].map(k => [k, true]));
 
-export const PLATFORM_THEME = {               // as the live platform answers today (public endpoint), not invented
+// The superadmin's theme. Live: as the platform answers today (public endpoint), not invented. SANDBOX_THEME=chosen: the
+// direction the owner chose (Deep Green, 2026-12-25) — as it will look once it is set in the superadmin at release.
+const LIVE_THEME = {
     primary: "#62cfe4", secondary: "#a6d4f7", accent: "#f59e0b", background: "#f8fafc", surface: "#ffffff", text: "#0f172a",
     text_muted: "#64748b", heading_font: "Varela Round", body_font: "Varela Round",
+};
+const CHOSEN_THEME = {
+    primary: "#176b60", secondary: "#0f4c44", accent: "#f59e0b", background: "#f7f9f8", surface: "#ffffff", text: "#1c2321",
+    text_muted: "#5a6561", heading_font: "Assistant", body_font: "Assistant",
+};
+export const PLATFORM_THEME = {
+    ...(process.env.SANDBOX_THEME === "chosen" ? CHOSEN_THEME : LIVE_THEME),
     bizfind: { background: "#ffffff", cards: "#ffffff", text: "#000000", text_muted: "#000000", buttons: "#62a369",
         heading_font: "Varela Round", body_font: "Varela Round", hero_badge: "גלה עסקים סביבך", hero_title_dim: "כל מה שאתה מחפש,",
         hero_title: "קרוב אליך.", hero_subtitle: "ספרים, סטודיואים, ציפורניים, ספא ועוד — מצא וקבע תור בשניות" },

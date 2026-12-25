@@ -176,9 +176,10 @@ html[dir="ltr"] .text-page-start { text-align: left; }
    client's pages, the superadmin's, onboarding — gets it here. */
 /* The browser's edges — the strip beside the clock, behind Safari's bars, the home bar — take the screen's own color.
    The platform background (the superadmin's "רקע") showed only there, as stray blue strips around a gray screen
-   (owner, 2026-10-14: an iPhone 17 Pro Max, Safari). The screens themselves are bg-slate-50 (AppShell). */
+   (owner, 2026-10-14: an iPhone 17 Pro Max, Safari). Since BizControl 2.0 the screens are the platform background
+   themselves (AppShell bg-canvas) — so the edges take it too. */
 html:has(.app-shell), body:has(.app-shell) {
-  background: #f8fafc;
+  background: var(--background);
 }
 
 body:not(:has(.app-shell, .own-safe-area)) {
@@ -188,18 +189,17 @@ body:not(:has(.app-shell, .own-safe-area)) {
   padding-right: env(safe-area-inset-right, 0px);
 }
 
-/* Focus ring — תכלת */
+/* Focus ring — the brand, readable (--primary-text, BizControl 2.0); a button keeps its own corners */
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: 2px solid var(--primary-600);
+  outline: 2px solid var(--primary-text);
   outline-offset: 1px;
 }
 
 button:focus-visible {
-  outline: 2px solid var(--primary-600);
+  outline: 2px solid var(--primary-text);
   outline-offset: 2px;
-  border-radius: 8px;
 }
 
 /* Smooth animations */

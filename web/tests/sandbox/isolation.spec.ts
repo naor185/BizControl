@@ -8,6 +8,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { MOCK, WEB, expect, prepare, test } from "./support";
+import { PLATFORM_THEME } from "./data.mjs";
 
 test.beforeEach(({}, info) => { test.skip(info.project.name !== "desktop", "once is enough"); });
 
@@ -19,7 +20,7 @@ test("the browser: production answered locally, anything else refused", async ({
         const other = await fetch("https://example.com/").then(() => "reached").catch(() => "refused");
         return { prod, other };
     });
-    expect(out.prod).toMatchObject({ primary: "#62cfe4" });            // the stand-in's answer, not the platform's
+    expect(out.prod).toMatchObject({ primary: PLATFORM_THEME.primary }); // the stand-in's answer, not the platform's
     expect(out.other).toBe("refused");
     expect(wall.redirected).toContain("web-production-68695.up.railway.app/api/public/platform-theme");
     expect(wall.blocked).toEqual(["https://example.com/"]);

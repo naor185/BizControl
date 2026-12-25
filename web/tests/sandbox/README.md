@@ -12,6 +12,8 @@ node tests/sandbox/run.mjs --update-snapshots     # צילום מחדש של כ�
 node tests/sandbox/run.mjs --grep "web /calendar" # מסך אחד
 ```
 
+`SANDBOX_THEME=chosen` מריץ את הסביבה עם הכיוון שנבחר (Deep Green), כאילו כבר הוגדר בסופר אדמין. בלי המשתנה היא רצה עם ערכת הצבעים שמוגדרת היום בייצור. `SANDBOX_SHOTS_DIR` קובע לאן נשמרים הצילומים, למשל סט נפרד לכל שלב.
+
 הפקודה מפעילה לבד את שרת הדמה (127.0.0.1:4010), את BizControl (localhost:3200) ואת BizFind (localhost:3201), מריצה את הבדיקות, עוצרת הכול, וכותבת:
 
 - **[ROUTES.md](ROUTES.md)** — רשימת המעקב של כל 104 הנתיבים: מה צולם, באיזה גודל מסך, ומה חסר.

@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { apiFetch } from "@/lib/api";
+import { Bell, BellOff, CalendarDays, Target, TriangleAlert, UserPlus, X, type LucideIcon } from "lucide-react";
+import { ICON_STROKE } from "@/lib/design";
 
 import { tx } from "@/lib/i18n";
 type Notif = {
@@ -14,13 +16,14 @@ type Notif = {
     created_at: string;
 };
 
-const TYPE_ICON: Record<string, string> = {
-    new_member: "👤",
-    new_lead: "🎯",
-    upcoming_appointment: "📅",
-    client_optout: "🔕",
-    message_failed: "⚠️",
-    system: "🔔",
+// each kind's icon in its meaning's colour (BizControl 2.0, Phase 2 — were emoji)
+const TYPE_ICON: Record<string, { icon: LucideIcon; color: string }> = {
+    new_member: { icon: UserPlus, color: "text-success" },
+    new_lead: { icon: Target, color: "text-warning" },
+    upcoming_appointment: { icon: CalendarDays, color: "text-info" },
+    client_optout: { icon: BellOff, color: "text-danger" },
+    message_failed: { icon: TriangleAlert, color: "text-danger" },
+    system: { icon: Bell, color: "text-ink-muted" },
 };
 
 function timeAgo(dateStr: string): string {
@@ -91,14 +94,14 @@ export default function NotificationBell() {
 
     return (
         <div className="relative" ref={ref}>
-            <button
-                onClick={() => setOpen(o => !o)}
-                className="relative w-9 h-9 flex items-center justify-center rounded-xl hover:bg-slate-100 transition-colors"
-                title={tx("התראות")}
+            <button type="button"
+                onClick={() => setOpen(o => !o)} aria-expanded={open}
+                className="relative w-9 h-9 flex items-center justify-center rounded-full text-ink-muted hover:bg-surface-muted hover:text-ink transition-colors"
+                title={tx("התראות")} aria-label={unread > 0 ? `${tx("התראות")} (${unread})` : tx("התראות")}
             >
-                <span className="text-xl">🔔</span>
+                <Bell className="size-5" strokeWidth={ICON_STROKE} aria-hidden />
                 {unread > 0 && (
-                    <span className="absolute -top-0.5 -start-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">
+                    <span className="absolute -top-0.5 -start-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-danger text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-surface tabular-nums">
                         {unread > 9 ? "9+" : unread}
                     </span>
                 )}
@@ -111,27 +114,27 @@ export default function NotificationBell() {
                 // header, regardless of the dropdown's own width. Pinning it
                 // to the viewport with side margins below sm: sidesteps that
                 // entirely; sm: and up restores the original anchored dropdown.
-                <div className="fixed inset-x-4 top-16 sm:absolute sm:inset-x-auto sm:end-0 sm:top-11 sm:w-80 bg-white rounded-2xl shadow-2xl border border-slate-100 z-50 overflow-hidden">
+                <div className="fixed inset-x-4 top-16 sm:absolute sm:inset-x-auto sm:end-0 sm:top-11 sm:w-80 bg-surface rounded-card shadow-overlay border border-line z-50 overflow-hidden">
                     {/* Header */}
-                    <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100">
-                        <span className="font-bold text-slate-800 text-sm">{tx("התראות")}</span>
+                    <div className="flex items-center justify-between px-4 py-3 border-b border-line">
+                        <span className="font-bold text-ink text-body">{tx("התראות")}</span>
                         {unread > 0 && (
-                            <button onClick={markAll} className="text-xs text-blue-600 hover:text-blue-800 font-medium transition-colors">
+                            <button type="button" onClick={markAll} className="text-small text-brand-text hover:underline font-semibold">
                                 {tx("סמן הכל כנקרא")}
                             </button>
                         )}
                     </div>
 
                     {/* List */}
-                    <div className="max-h-96 overflow-y-auto divide-y divide-slate-50">
+                    <div className="max-h-96 overflow-y-auto divide-y divide-line">
                         {notifs.length === 0 ? (
-                            <div className="py-10 text-center text-slate-400 text-sm">{tx("אין התראות")}</div>
+                            <div className="py-10 text-center text-ink-muted text-small">{tx("אין התראות")}</div>
                         ) : notifs.map(n => (
                             <div
                                 key={n.id}
-                                className={`flex gap-3 px-4 py-3 transition-colors ${n.is_read ? "bg-white" : "bg-blue-50/60"}`}
+                                className={`flex gap-3 px-4 py-3 transition-colors ${n.is_read ? "bg-surface" : "bg-brand-soft"}`}
                             >
-                                <div className="text-xl flex-shrink-0 mt-0.5">{TYPE_ICON[n.type] || "🔔"}</div>
+                                {(() => { const k = TYPE_ICON[n.type] || TYPE_ICON.system; return <k.icon className={`size-5 shrink-0 mt-0.5 ${k.color}`} strokeWidth={ICON_STROKE} aria-hidden />; })()}
                                 <div
                                     className="flex-1 min-w-0 cursor-pointer"
                                     onClick={() => {
@@ -139,16 +142,16 @@ export default function NotificationBell() {
                                         if (n.action_url) window.location.href = n.action_url;
                                     }}
                                 >
-                                    <div className={`text-sm font-semibold text-slate-800 ${!n.is_read ? "font-bold" : ""}`}>{n.title}</div>
-                                    {n.body && <div className="text-xs text-slate-500 mt-0.5 truncate">{n.body}</div>}
-                                    <div className="text-[10px] text-slate-400 mt-1">{timeAgo(n.created_at)}</div>
+                                    <div className={`text-small text-ink ${!n.is_read ? "font-bold" : "font-semibold"}`}>{n.title}</div>
+                                    {n.body && <div className="text-caption text-ink-muted mt-0.5 truncate">{n.body}</div>}
+                                    <div className="text-caption text-ink-subtle mt-1">{timeAgo(n.created_at)}</div>
                                 </div>
-                                <button
+                                <button type="button"
                                     onClick={() => remove(n.id)}
-                                    className="text-slate-300 hover:text-slate-500 text-sm flex-shrink-0 transition-colors mt-0.5"
-                                    title={tx("מחק")}
+                                    className="grid size-7 shrink-0 place-items-center rounded-control text-ink-subtle hover:bg-surface-muted hover:text-ink transition-colors"
+                                    title={tx("מחק")} aria-label={tx("מחק")}
                                 >
-                                    ✕
+                                    <X className="size-4" aria-hidden />
                                 </button>
                             </div>
                         ))}
