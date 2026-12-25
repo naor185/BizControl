@@ -71,7 +71,9 @@ test.describe("computer", () => {
     test("the client's payment link: \"שילמתי\"", async ({ context, page }, info) => {
         const wall = await prepare(context, "guest"); watch(page, wall);
         await page.goto(`${WEB}/pay/r/${PAY_REQUEST_ID}`); await settle(page);
-        const lines = (await page.locator(".bg-slate-50.rounded-2xl").first().innerText()).replace(/\s+/g, " ");
+        // the request's box — found by what it says, not by its colours (they changed in BizControl 2.0); the innermost framed
+        // block that holds the coupon
+        const lines = (await page.locator("div.border", { hasText: "DEMO10" }).last().innerText()).replace(/\s+/g, " ");
         const sent = sends(page, "POST", `/api/public/payment-request/${PAY_REQUEST_ID}/confirm`);
         await page.getByRole("button", { name: /שילמתי/ }).first().click();
         const req = await sent;
