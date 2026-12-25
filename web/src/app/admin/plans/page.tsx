@@ -13,6 +13,8 @@ interface PlanRecord {
     price_monthly_cents: number | null; price_annual_cents: number | null;
     sale_price_cents: number | null; sale_expires_at: string | null;
     active_subscriptions_count: number;
+    // the commercial plan, T01: what the plan sells, and its price versions (app/services/plan_versions.py)
+    kind?: "management" | "advertising"; version?: number; subscriptions_on_older_versions?: number;
 }
 interface DashboardEntry {
     plan_id: string; display_name: string; status_counts: Record<string, number>;
@@ -66,6 +68,7 @@ export default function PlansCenterPage() {
     const [creating, setCreating] = useState(false);
     const [newPlanId, setNewPlanId] = useState("");
     const [newPlanName, setNewPlanName] = useState("");
+    const [newPlanKind, setNewPlanKind] = useState<"management" | "advertising">("management");
 
     const loadPlans = useCallback(async () => {
         try {
@@ -90,7 +93,7 @@ export default function PlansCenterPage() {
         try {
             const res = await apiFetch<PlanRecord>("/api/admin/plans", {
                 method: "POST",
-                body: JSON.stringify({ id: newPlanId.trim(), display_name: newPlanName.trim(), is_visible: false, is_purchasable: false }),
+                body: JSON.stringify({ id: newPlanId.trim(), display_name: newPlanName.trim(), kind: newPlanKind, is_visible: false, is_purchasable: false }),
             });
             toast.success(tx("פלאן נוצר (כטיוטה — לא מפורסם)!"));
             setCreating(false); setNewPlanId(""); setNewPlanName("");
@@ -199,6 +202,11 @@ export default function PlansCenterPage() {
                                     <div style={{ marginBottom: "0.75rem", padding: "0.6rem", background: "rgba(255,255,255,.04)", borderRadius: 10 }}>
                                         <input value={newPlanId} onChange={e => setNewPlanId(e.target.value)} placeholder="plan_id" dir="ltr"
                                             style={{ width: "100%", marginBottom: "0.4rem", background: "#1e1b4b", border: "1px solid rgba(255,255,255,.15)", borderRadius: 6, padding: "0.35rem 0.5rem", color: "#fff", fontSize: "0.8rem", boxSizing: "border-box" }} />
+                                        <select value={newPlanKind} onChange={e => setNewPlanKind(e.target.value as "management" | "advertising")} aria-label={tx("סוג מסלול")}
+                                            style={{ width: "100%", marginBottom: "0.4rem", background: "#1e1b4b", border: "1px solid rgba(255,255,255,.15)", borderRadius: 6, padding: "0.35rem 0.5rem", color: "#fff", fontSize: "0.8rem", boxSizing: "border-box" }}>
+                                            <option value="management">{tx("מסלול ניהול")}</option>
+                                            <option value="advertising">{tx("מסלול פרסום")}</option>
+                                        </select>
                                         <input value={newPlanName} onChange={e => setNewPlanName(e.target.value)} placeholder={tx("שם תצוגה")}
                                             style={{ width: "100%", marginBottom: "0.4rem", background: "#1e1b4b", border: "1px solid rgba(255,255,255,.15)", borderRadius: 6, padding: "0.35rem 0.5rem", color: "#fff", fontSize: "0.8rem", boxSizing: "border-box" }} />
                                         <button onClick={createPlan} style={{ width: "100%", background: "#a78bfa", border: "none", borderRadius: 6, padding: "0.4rem", color: "#1e1b4b", fontWeight: 700, fontSize: "0.8rem", cursor: "pointer" }}>{tx("צור")}</button>
@@ -212,6 +220,8 @@ export default function PlansCenterPage() {
                                             <div style={{ fontWeight: 600, fontSize: "0.85rem" }}><meta.icon className="inline h-3.5 w-3.5 me-1 align-[-2px]" aria-hidden />{p.display_name}</div>
                                             <div style={{ fontSize: "0.7rem", color: "#64748b", display: "flex", gap: "0.4rem", marginTop: "0.2rem" }}>
                                                 <span>{p.active_subscriptions_count}{tx(" עסקים")}</span>
+                                                {p.kind === "advertising" && <span style={{ color: "#5FC4B3" }}>{tx("פרסום")}</span>}
+                                                {(p.version ?? 1) > 1 && <span>{tx("גרסה {0}", { 0: p.version ?? 1 })}</span>}
                                                 {!p.is_visible && <span style={{ color: "#94a3b8" }}>{tx("מוסתר")}</span>}
                                                 {!p.is_purchasable && <span style={{ color: "#94a3b8" }}>{tx("לא לרכישה")}</span>}
                                             </div>
@@ -279,15 +289,13 @@ function OverviewTab({ plan, onSaved, onDuplicate, onDelete, onTogglePublish }: 
     );
 
     const save = async () => {
-        // No versioning exists (see the Plan model's own docstring) — every
-        // field here is read live by is_module_enabled/effective_quota/
-        // checkout for every current subscriber the instant this saves,
-        // with zero warning until now. The delete button already blocks
-        // outright when subscribers exist; edits had no equivalent guard.
+        // Prices and billing terms are versioned (app/services/plan_versions.py — the commercial plan, T01): a change
+        // makes the next version and current subscribers keep theirs. What the plan opens (its modules and quotas) is
+        // not versioned — it reaches every subscriber at once, so the owner still confirms.
         if (plan.active_subscriptions_count > 0) {
             const ok = confirm(
                 tx("לתשומת לבך: ל-{0} עסקים יש מנוי פעיל על המסלול הזה. ", { 0: plan.active_subscriptions_count }) +
-                tx("השינוי ישפיע עליהם מיידית (אין גרסאות היסטוריות). להמשיך?")
+                tx("שינוי מחיר או תנאי חיוב יוצר גרסה חדשה — המנויים הקיימים ממשיכים במחיר שלהם. להמשיך?")
             );
             if (!ok) return;
         }
@@ -313,7 +321,13 @@ function OverviewTab({ plan, onSaved, onDuplicate, onDelete, onTogglePublish }: 
     return (
         <div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
-                <span style={{ fontWeight: 700 }}>{plan.id}</span>
+                <span style={{ fontWeight: 700 }}>
+                    {plan.id}
+                    <span style={{ color: "#94a3b8", fontWeight: 500, fontSize: "0.78rem", marginInlineStart: "0.6rem" }}>
+                        {plan.kind === "advertising" ? tx("מסלול פרסום") : tx("מסלול ניהול")} · {tx("גרסה {0}", { 0: plan.version ?? 1 })}
+                        {(plan.subscriptions_on_older_versions ?? 0) > 0 && <> · {tx("{0} עסקים בגרסה קודמת", { 0: plan.subscriptions_on_older_versions ?? 0 })}</>}
+                    </span>
+                </span>
                 <div style={{ display: "flex", gap: "0.5rem" }}>
                     <button onClick={onTogglePublish} style={{ background: "rgba(255,255,255,.08)", color: "#cbd5e1", border: "none", borderRadius: 8, padding: "0.35rem 0.8rem", fontSize: "0.75rem", cursor: "pointer" }}>
                         {plan.is_visible ? tx("הסתר") : tx("פרסם")}

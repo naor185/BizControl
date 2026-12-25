@@ -58,6 +58,8 @@ def customers(db: Session) -> list[dict]:
                             .group_by(Appointment.studio_id)).all())
     clients = dict(db.execute(select(Client.studio_id, func.count()).where(Client.is_active.is_(True)).group_by(Client.studio_id)).all())
     subs = {s.studio_id: s for s in db.scalars(select(Subscription)).all()}
+    from app.services import plan_versions                # what each business pays: the version it joined on (T01)
+    versions = plan_versions.versions_by_id(db)
 
     out = []
     for st in db.scalars(select(Studio).where(Studio.is_platform.is_(False)).order_by(Studio.created_at.desc())).all():
@@ -81,7 +83,8 @@ def customers(db: Session) -> list[dict]:
             "owner_name": (owner.display_name if owner else None) or "",
             "owner_email": owner.email if owner else None, "owner_phone": owner.phone if owner else None,
             "plan_id": plan_id, "plan_label": plan.display_name if plan else plan_id,
-            "monthly_ils": (plan.price_cents // 100) if plan and status not in ENDED and plan_id != "trial" else 0,
+            "monthly_ils": (plan_versions.price_source(plan, sub, versions).price_cents // 100)
+                           if plan and status not in ENDED and plan_id != "trial" else 0,
             "status": status, "ends_at": ends_at.isoformat() if ends_at else None,
             "days_left": (ends_at - now).days if ends_at else None,
             "cancel_at_period_end": bool(sub and sub.cancel_at_period_end),

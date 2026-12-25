@@ -82,6 +82,12 @@ def apply_subscription_event(
     sub.status = _STATUS_TRANSITIONS.get(event_type, sub.status)
     if plan_id:
         sub.plan_id = plan_id
+    # the price and terms it joins on — a new subscription, or a move to another plan; a renewal on the same plan
+    # keeps the version it has (services/plan_versions)
+    if sub.plan_id != from_plan:
+        from app.services import plan_versions
+        v = plan_versions.current(db, sub.plan_id)
+        sub.plan_version_id = v.id if v else None
     if current_period_start is not None:
         sub.current_period_start = current_period_start
     if current_period_end is not None:

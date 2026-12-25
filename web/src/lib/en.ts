@@ -5965,4 +5965,13 @@ export const EN: Record<string, string> = {
     "קוד QR להפעלת אימות דו-שלבי": "QR code to turn on two-step sign-in",
     "או הכנס ידנית: ": "Or enter it by hand: ",
     "איבדת את הטלפון? אפשר לאפס רק דרך שינוי חד-פעמי בשרת, באישור הבעלים.": "Lost your phone? It can only be reset by a one-time change on the server, with the owner's approval.",
+
+    // ── superadmin — plan kinds and versions ──
+    "פרסום": "Advertising",
+    "גרסה {0}": "Version {0}",
+    "שינוי מחיר או תנאי חיוב יוצר גרסה חדשה — המנויים הקיימים ממשיכים במחיר שלהם. להמשיך?": "A change of price or billing terms makes a new version — current subscribers keep their price. Continue?",
+    "מסלול פרסום": "Advertising plan",
+    "מסלול ניהול": "Management plan",
+    "{0} עסקים בגרסה קודמת": "{0} businesses on an earlier version",
+    "סוג מסלול": "Plan type",
 };

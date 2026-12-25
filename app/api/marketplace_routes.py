@@ -373,6 +373,7 @@ def get_plans(db: Session = Depends(get_db)):
         Plan.is_visible == True,  # noqa: E712
         Plan.scope_bizcontrol == True,  # noqa: E712
         (Plan.is_purchasable == True) | (Plan.id == "trial"),  # noqa: E712
+        Plan.kind == "management",                 # an advertising plan is sold apart (the commercial plan, T01)
     ).order_by(Plan.sort_order).all()
 
     plans = []

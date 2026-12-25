@@ -144,6 +144,11 @@ def overview(db: Session) -> dict:
     import pytz
 
     plans = {p.id: p for p in db.scalars(select(Plan)).all()}
+    # what each business pays: the version it joined on (services/plan_versions — the commercial plan, T01)
+    from app.models.subscription import Subscription
+    from app.services import plan_versions
+    versions = plan_versions.versions_by_id(db)
+    subs = {str(s.studio_id): s for s in db.scalars(select(Subscription)).all()}
     cycles = dict(db.execute(text("""
         SELECT DISTINCT ON (studio_id) studio_id::text, cycle FROM platform_payments WHERE undone_at IS NULL
         ORDER BY studio_id, paid_at DESC, created_at DESC
@@ -155,7 +160,7 @@ def overview(db: Session) -> dict:
 
     monthly_cents, collect = 0, []
     for c in customers(db):
-        plan = plans.get(c["plan_id"])
+        plan = plan_versions.price_source(plans.get(c["plan_id"]), subs.get(c["id"]), versions)
         cycle = cycles.get(c["id"], "monthly")
         trial, left = c["status"] == "trial", c["days_left"]
         gone = left is not None and left < -OVERDUE_WINDOW_DAYS
@@ -183,7 +188,8 @@ def overview(db: Session) -> dict:
 def options(db: Session) -> dict:
     """What the payment window offers: the plans for sale with their prices, and the ways to pay."""
     from app.models.module import Plan
-    plans = db.scalars(select(Plan).where(Plan.is_purchasable.is_(True), Plan.is_active.is_(True)).order_by(Plan.sort_order)).all()
+    plans = db.scalars(select(Plan).where(Plan.is_purchasable.is_(True), Plan.is_active.is_(True),
+                                          Plan.kind == "management").order_by(Plan.sort_order)).all()
     return {"plans": [{"id": p.id, "label": p.display_name, "monthly_ils": price_cents(p, "monthly") / 100,
                        "annual_ils": price_cents(p, "annual") / 100} for p in plans],
             "methods": METHODS}

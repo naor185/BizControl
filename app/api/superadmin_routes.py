@@ -2434,8 +2434,12 @@ def _validate_plan_id(plan_id: str) -> str:
     return plan_id
 
 
+_PLAN_KINDS = ("management", "advertising")       # app/models/module.Plan.kind (the commercial plan, T01)
+
+
 class PlanFields(BaseModel):
     display_name: str
+    kind: str = "management"
     price_cents: int = 0
     currency: str = "ILS"
     billing_period_days: int = 30
@@ -2481,9 +2485,23 @@ class PlanDuplicateIn(BaseModel):
 _ACTIVE_SUB_STATUSES = ["trial", "active", "past_due", "grace_period"]
 
 
-def _plan_out(plan, active_subscriptions_count: int) -> dict:
+def _plan_out(plan, active_subscriptions_count: int, db: Session | None = None) -> dict:
+    version, on_older = None, 0
+    if db is not None:
+        from app.models.plan_version import PlanVersion
+        from app.models.subscription import Subscription
+        version = db.scalar(select(func.max(PlanVersion.version)).where(PlanVersion.plan_id == plan.id))
+        if version:
+            on_older = db.scalar(
+                select(func.count(Subscription.id))
+                .join(PlanVersion, PlanVersion.id == Subscription.plan_version_id)
+                .where(Subscription.plan_id == plan.id, Subscription.status.in_(_ACTIVE_SUB_STATUSES),
+                       PlanVersion.version < version)
+            ) or 0
     return {
-        "id": plan.id, "display_name": plan.display_name, "price_cents": plan.price_cents,
+        "id": plan.id, "display_name": plan.display_name, "kind": getattr(plan, "kind", "management") or "management",
+        "version": version or 1, "subscriptions_on_older_versions": on_older,
+        "price_cents": plan.price_cents,
         "currency": plan.currency, "billing_period_days": plan.billing_period_days,
         "trial_days": plan.trial_days, "stripe_price_id": plan.stripe_price_id,
         "scope_bizcontrol": plan.scope_bizcontrol, "is_purchasable": plan.is_purchasable,
@@ -2516,7 +2534,7 @@ def list_plans(admin: User = Depends(require_superadmin), db: Session = Depends(
         .where(Subscription.status.in_(_ACTIVE_SUB_STATUSES))
         .group_by(Subscription.plan_id)
     ).all())
-    return [_plan_out(p, counts.get(p.id, 0)) for p in plans]
+    return [_plan_out(p, counts.get(p.id, 0), db) for p in plans]
 
 
 @router.post("/plans", tags=["SuperAdmin"])
@@ -2526,11 +2544,16 @@ def create_plan(payload: PlanCreateIn, admin: User = Depends(require_superadmin)
     if db.get(Plan, plan_id):
         raise HTTPException(status_code=409, detail="Plan ID already exists")
     fields = payload.model_dump(exclude={"id"})
+    if fields.get("kind") not in _PLAN_KINDS:
+        raise HTTPException(status_code=400, detail="סוג מסלול לא מוכר")
     plan = Plan(id=plan_id, **fields)
     db.add(plan)
+    db.flush()
+    from app.services import plan_versions
+    plan_versions.current(db, plan_id)                    # version 1
     _audit(db, admin, "create_plan", details={"plan_id": plan_id, **fields})
     db.commit()
-    return _plan_out(plan, 0)
+    return _plan_out(plan, 0, db)
 
 
 @router.put("/plans/{plan_id}", tags=["SuperAdmin"])
@@ -2540,11 +2563,17 @@ def update_plan(plan_id: str, payload: PlanUpdateIn, admin: User = Depends(requi
     if not plan:
         raise HTTPException(status_code=404, detail="Plan not found")
     changes = payload.model_dump(exclude_unset=True)
+    from app.services import plan_versions
+    before = plan_versions.snapshot(plan)
     for field, value in changes.items():
         setattr(plan, field, value)
-    _audit(db, admin, "update_plan", details={"plan_id": plan_id, "changes": changes})
+    new_version = plan_versions.bump_if_changed(db, plan, before, str(admin.id))
+    details = {"plan_id": plan_id, "changes": changes}
+    if new_version is not None:
+        details["new_version"] = new_version.version     # existing subscriptions keep theirs
+    _audit(db, admin, "update_plan", details=details)
     db.commit()
-    return _plan_out(plan, _active_sub_count(db, plan_id))
+    return _plan_out(plan, _active_sub_count(db, plan_id), db)
 
 
 @router.delete("/plans/{plan_id}", tags=["SuperAdmin"])
@@ -2583,7 +2612,7 @@ def duplicate_plan(plan_id: str, payload: PlanDuplicateIn, admin: User = Depends
 
     new_plan = Plan(
         id=new_id,
-        display_name=payload.display_name or f"{src.display_name} (עותק)",
+        display_name=payload.display_name or f"{src.display_name} (עותק)", kind=src.kind,
         price_cents=src.price_cents, currency=src.currency, billing_period_days=src.billing_period_days,
         trial_days=src.trial_days, stripe_price_id=None,
         scope_bizcontrol=src.scope_bizcontrol, is_purchasable=False, is_visible=False,
@@ -2599,9 +2628,11 @@ def duplicate_plan(plan_id: str, payload: PlanDuplicateIn, admin: User = Depends
             period_type=row.period_type, on_exceed_action=row.on_exceed_action,
             auto_increase_by=row.auto_increase_by,
         ))
+    from app.services import plan_versions
+    plan_versions.current(db, new_id)                     # version 1 of the copy
     _audit(db, admin, "duplicate_plan", details={"from": plan_id, "to": new_id})
     db.commit()
-    return _plan_out(new_plan, 0)
+    return _plan_out(new_plan, 0, db)
 
 
 @router.post("/plans/{plan_id}/publish", tags=["SuperAdmin"])
@@ -2613,7 +2644,7 @@ def publish_plan(plan_id: str, admin: User = Depends(require_superadmin), db: Se
     plan.is_visible = True
     _audit(db, admin, "publish_plan", details={"plan_id": plan_id})
     db.commit()
-    return _plan_out(plan, _active_sub_count(db, plan_id))
+    return _plan_out(plan, _active_sub_count(db, plan_id), db)
 
 
 @router.post("/plans/{plan_id}/unpublish", tags=["SuperAdmin"])
@@ -2625,7 +2656,7 @@ def unpublish_plan(plan_id: str, admin: User = Depends(require_superadmin), db: 
     plan.is_visible = False
     _audit(db, admin, "unpublish_plan", details={"plan_id": plan_id})
     db.commit()
-    return _plan_out(plan, _active_sub_count(db, plan_id))
+    return _plan_out(plan, _active_sub_count(db, plan_id), db)
 
 
 @router.get("/plans/{plan_id}/preview", tags=["SuperAdmin"])

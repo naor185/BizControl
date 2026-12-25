@@ -119,6 +119,10 @@ class Plan(Base):
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True)  # e.g. "pro"
     display_name: Mapped[str] = mapped_column(String(128), nullable=False)
+    # what the plan sells (the commercial plan, T01 — 2026-12-25): "management" — the business's plan (BizControl,
+    # and the free "listing only" plan for a business on BizFind without the system), one per business, the one
+    # subscriptions/access/archive read; "advertising" — a BizFind exposure plan, sold apart, never one of those.
+    kind: Mapped[str] = mapped_column(String(16), nullable=False, default="management", server_default="management")
     price_cents: Mapped[int] = mapped_column(nullable=False, default=0)
     currency: Mapped[str] = mapped_column(String(8), nullable=False, default="ILS")
     billing_period_days: Mapped[int] = mapped_column(nullable=False, default=30)

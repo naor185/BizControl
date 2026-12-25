@@ -3569,6 +3569,72 @@ def ensure_schema():
                     landing_page_desc_font = 'Assistant'
                 FROM studios s WHERE s.id = ss.studio_id AND s.is_platform
             """)
+
+        # ── Plans by kind, and plan versions (the commercial plan, T01 — the owner, 2026-12-25) ──────────────────
+        # kind: "management" — the business's one plan (every plan until today); "advertising" — a BizFind exposure
+        # plan, sold apart. A version keeps a plan's price and billing terms at a point in time: a later change makes
+        # the next version, and a subscription keeps the one it joined on (app/services/plan_versions.py).
+        cur.execute("ALTER TABLE plans ADD COLUMN IF NOT EXISTS kind VARCHAR(16) NOT NULL DEFAULT 'management'")
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS plan_versions (
+                id UUID PRIMARY KEY,
+                plan_id VARCHAR(32) NOT NULL REFERENCES plans(id) ON DELETE CASCADE,
+                version INTEGER NOT NULL,
+                price_cents INTEGER NOT NULL DEFAULT 0,
+                price_monthly_cents INTEGER,
+                price_annual_cents INTEGER,
+                sale_price_cents INTEGER,
+                sale_expires_at TIMESTAMPTZ,
+                billing_period_days INTEGER NOT NULL DEFAULT 30,
+                trial_days INTEGER NOT NULL DEFAULT 0,
+                currency VARCHAR(8) NOT NULL DEFAULT 'ILS',
+                created_by VARCHAR(64),
+                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                CONSTRAINT uq_plan_versions_plan_version UNIQUE (plan_id, version)
+            )
+        """)
+        cur.execute("CREATE INDEX IF NOT EXISTS ix_plan_versions_plan_id ON plan_versions (plan_id)")
+        cur.execute("ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS plan_version_id UUID "
+                    "REFERENCES plan_versions(id) ON DELETE SET NULL")
+
+        # version 1 of every plan is its values today, and every subscription joins its plan's version 1 — so nothing
+        # anyone pays changes with this (the read-only check before: 9 plans, every subscription on one of them)
+        _version_cols = ("price_cents, price_monthly_cents, price_annual_cents, sale_price_cents, sale_expires_at, "
+                         "billing_period_days, trial_days, currency")
+        if _once("plan_versions_v1"):
+            cur.execute(f"""
+                INSERT INTO plan_versions (id, plan_id, version, {_version_cols})
+                SELECT gen_random_uuid(), p.id, 1, {_version_cols} FROM plans p
+                WHERE NOT EXISTS (SELECT 1 FROM plan_versions v WHERE v.plan_id = p.id)
+            """)
+            cur.execute("""
+                UPDATE subscriptions s SET plan_version_id = v.id
+                FROM plan_versions v WHERE v.plan_id = s.plan_id AND v.version = 1 AND s.plan_version_id IS NULL
+            """)
+
+        # the new plans, hidden and not for sale until the owner names and prices them in the superadmin:
+        # "listing_free" — a business on BizFind without the system ("פרסום בלבד", a management plan that opens only
+        # the public page and its services); "ad_premium" / "ad_pro" — the BizFind advertising plans
+        if _once("listing_and_ad_plans_v1"):
+            for _pid, _name, _kind, _sort in (("listing_free", "פרסום בלבד", "management", 90),
+                                              ("ad_premium", "BizFind Premium", "advertising", 100),
+                                              ("ad_pro", "BizFind Pro", "advertising", 101)):
+                cur.execute("""
+                    INSERT INTO plans (id, display_name, kind, price_cents, currency, billing_period_days, trial_days,
+                                       scope_bizcontrol, is_purchasable, is_visible, is_active, sort_order)
+                    VALUES (%s, %s, %s, 0, 'ILS', 30, 0, %s, false, false, true, %s)
+                    ON CONFLICT (id) DO NOTHING
+                """, (_pid, _name, _kind, _kind == "management", _sort))
+                cur.execute(f"""
+                    INSERT INTO plan_versions (id, plan_id, version, {_version_cols})
+                    SELECT gen_random_uuid(), p.id, 1, {_version_cols} FROM plans p
+                    WHERE p.id = %s AND NOT EXISTS (SELECT 1 FROM plan_versions v WHERE v.plan_id = p.id)
+                """, (_pid,))
+            for _mid in ("marketplace", "services"):           # the public page, and the services and prices on it
+                cur.execute("""
+                    INSERT INTO plan_modules (plan, module_id, period_type, on_exceed_action)
+                    VALUES ('listing_free', %s, 'unlimited', 'block') ON CONFLICT DO NOTHING
+                """, (_mid,))
         conn.commit()
         cur.close()
         conn.close()

@@ -17,6 +17,7 @@ from sqlalchemy.dialects.postgresql import UUID, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base
+from app.models.plan_version import PlanVersion  # noqa: F401 — plan_versions must be in the metadata for the foreign key
 
 
 class Subscription(Base):
@@ -30,6 +31,10 @@ class Subscription(Base):
         nullable=False, unique=True
     )
     plan_id: Mapped[str] = mapped_column(String(32), ForeignKey("plans.id"), nullable=False)
+    # the price and terms this subscription joined on (app/models/plan_version.py) — kept until it moves to another plan
+    plan_version_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("plan_versions.id", ondelete="SET NULL"), nullable=True
+    )
     # trial | active | past_due | grace_period | suspended | canceled | expired
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="trial")
 
