@@ -5867,4 +5867,8 @@ export const EN: Record<string, string> = {
     "עדכן יעד": "Update goal",
     "כל הכבוד! עברת את היעד החודשי!": "Well done! You passed the monthly goal!",
     "תזכורות פוש לצוות": "Push reminders for the team",
+
+    // ── BizControl 2.0 — the personal areas and the client pages without emoji (2026-12-25) ──
+    "לחצתי ושילמתי - עדכן את העסק!": "I've paid — let the business know!",
+    "שילמתי — עדכנו את העסק": "I've paid — let the business know",
 };

@@ -5,6 +5,7 @@ import { API_BASE, imgUrl } from "@/lib/api";
 
 import { tx, speakBusiness } from "@/lib/i18n";
 import AfterMount from "@/components/AfterMount";
+import { BellOff, CircleCheck, Frown } from "lucide-react";
 const API = API_BASE.replace(/\/$/, "");
 
 type Info = { studio_name: string; logo_url: string | null; message: string; locale?: string };   // locale: the business's language
@@ -37,38 +38,38 @@ function Optout() {
     };
 
     return (
-        <div className="min-h-screen bg-[var(--background)] flex items-center justify-center p-6">
-            <div className="w-full max-w-sm bg-white rounded-2xl shadow-sm border border-slate-200 p-8 text-center">
+        <div className="min-h-screen bg-canvas flex items-center justify-center p-6">
+            <div className="w-full max-w-sm bg-white rounded-card shadow-raised border border-line p-8 text-center">
                 {info?.logo_url && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={imgUrl(info.logo_url)} alt={info.studio_name} className="h-14 mx-auto mb-4 object-contain" />
                 )}
                 {info?.studio_name && (
-                    <div className="text-xs font-semibold text-slate-400 mb-4">{info.studio_name}</div>
+                    <div className="text-xs font-semibold text-ink-subtle mb-4">{info.studio_name}</div>
                 )}
                 {state === "done" ? (
                     <>
-                        <div className="text-5xl mb-4">✅</div>
-                        <h1 className="text-xl font-bold text-slate-800 mb-2">{tx("הוסרת מרשימת ההודעות")}</h1>
-                        <p className="text-slate-500 text-sm">{tx("לא תקבל/י יותר הודעות שיווקיות אוטומטיות")}{info?.studio_name ? tx(" מ-{0}", { 0: info.studio_name }) : ""}.</p>
+                        <CircleCheck className="mb-4 mx-auto text-ink-subtle shrink-0 h-12 w-12" aria-hidden />
+                        <h1 className="text-xl font-bold text-ink mb-2">{tx("הוסרת מרשימת ההודעות")}</h1>
+                        <p className="text-ink-muted text-sm">{tx("לא תקבל/י יותר הודעות שיווקיות אוטומטיות")}{info?.studio_name ? tx(" מ-{0}", { 0: info.studio_name }) : ""}.</p>
                     </>
                 ) : state === "error" ? (
                     <>
-                        <div className="text-5xl mb-4">😔</div>
-                        <h1 className="text-xl font-bold text-red-500 mb-2">{tx("משהו השתבש")}</h1>
-                        <button onClick={() => setState("idle")} className="mt-3 text-sm text-slate-400 underline">{tx("נסה שוב")}</button>
+                        <Frown className="mx-auto mb-4 h-12 w-12 text-ink-subtle" aria-hidden />
+                        <h1 className="text-xl font-bold text-danger mb-2">{tx("משהו השתבש")}</h1>
+                        <button onClick={() => setState("idle")} className="mt-3 text-sm text-ink-subtle underline">{tx("נסה שוב")}</button>
                     </>
                 ) : (
                     <>
-                        <div className="text-5xl mb-4">🔕</div>
-                        <h1 className="text-xl font-bold text-slate-800 mb-2">{tx("הסרה מרשימת ההודעות")}</h1>
-                        <p className="text-slate-500 text-sm mb-6 leading-relaxed">
+                        <BellOff className="mx-auto mb-4 h-12 w-12 text-ink-subtle" aria-hidden />
+                        <h1 className="text-xl font-bold text-ink mb-2">{tx("הסרה מרשימת ההודעות")}</h1>
+                        <p className="text-ink-muted text-sm mb-6 leading-relaxed">
                             {info?.message || tx("לחיצה על הכפתור תסיר אותך מקבלת הודעות שיווקיות אוטומטיות.")}
                         </p>
                         <button
                             onClick={handleOptout}
                             disabled={state === "loading"}
-                            className="w-full py-3 rounded-xl bg-red-500 hover:bg-red-600 disabled:opacity-60 text-white font-bold text-sm transition-colors">
+                            className="w-full py-3 rounded-control bg-danger hover:bg-danger/90 disabled:opacity-60 text-white font-bold text-sm transition-colors">
                             {state === "loading" ? tx("מעבד...") : tx("הסר/י אותי מרשימת ההודעות")}
                         </button>
                     </>

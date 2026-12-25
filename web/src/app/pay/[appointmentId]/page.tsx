@@ -3,7 +3,7 @@
 import { toast } from "@/lib/toast";
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
-import { CircleCheck, ImagePlus, X } from "lucide-react";
+import { Banknote, CircleCheck, CircleX, ImagePlus, Landmark, Smartphone, X } from "lucide-react";
 import { usePlatformTheme } from "@/lib/usePlatformTheme";
 
 import { tx, intl, speakBusiness, langHeader } from "@/lib/i18n";
@@ -48,18 +48,18 @@ function ProofPicker({ file, onChange }: { file: File | null; onChange: (f: File
     const preview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
     useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
     if (file && preview) return (
-        <div className="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-2xl p-2">
+        <div className="flex items-center gap-3 bg-surface-muted border border-line rounded-card p-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={preview} alt={tx("צילום התשלום")} className="w-12 h-16 object-cover rounded-lg border border-slate-200" />
-            <span className="flex-1 text-start text-sm font-semibold text-slate-700">{tx("הצילום יישלח לעסק")}</span>
+            <img src={preview} alt={tx("צילום התשלום")} className="w-12 h-16 object-cover rounded-control border border-line" />
+            <span className="flex-1 text-start text-sm font-semibold text-ink">{tx("הצילום יישלח לעסק")}</span>
             <button type="button" onClick={() => onChange(null)} aria-label={tx("הסרת הצילום")}
-                className="w-9 h-9 flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-200">
+                className="w-9 h-9 flex items-center justify-center rounded-control text-ink-muted hover:bg-line">
                 <X className="w-4 h-4" aria-hidden />
             </button>
         </div>
     );
     return (
-        <label className="flex items-center justify-center gap-2 w-full border-2 border-dashed border-slate-300 rounded-2xl py-4 text-slate-600 font-bold cursor-pointer hover:bg-slate-50 transition">
+        <label className="flex items-center justify-center gap-2 w-full border-2 border-dashed border-line-strong rounded-card py-4 text-ink-muted font-bold cursor-pointer hover:bg-surface-muted transition">
             <ImagePlus className="w-5 h-5" aria-hidden />
             {tx("צירוף צילום של אישור התשלום (לא חובה)")}
             <input type="file" accept="image/*" className="hidden" onChange={e => onChange(e.target.files?.[0] ?? null)} />
@@ -138,20 +138,20 @@ function PaymentPage() {
     };
 
     if (loading) return (
-        <div className="min-h-screen bg-[var(--background)] flex items-center justify-center p-6">
+        <div className="min-h-screen bg-canvas flex items-center justify-center p-6">
             <div className="flex flex-col items-center gap-4">
-                <div className="w-12 h-12 border-4 border-slate-200 border-t-slate-900 rounded-full animate-spin"></div>
-                <p className="text-slate-500 font-medium">{tx("טוען פרטים...")}</p>
+                <div className="w-12 h-12 border-4 border-line border-t-ink-subtle rounded-full animate-spin"></div>
+                <p className="text-ink-muted font-medium">{tx("טוען פרטים...")}</p>
             </div>
         </div>
     );
 
     if (error || !info) return (
-        <div className="min-h-screen bg-[var(--background)] flex items-center justify-center p-6">
-            <div className="bg-white p-8 rounded-3xl shadow-xl border border-red-100 text-center max-w-sm w-full">
-                <div className="text-4xl mb-4 text-red-500">❌</div>
-                <h1 className="text-xl font-bold text-slate-900 mb-2">{tx("אופס, משהו השתבש")}</h1>
-                <p className="text-slate-500">{error || tx("הקישור אינו תקין או פג תוקפו")}</p>
+        <div className="min-h-screen bg-canvas flex items-center justify-center p-6">
+            <div className="bg-white p-8 rounded-dialog shadow-overlay border border-danger/25 text-center max-w-sm w-full">
+                <CircleX className="mb-4 text-danger mx-auto shrink-0 h-10 w-10" aria-hidden />
+                <h1 className="text-xl font-bold text-ink mb-2">{tx("אופס, משהו השתבש")}</h1>
+                <p className="text-ink-muted">{error || tx("הקישור אינו תקין או פג תוקפו")}</p>
             </div>
         </div>
     );
@@ -161,11 +161,11 @@ function PaymentPage() {
 
     if (info.payment_verified || (info.payment_sent && !done)) return (
         <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6 text-center">
-            <CircleCheck className="w-20 h-20 text-emerald-500 mb-6" aria-hidden />
-            <h1 className="text-2xl font-extrabold text-slate-900 mb-3">
+            <CircleCheck className="w-20 h-20 text-success mb-6" aria-hidden />
+            <h1 className="text-2xl font-extrabold text-ink mb-3">
                 {info.payment_verified ? tx("המקדמה התקבלה והתור מאושר") : tx("כבר עדכנת שהעברת את המקדמה")}
             </h1>
-            <p className="text-lg text-slate-600 max-w-md leading-relaxed">
+            <p className="text-lg text-ink-muted max-w-md leading-relaxed">
                 {info.payment_verified
                     ? <>{tx("התור שלך ל-")}<strong>{info.appointment_title}</strong>{tx(" ב-")}{date.toLocaleDateString(intl())}{tx(" מאושר. נתראה!")}</>
                     : tx("העסק קיבל את העדכון ויאשר את התשלום בקרוב.")}
@@ -173,48 +173,48 @@ function PaymentPage() {
             {!info.payment_verified && !info.has_proof && (
                 <div className="mt-8 w-full max-w-sm">
                     <ProofPicker file={null} onChange={handleLateProof} />
-                    {confirming && <p className="mt-2 text-sm text-slate-500">{tx("שולח...")}</p>}
+                    {confirming && <p className="mt-2 text-sm text-ink-muted">{tx("שולח...")}</p>}
                 </div>
             )}
-            <div className="mt-12 text-slate-400 text-sm">{tx("ניתן לסגור את הדף.")}</div>
+            <div className="mt-12 text-ink-subtle text-sm">{tx("ניתן לסגור את הדף.")}</div>
         </div>
     );
 
     if (done) return (
         <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6 text-center">
-            <div className="w-24 h-24 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-4xl mb-8 animate-bounce">✓</div>
-            <h1 className="text-3xl font-extrabold text-slate-900 mb-4">{tx("הדיווח התקבל בהצלחה!")}</h1>
-            <p className="text-lg text-slate-600 max-w-md leading-relaxed">
+            <div className="w-24 h-24 bg-success-soft text-success rounded-full flex items-center justify-center text-4xl mb-8 animate-bounce">✓</div>
+            <h1 className="text-3xl font-extrabold text-ink mb-4">{tx("הדיווח התקבל בהצלחה!")}</h1>
+            <p className="text-lg text-ink-muted max-w-md leading-relaxed">
                 {tx("תודה")} {info.client_name}{tx(", הודענו לעסק שביצעת את התשלום. ")}<br />
                 {tx("התור שלך ל-")}<strong>{info.appointment_title}</strong>{tx(" ב-")}{date.toLocaleDateString(intl())} {tx("ממתין לאישור סופי.")}
             </p>
-            <div className="mt-12 text-slate-400 text-sm">{tx("ניתן לסגור את הדף.")}</div>
+            <div className="mt-12 text-ink-subtle text-sm">{tx("ניתן לסגור את הדף.")}</div>
         </div>
     );
 
     return (
-        <div className="min-h-screen bg-[var(--background)] flex flex-col items-center py-12 px-6">
+        <div className="min-h-screen bg-canvas flex flex-col items-center py-12 px-6">
             <div className="max-w-md w-full">
                 {/* Header/Logo */}
                 <div className="flex flex-col items-center text-center mb-10">
-                    <div className="w-20 h-20 bg-white rounded-2xl shadow-lg flex items-center justify-center mb-4 border border-slate-100">
+                    <div className="w-20 h-20 bg-white rounded-card shadow-lg flex items-center justify-center mb-4 border border-line">
                         {info.logo_filename ? (
                             <img src={info.logo_filename.startsWith("http") ? info.logo_filename : `${API}/uploads/${info.logo_filename}`} alt="Logo" className="max-w-[70%] max-h-[70%] object-contain" />
                         ) : (
                             <span className="text-2xl font-bold" style={{ color: theme.primary }}>B</span>
                         )}
                     </div>
-                    <h1 className="text-2xl font-black text-slate-900 leading-tight">{tx("אישור תשלום מקדמה")}</h1>
-                    <p className="text-slate-500 font-medium mt-1">BizControl Studio System</p>
+                    <h1 className="text-2xl font-black text-ink leading-tight">{tx("אישור תשלום מקדמה")}</h1>
+                    <p className="text-ink-muted font-medium mt-1">BizControl Studio System</p>
                 </div>
 
-                <div className="bg-white rounded-[2.5rem] shadow-2xl shadow-slate-200/50 border border-slate-100 overflow-hidden">
+                <div className="bg-white rounded-[2.5rem] shadow-overlay shadow-slate-200/50 border border-line overflow-hidden">
                     <div className="p-8 md:p-10">
                         <div className="space-y-6 text-center">
-                            <div className="bg-slate-50 rounded-2xl p-6 border border-slate-100">
-                                <p className="text-slate-500 text-sm mb-1">{tx("היי ")}{info.client_name}{tx(", עבור התור:")}</p>
-                                <h2 className="text-xl font-extrabold text-slate-900 mb-2">{info.appointment_title}</h2>
-                                <div className="text-slate-600 font-bold flex items-center justify-center gap-2">
+                            <div className="bg-surface-muted rounded-card p-6 border border-line">
+                                <p className="text-ink-muted text-sm mb-1">{tx("היי ")}{info.client_name}{tx(", עבור התור:")}</p>
+                                <h2 className="text-xl font-extrabold text-ink mb-2">{info.appointment_title}</h2>
+                                <div className="text-ink-muted font-bold flex items-center justify-center gap-2">
                                     <span>{date.toLocaleDateString(intl())}</span>
                                     <span>•</span>
                                     <span>{date.toLocaleTimeString(intl(), { hour: '2-digit', minute: '2-digit' })}</span>
@@ -222,8 +222,8 @@ function PaymentPage() {
                             </div>
 
                             <div>
-                                <p className="text-slate-500 text-sm mb-2 font-bold italic">{tx("נא להעביר מקדמה על סך:")}</p>
-                                <div className="text-5xl font-black text-slate-900 tracking-tighter">
+                                <p className="text-ink-muted text-sm mb-2 font-bold italic">{tx("נא להעביר מקדמה על סך:")}</p>
+                                <div className="text-5xl font-black text-ink tracking-tighter">
                                     ₪{amount}
                                 </div>
                             </div>
@@ -235,7 +235,7 @@ function PaymentPage() {
                                             label={`${tx("מקדמה")} — ${info.appointment_title}`} returning={returning}
                                             onPaid={() => setInfo({ ...info, payment_verified: true, card: null })} />
                                         {((info.bit_link && !info.card.bit) || info.paybox_link || info.bank_name || info.bank_account) && (
-                                            <p className="pt-3 text-sm font-bold text-slate-400">{tx("או בדרכים אחרות")}</p>
+                                            <p className="pt-3 text-sm font-bold text-ink-subtle">{tx("או בדרכים אחרות")}</p>
                                         )}
                                     </>
                                 )}
@@ -246,9 +246,9 @@ function PaymentPage() {
                                         href={info.bit_link}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="flex items-center justify-center gap-3 w-full bg-[#005aff] text-white py-4 rounded-2xl font-black text-lg shadow-lg shadow-blue-500/30 hover:scale-[1.02] transition-transform active:scale-[0.98]"
+                                        className="flex items-center justify-center gap-3 w-full bg-[#005aff] text-white py-4 rounded-card font-black text-lg shadow-lg shadow-blue-500/30 hover:scale-[1.02] transition-transform active:scale-[0.98]"
                                     >
-                                        <span>💙</span> {tx("תשלום מהיר ב-Bit")}
+                                        <Smartphone className="h-4 w-4" aria-hidden /> {tx("תשלום מהיר ב-Bit")}
                                     </a>
                                 )}
                                 {info.paybox_link && (
@@ -256,32 +256,32 @@ function PaymentPage() {
                                         href={info.paybox_link}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="flex items-center justify-center gap-3 w-full bg-[#1bc6e5] text-white py-4 rounded-2xl font-black text-lg shadow-lg shadow-cyan-500/30 hover:scale-[1.02] transition-transform active:scale-[0.98]"
+                                        className="flex items-center justify-center gap-3 w-full bg-[#1bc6e5] text-white py-4 rounded-card font-black text-lg shadow-lg shadow-cyan-500/30 hover:scale-[1.02] transition-transform active:scale-[0.98]"
                                     >
-                                        <span>💸</span> {tx("תשלום מהיר ב-Paybox")}
+                                        <Banknote className="shrink-0 h-4 w-4" aria-hidden /> {tx("תשלום מהיר ב-Paybox")}
                                     </a>
                                 )}
                                 {(info.bank_name || info.bank_account) && (
                                     <details className="w-full">
-                                        <summary className="flex items-center justify-center gap-2 w-full bg-slate-100 text-slate-700 py-4 rounded-2xl font-black text-lg cursor-pointer hover:bg-slate-200 transition-colors list-none">
-                                            <span>🏦</span> {tx("העברה בנקאית")}
+                                        <summary className="flex items-center justify-center gap-2 w-full bg-surface-muted text-ink py-4 rounded-card font-black text-lg cursor-pointer hover:bg-line transition-colors list-none">
+                                            <Landmark className="h-4 w-4" aria-hidden /> {tx("העברה בנקאית")}
                                         </summary>
-                                        <div className="mt-2 bg-slate-50 border border-slate-200 rounded-2xl p-5 text-start space-y-1 text-sm font-semibold text-slate-700">
-                                            {info.bank_name && <p>{tx("🏦 בנק: ")}{info.bank_name}</p>}
-                                            {info.bank_branch && <p>{tx("🔢 סניף: ")}{info.bank_branch}</p>}
-                                            {info.bank_account && <p>{tx("💳 מספר חשבון: ")}{info.bank_account}</p>}
-                                            <p className="text-slate-500 text-xs pt-1">{tx("לאחר ההעברה, לחץ על הכפתור למטה לאישור")}</p>
+                                        <div className="mt-2 bg-surface-muted border border-line rounded-card p-5 text-start space-y-1 text-sm font-semibold text-ink">
+                                            {info.bank_name && <p>{tx("בנק: ")}{info.bank_name}</p>}
+                                            {info.bank_branch && <p>{tx("סניף: ")}{info.bank_branch}</p>}
+                                            {info.bank_account && <p>{tx("מספר חשבון: ")}{info.bank_account}</p>}
+                                            <p className="text-ink-muted text-xs pt-1">{tx("לאחר ההעברה, לחץ על הכפתור למטה לאישור")}</p>
                                         </div>
                                     </details>
                                 )}
                             </div>
 
-                            <div className="pt-8 border-t border-slate-100 space-y-4">
+                            <div className="pt-8 border-t border-line space-y-4">
                                 <ProofPicker file={proof} onChange={setProof} />
                                 <div className="text-start space-y-2">
-                                    <label className="text-sm font-bold text-slate-700 ms-1">{tx("הערות לעסק (אופציונלי):")}</label>
+                                    <label className="text-sm font-bold text-ink ms-1">{tx("הערות לעסק (אופציונלי):")}</label>
                                     <textarea
-                                        className="w-full bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm outline-none focus:ring-2 focus:ring-slate-900 transition-all"
+                                        className="w-full bg-surface-muted border border-line rounded-control p-4 text-sm outline-none focus:ring-2 focus:ring-ink-subtle transition-all"
                                         placeholder={tx("למשל: שילמתי מחשבון של מישהו אחר...")}
                                         rows={2}
                                         value={notes}
@@ -292,11 +292,11 @@ function PaymentPage() {
                                 <button
                                     onClick={handleConfirm}
                                     disabled={confirming}
-                                    className="w-full bg-sky-600 text-white py-4 rounded-2xl font-black text-lg shadow-xl shadow-sky-600/20 hover:bg-slate-800 disabled:opacity-50 transition-all"
+                                    className="w-full bg-brand text-on-brand py-4 rounded-card font-black text-lg shadow-overlay shadow-sky-600/20 hover:bg-ink/90 disabled:opacity-50 transition-all"
                                 >
-                                    {confirming ? tx("מעדכן...") : tx("לחצתי ושילמתי - עדכן את העסק! ✅")}
+                                    {confirming ? tx("מעדכן...") : tx("לחצתי ושילמתי - עדכן את העסק!")}
                                 </button>
-                                <p className="text-[11px] text-slate-400 leading-relaxed">
+                                <p className="text-[11px] text-ink-subtle leading-relaxed">
                                     {tx("בלחיצה על הכפתור העסק מקבל הודעה מיד, עם הצילום אם צירפת. אישור סופי יישלח אליך לאחר אימות התשלום.")}
                                 </p>
                             </div>
@@ -304,7 +304,7 @@ function PaymentPage() {
                     </div>
                 </div>
 
-                <div className="mt-8 text-center text-slate-400 text-[10px] font-bold tracking-widest uppercase">
+                <div className="mt-8 text-center text-ink-subtle text-[10px] font-bold tracking-widest uppercase">
                     Powered by BizControl Advanced AI Studio System
                 </div>
             </div>

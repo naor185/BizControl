@@ -42,20 +42,20 @@ function HealthLink() {
     const notice = (icon: React.ReactNode, title: string, text: string) => (
         <div className="text-center space-y-4 py-20">
             {icon}
-            <p className="text-2xl font-black text-slate-900">{title}</p>
-            <p className="text-slate-600">{text}</p>
+            <p className="text-2xl font-black text-ink">{title}</p>
+            <p className="text-ink-muted">{text}</p>
         </div>
     );
 
     return (
-        <main className="min-h-screen bg-[var(--background)]">
+        <main className="min-h-screen bg-canvas">
             <div className="max-w-2xl mx-auto px-4 py-6">
-                {missing ? notice(<HeartPulse className="h-12 w-12 mx-auto text-slate-300" aria-hidden />, tx("הקישור לא נמצא"),
+                {missing ? notice(<HeartPulse className="h-12 w-12 mx-auto text-ink-subtle" aria-hidden />, tx("הקישור לא נמצא"),
                     tx("ייתכן שהוא הועתק חלקית. בקשו מהעסק לשלוח אותו שוב."))
-                    : !view ? <p className="text-center text-slate-400 py-20">{tx("טוען...")}</p>
-                    : view.status === "signed" ? notice(<Check className="h-14 w-14 mx-auto text-emerald-600" aria-hidden />, tx("תודה! ההצהרה נשלחה"),
+                    : !view ? <p className="text-center text-ink-subtle py-20">{tx("טוען...")}</p>
+                    : view.status === "signed" ? notice(<Check className="h-14 w-14 mx-auto text-success" aria-hidden />, tx("תודה! ההצהרה נשלחה"),
                         tx("הצהרת הבריאות נשמרה אצל {0}. נתראה בתור.", { 0: view.business_name }))
-                    : view.status === "expired" ? notice(<Clock className="h-12 w-12 mx-auto text-slate-400" aria-hidden />, tx("הקישור כבר לא בתוקף"),
+                    : view.status === "expired" ? notice(<Clock className="h-12 w-12 mx-auto text-ink-subtle" aria-hidden />, tx("הקישור כבר לא בתוקף"),
                         tx("בקשו מ-{0} לשלוח קישור חדש.", { 0: view.business_name }))
                     : <HealthFormFill form={view} fileSrc={view.file ? `${url}/file` : null} onSubmit={sign} />}
             </div>

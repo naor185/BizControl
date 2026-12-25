@@ -70,17 +70,17 @@ export default function VerifyEmailGate({ email, onVerified, onLogout }: {
     }
 
     return (
-        <div dir={dir} className="min-h-screen bg-[var(--background)] flex items-center justify-center p-4"
+        <div dir={dir} className="min-h-screen bg-canvas flex items-center justify-center p-4"
             style={{ paddingTop: "max(1rem, env(safe-area-inset-top, 0px))" }}>
-            <div className="w-full max-w-sm bg-white rounded-3xl border border-slate-100 shadow-sm p-6 text-center">
+            <div className="w-full max-w-sm bg-white rounded-dialog border border-line shadow-raised p-6 text-center">
                 <img src="/logo.png" alt="BizControl" className="mx-auto w-28 h-auto mb-5" />
-                <div className="mx-auto w-12 h-12 rounded-2xl bg-sky-50 text-sky-700 flex items-center justify-center mb-3">
+                <div className="mx-auto w-12 h-12 rounded-card bg-brand-soft text-brand-text flex items-center justify-center mb-3">
                     <Mail className="w-6 h-6" aria-hidden />
                 </div>
-                <h1 className="text-xl font-bold text-slate-900 text-balance">{tr("נשאר רק לאמת את המייל")}</h1>
-                <p className="text-sm text-slate-600 mt-2 leading-relaxed">
+                <h1 className="text-xl font-bold text-ink text-balance">{tr("נשאר רק לאמת את המייל")}</h1>
+                <p className="text-sm text-ink-muted mt-2 leading-relaxed">
                     {tr("שלחנו קוד של 6 ספרות אל")}{" "}
-                    <span className="font-semibold text-slate-800 break-all" dir="ltr">{email}</span>
+                    <span className="font-semibold text-ink break-all" dir="ltr">{email}</span>
                     <br />{tr("הקלידו אותו כאן כדי להתחיל לעבוד במערכת.")}
                 </p>
 
@@ -101,27 +101,27 @@ export default function VerifyEmailGate({ email, onVerified, onLogout }: {
                         autoFocus
                         dir="ltr"
                         placeholder="••••••"
-                        className="w-full text-center text-3xl font-bold tracking-[0.5em] tabular-nums rounded-2xl border border-slate-200 bg-slate-50 px-3 py-3.5 text-slate-900 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-400"
+                        className="w-full text-center text-3xl font-bold tracking-[0.5em] tabular-nums rounded-card border border-line bg-surface-muted px-3 py-3.5 text-ink placeholder:text-ink-subtle focus:outline-none focus:ring-2 focus:ring-brand-text/40 focus:border-brand-text"
                     />
-                    {error && <p role="alert" className="text-sm text-red-600 mt-2">{error}</p>}
-                    {sendState === "sent" && !error && <p className="text-sm text-emerald-700 mt-2">{tr("נשלח קוד חדש — הקוד הקודם כבר לא תקף")}</p>}
+                    {error && <p role="alert" className="text-sm text-danger mt-2">{error}</p>}
+                    {sendState === "sent" && !error && <p className="text-sm text-success mt-2">{tr("נשלח קוד חדש — הקוד הקודם כבר לא תקף")}</p>}
                     <button type="submit" disabled={code.length !== 6 || busy}
-                        className="mt-4 w-full rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 transition-colors disabled:opacity-40">
+                        className="mt-4 w-full rounded-card bg-brand hover:bg-brand-hover text-on-brand font-bold py-3 transition-colors disabled:opacity-40">
                         {busy ? tr("בודק…") : tr("אימות")}
                     </button>
                 </form>
 
-                <div className="mt-5 pt-4 border-t border-slate-100 space-y-2">
-                    <p className="text-xs text-slate-500">{tr("לא מוצאים את המייל? בדקו גם בתיקיית הספאם.")}</p>
+                <div className="mt-5 pt-4 border-t border-line space-y-2">
+                    <p className="text-xs text-ink-muted">{tr("לא מוצאים את המייל? בדקו גם בתיקיית הספאם.")}</p>
                     <button type="button" onClick={resend} disabled={sendState === "sending" || wait > 0}
-                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-sky-700 hover:text-sky-800 disabled:text-slate-400">
+                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-text hover:text-brand-text disabled:text-ink-subtle">
                         <RefreshCw className={`w-4 h-4 ${sendState === "sending" ? "animate-spin" : ""}`} aria-hidden />
                         {wait > 0 ? tr("אפשר לבקש קוד חדש בעוד {0} שניות", { 0: String(wait) }) : tr("שלחו לי קוד חדש")}
                     </button>
                 </div>
 
                 <button type="button" onClick={onLogout}
-                    className="mt-4 inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-red-600">
+                    className="mt-4 inline-flex items-center gap-1.5 text-xs text-ink-muted hover:text-danger">
                     <LogOut className="w-3.5 h-3.5" aria-hidden /> {tr("התנתקות")}
                 </button>
             </div>

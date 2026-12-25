@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 
+import { CircleCheck, Frown, Printer } from "lucide-react";
 // Empty string = relative URL → Next.js rewrites proxy /api/* to backend (same as lib/api.ts)
 const API_BASE = (process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_BASE || "").replace(/\/$/, "");
 
@@ -71,18 +72,18 @@ export default function PublicReceiptPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50" dir="rtl">
-        <p className="text-gray-500 text-lg">טוען קבלה...</p>
+      <div className="min-h-screen flex items-center justify-center bg-surface-muted" dir="rtl">
+        <p className="text-ink-muted text-lg">טוען קבלה...</p>
       </div>
     );
   }
 
   if (error || !receipt) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50" dir="rtl">
+      <div className="min-h-screen flex items-center justify-center bg-surface-muted" dir="rtl">
         <div className="text-center">
-          <p className="text-2xl mb-2">😕</p>
-          <p className="text-gray-600">{error || "קבלה לא נמצאה"}</p>
+          <Frown className="mx-auto mb-2 h-7 w-7 text-ink-subtle" aria-hidden />
+          <p className="text-ink-muted">{error || "קבלה לא נמצאה"}</p>
         </div>
       </div>
     );
@@ -100,37 +101,37 @@ export default function PublicReceiptPage() {
           .receipt-card { box-shadow: none !important; border: none !important; max-width: 100% !important; }
         }
       `}</style>
-      <div className="min-h-screen bg-gray-100 py-8 px-4" dir="rtl">
+      <div className="min-h-screen bg-surface-muted py-8 px-4" dir="rtl">
         {/* Print button */}
         <div className="max-w-lg mx-auto mb-4 no-print flex justify-end">
           <button
             type="button"
             onClick={() => window.print()}
-            className="flex items-center gap-2 bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-lg shadow-sm hover:bg-gray-50 text-sm font-medium transition"
+            className="flex items-center gap-2 bg-white border border-line-strong text-ink px-4 py-2 rounded-control shadow-raised hover:bg-surface-muted text-sm font-medium transition"
           >
-            🖨️ הדפסה / שמור PDF
+            <Printer className="h-4 w-4" aria-hidden />הדפסה / שמור PDF
           </button>
         </div>
 
         {/* Receipt card */}
-        <div className="receipt-card max-w-lg mx-auto bg-white rounded-2xl shadow-lg overflow-hidden">
+        <div className="receipt-card max-w-lg mx-auto bg-white rounded-card shadow-lg overflow-hidden">
           {/* Header */}
           <div className="bg-[#1a1a2e] text-white px-6 py-5">
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-xl font-bold">{receipt.business_name || "העסק"}</p>
-                <p className="text-gray-300 text-sm mt-0.5">{receipt.doc_type_label}</p>
+                <p className="text-ink-subtle text-sm mt-0.5">{receipt.doc_type_label}</p>
               </div>
               <div className="text-left">
                 <p className="text-2xl font-bold">#{receipt.doc_number}</p>
-                <p className="text-gray-300 text-xs mt-0.5">{receipt.issued_at}</p>
+                <p className="text-ink-subtle text-xs mt-0.5">{receipt.issued_at}</p>
               </div>
             </div>
           </div>
 
           {/* Business info */}
           {(receipt.business_number || receipt.business_address || receipt.business_phone || receipt.business_email) && (
-            <div className="bg-gray-50 border-b border-gray-100 px-6 py-3 text-xs text-gray-500 flex flex-wrap gap-x-4 gap-y-1">
+            <div className="bg-surface-muted border-b border-line px-6 py-3 text-xs text-ink-muted flex flex-wrap gap-x-4 gap-y-1">
               {receipt.business_number && <span>ח.פ/ע.מ: {receipt.business_number}</span>}
               {receipt.business_address && <span>{receipt.business_address}{receipt.business_city ? `, ${receipt.business_city}` : ""}</span>}
               {receipt.business_phone && <span>טל: {receipt.business_phone}</span>}
@@ -142,9 +143,9 @@ export default function PublicReceiptPage() {
             {/* Client */}
             {(receipt.client_name || receipt.client_phone) && (
               <div>
-                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">לכבוד</p>
-                {receipt.client_name && <p className="font-semibold text-gray-800">{receipt.client_name}</p>}
-                {receipt.client_phone && <p className="text-sm text-gray-500">{receipt.client_phone}</p>}
+                <p className="text-xs font-semibold text-ink-subtle uppercase tracking-wide mb-1">לכבוד</p>
+                {receipt.client_name && <p className="font-semibold text-ink">{receipt.client_name}</p>}
+                {receipt.client_phone && <p className="text-sm text-ink-muted">{receipt.client_phone}</p>}
               </div>
             )}
 
@@ -152,7 +153,7 @@ export default function PublicReceiptPage() {
             <div>
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="bg-gray-100 text-gray-500 text-xs">
+                  <tr className="bg-surface-muted text-ink-muted text-xs">
                     <th className="text-right py-2 px-2 font-medium rounded-r-md">תיאור</th>
                     <th className="text-center py-2 px-2 font-medium">כמות</th>
                     <th className="text-left py-2 px-2 font-medium rounded-l-md">סה&quot;כ</th>
@@ -160,12 +161,12 @@ export default function PublicReceiptPage() {
                 </thead>
                 <tbody>
                   {receipt.items.map((item, i) => (
-                    <tr key={i} className="border-b border-gray-50">
-                      <td className="py-2.5 px-2 text-gray-700">{item.description}</td>
-                      <td className="py-2.5 px-2 text-center text-gray-500">
+                    <tr key={i} className="border-b border-line">
+                      <td className="py-2.5 px-2 text-ink">{item.description}</td>
+                      <td className="py-2.5 px-2 text-center text-ink-muted">
                         {String(item.quantity).replace(/\.0+$/, "")}
                       </td>
-                      <td className="py-2.5 px-2 text-left font-medium text-gray-800">
+                      <td className="py-2.5 px-2 text-left font-medium text-ink">
                         {fmt(item.total_with_vat_ils ?? item.total_price_ils)}
                       </td>
                     </tr>
@@ -175,49 +176,49 @@ export default function PublicReceiptPage() {
             </div>
 
             {/* Totals */}
-            <div className="border-t border-gray-100 pt-3 space-y-1.5">
+            <div className="border-t border-line pt-3 space-y-1.5">
               {hasVat && (
                 <>
-                  <div className="flex justify-between text-sm text-gray-500">
+                  <div className="flex justify-between text-sm text-ink-muted">
                     <span>סכום לפני מע&quot;מ</span>
                     <span>{fmt(receipt.subtotal_ils)}</span>
                   </div>
-                  <div className="flex justify-between text-sm text-gray-500">
+                  <div className="flex justify-between text-sm text-ink-muted">
                     <span>מע&quot;מ {receipt.vat_rate?.toFixed(0)}%</span>
                     <span>{fmt(receipt.vat_amount_ils)}</span>
                   </div>
                 </>
               )}
               {receipt.tip_ils > 0 && (
-                <div className="flex justify-between text-sm text-gray-500">
+                <div className="flex justify-between text-sm text-ink-muted">
                   <span>טיפ</span>
                   <span>{fmt(receipt.tip_ils)}</span>
                 </div>
               )}
-              <div className="flex justify-between text-base font-bold text-gray-900 pt-1 border-t border-gray-200">
+              <div className="flex justify-between text-base font-bold text-ink pt-1 border-t border-line">
                 <span>סה&quot;כ לתשלום</span>
                 <span className="text-lg">{fmt(receipt.total_ils)}</span>
               </div>
               {vatNote && (
-                <p className="text-xs text-gray-400">* {vatNote}</p>
+                <p className="text-xs text-ink-subtle">* {vatNote}</p>
               )}
             </div>
 
             {/* Payment method */}
             {receipt.payment_method_label && (
-              <div className="flex items-center gap-2 bg-green-50 text-green-800 rounded-lg px-4 py-2.5 text-sm">
-                <span>✅</span>
+              <div className="flex items-center gap-2 bg-success-soft text-success rounded-control px-4 py-2.5 text-sm">
+                <CircleCheck className="shrink-0 h-4 w-4" aria-hidden />
                 <span>שולם ב{receipt.payment_method_label}</span>
               </div>
             )}
 
             {/* Club member points */}
             {receipt.loyalty_points_total !== null && receipt.loyalty_points_total !== undefined && (
-              <div className="bg-green-50 border border-green-100 rounded-xl px-4 py-3 text-sm text-green-800">
+              <div className="bg-success-soft border border-success/25 rounded-control px-4 py-3 text-sm text-success">
                 {receipt.points_earned ? (
                   <>
                     <p className="font-bold">⭐ בקנייה זו צברת {receipt.points_earned} נקודות למימוש בקנייה הבאה שלך!</p>
-                    <p className="mt-0.5 text-green-700">סך הכל נקודות: {receipt.loyalty_points_total}</p>
+                    <p className="mt-0.5 text-success">סך הכל נקודות: {receipt.loyalty_points_total}</p>
                   </>
                 ) : (
                   <p className="font-medium">⭐ סך הכל נקודות מועדון: {receipt.loyalty_points_total}</p>
@@ -227,15 +228,15 @@ export default function PublicReceiptPage() {
 
             {/* Notes */}
             {receipt.notes && (
-              <div className="text-sm text-gray-500 bg-gray-50 rounded-lg px-4 py-3">
-                <span className="font-medium text-gray-700">הערות: </span>
+              <div className="text-sm text-ink-muted bg-surface-muted rounded-control px-4 py-3">
+                <span className="font-medium text-ink">הערות: </span>
                 {receipt.notes}
               </div>
             )}
           </div>
 
           {/* Footer */}
-          <div className="bg-gray-50 border-t border-gray-100 px-6 py-3 text-center text-xs text-gray-400">
+          <div className="bg-surface-muted border-t border-line px-6 py-3 text-center text-xs text-ink-subtle">
             הופק באמצעות מערכת BizControl | מסמך ממוחשב
           </div>
         </div>

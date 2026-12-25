@@ -103,13 +103,13 @@ function JoinStudio() {
 
     if (loading) return <div className="min-h-screen flex items-center justify-center">{tx("טוען נתונים...")}</div>;
     if (err === "archived") return <ArchivedNotice />;
-    if (err || !info) return <div className="min-h-screen flex items-center justify-center text-red-500">{tx("העסק לא נמצא")}</div>;
+    if (err || !info) return <div className="min-h-screen flex items-center justify-center text-danger">{tx("העסק לא נמצא")}</div>;
     if (info.club_open === false) {          // the club is not in the business's plan
         return (
-            <div className="min-h-screen flex items-center justify-center bg-[var(--background)] px-4">
+            <div className="min-h-screen flex items-center justify-center bg-canvas px-4">
                 <div className="text-center space-y-2 max-w-sm">
-                    <h1 className="text-2xl font-bold text-slate-800">{info.name}</h1>
-                    <p className="text-slate-500">{tx("מועדון הלקוחות של העסק לא פעיל כרגע.")}</p>
+                    <h1 className="text-2xl font-bold text-ink">{info.name}</h1>
+                    <p className="text-ink-muted">{tx("מועדון הלקוחות של העסק לא פעיל כרגע.")}</p>
                 </div>
             </div>
         );

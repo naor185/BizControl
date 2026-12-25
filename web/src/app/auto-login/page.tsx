@@ -45,15 +45,15 @@ function AutoLoginInner() {
     return (
         <div style={{
             minHeight: "100vh", display: "flex", alignItems: "center",
-            justifyContent: "center", background: "#f8fafc",
+            justifyContent: "center", background: "var(--surface-muted)",
             fontFamily: "system-ui, sans-serif", flexDirection: "column", gap: "1rem",
         }}>
             <div style={{
                 width: 48, height: 48, borderRadius: "50%",
-                border: "4px solid #e2e8f0", borderTopColor: "#7c3aed",
+                border: "4px solid var(--line)", borderTopColor: "var(--primary)",
                 animation: "spin 0.8s linear infinite",
             }} />
-            <p style={{ color: "#64748b", fontSize: "0.9rem" }}>{tx("מתחבר לחשבון שלך...")}</p>
+            <p style={{ color: "var(--foreground-muted)", fontSize: "0.9rem" }}>{tx("מתחבר לחשבון שלך...")}</p>
             <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
         </div>
     );

@@ -9,6 +9,7 @@ import { usePlatformTheme } from "@/lib/usePlatformTheme";
 
 import { tx, speakBusiness, langHeader } from "@/lib/i18n";
 import AfterMount from "@/components/AfterMount";
+import { Search } from "lucide-react";
 type LandingData = {
     studio_id: string;
     studio_name: string;
@@ -137,8 +138,8 @@ function StudioLanding() {
 
     if (loading) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-[var(--background)]">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-slate-900" />
+            <div className="min-h-screen flex items-center justify-center bg-canvas">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-ink-subtle" />
             </div>
         );
     }
@@ -147,11 +148,11 @@ function StudioLanding() {
 
     if (notFound || !data) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-[var(--background)]">
+            <div className="min-h-screen flex items-center justify-center bg-canvas">
                 <div className="text-center space-y-4">
-                    <p className="text-6xl">🔍</p>
-                    <h1 className="text-2xl font-bold text-slate-800">{tx("העסק לא נמצא")}</h1>
-                    <p className="text-slate-500">{tx("הקישור לא תקין או שהעסק אינו פעיל")}</p>
+                    <Search className="mx-auto h-14 w-14 text-ink-subtle" aria-hidden />
+                    <h1 className="text-2xl font-bold text-ink">{tx("העסק לא נמצא")}</h1>
+                    <p className="text-ink-muted">{tx("הקישור לא תקין או שהעסק אינו פעיל")}</p>
                 </div>
             </div>
         );
@@ -160,10 +161,10 @@ function StudioLanding() {
     // the club is not in the business's plan — no join form (app/services/club.py)
     if (data.club_open === false) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-[var(--background)] px-4">
+            <div className="min-h-screen flex items-center justify-center bg-canvas px-4">
                 <div className="text-center space-y-2 max-w-sm">
-                    <h1 className="text-2xl font-bold text-slate-800">{data.studio_name}</h1>
-                    <p className="text-slate-500">{tx("מועדון הלקוחות של העסק לא פעיל כרגע.")}</p>
+                    <h1 className="text-2xl font-bold text-ink">{data.studio_name}</h1>
+                    <p className="text-ink-muted">{tx("מועדון הלקוחות של העסק לא פעיל כרגע.")}</p>
                 </div>
             </div>
         );
