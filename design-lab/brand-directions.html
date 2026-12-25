@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שלוש חלופות לשפה העיצובית — BizControl</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Assistant:wght@400;600;700;800&family=Varela+Round&display=swap">
+<style>
+/* A comparison page only — outside the product's code. The same screens three times; only the colour and the font
+   change (the owner's three directions, 2026-12-25). Every name and amount is invented. */
+:root {
+  --page-bg: #eceef1; --page-ink: #1f2328; --page-muted: #59616b; --page-line: #d5d9de;
+  /* status colours — the same in every direction; each also has an icon or a word, never colour alone */
+  --ok: #146c43; --ok-bg: #e7f3ec; --warn: #8a5100; --warn-bg: #fdf1dc; --bad: #b42318; --bad-bg: #fcebea; --info: #3d4a5c; --info-bg: #eef1f5;
+}
+.t-graphite { --bg: #f8f9fa; --surface: #ffffff; --ink: #202124; --muted: #5f6368; --line: #e3e5e8; --soft: #f1f3f4;
+  --brand: #202124; --brand-ink: #ffffff; --brand-text: #202124; --brand-soft: #eceef0; --font: "Heebo", system-ui, sans-serif; --radius: 10px; }
+.t-green { --bg: #f7f9f8; --surface: #ffffff; --ink: #1c2321; --muted: #5a6561; --line: #e1e7e4; --soft: #eff4f2;
+  --brand: #176b60; --brand-ink: #ffffff; --brand-text: #176b60; --brand-soft: #e3f0ed; --font: "Assistant", system-ui, sans-serif; --radius: 10px; }
+.t-refined { --bg: #f8fafc; --surface: #ffffff; --ink: #0f172a; --muted: #5b6577; --line: #e2e8f0; --soft: #f1f5f9;
+  /* the live brand #62CFE4 is light: white text on it can't be read — so dark text on it, and a deeper shade of it for words */
+  --brand: #62cfe4; --brand-ink: #08343d; --brand-text: #127b90; --brand-soft: #e4f6fa; --font: "Varela Round", system-ui, sans-serif; --radius: 12px; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--page-bg); color: var(--page-ink); font: 15px/1.5 "Heebo", system-ui, sans-serif; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--brand-text, #202124); outline-offset: 2px; }
+
+/* ── the page around the screens ── */
+.page-head { max-width: 1320px; margin: 0 auto; padding: 28px 24px 8px; display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: end; justify-content: space-between; }
+.page-head h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.01em; text-wrap: balance; }
+.page-head p { margin: 6px 0 0; color: var(--page-muted); max-width: 62ch; }
+.pick { display: flex; flex-wrap: wrap; gap: 8px; }
+.pick button { border: 1px solid var(--page-line); background: #fff; border-radius: 999px; padding: 8px 16px; cursor: pointer; font-weight: 600; display: inline-flex; gap: 8px; align-items: center; min-height: 40px; }
+.pick button[aria-pressed="true"] { background: var(--page-ink); color: #fff; border-color: var(--page-ink); }
+.pick .dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); }
+.legend { max-width: 1320px; margin: 0 auto; padding: 4px 24px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.legend > div { background: #fff; border: 1px solid var(--page-line); border-radius: 12px; padding: 12px 14px; font-size: 13.5px; color: var(--page-muted); }
+.legend b { display: block; color: var(--page-ink); font-size: 15px; margin-bottom: 2px; }
+.swatches { display: flex; gap: 6px; margin-top: 8px; }
+.swatches span { width: 22px; height: 22px; border-radius: 6px; border: 1px solid rgba(0,0,0,.08); }
+
+.stage { max-width: 1320px; margin: 0 auto; padding: 20px 24px 48px; display: grid; gap: 28px; }
+/* the computer full width (its own layout from 900px of frame), the phone under it */
+.pair { display: grid; grid-template-columns: 1fr; gap: 28px; justify-items: center; }
+.pair .desk { width: 100%; }
+.frame-label { font-size: 12px; font-weight: 700; letter-spacing: .06em; color: var(--page-muted); margin: 0 4px 8px; }
+.desk .shell { border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 18px 40px -24px rgba(0,0,0,.25); border: 1px solid var(--page-line); }
+.phone .shell { width: 390px; border-radius: 34px; overflow: hidden; border: 10px solid #1d1f22; box-shadow: 0 18px 40px -20px rgba(0,0,0,.35); }
+.compare { display: grid; grid-template-columns: repeat(3, 390px); gap: 24px; justify-content: center; overflow-x: auto; padding-bottom: 8px; }
+.compare h2 { font-size: 16px; margin: 0 0 8px; text-align: center; }
+[hidden] { display: none !important; }
+
+/* ── the app (identical in every frame and direction) ── */
+.app { container-type: inline-size; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 14.5px; }
+.app-inner { display: grid; grid-template-columns: 1fr; min-height: 100%; }
+.side { display: none; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; }
+.mark { width: 30px; height: 30px; border-radius: 8px; background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; font-weight: 800; font-size: 14px; }
+.top-actions { display: flex; gap: 8px; align-items: center; }
+.icon-btn { width: 38px; height: 38px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; cursor: pointer; }
+.icon-btn svg, .nav svg, .tab svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--soft); display: grid; place-items: center; font-weight: 700; font-size: 13px; color: var(--ink); border: 1px solid var(--line); }
+main.content { padding: 16px; display: grid; gap: 16px; }
+.page-title { display: flex; align-items: end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.page-title h2 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.01em; }
+.page-title p { margin: 2px 0 0; color: var(--muted); font-size: 13.5px; }
+
+.metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.metric { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+.metric .k { color: var(--muted); font-size: 12.5px; }
+.metric .v { font-size: 22px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.metric .d { font-size: 12px; margin-top: 2px; color: var(--muted); }
+.metric .d.up { color: var(--ok); }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.panel-head h3 { margin: 0; font-size: 15px; font-weight: 700; }
+.link { color: var(--brand-text); font-weight: 600; font-size: 13px; text-decoration: none; }
+
+.appts { list-style: none; margin: 0; padding: 0; }
+.appts li { display: grid; grid-template-columns: 52px 1fr auto; gap: 10px; align-items: center; padding: 11px 14px; border-bottom: 1px solid var(--line); }
+.appts li:last-child { border-bottom: 0; }
+.time { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 13.5px; }
+.time small { display: block; color: var(--muted); font-weight: 400; font-size: 11.5px; }
+.who b { display: block; font-size: 14px; }
+.who span { color: var(--muted); font-size: 12.5px; }
+.who .stripe { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-inline-end: 6px; vertical-align: middle; }
+
+.chip { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 3px 9px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.chip svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2; }
+.chip.ok { color: var(--ok); background: var(--ok-bg); }
+.chip.warn { color: var(--warn); background: var(--warn-bg); }
+.chip.bad { color: var(--bad); background: var(--bad-bg); }
+.chip.info { color: var(--info); background: var(--info-bg); }
+.chip.brand { color: var(--brand-text); background: var(--brand-soft); }
+
+.controls { padding: 14px; display: grid; gap: 14px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn { min-height: 40px; padding: 0 16px; border-radius: var(--radius); border: 1px solid transparent; font-weight: 700; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.btn.primary { background: var(--brand); color: var(--brand-ink); }
+.btn.secondary { background: var(--surface); border-color: var(--line); color: var(--ink); }
+.btn.ghost { background: transparent; color: var(--brand-text); }
+.btn.danger { background: var(--surface); border-color: #f1c9c5; color: var(--bad); }
+.field { display: grid; gap: 5px; }
+.field label { font-size: 13px; font-weight: 600; }
+.field input, .field select { height: 42px; border: 1px solid var(--line); border-radius: var(--radius); padding: 0 12px; background: var(--surface); }
+.field input:focus, .field select:focus { border-color: var(--brand-text); outline: 2px solid var(--brand-soft); outline-offset: 0; }
+.field .hint { font-size: 12px; color: var(--muted); }
+.field.error input { border-color: var(--bad); }
+.field.error .hint { color: var(--bad); }
+.fields { display: grid; grid-template-columns: 1fr; gap: 12px; }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th { text-align: start; color: var(--muted); font-weight: 600; font-size: 12.5px; padding: 9px 14px; border-bottom: 1px solid var(--line); background: var(--soft); white-space: nowrap; }
+td { padding: 10px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.num { font-variant-numeric: tabular-nums; font-weight: 700; }
+.rows { display: none; }
+
+.modal { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: calc(var(--radius) + 4px); box-shadow: 0 24px 48px -28px rgba(15, 23, 42, .35); overflow: hidden; }
+.modal-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.modal-head h3 { margin: 0; font-size: 16px; font-weight: 800; }
+.modal-body { padding: 16px; display: grid; gap: 14px; }
+.grid3 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.services { display: flex; flex-wrap: wrap; gap: 8px; }
+.service { border: 1px solid var(--line); border-radius: var(--radius); padding: 9px 14px; background: var(--surface); font-weight: 600; cursor: pointer; min-height: 40px; }
+.service[aria-pressed="true"] { border-color: var(--brand-text); background: var(--brand-soft); color: var(--brand-text); }
+.modal-foot { display: flex; justify-content: flex-start; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line); background: var(--soft); }
+
+.client { padding: 16px; display: grid; gap: 14px; }
+.client-top { display: flex; gap: 12px; align-items: center; }
+.client-top .avatar { width: 48px; height: 48px; font-size: 16px; }
+.client-top b { font-size: 17px; display: block; }
+.client-top span { color: var(--muted); font-size: 13px; direction: ltr; unicode-bidi: isolate; }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.fact { background: var(--soft); border-radius: var(--radius); padding: 10px; }
+.fact .k { color: var(--muted); font-size: 12px; }
+.fact .v { font-weight: 800; font-size: 16px; font-variant-numeric: tabular-nums; }
+
+.tabs { display: grid; grid-template-columns: repeat(5, 1fr); background: var(--surface); border-top: 1px solid var(--line); position: sticky; bottom: 0; }
+.tab { display: grid; justify-items: center; gap: 3px; padding: 9px 0 12px; font-size: 11.5px; color: var(--muted); text-decoration: none; }
+.tab[aria-current="page"] { color: var(--brand-text); font-weight: 700; }
+.tab[aria-current="page"] svg { stroke-width: 2.1; }
+
+/* ── the same app, wide (a computer) ── */
+@container (min-width: 900px) {
+  .app-inner { grid-template-columns: 232px 1fr; }
+  .side { display: flex; flex-direction: column; gap: 4px; background: var(--surface); border-inline-start: 0; border-inline-end: 1px solid var(--line); padding: 16px 12px; min-height: 100%; }
+  .side .brand { padding: 4px 8px 16px; }
+  .nav { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: var(--radius); color: var(--muted); text-decoration: none; font-weight: 600; }
+  .nav[aria-current="page"] { background: var(--brand-soft); color: var(--brand-text); }
+  .top .brand { display: none; }
+  .tabs { display: none; }
+  main.content { padding: 24px; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; gap: 20px; }
+  .page-title, .metrics { grid-column: 1 / -1; }
+  .metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .fields { grid-template-columns: 1fr 1fr; }
+  .grid3 { grid-template-columns: repeat(3, 1fr); }
+  .wide { grid-column: 1 / -1; }
+}
+/* a narrow table becomes rows on a phone — the same data, not a squeezed table */
+@container (max-width: 520px) {
+  .table-wrap table { display: none; }
+  .rows { display: block; list-style: none; margin: 0; padding: 0; }
+  .rows li { display: flex; justify-content: space-between; gap: 10px; padding: 11px 14px; border-bottom: 1px solid var(--line); }
+  .rows li:last-child { border-bottom: 0; }
+  .rows b { display: block; font-size: 14px; }
+  .rows span { color: var(--muted); font-size: 12.5px; }
+  .rows .num { font-weight: 800; font-variant-numeric: tabular-nums; text-align: end; }
+}
+@media (prefers-reduced-motion: no-preference) { .btn, .service, .pick button { transition: background-color .15s, border-color .15s, color .15s; } }
+</style>
+</head>
+<body>
+
+<header class="page-head">
+  <div>
+    <h1>שלוש חלופות לשפה העיצובית</h1>
+    <p>אותם מסכים בדיוק בשלוש החלופות — רק הצבע והגופן משתנים. כל השמות והסכומים כאן לדוגמה בלבד. זה עמוד השוואה, לא המערכת עצמה.</p>
+  </div>
+  <div class="pick" role="group" aria-label="בחירת חלופה">
+    <button type="button" data-show="t-graphite" aria-pressed="true"><span class="dot" style="background:#202124"></span>1 · Graphite Minimal</button>
+    <button type="button" data-show="t-green" aria-pressed="false"><span class="dot" style="background:#176b60"></span>2 · Deep Green</button>
+    <button type="button" data-show="t-refined" aria-pressed="false"><span class="dot" style="background:#62cfe4"></span>3 · Refined BizControl</button>
+    <button type="button" data-show="compare" aria-pressed="false">שלושתן בטלפון, זו לצד זו</button>
+  </div>
+</header>
+
+<section class="legend" aria-label="מה בכל חלופה">
+  <div><b>1 · Graphite Minimal</b>גרפיט, לבן ואפור בהיר · גופן Heebo<div class="swatches"><span style="background:#202124"></span><span style="background:#5f6368"></span><span style="background:#e3e5e8"></span><span style="background:#f8f9fa"></span></div></div>
+  <div><b>2 · Deep Green</b>ירוק עמוק ומאופק · גופן Assistant<div class="swatches"><span style="background:#176b60"></span><span style="background:#e3f0ed"></span><span style="background:#e1e7e4"></span><span style="background:#f7f9f8"></span></div></div>
+  <div><b>3 · Refined BizControl</b>הצבע של היום (#62CFE4) במינון קטן · גופן Varela Round · למילים — גוון עמוק שלו, כדי שיהיה קריא<div class="swatches"><span style="background:#62cfe4"></span><span style="background:#127b90"></span><span style="background:#e4f6fa"></span><span style="background:#f8fafc"></span></div></div>
+</section>
+
+<div class="stage">
+  <div class="pair" id="single">
+    <div class="desk"><div class="frame-label">מחשב</div><div class="shell" data-app></div></div>
+    <div class="phone"><div class="frame-label">טלפון</div><div class="shell" data-app></div></div>
+  </div>
+  <div class="compare" id="compare" hidden>
+    <div><h2>1 · Graphite Minimal</h2><div class="phone"><div class="shell" data-app data-theme="t-graphite"></div></div></div>
+    <div><h2>2 · Deep Green</h2><div class="phone"><div class="shell" data-app data-theme="t-green"></div></div></div>
+    <div><h2>3 · Refined BizControl</h2><div class="phone"><div class="shell" data-app data-theme="t-refined"></div></div></div>
+  </div>
+</div>
+
+<template id="app">
+  <div class="app">
+    <div class="app-inner">
+      <aside class="side" aria-label="תפריט ראשי">
+        <div class="brand"><span class="mark">B</span>BizControl</div>
+        <a class="nav" href="#" aria-current="page"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>לוח בקרה</a>
+        <a class="nav" href="#"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>יומן תורים</a>
+        <a class="nav" href="#"><svg viewBox="0 0 24 24"><path d="M6 6h15l-1.5 8H7.5L6 6Zm0 0L5 3H2"/><circle cx="9" cy="19" r="1.5"/><circle cx="18" cy="19" r="1.5"/></svg>קופה</a>
+        <a class="nav" href="#"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg>לקוחות</a>
+        <a class="nav" href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>צוות</a>
+        <a class="nav" href="#"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>ניהול העסק</a>
+      </aside>
+      <div>
+        <div class="top">
+          <div class="brand"><span class="mark">B</span>BizControl</div>
+          <div class="top-actions">
+            <button class="icon-btn" type="button" aria-label="חיפוש"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+            <button class="icon-btn" type="button" aria-label="התראות"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></button>
+            <span class="avatar" aria-label="דנה כהן">דכ</span>
+          </div>
+        </div>
+        <main class="content">
+          <div class="page-title">
+            <div><h2>בוקר טוב, דנה</h2><p>יום רביעי, 16 בדצמבר · 3 תורים היום</p></div>
+            <button class="btn primary" type="button"><svg viewBox="0 0 24 24" width="16" height="16" style="stroke:currentColor;fill:none;stroke-width:2"><path d="M12 5v14M5 12h14"/></svg>תור חדש</button>
+          </div>
+
+          <div class="metrics">
+            <div class="metric"><div class="k">הכנסות החודש</div><div class="v">₪18,450</div><div class="d up">+12% מהחודש הקודם</div></div>
+            <div class="metric"><div class="k">תורים היום</div><div class="v">3</div><div class="d">55% מהיומן מלא</div></div>
+            <div class="metric"><div class="k">מקדמות ממתינות</div><div class="v">2</div><div class="d">₪700 לתורים של מחר</div></div>
+            <div class="metric"><div class="k">לקוחות חדשים</div><div class="v">7</div><div class="d">ב-30 הימים האחרונים</div></div>
+          </div>
+
+          <section class="panel">
+            <div class="panel-head"><h3>התורים של היום</h3><a class="link" href="#">ליומן</a></div>
+            <ul class="appts">
+              <li><div class="time">09:30<small>60 דק׳</small></div><div class="who"><b><span class="stripe" style="background:#3b82f6"></span>מיכל רוזן</b><span>ביקורת · דנה כהן</span></div><span class="chip ok"><svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg>הסתיים</span></li>
+              <li><div class="time">12:00<small>3 שע׳</small></div><div class="who"><b><span class="stripe" style="background:#3b82f6"></span>עומר דהן</b><span>קעקוע · דנה כהן</span></div><span class="chip warn"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>ממתין למקדמה</span></li>
+              <li><div class="time">16:00<small>30 דק׳</small></div><div class="who"><b><span class="stripe" style="background:#10b981"></span>ליאור שמש</b><span>ייעוץ · רון לוי</span></div><span class="chip info">נקבע</span></li>
+              <li><div class="time">17:15<small>45 דק׳</small></div><div class="who"><b><span class="stripe" style="background:#ec4899"></span>אלכסנדר קרמר-וולקוביץ</b><span>פירסינג הליקס · מאיה ברק</span></div><span class="chip brand"><svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg>שולם</span></li>
+            </ul>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h3>כרטיס לקוח</h3><a class="link" href="#">לכרטיס המלא</a></div>
+            <div class="client">
+              <div class="client-top"><span class="avatar">יפ</span><div><b>יעל פרנקו</b><span>050-000-0001</span></div></div>
+              <div class="facts">
+                <div class="fact"><div class="k">נקודות</div><div class="v">40</div></div>
+                <div class="fact"><div class="k">ביקורים</div><div class="v">6</div></div>
+                <div class="fact"><div class="k">שילמה</div><div class="v">₪4,200</div></div>
+              </div>
+              <div class="btn-row"><span class="chip brand">חברת מועדון</span><span class="chip info">קעקוע</span><span class="chip warn">יום הולדת החודש</span></div>
+              <div class="btn-row"><button class="btn secondary" type="button">וואטסאפ</button><button class="btn secondary" type="button">תור חדש</button></div>
+            </div>
+          </section>
+
+          <section class="panel wide">
+            <div class="panel-head"><h3>תשלומים אחרונים</h3><a class="link" href="#">לכל התשלומים</a></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>תאריך</th><th>לקוח</th><th>עבור</th><th>אמצעי</th><th>סכום</th><th>מצב</th></tr></thead>
+                <tbody>
+                  <tr><td>15.12</td><td>שקד אלמוג</td><td>קעקוע</td><td>אשראי</td><td class="num">₪800</td><td><span class="chip ok">שולם</span></td></tr>
+                  <tr><td>14.12</td><td>גל אביטן</td><td>מקדמה · פירסינג</td><td>ביט</td><td class="num">₪50</td><td><span class="chip ok">שולם</span></td></tr>
+                  <tr><td>13.12</td><td>יעל פרנקו</td><td>מקדמה · קעקוע</td><td>מזומן</td><td class="num">₪200</td><td><span class="chip warn">לאישור</span></td></tr>
+                  <tr><td>08.12</td><td>נועה שגב</td><td>קעקוע</td><td>העברה</td><td class="num">₪300</td><td><span class="chip bad">זוכה</span></td></tr>
+                </tbody>
+              </table>
+              <ul class="rows">
+                <li><div><b>שקד אלמוג</b><span>15.12 · קעקוע · אשראי</span></div><div class="num">₪800<br><span class="chip ok">שולם</span></div></li>
+                <li><div><b>גל אביטן</b><span>14.12 · מקדמה · ביט</span></div><div class="num">₪50<br><span class="chip ok">שולם</span></div></li>
+                <li><div><b>יעל פרנקו</b><span>13.12 · מקדמה · מזומן</span></div><div class="num">₪200<br><span class="chip warn">לאישור</span></div></li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="modal wide" aria-label="חלון קביעת תור">
+            <div class="modal-head"><h3>קביעת תור חדש</h3><button class="icon-btn" type="button" aria-label="סגירה"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+            <div class="modal-body">
+              <div class="grid3">
+                <div class="field"><label>תאריך</label><input value="יום חמישי, 17 בדצמבר" readonly></div>
+                <div class="field"><label>שעת התחלה</label><input value="11:00" readonly></div>
+                <div class="field"><label>שעת סיום</label><input value="12:00" readonly></div>
+              </div>
+              <div class="field"><label>לקוח</label><input value="נועה שגב" readonly></div>
+              <div class="field"><label>שירות</label>
+                <div class="services"><button class="service" type="button" aria-pressed="true">קעקוע</button><button class="service" type="button" aria-pressed="false">ייעוץ</button><button class="service" type="button" aria-pressed="false">ביקורת</button><button class="service" type="button" aria-pressed="false">פירסינג</button></div>
+              </div>
+              <div class="field"><label>איש צוות</label><select><option>דנה כהן</option><option>רון לוי</option></select></div>
+            </div>
+            <div class="modal-foot"><button class="btn primary" type="button">שמור וקבע תור</button><button class="btn ghost" type="button">ביטול</button></div>
+          </section>
+
+          <section class="panel wide">
+            <div class="panel-head"><h3>כפתורים ושדות</h3></div>
+            <div class="controls">
+              <div class="btn-row">
+                <button class="btn primary" type="button">שמירה</button>
+                <button class="btn secondary" type="button">טיוטה</button>
+                <button class="btn ghost" type="button">ביטול</button>
+                <button class="btn danger" type="button">מחיקה</button>
+              </div>
+              <div class="fields">
+                <div class="field"><label for="f1">שם השירות</label><input id="f1" value="קעקוע קטן"><span class="hint">כך יופיע ללקוחות בקביעת תור</span></div>
+                <div class="field error"><label for="f2">מחיר</label><input id="f2" value="-50"><span class="hint">המחיר צריך להיות 0 או יותר</span></div>
+              </div>
+            </div>
+          </section>
+        </main>
+        <nav class="tabs" aria-label="ניווט">
+          <a class="tab" href="#" aria-current="page"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>לוח בקרה</a>
+          <a class="tab" href="#"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>יומן</a>
+          <a class="tab" href="#"><svg viewBox="0 0 24 24"><path d="M6 6h15l-1.5 8H7.5L6 6Zm0 0L5 3H2"/><circle cx="9" cy="19" r="1.5"/><circle cx="18" cy="19" r="1.5"/></svg>קופה</a>
+          <a class="tab" href="#"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg>לקוחות</a>
+          <a class="tab" href="#"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>עוד</a>
+        </nav>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+  // one template, poured into every frame; the direction is only a class on the frame
+  const tpl = document.getElementById("app");
+  document.querySelectorAll("[data-app]").forEach(el => el.appendChild(tpl.content.cloneNode(true)));
+  const single = document.getElementById("single"), compare = document.getElementById("compare");
+  function show(which) {
+    document.querySelectorAll(".pick button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.show === which)));
+    const isCompare = which === "compare";
+    single.hidden = isCompare; compare.hidden = !isCompare;
+    if (!isCompare) single.querySelectorAll("[data-app]").forEach(el => { el.className = "shell " + which; });
+  }
+  compare.querySelectorAll("[data-app]").forEach(el => el.classList.add(el.dataset.theme));
+  document.querySelectorAll(".pick button").forEach(b => b.addEventListener("click", () => show(b.dataset.show)));
+  show(new URLSearchParams(location.search).get("d") || "t-graphite");
+</script>
+</body>
+</html>

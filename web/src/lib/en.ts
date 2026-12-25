@@ -5671,4 +5671,6 @@ export const EN: Record<string, string> = {
     "מפתח השדות המתארחים": "Hosted Fields key",
     "המפתחות נשמרים מוצפנים ולא מוצגים שוב. עם שני המפתחות, דפי התשלום (מקדמה וקישור לתשלום) מציגים תשלום באשראי.": "The keys are kept encrypted and never shown again. With both keys, the payment pages (deposit and link to pay) offer card payments.",
     "לפני {0} דקות כבר נקבע ל{1} תור ל-{2}. לקבוע עוד תור?\n\nאם רצית לתקן או להזיז את התור הקיים — לחצו ביטול ופתחו אותו.": "{0} minutes ago an appointment was already set for {1} on {2}. Set another one?\n\nIf you meant to fix or move that appointment — tap Cancel and open it.",
+    // the design system (components/ui — 2026-12-25)
+    "לא הצלחנו לטעון": "We couldn't load this",
 };

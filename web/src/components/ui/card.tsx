@@ -1,77 +1,43 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
-const Card = React.forwardRef<
-    HTMLDivElement,
-    React.HTMLAttributes<HTMLDivElement> & { glass?: boolean; hover?: boolean }
->(({ className, glass, hover, ...props }, ref) => (
-    <div
-        ref={ref}
-        className={cn(
-            "rounded-2xl border border-zinc-200/80 bg-white shadow-sm",
-            glass && "bg-white/70 backdrop-blur-xl border-white/40 shadow-lg",
-            hover && "transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 cursor-pointer",
-            className
-        )}
-        {...props}
-    />
-));
+// Surfaces (BizControl 2.0, DESIGN-SYSTEM.md): a white panel, a fine border, no more than a hint of shadow — a card is
+// a group of things, not decoration. "muted" for a quiet inner block; "interactive" for a card that opens something.
+// Its header is a title line with an action at the end; nothing else is a card's job.
+
+type Variant = "panel" | "muted" | "interactive";
+const VARIANT: Record<Variant, string> = {
+    panel: "border border-line bg-surface shadow-raised",
+    muted: "bg-surface-muted",
+    interactive: "border border-line bg-surface shadow-raised transition-colors hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-text",
+};
+
+const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement> & { variant?: Variant }>(
+    ({ className, variant = "panel", ...props }, ref) => (
+        <div ref={ref} className={cn("rounded-card text-ink", VARIANT[variant], className)} {...props} />
+    )
+);
 Card.displayName = "Card";
 
-const CardHeader = React.forwardRef<
-    HTMLDivElement,
-    React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-    <div
-        ref={ref}
-        className={cn("flex flex-col space-y-1.5 p-6", className)}
-        {...props}
-    />
-));
-CardHeader.displayName = "CardHeader";
+function CardHeader({ title, description, action, className }: {
+    title: React.ReactNode; description?: React.ReactNode; action?: React.ReactNode; className?: string;
+}) {
+    return (
+        <div className={cn("flex items-start justify-between gap-3 border-b border-line px-4 py-3 sm:px-5", className)}>
+            <div className="min-w-0">
+                <h3 className="text-body font-bold text-ink">{title}</h3>
+                {description && <p className="mt-0.5 text-small text-ink-muted">{description}</p>}
+            </div>
+            {action && <div className="flex shrink-0 items-center gap-2">{action}</div>}
+        </div>
+    );
+}
 
-const CardTitle = React.forwardRef<
-    HTMLParagraphElement,
-    React.HTMLAttributes<HTMLHeadingElement>
->(({ className, ...props }, ref) => (
-    <h3
-        ref={ref}
-        className={cn("font-semibold leading-none tracking-tight text-zinc-900", className)}
-        {...props}
-    />
-));
-CardTitle.displayName = "CardTitle";
+const CardContent = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
+    <div className={cn("p-4 sm:p-5", className)} {...props} />
+);
+const CardFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
+    <div className={cn("flex flex-wrap items-center gap-2 border-t border-line bg-surface-muted px-4 py-3 sm:px-5", className)} {...props} />
+);
 
-const CardDescription = React.forwardRef<
-    HTMLParagraphElement,
-    React.HTMLAttributes<HTMLParagraphElement>
->(({ className, ...props }, ref) => (
-    <p
-        ref={ref}
-        className={cn("text-sm text-zinc-500", className)}
-        {...props}
-    />
-));
-CardDescription.displayName = "CardDescription";
-
-const CardContent = React.forwardRef<
-    HTMLDivElement,
-    React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("p-6 pt-0", className)} {...props} />
-));
-CardContent.displayName = "CardContent";
-
-const CardFooter = React.forwardRef<
-    HTMLDivElement,
-    React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-    <div
-        ref={ref}
-        className={cn("flex items-center p-6 pt-0", className)}
-        {...props}
-    />
-));
-CardFooter.displayName = "CardFooter";
-
-export { Card, CardHeader, CardFooter, CardTitle, CardDescription, CardContent };
+export { Card, CardHeader, CardContent, CardFooter };

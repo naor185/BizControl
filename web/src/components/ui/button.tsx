@@ -1,89 +1,61 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
+import { LoaderCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+// The design system's button (BizControl 2.0, DESIGN-SYSTEM.md). One brand fill for the main action of a screen, a
+// quiet outline for the rest, a ghost for low-key ones, red only for what destroys. 44px tall by default — a finger's
+// size; sm (36px) for dense desktop rows only. Colours only through the tokens, so the superadmin's brand flows in.
 const buttonVariants = cva(
-    "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-95",
+    "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-control font-semibold transition-colors " +
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-text " +
+    "disabled:pointer-events-none disabled:opacity-50 [&_svg]:shrink-0",
     {
         variants: {
             variant: {
-                default:
-                    "bg-zinc-900 text-white shadow-sm hover:bg-zinc-800 focus-visible:ring-zinc-900",
-                destructive:
-                    "bg-red-500 text-white shadow-sm hover:bg-red-600 focus-visible:ring-red-500",
-                outline:
-                    "border border-zinc-200 bg-white shadow-sm hover:bg-zinc-50 hover:border-zinc-300 text-zinc-800",
-                secondary:
-                    "bg-zinc-100 text-zinc-900 shadow-sm hover:bg-zinc-200",
-                ghost:
-                    "hover:bg-zinc-100 text-zinc-700 hover:text-zinc-900",
-                link:
-                    "text-zinc-900 underline-offset-4 hover:underline",
-                success:
-                    "bg-emerald-600 text-white shadow-sm hover:bg-emerald-700 focus-visible:ring-emerald-600",
-                premium:
-                    "bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md hover:from-violet-700 hover:to-indigo-700 focus-visible:ring-violet-600",
+                primary: "bg-brand text-on-brand hover:bg-brand-hover",
+                secondary: "border border-line bg-surface text-ink hover:bg-surface-muted",
+                ghost: "text-brand-text hover:bg-brand-soft",
+                quiet: "text-ink-muted hover:bg-surface-muted hover:text-ink",
+                danger: "border border-danger/25 bg-surface text-danger hover:bg-danger-soft",
+                "danger-solid": "bg-danger text-white hover:bg-danger/90",
+                link: "h-auto px-0 text-brand-text underline-offset-4 hover:underline",
             },
             size: {
-                // default/icon are >=44px (touch-target minimum) — sm/icon-sm stay
-                // smaller as an explicit opt-in for dense/secondary UI only.
-                default: "h-11 px-4 py-2",
-                sm: "h-8 rounded-lg px-3 text-xs",
-                lg: "h-11 rounded-xl px-6 text-base",
-                xl: "h-13 rounded-2xl px-8 text-base font-semibold",
-                icon: "h-11 w-11",
-                "icon-sm": "h-7 w-7 rounded-lg",
+                sm: "h-9 px-3 text-small [&_svg]:size-4",
+                md: "h-11 px-4 text-body [&_svg]:size-4.5",
+                lg: "h-12 px-5 text-body [&_svg]:size-5",
+                icon: "size-11 [&_svg]:size-5",
+                "icon-sm": "size-9 [&_svg]:size-4.5",
             },
+            block: { true: "w-full" },
         },
-        defaultVariants: {
-            variant: "default",
-            size: "default",
-        },
+        defaultVariants: { variant: "primary", size: "md" },
     }
 );
 
-export interface ButtonProps
-    extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-        VariantProps<typeof buttonVariants> {
+export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
+    /** busy — the label stays, a spinner joins it, the button can't be pressed twice */
     loading?: boolean;
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-    ({ className, variant, size, loading, children, disabled, ...props }, ref) => {
-        return (
-            <button
-                className={cn(buttonVariants({ variant, size, className }))}
-                ref={ref}
-                disabled={disabled || loading}
-                {...props}
-            >
-                {loading && (
-                    <svg
-                        className="h-4 w-4 animate-spin"
-                        xmlns="http://www.w3.org/2000/svg"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                    >
-                        <circle
-                            className="opacity-25"
-                            cx="12"
-                            cy="12"
-                            r="10"
-                            stroke="currentColor"
-                            strokeWidth="4"
-                        />
-                        <path
-                            className="opacity-75"
-                            fill="currentColor"
-                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-                        />
-                    </svg>
-                )}
-                {children}
-            </button>
-        );
-    }
+    ({ className, variant, size, block, loading, children, disabled, type = "button", ...props }, ref) => (
+        <button ref={ref} type={type} className={cn(buttonVariants({ variant, size, block }), className)}
+            disabled={disabled || loading} aria-busy={loading || undefined} {...props}>
+            {loading && <LoaderCircle className="animate-spin" aria-hidden />}
+            {children}
+        </button>
+    )
 );
 Button.displayName = "Button";
 
-export { Button, buttonVariants };
+/** A button that is only an icon — its name for a screen reader is required */
+const IconButton = React.forwardRef<HTMLButtonElement, Omit<ButtonProps, "size"> & { label: string; size?: "icon" | "icon-sm" }>(
+    ({ label, size = "icon", variant = "quiet", ...props }, ref) => (
+        <Button ref={ref} size={size} variant={variant} aria-label={label} title={label} {...props} />
+    )
+);
+IconButton.displayName = "IconButton";
+
+export { Button, IconButton, buttonVariants };

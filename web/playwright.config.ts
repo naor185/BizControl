@@ -2,6 +2,7 @@ import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
     testDir: "./tests",
+    testIgnore: ["**/sandbox/**"],          // the isolated environment's own suite — tests/sandbox/run.mjs
     fullyParallel: true,
     retries: 0,
     reporter: [["list"]],

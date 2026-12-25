@@ -2,10 +2,15 @@
 // every page, so a page never opens in the built-in colors and then changes (2026-10-18) — and by the browser
 // (components/ThemeProvider, when a newer answer comes). Nothing is kept on the device.
 import type { PlatformTheme } from "@/lib/usePlatformTheme";
+import { onColor, readableOn } from "@/lib/design/contrast";
 
 export function platformThemeVars(t: PlatformTheme): Record<string, string> {
     return {
         "--primary": t.primary,
+        // the design system's readable pair, worked out from the superadmin's brand (lib/design/contrast — 2026-12-25):
+        // the text on it, and the brand as text on a panel
+        "--on-primary": onColor(t.primary),
+        "--primary-text": readableOn(t.primary, t.surface || "#ffffff"),
         "--secondary": t.secondary,
         "--accent": t.accent,
         "--background": t.background,

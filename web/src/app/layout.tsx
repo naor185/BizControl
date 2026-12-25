@@ -63,7 +63,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             never inject a <link> itself. */}
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700;900&family=Assistant:wght@400;700&family=Rubik:wght@400;700&family=M+PLUS+Rounded+1c:wght@400;700&family=Varela+Round&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700;900&family=Assistant:wght@400;500;600;700;800&family=Rubik:wght@400;700&family=M+PLUS+Rounded+1c:wght@400;700&family=Varela+Round&display=swap"
         />
       </head>
       <body>

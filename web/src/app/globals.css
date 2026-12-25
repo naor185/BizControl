@@ -12,20 +12,93 @@
  * set the 7 base tokens, never compute shades in JS.
  */
 :root {
-  --background: #f8fafc;
+  /* the superadmin's base tokens — these are only the fallback; the values below are the design system's chosen
+     direction (Deep Green, the owner 2026-12-25): brand #176B60, background #F7F9F8, Assistant */
+  --background: #f7f9f8;
   --surface: #ffffff;
-  --foreground: #0f172a;
-  --foreground-muted: #64748b;
-  --primary: #7c3aed;
-  --secondary: #4c1d95;
+  --foreground: #1c2321;
+  --foreground-muted: #5a6561;
+  --primary: #176b60;
+  --secondary: #0f4c44;
   --accent: #f59e0b;
-  --font-heading: "Heebo", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-heading: "Assistant", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-body: "Assistant", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --primary-600: color-mix(in srgb, var(--primary) 85%, black);
   --primary-700: color-mix(in srgb, var(--primary) 70%, black);
   --primary-50: color-mix(in srgb, var(--primary) 6%, white);
   --primary-100: color-mix(in srgb, var(--primary) 12%, white);
   --primary-200: color-mix(in srgb, var(--primary) 25%, white);
+  /* worked out from --primary by platformThemeVars (lib/design/contrast) — the text on it, the brand as text */
+  --on-primary: #ffffff;
+  --primary-text: #176b60;
+
+  /* ── the design system's tokens (BizControl 2.0) — derived from the base tokens, so the superadmin's choice flows
+     into every one of them; a screen uses these (as Tailwind utilities, @theme below), never a raw colour ── */
+  --surface-muted: color-mix(in srgb, var(--foreground) 4%, var(--surface));
+  --line: color-mix(in srgb, var(--foreground) 11%, var(--surface));
+  --line-strong: color-mix(in srgb, var(--foreground) 20%, var(--surface));
+  --foreground-subtle: color-mix(in srgb, var(--foreground-muted) 72%, var(--surface));
+  --primary-hover: color-mix(in srgb, var(--primary) 86%, black);
+  --primary-soft: color-mix(in srgb, var(--primary) 9%, var(--surface));
+  --primary-soft-strong: color-mix(in srgb, var(--primary) 16%, var(--surface));
+  /* what a state means — the same on every screen; each also carries an icon or a word, never colour alone */
+  --success: #146c43;
+  --success-soft: #e7f3ec;
+  --warning: #8a5100;
+  --warning-soft: #fdf1dc;
+  --danger: #b42318;
+  --danger-soft: #fcebea;
+  --info: #34495e;
+  --info-soft: #eef2f6;
+  --elevation-raised: 0 1px 2px rgba(16, 24, 22, 0.05);
+  --elevation-overlay: 0 24px 48px -24px rgba(16, 24, 22, 0.28), 0 2px 6px rgba(16, 24, 22, 0.06);
+}
+
+/* The tokens as Tailwind utilities: bg-surface, text-ink, text-ink-muted, border-line, bg-brand, text-on-brand,
+   text-brand-text, bg-success-soft, rounded-control, shadow-raised, text-title… (components/ui, DESIGN-SYSTEM.md) */
+@theme inline {
+  --color-canvas: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-ink: var(--foreground);
+  --color-ink-muted: var(--foreground-muted);
+  --color-ink-subtle: var(--foreground-subtle);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-brand: var(--primary);
+  --color-brand-hover: var(--primary-hover);
+  --color-brand-soft: var(--primary-soft);
+  --color-brand-soft-strong: var(--primary-soft-strong);
+  --color-brand-text: var(--primary-text);
+  --color-on-brand: var(--on-primary);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --font-display: var(--font-heading);
+  /* one type scale — sizes and line heights (Hebrew reads best a touch larger than English) */
+  --text-display: 1.75rem;
+  --text-display--line-height: 2.25rem;
+  --text-title: 1.375rem;
+  --text-title--line-height: 1.875rem;
+  --text-heading: 1.125rem;
+  --text-heading--line-height: 1.625rem;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.375rem;
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.125rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  /* three corners: a control, a card, a window */
+  --radius-control: 10px;
+  --radius-card: 12px;
+  --radius-dialog: 16px;
+  --shadow-raised: var(--elevation-raised);
+  --shadow-overlay: var(--elevation-overlay);
 }
 
 html, body {
