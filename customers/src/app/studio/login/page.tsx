@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { API, errorText } from "@/lib/api";
 import { getStudioToken, setStudioToken, goToBizControl } from "@/lib/handoff";
+import { BIZCONTROL_URL } from "@/lib/sites";
 import { AlertTriangle, Info, Rocket } from "lucide-react";
 import PasswordInput from "@/components/PasswordInput";
 
@@ -51,7 +52,7 @@ export default function StudioLoginPage() {
             // simple form has — hand off to BizControl's own login, which
             // has both, instead of duplicating that UI here.
             if (data.requires_2fa || data.requires_studio_selection) {
-                window.location.href = `https://www.biz-control.com/login?email=${encodeURIComponent(email.trim())}`;
+                window.location.href = `${BIZCONTROL_URL}/login?email=${encodeURIComponent(email.trim())}`;
                 return;
             }
             setStudioToken(data.access_token);
@@ -101,7 +102,7 @@ export default function StudioLoginPage() {
                                 onFocus={e => (e.target.style.borderColor = "var(--bf-text)")}
                                 onBlur={e => (e.target.style.borderColor = "rgb(var(--bf-text-rgb) / .16)")}
                             />
-                            <a href="https://www.biz-control.com/forgot-password" target="_blank" rel="noopener"
+                            <a href={`${BIZCONTROL_URL}/forgot-password`} target="_blank" rel="noopener"
                                 style={{ display: "inline-block", marginTop: "0.5rem", color: "var(--bf-muted)", fontSize: "0.82rem", fontWeight: 600, textDecoration: "underline", textUnderlineOffset: 3 }}>
                                 שכחתם סיסמה?
                             </a>

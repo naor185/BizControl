@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-
-const API = (process.env.NEXT_PUBLIC_API_URL || "https://api.biz-control.com").replace(/\/$/, "");
+import { API_URL as API } from "@/lib/config";
 
 export async function generateMetadata(
     { params }: { params: Promise<{ id: string }> }

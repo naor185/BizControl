@@ -3,6 +3,7 @@
 // (components/ThemeProvider, when a newer answer comes). Nothing is kept on the device.
 import type { PlatformTheme } from "@/lib/usePlatformTheme";
 import { onColor, readableOn } from "@/lib/design/contrast";
+import { API_URL } from "@/lib/config";
 
 export function platformThemeVars(t: PlatformTheme): Record<string, string> {
     return {
@@ -22,8 +23,7 @@ export function platformThemeVars(t: PlatformTheme): Record<string, string> {
     };
 }
 
-const API = (process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_BASE || "https://web-production-68695.up.railway.app")
-    .replace(/^http:\/\//, "https://").replace(/\/$/, "");
+const API = API_URL;
 
 /** The theme, asked by the server for the page (kept a minute); null when it didn't answer. */
 export async function serverPlatformTheme(): Promise<PlatformTheme | null> {

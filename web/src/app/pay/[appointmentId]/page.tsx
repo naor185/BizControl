@@ -9,7 +9,7 @@ import { usePlatformTheme } from "@/lib/usePlatformTheme";
 import { tx, intl, speakBusiness, langHeader } from "@/lib/i18n";
 import AfterMount from "@/components/AfterMount";
 import CardPay, { type CardSetup } from "@/components/pay/CardPay";
-const API = process.env.NEXT_PUBLIC_API_URL || "https://api.biz-control.com";
+import { API_URL as API } from "@/lib/config";
 
 interface PublicPaymentInfo {
     id: string;

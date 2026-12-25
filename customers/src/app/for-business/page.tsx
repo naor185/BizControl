@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { BIZCONTROL_URL } from "@/lib/sites";
 import {
     BarChart3, CalendarCheck, CalendarDays, Check, ChevronLeft, Eye, Images, Link2, MapPin, PhoneCall, Rocket, Star,
     TrendingUp, type LucideIcon,
@@ -272,7 +273,7 @@ export default function ForBusinessPage() {
                         מועדון לקוחות, AI ועוד — הכל מסונכרן עם הפרופיל הציבורי שלכם.
                     </p>
                     <div style={{ display: "flex", gap: "0.75rem", justifyContent: "center", flexWrap: "wrap" }}>
-                        <a href="https://www.biz-control.com" target="_blank" rel="noopener" style={{ ...PRIMARY_BTN, padding: "0.85rem 2rem", fontSize: "0.95rem" }}>
+                        <a href={BIZCONTROL_URL} target="_blank" rel="noopener" style={{ ...PRIMARY_BTN, padding: "0.85rem 2rem", fontSize: "0.95rem" }}>
                             גלה את BizControl <ChevronLeft size={17} aria-hidden />
                         </a>
                         <Link href="/studio/login" style={{ display: "flex", alignItems: "center", background: "transparent", color: "var(--bf-text)", padding: "0.85rem 2rem", borderRadius: 14, fontWeight: 700, fontSize: "0.95rem", textDecoration: "none", border: "1px solid rgb(var(--bf-text-rgb) / .3)" }}>
@@ -296,7 +297,7 @@ export default function ForBusinessPage() {
             {/* Footer */}
             <footer style={{ borderTop: "1px solid var(--bf-line)", padding: "2rem 1.5rem", textAlign: "center", color: "var(--bf-faint)", fontSize: "0.82rem" }}>
                 <div style={{ marginBottom: "0.5rem", fontWeight: 700, color: "var(--bf-text)" }}>BizFind by BizControl</div>
-                <div>© {new Date().getFullYear()} · <a href="https://www.biz-control.com" style={{ color: "var(--bf-muted)", textDecoration: "none" }}>biz-control.com</a></div>
+                <div>© {new Date().getFullYear()} · <a href={BIZCONTROL_URL} style={{ color: "var(--bf-muted)", textDecoration: "none" }}>biz-control.com</a></div>
             </footer>
         </div>
     );

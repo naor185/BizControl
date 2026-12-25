@@ -1,4 +1,5 @@
 import { API } from "./api";
+import { BIZCONTROL_URL } from "./sites";
 
 // The business-owner token — distinct from the consumer token in ./auth.ts
 // (biz_customer_token). Named for what it actually is, used consistently by
@@ -24,14 +25,14 @@ export function clearStudioToken() {
 /**
  * Send the browser straight into BizControl, already authenticated, via the
  * existing one-time handoff-code exchange (POST /api/auth/create-handoff →
- * https://biz-control.com/auto-login?code=...&next=...). The single place
+ * BizControl's /auto-login?code=...&next=..., lib/sites.ts). The single place
  * this logic lives — every BizFind screen that hands a business owner off
  * to BizControl calls this instead of re-implementing the fetch+redirect.
  */
 export async function goToBizControl(next = "/dashboard"): Promise<void> {
     const token = getStudioToken();
     if (!token) {
-        window.location.href = "https://biz-control.com/login";
+        window.location.href = `${BIZCONTROL_URL}/login`;
         return;
     }
     try {
@@ -41,11 +42,11 @@ export async function goToBizControl(next = "/dashboard"): Promise<void> {
         });
         if (res.ok) {
             const { code } = await res.json();
-            window.location.href = `https://biz-control.com/auto-login?code=${code}&next=${encodeURIComponent(next)}`;
+            window.location.href = `${BIZCONTROL_URL}/auto-login?code=${code}&next=${encodeURIComponent(next)}`;
             return;
         }
     } catch {
         // fall through to plain login below
     }
-    window.location.href = "https://biz-control.com/login";
+    window.location.href = `${BIZCONTROL_URL}/login`;
 }

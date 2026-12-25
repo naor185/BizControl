@@ -17,18 +17,17 @@
   plan's WhatsApp messages like any message."""
 from __future__ import annotations
 
-import os
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
+from app.core.sites import BIZFIND_URL          # BizFind's address, from one place (phase 0, S03 — 2026-12-25)
 from app.models.message_job import MessageJob
 from app.models.studio import Studio
 from app.models.studio_settings import StudioSettings
 
 KIND = "app_invite"
-BIZFIND_URL = os.getenv("BIZFIND_URL", "https://find.biz-control.com").rstrip("/")
 
 DEFAULT_TEXT = (
     "היי {client_name} 👋\n"
