@@ -21,6 +21,8 @@ from sqlalchemy.orm import Session
 
 CYCLES = {"monthly": 1, "annual": 12}           # months a payment buys
 METHODS = {"bank": "העברה בנקאית", "bit": "ביט", "cash": "מזומן", "card": "כרטיס אשראי", "check": "צ'ק", "other": "אחר"}
+# an automatic charge of the card on file (services/platform_autopay) — never a choice in the manual payment window
+LABELS = {**METHODS, "card_auto": "חיוב אוטומטי בכרטיס"}
 DUE_SOON_DAYS = 7
 OVERDUE_WINDOW_DAYS = 30                          # ended longer ago = left, not owing
 
@@ -41,8 +43,11 @@ def last_cycle(db: Session, studio_id) -> str:
 
 
 def record_payment(db: Session, studio_id: str, *, plan_id: str, cycle: str, amount_cents: int, method: str,
-                   paid_at: datetime, note: str, recorded_by) -> dict:
-    """Record a payment and extend the business's period by it. {id, period_end}."""
+                   paid_at: datetime, note: str, recorded_by, period_start: datetime | None = None,
+                   renewal: bool = False) -> dict:
+    """Record a payment and extend the business's period by it. {id, period_end}.
+    renewal (the automatic charge): the business renews the plan it is on, even one no longer for sale — it keeps
+    paying the version it joined on; period_start: the new period runs on from there (the old end), not from today."""
     from app.core.billing import apply_subscription_event
     from app.models.module import Plan
     from app.models.studio import Studio
@@ -52,15 +57,15 @@ def record_payment(db: Session, studio_id: str, *, plan_id: str, cycle: str, amo
     if studio is None:
         raise LookupError("העסק לא נמצא")
     plan = db.get(Plan, plan_id)
-    if plan is None or not plan.is_purchasable:
+    if plan is None or not (plan.is_purchasable or renewal):
         raise ValueError("אפשר לרשום תשלום רק על מסלול שנמכר")
-    if cycle not in CYCLES or method not in METHODS:
+    if cycle not in CYCLES or method not in (LABELS if renewal else METHODS):
         raise ValueError("סוג תשלום לא מוכר")
 
     now = datetime.now(timezone.utc)
     sub = db.scalar(select(Subscription).where(Subscription.studio_id == studio.id))
     current = [d for d in (studio.plan_expires_at, sub.trial_ends_at if sub and sub.status == "trial" else None) if d]
-    start = max([now, *current])
+    start = period_start or max([now, *current])
     end = start + relativedelta(months=CYCLES[cycle])
 
     payment_id = uuid.uuid4()
@@ -132,7 +137,7 @@ def payments(db: Session, studio_id: str | None = None, limit: int = 200) -> lis
         ORDER BY p.paid_at DESC, p.created_at DESC LIMIT :n
     """), {"s": studio_id, "n": limit}).fetchall()
     return [{"id": str(r[0]), "studio_id": str(r[1]), "studio_name": r[2], "plan_id": r[3], "plan_label": r[4] or r[3],
-             "cycle": r[5], "amount_ils": r[6] / 100, "method": METHODS.get(r[7], r[7]),
+             "cycle": r[5], "amount_ils": r[6] / 100, "method": LABELS.get(r[7], r[7]),
              "paid_at": r[8].isoformat() if r[8] else None, "period_end": r[9].isoformat() if r[9] else None,
              "note": r[10], "undone_at": r[11].isoformat() if r[11] else None, "can_undo": bool(r[12])} for r in rows]
 

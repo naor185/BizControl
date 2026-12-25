@@ -100,7 +100,7 @@ def test_only_the_superadmin_flips_a_switch_and_it_is_logged(client, db_session)
     r = client.put("/api/admin/kill-switches/whatsapp", json={"stopped": True}, headers=sa)
     assert r.status_code == 200, r.text
     states = {x["name"]: x["stopped"] for x in r.json()}
-    assert states == {"messages": False, "whatsapp": True}
+    assert states == {"messages": False, "whatsapp": True, "billing": False}
     assert kill_switches.is_stopped(db_session, "whatsapp")
     logged = db_session.scalars(select(AuditLog).where(AuditLog.action == "kill_switch_stop")).all()
     assert len(logged) == 1 and logged[0].details == {"switch": "whatsapp"} and logged[0].admin_email == "sa@ks-platform.com"

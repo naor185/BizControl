@@ -5974,4 +5974,13 @@ export const EN: Record<string, string> = {
     "מסלול ניהול": "Management plan",
     "{0} עסקים בגרסה קודמת": "{0} businesses on an earlier version",
     "סוג מסלול": "Plan type",
+
+    // ── superadmin — automatic plan charges (X1) ──
+    "חיוב אוטומטי של מנויים": "Automatic plan charges",
+    "לעצור את החיוב האוטומטי? אף עסק לא יחויב עד שתחזיר.": "Stop automatic charges? No business will be charged until you turn it back on.",
+    "החיוב האוטומטי נעצר": "Automatic charges stopped",
+    "החיוב האוטומטי חזר": "Automatic charges are back on",
+    "החזרה": "Turn back on",
+    "החיוב האוטומטי של העסקים על המנוי — אף עסק לא מחויב עד שמחזירים; תשלום ידני ב־CRM ממשיך": "The businesses' automatic charge for their plan — no business is charged until it is back on; recording a payment by hand in the CRM goes on",
+    "חיוב אוטומטי בכרטיס": "Automatic card charge",
 };

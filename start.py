@@ -3635,6 +3635,33 @@ def ensure_schema():
                     INSERT INTO plan_modules (plan, module_id, period_type, on_exceed_action)
                     VALUES ('listing_free', %s, 'unlimited', 'block') ON CONFLICT DO NOTHING
                 """, (_mid,))
+
+        # ── The commercial plan, X1: the businesses' automatic charge for their plan (services/platform_autopay) ──
+        # One record per business per period end (the UNIQUE) — a period can't be charged twice. Off until a clearing
+        # company is chosen (platform_config "autopay:provider"); nothing here changes any existing row.
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS platform_charges (
+                id UUID PRIMARY KEY,
+                studio_id UUID NOT NULL REFERENCES studios(id) ON DELETE CASCADE,
+                period_end TIMESTAMPTZ NOT NULL,
+                plan_id VARCHAR(32) NOT NULL,
+                cycle VARCHAR(10) NOT NULL,
+                amount_cents INTEGER NOT NULL,
+                status VARCHAR(12) NOT NULL,
+                attempts INTEGER NOT NULL DEFAULT 0,
+                next_attempt_at TIMESTAMPTZ,
+                grace_until TIMESTAMPTZ,
+                provider VARCHAR(20) NOT NULL,
+                provider_ref VARCHAR(128),
+                error_code VARCHAR(40),
+                error_message TEXT,
+                platform_payment_id UUID,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                CONSTRAINT uq_platform_charges_period UNIQUE (studio_id, period_end)
+            )
+        """)
+        cur.execute("CREATE INDEX IF NOT EXISTS ix_platform_charges_open ON platform_charges (status, next_attempt_at)")
         conn.commit()
         cur.close()
         conn.close()

@@ -11,8 +11,10 @@ A stop loses nothing:
 - "whatsapp" — WhatsApp only, everywhere: the queue's WhatsApp jobs wait, a direct send (the client card, a broadcast,
   a test) is refused with a clear message; e-mail and push go on. For a day like the one a broadcast got a number
   blocked.
-One-time login codes are not stopped — a stop must never lock people out. More names (billing, sponsored places) join
-here when those flows are built."""
+- "billing" — the businesses' automatic charge for their plan (services/platform_autopay): no business is charged;
+  the charges due wait for the next run after the switch is back. Recording a payment by hand goes on.
+One-time login codes are not stopped — a stop must never lock people out. More names (sponsored places) join here
+when those flows are built."""
 from __future__ import annotations
 
 import time
@@ -23,6 +25,8 @@ from sqlalchemy.orm import Session
 SWITCHES = {
     "messages": "כל ההודעות (התור): אוטומציות, תזכורות, קבלות, תפוצות והתראות — מחכות בתור עד שמחזירים",
     "whatsapp": "WhatsApp בלבד, בכל מקום — האימייל וההתראות ממשיכים",
+    # the commercial plan, X1: the businesses' automatic charge for their plan (services/platform_autopay)
+    "billing": "החיוב האוטומטי של העסקים על המנוי — אף עסק לא מחויב עד שמחזירים; תשלום ידני ב־CRM ממשיך",
 }
 STOPPED_NOTE = {
     "messages": "עדיין לא נשלחה — שליחת ההודעות עצורה זמנית בסופר אדמין. תישלח מיד כשהשליחה תחזור.",

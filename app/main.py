@@ -100,6 +100,17 @@ def start_scheduler():
         finally:
             db.close()
 
+    def tick_autopay():
+        # the businesses' automatic charge for their plan — does nothing until a clearing company is chosen
+        from app.services.platform_autopay import run_due
+        db = SessionLocal()
+        try:
+            run_due(db)
+        except Exception as exc:
+            _scheduler_log.error("autopay tick failed: %s", exc)
+        finally:
+            db.close()
+
     def tick_birthday_messages():
         db = SessionLocal()
         try:
@@ -173,6 +184,8 @@ def start_scheduler():
     scheduler.add_job(tick_same_day_reminders, "cron", hour="7-10", minute=0, timezone="Asia/Jerusalem", id="same_day_reminders_tick", replace_existing=True)
     scheduler.add_job(tick_plan_alerts, "cron", hour=9, minute=0, id="plan_alerts_tick", replace_existing=True)
     scheduler.add_job(tick_subscription_transitions, "cron", hour=9, minute=15, id="subscription_transitions_tick", replace_existing=True)
+    scheduler.add_job(tick_autopay, "cron", hour=9, minute=30, timezone="Asia/Jerusalem", misfire_grace_time=6 * 3600,
+                      id="autopay_tick", replace_existing=True)
     # Runs DAILY (not monthly) — sweep_birthday_messages now sends each club
     # member a personal message 2 days before their own birthday, instead of
     # one generic batch at the start of the birthday month.
