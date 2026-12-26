@@ -1719,11 +1719,11 @@ function Calendar() {
                         /* 1px — the block's own content has its padding; a week's columns are narrow */
                         .fc-timegrid-event .fc-event-main { padding: 1px !important; }
                         .fc-timegrid-event .fc-event-main-frame { overflow: hidden !important; }
-                        /* A task shows all its text (the owner, 2026-11-08): a short one's block grows down to fit
-                           it, and every task lies above the appointments instead of under them */
+                        /* Timed task cards fill the real time span; never collapse to their text height.
+                           Keep the task's existing stacking priority above overlapping appointments. */
                         .fc-timegrid-event-harness:has(> .bc-task) { z-index: 20 !important; }
-                        .fc-timegrid-event-harness > .fc-timegrid-event.bc-task { bottom: auto !important; min-height: 100%; }
-                        .fc-timegrid-event.bc-task .fc-event-main { height: auto !important; min-height: 100%; }
+                        .fc-timegrid-event-harness > .fc-timegrid-event.bc-task { bottom: 0 !important; }
+                        .fc-timegrid-event.bc-task .fc-event-main { height: 100% !important; min-height: 0; }
                         .bc-cal .fc .fc-timegrid .fc-daygrid-day-events { min-height: 0 !important; margin-bottom: 0 !important; }
                         .bc-cal .fc .fc-timegrid .fc-daygrid-event { margin-top: 1px !important; }
                         .bc-cal .fc .fc-timegrid .fc-daygrid-more-link { font-size: 10px; line-height: 13px; padding: 0 1px; }
@@ -1946,11 +1946,11 @@ function Calendar() {
                                     // an all-day task is a chip in the all-day row (a recurring one with its repeat mark); a
                                     // task with hours a block like an appointment's — both in the task's own colour
                                     return (
-                                        <EventShell accent={p.accent || "#8b5cf6"} fit={arg.event.allDay || inMonth ? "auto" : "grow"} strip={!arg.event.allDay}
+                                        <EventShell accent={p.accent || "#8b5cf6"} fit={arg.event.allDay || inMonth ? "auto" : "fill"} strip={!arg.event.allDay} title={[arg.timeText,p.title,p.assignee_name].filter(Boolean).join(" · ")}
                                             className={arg.event.allDay ? "rounded-control" : ""}>
-                                        <div className="px-1 md:px-1.5 py-0.5 h-full w-full text-[11px] @max-[3.5rem]:text-[9.5px] font-semibold leading-tight whitespace-normal break-words @max-[1.75rem]:[writing-mode:vertical-rl] @max-[1.75rem]:rotate-180 @max-[1.75rem]:px-0">
+                                        <div data-task-span className="px-1 md:px-1.5 py-0.5 h-full w-full text-[11px] @max-[3.5rem]:text-[9.5px] font-semibold leading-tight whitespace-normal break-words @max-[1.75rem]:[writing-mode:vertical-rl] @max-[1.75rem]:rotate-180 @max-[1.75rem]:px-0">
                                             {!arg.event.allDay && (
-                                                <div className="tabular-nums whitespace-nowrap @max-[1.75rem]:hidden">
+                                                <div className="tabular-nums whitespace-nowrap @max-[1.75rem]:hidden [@container(max-height:1.8rem)]:hidden">
                                                     <span className="@max-[6rem]:hidden">{arg.timeText}</span>
                                                     <span className="hidden @max-[6rem]:inline">{startOfTimeText(arg.timeText)}</span>
                                                 </div>
