@@ -11,15 +11,16 @@ import AppShell from "@/components/AppShell";
 import RequireAuth from "@/components/RequireAuth";
 import PinModal from "@/components/PinModal";
 import ClientCouponOffer from "@/components/ClientCouponOffer";
-import { Tag, Gift, X, Banknote, CreditCard, Smartphone, Landmark, CircleCheck, Package, Crown, ShoppingCart, Star, ChevronDown } from "lucide-react";
+import { Tag, Gift, X, Banknote, CreditCard, Smartphone, Landmark, CircleCheck, Package, Crown, ShoppingCart, Star, ChevronDown, Search, Barcode } from "lucide-react";
 
 import { tx, intl } from "@/lib/i18n";
+import { Modal, ModalTrigger, ModalContent, ModalClose } from "@/components/ui/modal";
 import InstallmentsPicker from "@/components/pay/InstallmentsPicker";
 import NewClientForm from "@/components/NewClientForm";
 import NoPointsSwitch from "@/components/pay/NoPointsSwitch";
 import CardPay, { type CardSetup } from "@/components/pay/CardPay";
 type PosService = { id: string; name: string; price_cents: number; category?: string | null; };
-type Product = { id: string; name: string; price: number; category: string | null; stock_quantity: number; image_url: string | null; };
+type Product = { id: string; name: string; price: number; category: string | null; stock_quantity: number; image_url: string | null; barcode?: string | null; };
 type CartItem = { key: string; product_id: string | null; description: string; quantity: number; unit_price_cents: number; };
 type ClientResult = { id: string; full_name: string; name?: string; phone: string | null; is_club_member?: boolean; loyalty_points?: number; };
 type TransactionOut = {
@@ -213,6 +214,9 @@ export default function PosPage() {
     // of creating a duplicate sale. Regenerated whenever the cart is cleared.
     const checkoutKeyRef = useRef<string>(crypto.randomUUID());
     const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
+    const [productWindowOpen, setProductWindowOpen] = useState(false);
+    const [productQuery, setProductQuery] = useState("");
+    const productSearchRef = useRef<HTMLInputElement>(null);
     const [calcDisplay, setCalcDisplay] = useState("0");
     const [itemDesc, setItemDesc] = useState("");
     // The business's treatments, ready under the description — a tap writes it (several join: "א + ב"), so nothing has to
@@ -274,7 +278,25 @@ export default function PosPage() {
     }, [clientSearch]);
 
     const categories = Array.from(new Set(products.map(p => p.category).filter(Boolean))) as string[];
-    const filteredProducts = categoryFilter ? products.filter(p => p.category === categoryFilter) : products;
+    // The new backend always returns the optional barcode key. Older APIs still support name search.
+    const productBarcodeSupported = products.some(p => Object.prototype.hasOwnProperty.call(p, "barcode"));
+    const productSearchLabel = tx(productBarcodeSupported ? "חיפוש מוצר או ברקוד" : "חיפוש מוצר");
+    const normalizedQuery = productQuery.trim().toLocaleLowerCase();
+    const queryIsCode = normalizedQuery.length > 0 && products.some(p => p.barcode?.trim().toLocaleLowerCase() === normalizedQuery);
+    const filteredProducts = products.filter(p =>
+        (queryIsCode || !categoryFilter || p.category === categoryFilter) &&
+        (!normalizedQuery || (queryIsCode ? p.barcode?.trim().toLocaleLowerCase() === normalizedQuery
+            : p.name.toLocaleLowerCase().includes(normalizedQuery) || p.barcode?.toLocaleLowerCase().includes(normalizedQuery)))
+    );
+    const changeProductWindow = (open: boolean) => {
+        setProductWindowOpen(open);
+        if (open) { setProductQuery(""); setCategoryFilter(null); }
+    };
+    useEffect(() => {
+        if (!productWindowOpen) return;
+        const id = window.setTimeout(() => productSearchRef.current?.focus(), 100);
+        return () => window.clearTimeout(id);
+    }, [productWindowOpen]);
 
     const handleNumKey = useCallback((k: string) => {
         setCalcDisplay(prev => {
@@ -615,8 +637,33 @@ export default function PosPage() {
             ))}
         </div>
     );
+    const ProductLauncher = (
+        <div className="px-4 py-3 md:pt-0">
+            <ModalTrigger asChild>
+                <button type="button" data-pos-products-toggle className="w-full flex items-center gap-3 min-h-12 rounded-control border border-line bg-white hover:bg-surface-muted px-3 py-2 text-start transition-colors">
+                    <Package className="h-5 w-5 text-brand-text shrink-0" aria-hidden />
+                    <span className="flex-1 min-w-0">
+                        <span className="block text-sm font-bold text-ink">{tx("מוצרים")}</span>
+                        <span className="block text-xs text-ink-muted">{productSearchLabel}</span>
+                    </span>
+                    <span className="text-xs font-semibold text-ink-muted">{products.length}</span>
+                    <ChevronDown className="h-4 w-4 text-ink-muted shrink-0" aria-hidden />
+                </button>
+            </ModalTrigger>
+        </div>
+    );
     const ProductsPanel = (
         <>
+                <div className="relative px-4">
+                    <Search className="absolute start-7 top-3.5 h-5 w-5 text-ink-muted" aria-hidden />
+                    <input ref={productSearchRef} data-pos-product-search type="search" value={productQuery}
+                        onChange={e => { setProductQuery(e.target.value); setCategoryFilter(null); }}
+                        aria-label={productSearchLabel} placeholder={productSearchLabel}
+                        autoComplete="off" autoCorrect="off" spellCheck={false}
+                        className="w-full min-h-12 rounded-control border border-line bg-white ps-11 pe-11 text-base focus:outline-none focus:ring-2 focus:ring-success" />
+                    {productBarcodeSupported && <><Barcode className="absolute end-7 top-3.5 h-5 w-5 text-ink-muted pointer-events-none" aria-hidden />
+                    <p className="mt-1.5 text-xs text-ink-muted">{tx("הקלידו שם מוצר או סרקו ברקוד בשדה החיפוש")}</p></>}
+                </div>
                 <div className="flex gap-1 md:gap-2 px-4 pt-3 overflow-x-auto">
                     {[null, ...categories].map(cat => (
                         <button key={cat ?? "all"} type="button" onClick={() => setCategoryFilter(cat)}
@@ -629,11 +676,11 @@ export default function PosPage() {
                 <div className="px-4 py-2 md:pt-3">
                     {filteredProducts.length === 0 ? (
                         <div className="text-center text-ink-subtle mt-4 text-xs">
-                            <Package className="mx-auto mb-1 h-6 w-6" aria-hidden />{tx("אין מוצרים")}
-                            <a href="/products" className="block text-brand-text hover:underline mt-1">{tx("הוסף מוצרים")}</a>
+                            <Package className="mx-auto mb-1 h-6 w-6" aria-hidden />{tx(products.length ? "לא נמצאו מוצרים" : "אין מוצרים")}
+                            {!products.length && <a href="/products" className="block text-brand-text hover:underline mt-1">{tx("הוסף מוצרים")}</a>}
                         </div>
                     ) : (
-                        <div className="grid grid-cols-2 gap-1.5 md:gap-3">
+                        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:gap-3">
                             {filteredProducts.map(p => (
                                 <button key={p.id} type="button" onClick={() => addProduct(p)} disabled={p.stock_quantity === 0}
                                     className={`bg-white rounded-control border p-2 text-start min-w-0 transition-all active:scale-95 ${p.stock_quantity === 0 ? "opacity-40 cursor-not-allowed border-line" : "border-line hover:border-success hover:shadow-raised"}`}>
@@ -641,6 +688,7 @@ export default function PosPage() {
                                         ? <img src={p.image_url} alt={p.name} className="w-full aspect-[4/3] object-contain bg-surface-muted rounded-control mb-1" />
                                         : <div className="w-full aspect-[4/3] bg-surface-muted rounded-control mb-1 flex items-center justify-center"><Package className="h-5 w-5 text-ink-subtle" aria-hidden /></div>}
                                     <div className="font-semibold text-ink text-sm break-words leading-tight">{p.name}</div>
+                                    {p.barcode && <div className="text-[10px] text-ink-muted truncate" dir="ltr">{p.barcode}</div>}
                                     <div className="text-success font-bold text-xs md:text-sm">₪{Number(p.price).toFixed(2)}</div>
                                     <div className={`text-[9px] md:text-[11px] ${p.stock_quantity <= 3 ? "text-danger" : "text-ink-subtle"}`}>
                                         {p.stock_quantity === 0 ? tx("אזל") : tx("{0} במלאי", { 0: p.stock_quantity })}
@@ -910,13 +958,14 @@ export default function PosPage() {
     return (
         <RequireAuth>
         <AppShell title={tx("קופה")} fullBleed>
+        <Modal open={productWindowOpen} onOpenChange={changeProductWindow}>
         <div className="h-full overflow-hidden bg-surface-muted">
 
             {isMobile ? (
                 <div data-pos-mobile className="md:hidden h-full overflow-y-auto overscroll-contain bg-surface-muted">
                     {ClientPanel}
                     <section className="bg-white border-b border-line">
-                        {DescriptionPanel}{GroupedServices}{KeypadPanel}{AmountPanel}{AddPanel}
+                        {DescriptionPanel}{GroupedServices}{KeypadPanel}{AmountPanel}{AddPanel}{ProductLauncher}
                     </section>
                     <section data-pos-cart className="border-b border-line">
                         <div className="flex items-center justify-between px-4 pt-3 pb-1 text-sm font-bold text-ink">
@@ -924,28 +973,17 @@ export default function PosPage() {
                         </div>
                         {CartPanel}{CheckoutPanel}
                     </section>
-                    <section data-pos-products className="bg-white pb-4">
-                        <h2 className="px-4 pt-3 text-sm font-bold text-ink">{tx("מוצרים")}</h2>
-                        {ProductsPanel}
-                    </section>
                 </div>
             ) : (
-                <div data-pos-desktop className="hidden md:grid h-full min-h-0 overflow-y-auto gap-3 p-3 auto-rows-max content-start lg:grid-cols-2 lg:grid-rows-[max-content_max-content] xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1.15fr)] xl:grid-rows-[minmax(0,1fr)] xl:content-stretch xl:overflow-hidden">
+                <div data-pos-desktop className="hidden md:grid h-full min-h-0 overflow-y-auto gap-3 p-3 auto-rows-max content-start lg:grid-cols-2 lg:grid-rows-[max-content] xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] xl:grid-rows-[minmax(0,1fr)] xl:content-stretch xl:overflow-hidden">
                     <section data-pos-entry className="min-w-0 min-h-0 rounded-card bg-white border border-line xl:overflow-y-auto lg:col-start-1 lg:row-start-1">
                         <div className="flex items-center justify-between px-4 py-3 border-b border-line">
                             <h2 className="text-sm font-bold text-ink">{tx("פרטי העסקה")}</h2>
                             <span className="text-xs font-medium text-ink-muted">{tx("טיפול / שירות")}</span>
                         </div>
-                        {ClientPanel}{DescriptionPanel}{GroupedServices}{KeypadPanel}{AmountPanel}{AddPanel}
+                        {ClientPanel}{DescriptionPanel}{GroupedServices}{KeypadPanel}{AmountPanel}{AddPanel}{ProductLauncher}
                     </section>
-                    <section data-pos-products className="min-w-0 min-h-0 flex flex-col rounded-card bg-white border border-line lg:col-start-1 lg:row-start-2 xl:col-start-2 xl:row-start-1">
-                        <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-line">
-                            <h2 className="text-sm font-bold text-ink">{tx("מוצרים")}</h2>
-                            <span className="text-xs font-medium text-ink-muted">{filteredProducts.length}</span>
-                        </div>
-                        <div className="min-h-0 flex-1 xl:overflow-y-auto">{ProductsPanel}</div>
-                    </section>
-                    <section data-pos-cart className="min-w-0 min-h-0 flex flex-col rounded-card bg-white border border-line lg:col-start-2 lg:row-start-1 lg:row-span-2 xl:col-start-3 xl:row-span-1 xl:overflow-hidden">
+                    <section data-pos-cart className="min-w-0 min-h-0 flex flex-col rounded-card bg-white border border-line lg:col-start-2 lg:row-start-1 xl:overflow-hidden">
                         <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-line">
                             <h2 className="text-sm font-bold text-ink flex items-center gap-2"><ShoppingCart className="h-4 w-4" aria-hidden />{tx("עגלה")}</h2>
                             <span className="rounded-full bg-surface-muted px-2 py-1 text-xs font-semibold text-ink-muted">{cartCount}</span>
@@ -957,6 +995,12 @@ export default function PosPage() {
 
         </div>
 
+        <ModalContent title={tx("מוצרים")} description={tx("בחרו מוצרים להוספה לעגלה")} size="lg"
+            footer={<><span className="flex-1 text-sm font-semibold text-ink">{tx("עגלה")} · {cartCount} · ₪{(total / 100).toFixed(2)}</span>
+                <ModalClose asChild><button type="button" className="bg-brand text-on-brand rounded-control min-h-11 px-5 font-bold text-sm">{tx("חזרה לקופה")}</button></ModalClose></>}>
+            <div data-pos-products>{ProductsPanel}</div>
+        </ModalContent>
+        </Modal>
         {/* Modals */}
         {askWho && (
             <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/50 p-4" onClick={() => setAskWho(null)}>

@@ -5983,4 +5983,13 @@ export const EN: Record<string, string> = {
     "החזרה": "Turn back on",
     "החיוב האוטומטי של העסקים על המנוי — אף עסק לא מחויב עד שמחזירים; תשלום ידני ב־CRM ממשיך": "The businesses' automatic charge for their plan — no business is charged until it is back on; recording a payment by hand in the CRM goes on",
     "חיוב אוטומטי בכרטיס": "Automatic card charge",
+    "חיפוש מוצר או ברקוד": "Search product or barcode",
+    "הקלידו שם מוצר או סרקו ברקוד בשדה החיפוש": "Enter a product name or scan a barcode into the search field",
+    "לא נמצאו מוצרים": "No products found",
+    "בחרו מוצרים להוספה לעגלה": "Choose products to add to the cart",
+    "חזרה לקופה": "Back to checkout",
+    "ברקוד (אופציונלי)": "Barcode (optional)",
+    "הקלד או סרוק ברקוד": "Enter or scan a barcode",
+    "חפש מוצר, קטגוריה או ברקוד...": "Search product, category or barcode...",
+    "חיפוש מוצר": "Search product",
 };
