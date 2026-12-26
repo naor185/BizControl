@@ -12,11 +12,12 @@ interface ProductModalProps {
     onClose: () => void;
     onSuccess: () => void;
     product?: Product | null;
+    barcodeEnabled?: boolean;
 }
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "";
 
-export default function ProductModal({ isOpen, onClose, onSuccess, product }: ProductModalProps) {
+export default function ProductModal({ isOpen, onClose, onSuccess, product, barcodeEnabled = false }: ProductModalProps) {
     const [name, setName] = useState("");
     const [barcode, setBarcode] = useState("");
     const [price, setPrice] = useState("");
@@ -78,7 +79,7 @@ export default function ProductModal({ isOpen, onClose, onSuccess, product }: Pr
         try {
             const data: Partial<Product> = {
                 name,
-                barcode: barcode.trim() || null,
+                ...(barcodeEnabled ? { barcode: barcode.trim() || null } : {}),
                 price: parseFloat(price),
                 category,
                 description,
@@ -149,14 +150,14 @@ export default function ProductModal({ isOpen, onClose, onSuccess, product }: Pr
                             placeholder={tx("למשל: קנואה, בוסם ארמף...")} />
                     </div>
 
-                    <div>
+                    {barcodeEnabled && <div>
                         <label htmlFor="inventory-barcode" className="block text-xs font-bold text-ink-subtle mb-2">{tx("ברקוד (אופציונלי)")}</label>
                         <input id="inventory-barcode" value={barcode} onChange={e => setBarcode(e.target.value)} maxLength={128}
                             autoComplete="off" autoCorrect="off" spellCheck={false} dir="ltr"
                             onKeyDown={e => { if (e.key === "Enter") e.preventDefault(); }}
                             className="w-full px-4 py-3 bg-surface-muted rounded-card outline-none focus:ring-2 focus:ring-brand-text"
                             placeholder={tx("הקלד או סרוק ברקוד")} />
-                    </div>
+                    </div>}
 
                     <div className="grid grid-cols-2 gap-3">
                         <div>

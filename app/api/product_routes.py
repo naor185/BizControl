@@ -82,6 +82,12 @@ def get_sales_history(
     return [dict(row._mapping) for row in rows]
 
 
+@router.get("/capabilities")
+def product_capabilities(ctx: AuthContext = Depends(require_studio_ctx)):
+    """Frontend can expose optional barcode entry only once the new backend is active."""
+    return {"barcode": True}
+
+
 @router.get("/{product_id}", response_model=ProductResponse)
 def get_product(
     product_id: uuid.UUID,

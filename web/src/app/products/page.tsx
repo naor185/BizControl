@@ -17,6 +17,7 @@ export default function ProductsPage() {
     const [editingProduct, setEditingProduct] = useState<Product | null>(null);
     const [salesHistory, setSalesHistory] = useState<any[]>([]);
     const [showHistory, setShowHistory] = useState(false);
+    const [barcodeEnabled, setBarcodeEnabled] = useState(false);
 
     const fetchProducts = async () => {
         try {
@@ -26,6 +27,15 @@ export default function ProductsPage() {
                 apiFetch<any[]>("/api/products/sales-history")
             ]);
             setProducts(productsData);
+            // Vercel and Railway may finish their builds in either order. Until the API
+            // advertises the capability, do not show or send a barcode the old server would drop.
+            if (productsData.some(p => Object.prototype.hasOwnProperty.call(p, "barcode"))) {
+                setBarcodeEnabled(true);
+            } else {
+                apiFetch<{ barcode: boolean }>("/api/products/capabilities")
+                    .then(c => setBarcodeEnabled(c.barcode === true))
+                    .catch(() => setBarcodeEnabled(false));
+            }
             setSalesHistory(salesData);
         } catch (err: any) {
             console.error(err);
@@ -65,7 +75,7 @@ export default function ProductsPage() {
                             <span className="absolute inset-y-0 start-4 flex items-center text-ink-subtle"><Search className="h-4 w-4" aria-hidden /></span>
                             <input
                                 type="text"
-                                placeholder={tx("חפש מוצר, קטגוריה או ברקוד...")}
+                                placeholder={tx(barcodeEnabled ? "חפש מוצר, קטגוריה או ברקוד..." : "חפש מוצר או קטגוריה...")}
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 className="w-full ps-12 pe-4 py-3 bg-white border border-line rounded-card shadow-raised focus:ring-2 focus:ring-brand-text outline-none transition-all font-medium"
@@ -183,6 +193,7 @@ export default function ProductsPage() {
                     onClose={() => setIsModalOpen(false)}
                     onSuccess={fetchProducts}
                     product={editingProduct}
+                    barcodeEnabled={barcodeEnabled}
                 />
             </AppShell>
         </RequireAuth>

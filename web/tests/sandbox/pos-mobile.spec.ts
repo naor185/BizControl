@@ -124,6 +124,7 @@ test("inventory barcode entry and search", async ({page, context}, info) => {
   await page.setViewportSize({width:1280,height:900});
   const wall=await prepare(context,"owner"); watch(page,wall);
   let catalog=[...PRODUCTS] as any[];
+  await page.route(/\/api\/products\/capabilities$/,r=>r.fulfill({json:{barcode:true}}));
   let created:any=null;
   await page.route(/\/api\/products\/?(?:\?.*)?$/, async r=>{
     if(r.request().method()==="GET")return r.fulfill({json:catalog});
@@ -169,5 +170,18 @@ test("catalog name search remains compatible with older API", async ({page,conte
   await dialog.getByRole("button",{name:/משחת טיפול/}).click();
   await dialog.getByRole("button",{name:"חזרה לקופה",exact:true}).click();
   await expect(page.locator('[data-tour="pos-checkout"]')).toContainText("45.00");
+  expect(wall.blocked).toEqual([]); expect(wall.pageErrors).toEqual([]);
+});
+
+test("inventory prevents barcode entry before backend supports it", async ({page,context},info)=>{
+  test.skip(info.project.name!=="desktop");
+  await page.setViewportSize({width:1280,height:900});
+  const wall=await prepare(context,"owner"); watch(page,wall);
+  await page.route(/\/api\/products\/capabilities$/,r=>r.fulfill({status:422,json:{detail:"old API"}}));
+  await page.route(/\/api\/products\/?(?:\?.*)?$/,r=>r.fulfill({json:PRODUCTS}));
+  await page.goto(WEB+"/products",{waitUntil:"domcontentloaded"});
+  await page.getByRole("button",{name:/הוספת מוצר חדש/}).click({timeout:90000});
+  await expect(page.locator("form").getByPlaceholder("למשל: קנואה, בוסם ארמף...")).toBeVisible();
+  await expect(page.locator("#inventory-barcode")).toHaveCount(0);
   expect(wall.blocked).toEqual([]); expect(wall.pageErrors).toEqual([]);
 });

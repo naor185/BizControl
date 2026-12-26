@@ -8,6 +8,7 @@ from tests.conftest import register_and_login
 def test_product_barcode_roundtrip_and_tenant_isolation(client):
     owner = register_and_login(client, "barcode-shop", "owner@barcode-shop.example.com")
     other = register_and_login(client, "barcode-second-shop", "owner@barcode-second-shop.example.com")
+    assert client.get("/api/products/capabilities", headers=owner).json() == {"barcode": True}
     sample = {"name": "Demo product", "price": "25.00", "stock_quantity": 5}
     old_style = client.post("/api/products/", headers=owner, json=sample)
     assert old_style.status_code == 201, old_style.text
