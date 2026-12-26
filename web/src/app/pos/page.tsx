@@ -11,13 +11,14 @@ import AppShell from "@/components/AppShell";
 import RequireAuth from "@/components/RequireAuth";
 import PinModal from "@/components/PinModal";
 import ClientCouponOffer from "@/components/ClientCouponOffer";
-import { Tag, Gift, X, Banknote, CreditCard, Smartphone, Landmark, CircleCheck, Package, Crown, ShoppingCart, Star } from "lucide-react";
+import { Tag, Gift, X, Banknote, CreditCard, Smartphone, Landmark, CircleCheck, Package, Crown, ShoppingCart, Star, ChevronDown } from "lucide-react";
 
 import { tx, intl } from "@/lib/i18n";
 import InstallmentsPicker from "@/components/pay/InstallmentsPicker";
 import NewClientForm from "@/components/NewClientForm";
 import NoPointsSwitch from "@/components/pay/NoPointsSwitch";
 import CardPay, { type CardSetup } from "@/components/pay/CardPay";
+type PosService = { id: string; name: string; price_cents: number; category?: string | null; };
 type Product = { id: string; name: string; price: number; category: string | null; stock_quantity: number; image_url: string | null; };
 type CartItem = { key: string; product_id: string | null; description: string; quantity: number; unit_price_cents: number; };
 type ClientResult = { id: string; full_name: string; name?: string; phone: string | null; is_club_member?: boolean; loyalty_points?: number; };
@@ -216,7 +217,7 @@ export default function PosPage() {
     const [itemDesc, setItemDesc] = useState("");
     // The business's treatments, ready under the description — a tap writes it (several join: "א + ב"), so nothing has to
     // be typed (the owner, 2026-10-12). Their prices fill the calculator only while no amount was typed by hand.
-    const [services, setServices] = useState<{ id: string; name: string; price_cents: number }[]>([]);
+    const [services, setServices] = useState<PosService[]>([]);
     const [autoPrice, setAutoPrice] = useState<string | null>(null);
     const [discountPct, setDiscountPct] = useState(0);
     const [showDiscountPicker, setShowDiscountPicker] = useState(false);
@@ -242,14 +243,21 @@ export default function PosPage() {
     const [noPointsPicked, setNoPoints] = useState(false);
     const noPoints = !!client?.is_club_member && noPointsPicked;
 
-    // Mobile: which panel is active
-    const [mobileTab, setMobileTab] = useState<"pad" | "cart">("pad");
+    const [isMobile, setIsMobile] = useState(false);
+    const [openServiceGroup, setOpenServiceGroup] = useState<string | null>(null);
+    useEffect(() => {
+        const query = window.matchMedia("(max-width: 767px)");
+        const update = () => setIsMobile(query.matches);
+        update();
+        query.addEventListener("change", update);
+        return () => query.removeEventListener("change", update);
+    }, []);
 
     const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     useEffect(() => {
         apiFetch<Product[]>("/api/products/?is_active=true").then(setProducts).catch(() => {});
-        apiFetch<{ id: string; name: string; price_cents: number }[]>("/api/services").then(setServices).catch(() => {});
+        apiFetch<PosService[]>("/api/services").then(setServices).catch(() => {});
         apiFetch<{ id: string; display_name: string | null; email: string }[]>("/api/users/artists")
             .then(list => { setTeam(list); setPerformerId(p => p || getCurrentUserId() || list[0]?.id || ""); })
             .catch(() => {});
@@ -279,8 +287,15 @@ export default function PosPage() {
     }, []);
 
     const pickedNames = itemDesc.split(" + ").map(n => n.trim()).filter(Boolean);
-    const toggleService = (name: string) => {
-        const names = pickedNames.includes(name) ? pickedNames.filter(n => n !== name) : [...pickedNames, name];
+    const grouped = new Map<string, PosService[]>();
+    services.forEach(s => {
+        const key = s.category?.trim() || "";
+        grouped.set(key, [...(grouped.get(key) || []), s]);
+    });
+    const serviceGroups = [...grouped.entries()]
+        .map(([key, items]) => ({ key, name: key || tx("כללי"), items }))
+        .sort((a, b) => Number(!a.key) - Number(!b.key));
+    const applyServiceNames = (names: string[]) => {
         setItemDesc(names.join(" + "));
         if (calcDisplay === "0" || calcDisplay === autoPrice) {
             const sum = names.reduce((t, n) => t + (services.find(s => s.name === n)?.price_cents || 0), 0) / 100;
@@ -290,12 +305,15 @@ export default function PosPage() {
         }
     };
 
+    const toggleService = (name: string) => {
+        applyServiceNames(pickedNames.includes(name) ? pickedNames.filter(n => n !== name) : [...pickedNames, name]);
+    };
+
     const handleAddItem = useCallback(() => {
         const price = parseFloat(calcDisplay);
         if (isNaN(price) || price <= 0) { toast.error(tx("הכנס מחיר")); return; }
         setCart(prev => [...prev, { key: `m-${Date.now()}`, product_id: null, description: itemDesc.trim() || tx("פריט"), quantity: 1, unit_price_cents: Math.round(price * 100) }]);
-        setCalcDisplay("0"); setItemDesc(""); setAutoPrice(null);
-        if (window.innerWidth < 768) setMobileTab("cart");
+        setCalcDisplay("0"); setItemDesc(""); setAutoPrice(null); setOpenServiceGroup(null);
     }, [calcDisplay, itemDesc]);
 
     const addProduct = (product: Product) => {
@@ -309,7 +327,6 @@ export default function PosPage() {
             if (ex) return prev.map(i => i.product_id === product.id ? { ...i, quantity: i.quantity + 1 } : i);
             return [...prev, { key: product.id, product_id: product.id, description: product.name, quantity: 1, unit_price_cents: Math.round(Number(product.price) * 100) }];
         });
-        if (window.innerWidth < 768) setMobileTab("cart");
     };
 
     const updateQty = (key: string, delta: number) => {
@@ -482,7 +499,7 @@ export default function PosPage() {
         setUsePoints(false); setPointsRedeemed(0);
         setGiftCardCode(""); setGiftCardInfo(null); setGiftCardDiscount(0); setGiftCardError("");
         setInstallments(1); setShowCodes(false); setNoPoints(false);
-        setMobileTab("pad");
+        setOpenServiceGroup(null);
     };
 
     const handleCheckout = async (performer: string | null) => {
@@ -524,25 +541,23 @@ export default function PosPage() {
         finally { setLoading(false); }
     };
 
-    // ── Left Panel (Calculator + Products) ────────────────────────────────────
-    const LeftPanel = (
-        <div className="flex flex-col h-full overflow-hidden bg-white">
-            {/* Calc display */}
+    const AmountPanel = (
             <div className="bg-ink text-white px-4 py-2 shrink-0">
                 <div className="text-xs text-ink-subtle h-4 truncate">{itemDesc || " "}</div>
-                <div className="text-2xl font-mono font-bold text-start">
+                <div data-pos-amount className="text-2xl font-mono font-bold text-start">
                     ₪{parseFloat(calcDisplay || "0").toLocaleString(intl(), { minimumFractionDigits: calcDisplay.includes(".") ? calcDisplay.split(".")[1]?.length || 0 : 0 })}
                 </div>
             </div>
-            {/* Desc input */}
-            <div className="px-4 md:px-2 pt-2 shrink-0">
+    );
+    const DescriptionPanel = (
+            <div data-pos-description className="px-4 md:px-2 pt-2 shrink-0">
                 <input value={itemDesc} onChange={e => setItemDesc(e.target.value)} placeholder={tx("תיאור...")}
-                    className="w-full border border-line rounded-control px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-success"
+                    className="w-full border border-line rounded-control px-3 py-2 md:py-1.5 text-base md:text-sm focus:outline-none focus:ring-2 focus:ring-success"
                     onKeyDown={e => e.key === "Enter" && handleAddItem()} />
             </div>
-            {/* Numpad — compact, with "add to cart" right under it: on a short screen the services above the pad pushed
-                the button off the screen (the owner, 2026-12-13: "the add button falls off; the numbers are big") */}
-            <div data-tour="pos-pad" className="grid grid-cols-3 gap-1.5 px-4 md:px-3 pt-2 shrink-0">
+    );
+    const KeypadPanel = (
+            <div data-tour="pos-pad" dir={isMobile ? "ltr" : undefined} className="grid grid-cols-3 gap-1.5 px-4 md:px-3 pt-2 shrink-0">
                 {[["7","8","9"],["4","5","6"],["1","2","3"],[".", "0","⌫"]].flat().map(k => (
                     <button key={k} type="button" onClick={() => handleNumKey(k)}
                         className={`h-11 rounded-control font-bold text-lg transition-all active:scale-95 ${k === "⌫" ? "bg-danger-soft text-danger border border-danger/25 hover:bg-danger/15" : "bg-surface-muted border border-line text-ink hover:bg-success-soft hover:border-success/25"}`}>
@@ -550,16 +565,17 @@ export default function PosPage() {
                     </button>
                 ))}
             </div>
-            {/* Add button */}
+    );
+    const AddPanel = (
             <div className="px-4 md:px-3 pt-2 pb-2 shrink-0 border-b border-line">
                 <button type="button" data-tour="pos-add" onClick={handleAddItem} disabled={calcDisplay === "0" || parseFloat(calcDisplay) <= 0}
                     className="w-full bg-success hover:bg-success/90 disabled:opacity-40 text-white font-bold min-h-11 rounded-control text-sm transition-all active:scale-95 shadow-raised">
                     {tx("+ הוסף לעגלה")}
                 </button>
             </div>
-            {/* everything to pick from — the services, the categories, the products — scrolls together */}
-            <div className="flex-1 min-h-0 overflow-y-auto">
-                {services.length > 0 && (
+    );
+    const FlatServices = (
+services.length > 0 && (
                     <div data-tour="pos-services" className="px-4 md:px-3 pt-2">
                         <div className="text-[11px] font-bold text-ink-subtle mb-1.5">{tx("טיפולים")}</div>
                         <div className="flex flex-wrap gap-1.5" role="group" aria-label={tx("טיפולים מוכנים")}>
@@ -574,8 +590,51 @@ export default function PosPage() {
                             })}
                         </div>
                     </div>
-                )}
-                {/* Category filter */}
+                )
+    );
+
+    const MobileServices = services.length > 0 && (
+        <div data-tour="pos-services" className="px-4 pt-3 pb-1">
+            <div className="text-xs font-bold text-ink-muted mb-2">{tx("טיפולים")}</div>
+            <div className="grid grid-cols-2 gap-2" aria-label={tx("קטגוריות טיפולים")} role="group">
+                {serviceGroups.map(group => {
+                    const active = openServiceGroup === group.key;
+                    const picked = group.items.some(s => pickedNames.includes(s.name));
+                    return <button key={group.key} type="button"
+                        aria-expanded={group.items.length > 1 ? active : undefined}
+                        aria-pressed={group.items.length === 1 ? picked : undefined}
+                        onClick={() => {
+                            if (group.items.length === 1) { setOpenServiceGroup(null); toggleService(group.items[0].name); return; }
+                            setOpenServiceGroup(active ? null : group.key);
+                        }}
+                        className={"min-h-11 rounded-control border px-3 text-start text-sm font-semibold flex items-center justify-between gap-2 " + (active || picked ? "border-success bg-success-soft text-success" : "border-line bg-white text-ink")}>
+                        <span>{group.items.length === 1 ? group.items[0].name : group.name}</span>{group.items.length > 1 && <ChevronDown className={"w-4 h-4 shrink-0 transition-transform " + (active ? "rotate-180" : "")} aria-hidden />}
+                    </button>;
+                })}
+            </div>
+            {serviceGroups.filter(g => g.key === openServiceGroup && g.items.length > 1).map(group => (
+                <div key={group.key} className="mt-2 border border-line rounded-control p-2 bg-surface-muted flex flex-wrap gap-1.5" role="group" aria-label={group.name}>
+                    {group.items.map(svc => {
+                        const on = pickedNames.includes(svc.name);
+                        return <button key={svc.id} type="button" aria-pressed={on}
+                            onClick={() => {
+                                const general = group.items.find(s => s.name.trim() === group.key);
+                                if (on || !general) { toggleService(svc.name); return; }
+                                const names = svc.id === general.id
+                                    ? pickedNames.filter(n => !group.items.some(s => s.name === n))
+                                    : pickedNames.filter(n => n !== general.name);
+                                applyServiceNames([...names, svc.name]);
+                            }}
+                            className={"min-h-10 px-3 rounded-control text-sm font-semibold border " + (on ? "bg-success text-white border-success" : "bg-white text-ink border-line")}>
+                            {svc.name}
+                        </button>;
+                    })}
+                </div>
+            ))}
+        </div>
+    );
+    const ProductsPanel = (
+        <>
                 <div className="flex gap-1 px-4 md:px-3 pt-3 overflow-x-auto">
                     {[null, ...categories].map(cat => (
                         <button key={cat ?? "all"} type="button" onClick={() => setCategoryFilter(cat)}
@@ -597,9 +656,9 @@ export default function PosPage() {
                                 <button key={p.id} type="button" onClick={() => addProduct(p)} disabled={p.stock_quantity === 0}
                                     className={`bg-white rounded-control border p-2 text-start transition-all active:scale-95 ${p.stock_quantity === 0 ? "opacity-40 cursor-not-allowed border-line" : "border-line hover:border-success hover:shadow-raised"}`}>
                                     {p.image_url
-                                        ? <img src={p.image_url} alt={p.name} className="w-full h-10 object-cover rounded-control mb-1" />
-                                        : <div className="w-full h-10 bg-surface-muted rounded-control mb-1 flex items-center justify-center"><Package className="h-5 w-5 text-ink-subtle" aria-hidden /></div>}
-                                    <div className="font-semibold text-ink text-xs truncate leading-tight">{p.name}</div>
+                                        ? <img src={p.image_url} alt={p.name} className="w-full aspect-[4/3] object-contain bg-surface-muted md:aspect-auto md:h-10 md:object-cover rounded-control mb-1" />
+                                        : <div className="w-full aspect-[4/3] md:aspect-auto md:h-10 bg-surface-muted rounded-control mb-1 flex items-center justify-center"><Package className="h-5 w-5 text-ink-subtle" aria-hidden /></div>}
+                                    <div className="font-semibold text-ink text-sm md:text-xs break-words md:truncate leading-tight">{p.name}</div>
                                     <div className="text-success font-bold text-xs">₪{Number(p.price).toFixed(2)}</div>
                                     <div className={`text-[9px] ${p.stock_quantity <= 3 ? "text-danger" : "text-ink-subtle"}`}>
                                         {p.stock_quantity === 0 ? tx("אזל") : tx("{0} במלאי", { 0: p.stock_quantity })}
@@ -609,15 +668,10 @@ export default function PosPage() {
                         </div>
                     )}
                 </div>
-            </div>
-        </div>
+        </>
     );
-
-    // ── Right Panel (Cart + Checkout) ─────────────────────────────────────────
-    const RightPanel = (
-        <div className="flex flex-col h-full overflow-hidden bg-surface-muted">
-            {/* Client — prominent */}
-            <div className="bg-white border-b border-line px-4 py-3 shrink-0">
+    const ClientPanel = (
+            <div data-pos-client className="bg-white border-b border-line px-4 py-3 shrink-0">
                 <div className="flex items-center justify-between mb-2">
                     <span className="text-sm font-bold text-ink">{tx("לקוח")}</span>
                     <button type="button" onClick={() => setShowAddClient(true)} className="text-sm text-success font-bold hover:text-success">{tx("+ לקוח חדש")}</button>
@@ -635,7 +689,7 @@ export default function PosPage() {
                 ) : (
                     <div className="relative">
                         <input value={clientSearch} onChange={e => setClientSearch(e.target.value)} placeholder={tx("חפש שם או טלפון...")}
-                            className="w-full border-2 border-line rounded-control px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-success focus:border-success" />
+                            className="w-full border-2 border-line rounded-control px-4 py-2.5 text-base md:text-sm focus:outline-none focus:ring-2 focus:ring-success focus:border-success" />
                         {searchLoading && <div className="absolute end-3 top-1/2 -translate-y-1/2 w-4 h-4 border-2 border-line-strong border-t-success rounded-full animate-spin" />}
                         {clientResults.length > 0 && (
                             <div className="absolute top-full mt-1 w-full bg-white border border-line rounded-control shadow-lg overflow-hidden z-30">
@@ -654,21 +708,21 @@ export default function PosPage() {
                     </div>
                 )}
             </div>
-
-            {/* Cart items — fills available height */}
-            <div className="flex-1 min-h-0 overflow-y-auto px-3 py-2 space-y-2">
+    );
+    const CartPanel = (
+            <div className="md:flex-1 min-h-0 md:overflow-y-auto px-3 py-2 space-y-2">
                 {cart.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center h-full text-ink-subtle py-12">
-                        <ShoppingCart className="mb-3 h-12 w-12" aria-hidden />
+                    <div className="flex flex-col items-center justify-center md:h-full text-ink-subtle py-4 md:py-12">
+                        <ShoppingCart className="mb-2 h-7 w-7 md:mb-3 md:h-12 md:w-12" aria-hidden />
                         <div className="text-sm font-medium">{tx("העגלה ריקה")}</div>
                     </div>
                 ) : cart.map(item => (
-                    <div key={item.key} className="flex items-center gap-3 bg-white rounded-control border border-line px-4 py-3 shadow-raised">
+                    <div key={item.key} className="flex items-center gap-1.5 md:gap-3 bg-white rounded-control border border-line px-2 md:px-4 py-3 shadow-raised">
                         <div className="flex-1 min-w-0">
-                            <div className="text-sm font-semibold text-ink truncate">{item.description}</div>
+                            <div className="text-sm font-semibold text-ink break-words md:truncate">{item.description}</div>
                             <div className="text-xs text-ink-subtle mt-0.5">₪{(item.unit_price_cents/100).toFixed(2)}</div>
                         </div>
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-1 md:gap-1.5">
                             <button type="button" onClick={() => updateQty(item.key, -1)} className="w-8 h-8 rounded-control bg-surface-muted hover:bg-line flex items-center justify-center text-ink-muted text-base font-bold">−</button>
                             <span className="w-6 text-center text-sm font-bold">{item.quantity}</span>
                             <button type="button" onClick={() => updateQty(item.key, 1)} className="w-8 h-8 rounded-control bg-surface-muted hover:bg-line flex items-center justify-center text-ink-muted text-base font-bold">+</button>
@@ -678,9 +732,9 @@ export default function PosPage() {
                     </div>
                 ))}
             </div>
-
-            {/* Bottom: totals + payment + checkout — scrolls on a short screen instead of being cut off */}
-            <div className="bg-white border-t border-line px-3 py-2 space-y-2 shrink-0 max-h-[70%] overflow-y-auto">
+    );
+    const CheckoutPanel = (
+            <div className="bg-white border-t border-line px-3 py-2 space-y-2 shrink-0 md:max-h-[70%] md:overflow-y-auto">
                 {/* Discount + Coupon — same row */}
                 <div className="flex gap-2 items-center">
                     {/* Discount toggle */}
@@ -869,6 +923,19 @@ export default function PosPage() {
                     </button>
                 )}
             </div>
+    );
+
+    const LeftPanel = (
+        <div className="flex flex-col h-full overflow-hidden bg-white">
+            {AmountPanel}{DescriptionPanel}{KeypadPanel}{AddPanel}
+            <div className="flex-1 min-h-0 overflow-y-auto">
+                {FlatServices}{ProductsPanel}
+            </div>
+        </div>
+    );
+    const RightPanel = (
+        <div className="flex flex-col h-full overflow-hidden bg-surface-muted">
+            {ClientPanel}{CartPanel}{CheckoutPanel}
         </div>
     );
 
@@ -877,35 +944,30 @@ export default function PosPage() {
         <AppShell title={tx("קופה")} fullBleed>
         <div className="h-full overflow-hidden bg-surface-muted">
 
-            {/* ── DESKTOP: 2 columns side by side ── */}
-            <div className="hidden md:flex h-full">
-                <div className="w-80 shrink-0 border-e border-line shadow-raised">{LeftPanel}</div>
-                <div className="flex-1 min-w-0">{RightPanel}</div>
-            </div>
+            {isMobile ? (
+                <div data-pos-mobile className="md:hidden h-full overflow-y-auto overscroll-contain bg-surface-muted">
+                    {ClientPanel}
+                    <section className="bg-white border-b border-line">
+                        {DescriptionPanel}{MobileServices}{KeypadPanel}{AmountPanel}{AddPanel}
+                    </section>
+                    <section data-pos-cart className="border-b border-line">
+                        <div className="flex items-center justify-between px-4 pt-3 pb-1 text-sm font-bold text-ink">
+                            <span>{tx("עגלה")}</span><span className="text-xs text-ink-muted">{cartCount}</span>
+                        </div>
+                        {CartPanel}{CheckoutPanel}
+                    </section>
+                    <section data-pos-products className="bg-white pb-4">
+                        <h2 className="px-4 pt-3 text-sm font-bold text-ink">{tx("מוצרים")}</h2>
+                        {ProductsPanel}
+                    </section>
+                </div>
+            ) : (
+                <div className="hidden md:flex h-full">
+                    <div className="w-80 shrink-0 border-e border-line shadow-raised">{LeftPanel}</div>
+                    <div className="flex-1 min-w-0">{RightPanel}</div>
+                </div>
+            )}
 
-            {/* ── MOBILE: Tab switching ── */}
-            <div className="flex flex-col md:hidden h-full">
-                {/* Mobile tab bar */}
-                <div className="flex bg-white border-b border-line shrink-0">
-                    <button type="button" onClick={() => setMobileTab("pad")}
-                        className={`flex-1 py-2.5 text-sm font-bold transition-colors ${mobileTab === "pad" ? "text-success border-b-2 border-success" : "text-ink-muted"}`}>
-                        {tx("מחשבון")}
-                    </button>
-                    <button type="button" onClick={() => setMobileTab("cart")}
-                        className={`flex-1 py-2.5 text-sm font-bold transition-colors relative ${mobileTab === "cart" ? "text-success border-b-2 border-success" : "text-ink-muted"}`}>
-                        {tx("עגלה")}
-                        {cartCount > 0 && (
-                            <span className="absolute top-1.5 start-6 bg-success text-white text-[9px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
-                                {cartCount}
-                            </span>
-                        )}
-                    </button>
-                </div>
-                {/* Mobile panel */}
-                <div className="flex-1 min-h-0">
-                    {mobileTab === "pad" ? LeftPanel : RightPanel}
-                </div>
-            </div>
         </div>
 
         {/* Modals */}
