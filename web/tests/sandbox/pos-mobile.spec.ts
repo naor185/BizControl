@@ -1,15 +1,22 @@
 import { test, expect, prepare, watch, settle, WEB, RUN_DIR } from "./support";
 import { CLIENTS, ARTISTS, PRODUCTS } from "./data.mjs";
 import path from "node:path";
-for (const width of [360,390,430,1440]) test("POS unified checkout " + width, async ({page, context}, info) => {
+for (const width of [360,390,430,768,1024,1280,1440,1920]) test("POS unified checkout " + width, async ({page, context}, info) => {
   test.skip(info.project.name !== "desktop");
   await page.setViewportSize({width, height:width >= 768 ? 900 : 844});
   const wall=await prepare(context,"owner"); watch(page,wall);
   let checkout: any = null;
   await page.route(/\/api\/notifications(?:\?.*)?$/,r=>r.fulfill({json:[]}));
   await page.route(/\/api\/notifications\/unread-count(?:\?.*)?$/,r=>r.fulfill({json:{count:0}}));
-  const picture="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="240"><rect width="120" height="240" fill="#e5e7eb"/><circle cx="60" cy="40" r="32" fill="#334155"/><circle cx="60" cy="200" r="32" fill="#334155"/></svg>');
-  await page.route(/\/api\/products\/?\?is_active=true/,async r=>r.fulfill({json:PRODUCTS.map((p,i)=>({...p,image_url:i===4?picture:null}))}));
+  const art = [
+    '<rect x="32" y="28" width="56" height="160" rx="12" fill="#dbe5de"/><rect x="34" y="188" width="52" height="24" rx="4" fill="#36433d"/><rect x="43" y="85" width="34" height="55" rx="4" fill="#ffffff"/><path d="M48 99h24M48 108h24M48 117h17" stroke="#586b60" stroke-width="3"/>',
+    '<circle cx="60" cy="110" r="36" stroke="#a0a9aa" stroke-width="12" fill="none"/><circle cx="60" cy="74" r="9" fill="#e3e6e7" stroke="#687679" stroke-width="2"/>',
+    '<rect x="15" y="72" width="90" height="86" rx="16" fill="#e0cebb"/><path d="M29 99h62M29 109h50" stroke="#ad987f" stroke-width="3"/>',
+    '<rect x="35" y="78" width="50" height="140" rx="8" fill="#a8b8bf"/><rect x="45" y="49" width="30" height="29" fill="#334155"/><rect x="42" y="130" width="36" height="50" rx="3" fill="#fff"/>',
+    '<rect x="18" y="17" width="84" height="206" rx="20" fill="#bfdde1" stroke="#65848a" stroke-width="4"/><path d="M28 38h64M28 202h64" stroke="#7ca0a6" stroke-width="3"/><circle cx="60" cy="120" r="25" fill="#e9f6f7"/>'
+  ];
+  const picture=(i:number)=>"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="240" viewBox="0 0 120 240">'+art[i]+'</svg>');
+  await page.route(/\/api\/products\/?\?is_active=true/,async r=>r.fulfill({json:PRODUCTS.map((p,i)=>({...p,image_url:picture(i)}))}));
   await page.route(/\/api\/pos\/checkout$/,async r=>{
     expect(r.request().method()).toBe("POST");
     checkout=r.request().postDataJSON();
@@ -20,16 +27,25 @@ for (const width of [360,390,430,1440]) test("POS unified checkout " + width, as
   if(mobile) await expect(page.locator("[data-pos-mobile]")).toBeVisible({timeout:90000});
   await expect(page.locator("[data-pos-client]")).toBeVisible({timeout:90000});
   await settle(page);
-  if(!mobile) await page.screenshot({path:path.join(RUN_DIR,"pos-"+width+"-empty.png"),animations:"disabled",stylePath:path.join(process.cwd(),"tests/sandbox/screenshot.css")});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBeTruthy();
+  if(!mobile) {
+    await expect(page.locator("[data-pos-desktop]")).toBeVisible();
+    const rects=await page.evaluate(()=>["[data-pos-entry]","[data-pos-products]","[data-pos-cart]"].map(sel=>{const r=document.querySelector(sel)!.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom};}));
+    for(let i=0;i<rects.length;i++) for(let j=i+1;j<rects.length;j++){
+      const a=rects[i],b=rects[j];
+      expect(Math.min(a.right,b.right)-Math.max(a.x,b.x)<=1 || Math.min(a.bottom,b.bottom)-Math.max(a.y,b.y)<=1).toBeTruthy();
+    }
+  }
+  if(!mobile) await page.screenshot({path:path.join(RUN_DIR,"pos-"+width+"-empty.png"),animations:"disabled",style:"nextjs-portal { display: none !important; }"});
   const search=page.getByPlaceholder("חפש שם או טלפון...");
   await search.fill(CLIENTS[1].full_name);
   await page.getByRole("button",{name:new RegExp(CLIENTS[1].full_name)}).click();
   const services=page.locator('[data-tour="pos-services"]');
-  if(mobile){
+  {
     await expect(services.getByRole("button",{name:"הליקס",exact:true})).toHaveCount(0);
     await services.getByRole("button",{name:"פירסינג",exact:true}).click();
     await expect(services.getByRole("button",{name:"הליקס",exact:true})).toBeVisible();
-    await page.screenshot({path:path.join(RUN_DIR,"pos-"+width+"-categories.png"),animations:"disabled",stylePath:path.join(process.cwd(),"tests/sandbox/screenshot.css")});
+    await page.screenshot({path:path.join(RUN_DIR,"pos-"+width+"-categories.png"),animations:"disabled",style:"nextjs-portal { display: none !important; }"});
   }
   await services.getByRole("button",{name:"הליקס",exact:true}).click();
   const pad=page.locator('[data-tour="pos-pad"]');
@@ -40,27 +56,33 @@ for (const width of [360,390,430,1440]) test("POS unified checkout " + width, as
     const order=await page.evaluate(()=>["[data-pos-client]","[data-pos-description]","[data-tour=pos-pad]","[data-pos-amount]","[data-tour=pos-add]","[data-pos-cart]","[data-pos-products]"].map(sel=>document.querySelector(sel)!.getBoundingClientRect().top));
     expect(order.every((n,i)=>i===0||n>order[i-1])).toBeTruthy();
     await page.locator('[data-tour="pos-add"]').scrollIntoViewIfNeeded();
-    await page.screenshot({path:path.join(RUN_DIR,"pos-"+width+"-keypad.png"),animations:"disabled",stylePath:path.join(process.cwd(),"tests/sandbox/screenshot.css")});
+    await page.screenshot({path:path.join(RUN_DIR,"pos-"+width+"-keypad.png"),animations:"disabled",style:"nextjs-portal { display: none !important; }"});
   }
+  if(!mobile) await page.screenshot({path:path.join(RUN_DIR,"pos-"+width+"-keypad.png"),animations:"disabled",style:"nextjs-portal { display: none !important; }"});
   await page.locator('[data-tour="pos-add"]').click();
   await expect(page.getByText("הליקס",{exact:true}).last()).toBeVisible();
-  if(mobile) await expect(page.locator("[data-pos-client]")).toContainText(CLIENTS[1].full_name);
+  await expect(page.locator("[data-pos-client]")).toContainText(CLIENTS[1].full_name);
   const product=page.getByRole("button",{name:/כרית קירור/});
   await product.scrollIntoViewIfNeeded();
-  if(mobile){
+  {
     const img=product.locator("img");
     await expect(img).toBeVisible();
     expect(await img.evaluate(e=>getComputedStyle(e).objectFit)).toBe("contain");
-    await page.screenshot({path:path.join(RUN_DIR,"pos-"+width+"-products.png"),animations:"disabled",stylePath:path.join(process.cwd(),"tests/sandbox/screenshot.css")});
+    await page.screenshot({path:path.join(RUN_DIR,"pos-"+width+"-products.png"),animations:"disabled",style:"nextjs-portal { display: none !important; }"});
   }
   await product.click();
+  const row=page.locator("[data-pos-cart]").getByText("כרית קירור",{exact:true}).locator("../..");
+  await row.getByRole("button",{name:"+",exact:true}).click();
+  await expect(page.locator('[data-tour="pos-checkout"]')).toContainText("235.50");
+  await row.getByRole("button",{name:"−",exact:true}).click();
   const charge=page.locator('[data-tour="pos-checkout"]');
   await expect(charge).toContainText("210.50");
   // Existing receipt toggle: disable before a synthetic cash charge.
   const receipt=page.getByTitle("בטל שליחת קבלה");
   await receipt.click();
   await charge.scrollIntoViewIfNeeded();
-  await page.screenshot({path:path.join(RUN_DIR,"pos-"+width+"-cart.png"),animations:"disabled",stylePath:path.join(process.cwd(),"tests/sandbox/screenshot.css")});
+  await page.waitForTimeout(800);
+  await page.screenshot({path:path.join(RUN_DIR,"pos-"+width+"-cart.png"),animations:"disabled",style:"nextjs-portal { display: none !important; }"});
   await charge.click();
   expect(checkout).toBeNull();
   const dialog=page.getByRole("dialog");

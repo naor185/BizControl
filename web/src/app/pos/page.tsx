@@ -542,58 +542,40 @@ export default function PosPage() {
     };
 
     const AmountPanel = (
-            <div className="bg-ink text-white px-4 py-2 shrink-0">
-                <div className="text-xs text-ink-subtle h-4 truncate">{itemDesc || " "}</div>
+            <div className="bg-ink text-white px-4 py-2 shrink-0 md:mx-4 md:mt-3 md:rounded-control">
+                <div className="text-xs text-ink-subtle h-4 truncate">{itemDesc || tx("סכום")}</div>
                 <div data-pos-amount className="text-2xl font-mono font-bold text-start">
                     ₪{parseFloat(calcDisplay || "0").toLocaleString(intl(), { minimumFractionDigits: calcDisplay.includes(".") ? calcDisplay.split(".")[1]?.length || 0 : 0 })}
                 </div>
             </div>
     );
     const DescriptionPanel = (
-            <div data-pos-description className="px-4 md:px-2 pt-2 shrink-0">
-                <input value={itemDesc} onChange={e => setItemDesc(e.target.value)} placeholder={tx("תיאור...")}
-                    className="w-full border border-line rounded-control px-3 py-2 md:py-1.5 text-base md:text-sm focus:outline-none focus:ring-2 focus:ring-success"
+            <div data-pos-description className="px-4 pt-2 shrink-0">
+                {!isMobile && <label htmlFor="pos-description" className="block mb-1.5 text-xs font-semibold text-ink-muted">{tx("תיאור")}</label>}
+                <input id="pos-description" value={itemDesc} onChange={e => setItemDesc(e.target.value)} placeholder={tx("תיאור...")}
+                    className="w-full border border-line rounded-control px-3 py-2 text-base md:text-sm focus:outline-none focus:ring-2 focus:ring-success"
                     onKeyDown={e => e.key === "Enter" && handleAddItem()} />
             </div>
     );
     const KeypadPanel = (
-            <div data-tour="pos-pad" dir={isMobile ? "ltr" : undefined} className="grid grid-cols-3 gap-1.5 px-4 md:px-3 pt-2 shrink-0">
+            <div data-tour="pos-pad" dir="ltr" className="grid grid-cols-3 gap-1.5 px-4 pt-2 shrink-0">
                 {[["7","8","9"],["4","5","6"],["1","2","3"],[".", "0","⌫"]].flat().map(k => (
                     <button key={k} type="button" onClick={() => handleNumKey(k)}
-                        className={`h-11 rounded-control font-bold text-lg transition-all active:scale-95 ${k === "⌫" ? "bg-danger-soft text-danger border border-danger/25 hover:bg-danger/15" : "bg-surface-muted border border-line text-ink hover:bg-success-soft hover:border-success/25"}`}>
+                        className={`h-11 md:h-12 rounded-control font-bold text-lg transition-all active:scale-95 ${k === "⌫" ? "bg-danger-soft text-danger border border-danger/25 hover:bg-danger/15" : "bg-surface-muted border border-line text-ink hover:bg-success-soft hover:border-success/25"}`}>
                         {k}
                     </button>
                 ))}
             </div>
     );
     const AddPanel = (
-            <div className="px-4 md:px-3 pt-2 pb-2 shrink-0 border-b border-line">
+            <div className="px-4 pt-2 pb-2 md:pb-4 shrink-0 border-b md:border-b-0 border-line">
                 <button type="button" data-tour="pos-add" onClick={handleAddItem} disabled={calcDisplay === "0" || parseFloat(calcDisplay) <= 0}
                     className="w-full bg-success hover:bg-success/90 disabled:opacity-40 text-white font-bold min-h-11 rounded-control text-sm transition-all active:scale-95 shadow-raised">
                     {tx("+ הוסף לעגלה")}
                 </button>
             </div>
     );
-    const FlatServices = (
-services.length > 0 && (
-                    <div data-tour="pos-services" className="px-4 md:px-3 pt-2">
-                        <div className="text-[11px] font-bold text-ink-subtle mb-1.5">{tx("טיפולים")}</div>
-                        <div className="flex flex-wrap gap-1.5" role="group" aria-label={tx("טיפולים מוכנים")}>
-                            {services.map(svc => {
-                                const on = pickedNames.includes(svc.name);
-                                return (
-                                    <button key={svc.id} type="button" onClick={() => toggleService(svc.name)} aria-pressed={on}
-                                        className={`min-h-9 px-3 rounded-full text-sm font-semibold border transition-colors ${on ? "bg-success text-white border-success" : "bg-white text-ink border-line hover:border-success/25 hover:bg-success-soft"}`}>
-                                        {svc.name}
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    </div>
-                )
-    );
-
-    const MobileServices = services.length > 0 && (
+    const GroupedServices = services.length > 0 && (
         <div data-tour="pos-services" className="px-4 pt-3 pb-1">
             <div className="text-xs font-bold text-ink-muted mb-2">{tx("טיפולים")}</div>
             <div className="grid grid-cols-2 gap-2" aria-label={tx("קטגוריות טיפולים")} role="group">
@@ -635,32 +617,32 @@ services.length > 0 && (
     );
     const ProductsPanel = (
         <>
-                <div className="flex gap-1 px-4 md:px-3 pt-3 overflow-x-auto">
+                <div className="flex gap-1 md:gap-2 px-4 pt-3 overflow-x-auto">
                     {[null, ...categories].map(cat => (
                         <button key={cat ?? "all"} type="button" onClick={() => setCategoryFilter(cat)}
-                            className={`shrink-0 px-2 py-1 rounded-control text-xs font-medium transition-colors ${categoryFilter === cat ? "bg-ink text-white" : "bg-surface-muted text-ink-muted hover:bg-line"}`}>
+                            className={`shrink-0 px-2 py-1 md:px-3 md:py-2 rounded-control text-xs font-medium transition-colors ${categoryFilter === cat ? "bg-ink text-white" : "bg-surface-muted text-ink-muted hover:bg-line"}`}>
                             {cat ?? tx("הכל")}
                         </button>
                     ))}
                 </div>
                 {/* Products */}
-                <div className="px-4 py-2 md:p-3">
+                <div className="px-4 py-2 md:pt-3">
                     {filteredProducts.length === 0 ? (
                         <div className="text-center text-ink-subtle mt-4 text-xs">
                             <Package className="mx-auto mb-1 h-6 w-6" aria-hidden />{tx("אין מוצרים")}
                             <a href="/products" className="block text-brand-text hover:underline mt-1">{tx("הוסף מוצרים")}</a>
                         </div>
                     ) : (
-                        <div className="grid grid-cols-2 gap-1.5">
+                        <div className="grid grid-cols-2 gap-1.5 md:gap-3">
                             {filteredProducts.map(p => (
                                 <button key={p.id} type="button" onClick={() => addProduct(p)} disabled={p.stock_quantity === 0}
-                                    className={`bg-white rounded-control border p-2 text-start transition-all active:scale-95 ${p.stock_quantity === 0 ? "opacity-40 cursor-not-allowed border-line" : "border-line hover:border-success hover:shadow-raised"}`}>
+                                    className={`bg-white rounded-control border p-2 text-start min-w-0 transition-all active:scale-95 ${p.stock_quantity === 0 ? "opacity-40 cursor-not-allowed border-line" : "border-line hover:border-success hover:shadow-raised"}`}>
                                     {p.image_url
-                                        ? <img src={p.image_url} alt={p.name} className="w-full aspect-[4/3] object-contain bg-surface-muted md:aspect-auto md:h-10 md:object-cover rounded-control mb-1" />
-                                        : <div className="w-full aspect-[4/3] md:aspect-auto md:h-10 bg-surface-muted rounded-control mb-1 flex items-center justify-center"><Package className="h-5 w-5 text-ink-subtle" aria-hidden /></div>}
-                                    <div className="font-semibold text-ink text-sm md:text-xs break-words md:truncate leading-tight">{p.name}</div>
-                                    <div className="text-success font-bold text-xs">₪{Number(p.price).toFixed(2)}</div>
-                                    <div className={`text-[9px] ${p.stock_quantity <= 3 ? "text-danger" : "text-ink-subtle"}`}>
+                                        ? <img src={p.image_url} alt={p.name} className="w-full aspect-[4/3] object-contain bg-surface-muted rounded-control mb-1" />
+                                        : <div className="w-full aspect-[4/3] bg-surface-muted rounded-control mb-1 flex items-center justify-center"><Package className="h-5 w-5 text-ink-subtle" aria-hidden /></div>}
+                                    <div className="font-semibold text-ink text-sm break-words leading-tight">{p.name}</div>
+                                    <div className="text-success font-bold text-xs md:text-sm">₪{Number(p.price).toFixed(2)}</div>
+                                    <div className={`text-[9px] md:text-[11px] ${p.stock_quantity <= 3 ? "text-danger" : "text-ink-subtle"}`}>
                                         {p.stock_quantity === 0 ? tx("אזל") : tx("{0} במלאי", { 0: p.stock_quantity })}
                                     </div>
                                 </button>
@@ -710,16 +692,16 @@ services.length > 0 && (
             </div>
     );
     const CartPanel = (
-            <div className="md:flex-1 min-h-0 md:overflow-y-auto px-3 py-2 space-y-2">
+            <div className="xl:flex-1 min-h-0 xl:overflow-y-auto px-3 py-2 space-y-2">
                 {cart.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center md:h-full text-ink-subtle py-4 md:py-12">
+                    <div className="flex flex-col items-center justify-center xl:h-full text-ink-subtle py-4 md:py-12">
                         <ShoppingCart className="mb-2 h-7 w-7 md:mb-3 md:h-12 md:w-12" aria-hidden />
                         <div className="text-sm font-medium">{tx("העגלה ריקה")}</div>
                     </div>
                 ) : cart.map(item => (
-                    <div key={item.key} className="flex items-center gap-1.5 md:gap-3 bg-white rounded-control border border-line px-2 md:px-4 py-3 shadow-raised">
+                    <div key={item.key} className="flex items-center gap-1.5 md:gap-2 bg-white rounded-control border border-line px-2 md:px-3 py-3 shadow-raised">
                         <div className="flex-1 min-w-0">
-                            <div className="text-sm font-semibold text-ink break-words md:truncate">{item.description}</div>
+                            <div className="text-sm font-semibold text-ink break-words">{item.description}</div>
                             <div className="text-xs text-ink-subtle mt-0.5">₪{(item.unit_price_cents/100).toFixed(2)}</div>
                         </div>
                         <div className="flex items-center gap-1 md:gap-1.5">
@@ -734,7 +716,7 @@ services.length > 0 && (
             </div>
     );
     const CheckoutPanel = (
-            <div className="bg-white border-t border-line px-3 py-2 space-y-2 shrink-0 md:max-h-[70%] md:overflow-y-auto">
+            <div className="bg-white border-t border-line px-3 py-2 space-y-2 shrink-0 xl:max-h-[75%] xl:overflow-y-auto">
                 {/* Discount + Coupon — same row */}
                 <div className="flex gap-2 items-center">
                     {/* Discount toggle */}
@@ -925,20 +907,6 @@ services.length > 0 && (
             </div>
     );
 
-    const LeftPanel = (
-        <div className="flex flex-col h-full overflow-hidden bg-white">
-            {AmountPanel}{DescriptionPanel}{KeypadPanel}{AddPanel}
-            <div className="flex-1 min-h-0 overflow-y-auto">
-                {FlatServices}{ProductsPanel}
-            </div>
-        </div>
-    );
-    const RightPanel = (
-        <div className="flex flex-col h-full overflow-hidden bg-surface-muted">
-            {ClientPanel}{CartPanel}{CheckoutPanel}
-        </div>
-    );
-
     return (
         <RequireAuth>
         <AppShell title={tx("קופה")} fullBleed>
@@ -948,7 +916,7 @@ services.length > 0 && (
                 <div data-pos-mobile className="md:hidden h-full overflow-y-auto overscroll-contain bg-surface-muted">
                     {ClientPanel}
                     <section className="bg-white border-b border-line">
-                        {DescriptionPanel}{MobileServices}{KeypadPanel}{AmountPanel}{AddPanel}
+                        {DescriptionPanel}{GroupedServices}{KeypadPanel}{AmountPanel}{AddPanel}
                     </section>
                     <section data-pos-cart className="border-b border-line">
                         <div className="flex items-center justify-between px-4 pt-3 pb-1 text-sm font-bold text-ink">
@@ -962,9 +930,28 @@ services.length > 0 && (
                     </section>
                 </div>
             ) : (
-                <div className="hidden md:flex h-full">
-                    <div className="w-80 shrink-0 border-e border-line shadow-raised">{LeftPanel}</div>
-                    <div className="flex-1 min-w-0">{RightPanel}</div>
+                <div data-pos-desktop className="hidden md:grid h-full min-h-0 overflow-y-auto gap-3 p-3 auto-rows-max content-start lg:grid-cols-2 lg:grid-rows-[max-content_max-content] xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1.15fr)] xl:grid-rows-[minmax(0,1fr)] xl:content-stretch xl:overflow-hidden">
+                    <section data-pos-entry className="min-w-0 min-h-0 rounded-card bg-white border border-line xl:overflow-y-auto lg:col-start-1 lg:row-start-1">
+                        <div className="flex items-center justify-between px-4 py-3 border-b border-line">
+                            <h2 className="text-sm font-bold text-ink">{tx("פרטי העסקה")}</h2>
+                            <span className="text-xs font-medium text-ink-muted">{tx("טיפול / שירות")}</span>
+                        </div>
+                        {ClientPanel}{DescriptionPanel}{GroupedServices}{KeypadPanel}{AmountPanel}{AddPanel}
+                    </section>
+                    <section data-pos-products className="min-w-0 min-h-0 flex flex-col rounded-card bg-white border border-line lg:col-start-1 lg:row-start-2 xl:col-start-2 xl:row-start-1">
+                        <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-line">
+                            <h2 className="text-sm font-bold text-ink">{tx("מוצרים")}</h2>
+                            <span className="text-xs font-medium text-ink-muted">{filteredProducts.length}</span>
+                        </div>
+                        <div className="min-h-0 flex-1 xl:overflow-y-auto">{ProductsPanel}</div>
+                    </section>
+                    <section data-pos-cart className="min-w-0 min-h-0 flex flex-col rounded-card bg-white border border-line lg:col-start-2 lg:row-start-1 lg:row-span-2 xl:col-start-3 xl:row-span-1 xl:overflow-hidden">
+                        <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-line">
+                            <h2 className="text-sm font-bold text-ink flex items-center gap-2"><ShoppingCart className="h-4 w-4" aria-hidden />{tx("עגלה")}</h2>
+                            <span className="rounded-full bg-surface-muted px-2 py-1 text-xs font-semibold text-ink-muted">{cartCount}</span>
+                        </div>
+                        {CartPanel}{CheckoutPanel}
+                    </section>
                 </div>
             )}
 
