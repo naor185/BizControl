@@ -375,6 +375,8 @@ def run_migrations():
     from sqlalchemy import text
     from app.core.database import engine
     with engine.connect() as conn:
+        # Optional product barcode; old catalog rows remain NULL. Idempotent additive migration.
+        conn.execute(text("ALTER TABLE products ADD COLUMN IF NOT EXISTS barcode VARCHAR(128)"))
         # Fix payments method constraint to include all frontend methods
         conn.execute(text("ALTER TABLE payments DROP CONSTRAINT IF EXISTS ck_payments_method"))
         conn.execute(text(

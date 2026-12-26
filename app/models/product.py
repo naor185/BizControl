@@ -19,6 +19,7 @@ class Product(Base):
 
     name: Mapped[str] = mapped_column(String(200), nullable=False)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    barcode: Mapped[str | None] = mapped_column(String(128), nullable=True)
     price: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False, server_default="0.00")
     category: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
     stock_quantity: Mapped[int] = mapped_column(nullable=False, default=0, server_default="0")

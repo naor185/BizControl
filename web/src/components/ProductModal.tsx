@@ -18,6 +18,7 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL || "";
 
 export default function ProductModal({ isOpen, onClose, onSuccess, product }: ProductModalProps) {
     const [name, setName] = useState("");
+    const [barcode, setBarcode] = useState("");
     const [price, setPrice] = useState("");
     const [category, setCategory] = useState("");
     const [description, setDescription] = useState("");
@@ -30,13 +31,14 @@ export default function ProductModal({ isOpen, onClose, onSuccess, product }: Pr
     useEffect(() => {
         if (product) {
             setName(product.name);
+            setBarcode(product.barcode || "");
             setPrice(product.price.toString());
             setCategory(product.category || "");
             setDescription(product.description || "");
             setStockQuantity(product.stock_quantity?.toString() || "0");
             setImageUrl(product.image_url || null);
         } else {
-            setName(""); setPrice(""); setCategory("");
+            setName(""); setBarcode(""); setPrice(""); setCategory("");
             setDescription(""); setStockQuantity("0"); setImageUrl(null);
         }
     }, [product, isOpen]);
@@ -76,6 +78,7 @@ export default function ProductModal({ isOpen, onClose, onSuccess, product }: Pr
         try {
             const data: Partial<Product> = {
                 name,
+                barcode: barcode.trim() || null,
                 price: parseFloat(price),
                 category,
                 description,
@@ -144,6 +147,15 @@ export default function ProductModal({ isOpen, onClose, onSuccess, product }: Pr
                         <input required value={name} onChange={e => setName(e.target.value)}
                             className="w-full px-4 py-3 bg-surface-muted rounded-card outline-none focus:ring-2 focus:ring-brand-text"
                             placeholder={tx("למשל: קנואה, בוסם ארמף...")} />
+                    </div>
+
+                    <div>
+                        <label htmlFor="inventory-barcode" className="block text-xs font-bold text-ink-subtle mb-2">{tx("ברקוד (אופציונלי)")}</label>
+                        <input id="inventory-barcode" value={barcode} onChange={e => setBarcode(e.target.value)} maxLength={128}
+                            autoComplete="off" autoCorrect="off" spellCheck={false} dir="ltr"
+                            onKeyDown={e => { if (e.key === "Enter") e.preventDefault(); }}
+                            className="w-full px-4 py-3 bg-surface-muted rounded-card outline-none focus:ring-2 focus:ring-brand-text"
+                            placeholder={tx("הקלד או סרוק ברקוד")} />
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">

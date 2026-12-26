@@ -530,6 +530,7 @@ export interface Product {
     id: string;
     name: string;
     description?: string;
+    barcode?: string | null;
     price: number;
     category?: string;
     image_url?: string;

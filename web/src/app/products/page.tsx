@@ -51,7 +51,8 @@ export default function ProductsPage() {
 
     const filtered = products.filter(p => 
         p.name.toLowerCase().includes(search.toLowerCase()) || 
-        p.category?.toLowerCase().includes(search.toLowerCase())
+        p.category?.toLowerCase().includes(search.toLowerCase()) ||
+        p.barcode?.toLowerCase().includes(search.trim().toLowerCase())
     );
 
     return (
@@ -64,7 +65,7 @@ export default function ProductsPage() {
                             <span className="absolute inset-y-0 start-4 flex items-center text-ink-subtle"><Search className="h-4 w-4" aria-hidden /></span>
                             <input
                                 type="text"
-                                placeholder={tx("חפש מוצר או קטגוריה...")}
+                                placeholder={tx("חפש מוצר, קטגוריה או ברקוד...")}
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 className="w-full ps-12 pe-4 py-3 bg-white border border-line rounded-card shadow-raised focus:ring-2 focus:ring-brand-text outline-none transition-all font-medium"
@@ -160,6 +161,7 @@ export default function ProductsPage() {
 
                                     <div className="p-4 flex flex-col flex-1">
                                         <h3 className="text-base font-bold text-ink mb-0.5">{p.name}</h3>
+                                        {p.barcode && <p className="text-xs text-ink-muted mb-1 font-mono" dir="ltr">{p.barcode}</p>}
                                         <p className="text-xs text-ink-subtle line-clamp-2 mb-3 flex-1">{p.description || ""}</p>
                                         <div className="pt-3 border-t border-line flex items-center justify-between">
                                             <div className="text-xl font-black text-ink" dir="ltr">₪{p.price.toLocaleString()}</div>

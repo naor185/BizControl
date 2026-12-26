@@ -16,7 +16,7 @@ for (const width of [360,390,430,768,1024,1280,1440,1920]) test("POS unified che
     '<rect x="18" y="17" width="84" height="206" rx="20" fill="#bfdde1" stroke="#65848a" stroke-width="4"/><path d="M28 38h64M28 202h64" stroke="#7ca0a6" stroke-width="3"/><circle cx="60" cy="120" r="25" fill="#e9f6f7"/>'
   ];
   const picture=(i:number)=>"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="240" viewBox="0 0 120 240">'+art[i]+'</svg>');
-  await page.route(/\/api\/products\/?\?is_active=true/,async r=>r.fulfill({json:PRODUCTS.map((p,i)=>({...p,image_url:picture(i)}))}));
+  await page.route(/\/api\/products\/?\?is_active=true/,async r=>r.fulfill({json:PRODUCTS.map((p,i)=>({...p,image_url:picture(i),barcode:i===4?"0123456789012":null}))}));
   await page.route(/\/api\/pos\/checkout$/,async r=>{
     expect(r.request().method()).toBe("POST");
     checkout=r.request().postDataJSON();
@@ -30,7 +30,7 @@ for (const width of [360,390,430,768,1024,1280,1440,1920]) test("POS unified che
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBeTruthy();
   if(!mobile) {
     await expect(page.locator("[data-pos-desktop]")).toBeVisible();
-    const rects=await page.evaluate(()=>["[data-pos-entry]","[data-pos-products]","[data-pos-cart]"].map(sel=>{const r=document.querySelector(sel)!.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom};}));
+    const rects=await page.evaluate(()=>["[data-pos-entry]","[data-pos-cart]"].map(sel=>{const r=document.querySelector(sel)!.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom};}));
     for(let i=0;i<rects.length;i++) for(let j=i+1;j<rects.length;j++){
       const a=rects[i],b=rects[j];
       expect(Math.min(a.right,b.right)-Math.max(a.x,b.x)<=1 || Math.min(a.bottom,b.bottom)-Math.max(a.y,b.y)<=1).toBeTruthy();
@@ -53,7 +53,7 @@ for (const width of [360,390,430,768,1024,1280,1440,1920]) test("POS unified che
   for(const k of ["1","8","5",".","5","1","⌫","0"]) await pad.getByRole("button",{name:k,exact:true}).click();
   await expect(page.locator("[data-pos-amount]")).toContainText("185.50");
   if(mobile){
-    const order=await page.evaluate(()=>["[data-pos-client]","[data-pos-description]","[data-tour=pos-pad]","[data-pos-amount]","[data-tour=pos-add]","[data-pos-cart]","[data-pos-products]"].map(sel=>document.querySelector(sel)!.getBoundingClientRect().top));
+    const order=await page.evaluate(()=>["[data-pos-client]","[data-pos-description]","[data-tour=pos-pad]","[data-pos-amount]","[data-tour=pos-add]","[data-pos-products-toggle]","[data-pos-cart]"].map(sel=>document.querySelector(sel)!.getBoundingClientRect().top));
     expect(order.every((n,i)=>i===0||n>order[i-1])).toBeTruthy();
     await page.locator('[data-tour="pos-add"]').scrollIntoViewIfNeeded();
     await page.screenshot({path:path.join(RUN_DIR,"pos-"+width+"-keypad.png"),animations:"disabled",style:"nextjs-portal { display: none !important; }"});
@@ -62,7 +62,24 @@ for (const width of [360,390,430,768,1024,1280,1440,1920]) test("POS unified che
   await page.locator('[data-tour="pos-add"]').click();
   await expect(page.getByText("הליקס",{exact:true}).last()).toBeVisible();
   await expect(page.locator("[data-pos-client]")).toContainText(CLIENTS[1].full_name);
-  const product=page.getByRole("button",{name:/כרית קירור/});
+  // The catalog is hidden and occupies no workspace until explicitly opened.
+  await expect(page.locator("[data-pos-products]")).toHaveCount(0);
+  await page.locator("[data-pos-products-toggle]").click();
+  const catalog=page.getByRole("dialog",{name:"מוצרים"});
+  await expect(catalog).toBeVisible();
+  const searchProduct=catalog.getByRole("searchbox",{name:"חיפוש מוצר או ברקוד"});
+  await expect(searchProduct).toBeFocused();
+  await searchProduct.fill("משחת");
+  await expect(catalog.getByRole("button",{name:/משחת טיפול/})).toBeVisible();
+  await expect(catalog.getByRole("button",{name:/כרית קירור/})).toHaveCount(0);
+  await searchProduct.fill("not-found");
+  await expect(catalog.getByText("לא נמצאו מוצרים")).toBeVisible();
+  await searchProduct.fill("");
+  await page.screenshot({path:path.join(RUN_DIR,"pos-"+width+"-catalog.png"),animations:"disabled",style:"nextjs-portal { display: none !important; }"});
+  await searchProduct.fill("0123456789012");
+  await searchProduct.press("Enter");
+  await expect(catalog.getByRole("button",{name:/משחת טיפול/})).toHaveCount(0);
+  const product=catalog.getByRole("button",{name:/כרית קירור/});
   await product.scrollIntoViewIfNeeded();
   {
     const img=product.locator("img");
@@ -71,6 +88,10 @@ for (const width of [360,390,430,768,1024,1280,1440,1920]) test("POS unified che
     await page.screenshot({path:path.join(RUN_DIR,"pos-"+width+"-products.png"),animations:"disabled",style:"nextjs-portal { display: none !important; }"});
   }
   await product.click();
+  await expect(catalog).toBeVisible();
+  await catalog.getByRole("button",{name:"חזרה לקופה",exact:true}).click();
+  await expect(page.locator("[data-pos-products]")).toHaveCount(0);
+  await expect(page.locator("[data-pos-products-toggle]")).toBeVisible();
   const row=page.locator("[data-pos-cart]").getByText("כרית קירור",{exact:true}).locator("../..");
   await row.getByRole("button",{name:"+",exact:true}).click();
   await expect(page.locator('[data-tour="pos-checkout"]')).toContainText("235.50");
@@ -95,5 +116,58 @@ for (const width of [360,390,430,768,1024,1280,1440,1920]) test("POS unified che
   expect(checkout.method).toBe("cash");
   expect(checkout.send_receipt).toBe(false);
   expect(checkout.idempotency_key).toBeTruthy();
+  expect(wall.blocked).toEqual([]); expect(wall.pageErrors).toEqual([]);
+});
+
+test("inventory barcode entry and search", async ({page, context}, info) => {
+  test.skip(info.project.name !== "desktop");
+  await page.setViewportSize({width:1280,height:900});
+  const wall=await prepare(context,"owner"); watch(page,wall);
+  let catalog=[...PRODUCTS] as any[];
+  let created:any=null;
+  await page.route(/\/api\/products\/?(?:\?.*)?$/, async r=>{
+    if(r.request().method()==="GET")return r.fulfill({json:catalog});
+    if(r.request().method()==="POST"){
+      created=r.request().postDataJSON();
+      catalog=[...catalog,{...created,id:"demo-barcode-new",is_active:true,created_at:"2026-12-18T10:00:00Z"}];
+      return r.fulfill({status:201,json:catalog[catalog.length-1]});
+    }
+    return r.abort();
+  });
+  await page.goto(WEB+"/products",{waitUntil:"domcontentloaded"});
+  await page.getByRole("button",{name:/הוספת מוצר חדש/}).click({timeout:90000});
+  const form=page.locator("form").filter({has:page.locator("#inventory-barcode")});
+  await expect(form).toBeVisible();
+  await form.getByPlaceholder("למשל: קנואה, בוסם ארמף...").fill("מוצר ברקוד דמו");
+  await form.locator("#inventory-barcode").fill("00012345678");
+  await form.locator("#inventory-barcode").press("Enter");
+  expect(created).toBeNull();
+  await form.locator('input[type="number"]').first().fill("25");
+  await page.screenshot({path:path.join(RUN_DIR,"product-barcode-form.png"),animations:"disabled",style:"nextjs-portal { display: none !important; }"});
+  await form.getByRole("button",{name:"הוסף לקטלוג",exact:true}).click();
+  await expect.poll(()=>created?.barcode).toBe("00012345678");
+  await page.getByPlaceholder("חפש מוצר, קטגוריה או ברקוד...").fill("00012345678");
+  await expect(page.getByText("מוצר ברקוד דמו",{exact:true})).toBeVisible();
+  await expect(page.getByText("משחת טיפול",{exact:true})).toHaveCount(0);
+  expect(wall.blocked).toEqual([]); expect(wall.pageErrors).toEqual([]);
+});
+
+test("catalog name search remains compatible with older API", async ({page,context},info)=>{
+  test.skip(info.project.name!=="desktop");
+  await page.setViewportSize({width:1440,height:900});
+  const wall=await prepare(context,"owner"); watch(page,wall);
+  await page.route(/\/api\/products\/?\?is_active=true/,r=>r.fulfill({json:PRODUCTS}));
+  await page.goto(WEB+"/pos",{waitUntil:"domcontentloaded"});
+  await expect(page.locator("[data-pos-products-toggle]")).toBeVisible({timeout:90000});
+  await page.locator("[data-pos-products-toggle]").click();
+  const dialog=page.getByRole("dialog",{name:"מוצרים"});
+  await expect(dialog.getByRole("searchbox",{name:"חיפוש מוצר",exact:true})).toBeVisible();
+  await expect(dialog.getByRole("searchbox",{name:"חיפוש מוצר או ברקוד",exact:true})).toHaveCount(0);
+  await dialog.getByRole("searchbox",{name:"חיפוש מוצר",exact:true}).fill("משחת");
+  await expect(dialog.getByRole("button",{name:/משחת טיפול/})).toBeVisible();
+  await expect(dialog.getByRole("button",{name:/כרית קירור/})).toHaveCount(0);
+  await dialog.getByRole("button",{name:/משחת טיפול/}).click();
+  await dialog.getByRole("button",{name:"חזרה לקופה",exact:true}).click();
+  await expect(page.locator('[data-tour="pos-checkout"]')).toContainText("45.00");
   expect(wall.blocked).toEqual([]); expect(wall.pageErrors).toEqual([]);
 });
