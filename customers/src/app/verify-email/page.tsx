@@ -75,7 +75,7 @@ function VerifyInner() {
                         <CheckCircle2 size={48} strokeWidth={1.5} color="#4ade80" aria-hidden style={{ marginBottom: "0.75rem" }} />
                         <h1 style={{ fontWeight: 900, fontSize: "1.4rem", color: "var(--bf-text)", marginBottom: "0.4rem" }}>המייל אומת בהצלחה!</h1>
                         <p style={{ color: "var(--bf-muted)", fontSize: "0.92rem" }}>תודה — כתובת המייל שלך אומתה ואתה מוכן להתחיל.</p>
-                        <button style={btn} onClick={() => goToBizControl()}>המשך ל-BizControl ←</button>
+                        <button style={btn} onClick={() => window.location.assign("/studio/dashboard")}>המשך לאזור העסקי ←</button>
                     </>
                 )}
                 {status === "error" && (

@@ -26,7 +26,7 @@ def test_every_plan_has_version_1_and_the_new_plans_are_hidden(db_session):
         v = db_session.scalar(select(PlanVersion).where(PlanVersion.plan_id == p.id, PlanVersion.version == 1))
         assert v is not None and v.price_cents == p.price_cents, p.id
     kinds = {p.id: (p.kind, p.is_visible, p.is_purchasable) for p in db_session.scalars(select(Plan)).all()}
-    assert kinds["listing_free"] == ("management", False, False)
+    assert kinds["listing_free"] == ("management", True, True)
     assert kinds["ad_premium"] == ("advertising", False, False) and kinds["ad_pro"] == ("advertising", False, False)
     assert {kinds[k][0] for k in ("trial", "starter", "pro", "enterprise")} == {"management"}
     listing = {m.module_id for m in db_session.scalars(select(PlanModule).where(PlanModule.plan == "listing_free")).all()}

@@ -76,7 +76,7 @@ export default function HeroModes({ bizfind, joinUrl, types }: { bizfind: string
                             <li>מופיעים בחיפוש — ולקוחות פונים או קובעים תור</li>
                         </ol>
                         <div className="s-actions">
-                            <a href={joinUrl} className="s-btn s-btn--primary s-btn--lg">פותחים עמוד לעסק <ChevronLeft aria-hidden /></a>
+                            <a href={`${bizfind}/for-business/register?plan=listing_free`} className="s-btn s-btn--primary s-btn--lg">פותחים כרטיס עסקי בחינם <ChevronLeft aria-hidden /></a>
                             <Link href="/advertise" className="s-link">איך זה עובד <ChevronLeft aria-hidden /></Link>
                         </div>
                     </>

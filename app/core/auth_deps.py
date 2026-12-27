@@ -56,4 +56,30 @@ def get_current_user(
             if studio.plan_expires_at and studio.plan_expires_at < datetime.now(timezone.utc):
                 raise HTTPException(status_code=402, detail="PLAN_EXPIRED")
 
+    # Product boundary, independent of hidden menus or module overrides.
+    # Free listings may edit their own public identity, but never use management APIs.
+    if user.role != "superadmin" and studio and studio.subscription_plan == "listing_free":
+        path = request.url.path
+        method = request.method
+        allowed = (
+            path.startswith("/api/auth/")
+            or (method == "GET" and path in {
+                "/api/marketplace/studio/me", "/api/marketplace/listing/profile", "/api/marketplace/listing/services",
+                "/api/marketplace/my/analytics", "/api/marketplace/my/reviews/pending", "/api/modules/me", "/api/studio/upload/gallery",
+            })
+            or (method == "PATCH" and path == "/api/marketplace/listing/profile")
+            or (method == "POST" and path in {
+                "/api/marketplace/listing/upgrade", "/api/marketplace/listing/services", "/api/studio/upload/logo",
+                "/api/studio/upload/cover", "/api/studio/upload/gallery",
+            })
+            or (method in {"PUT", "DELETE"} and path.startswith("/api/marketplace/listing/services/"))
+            or (method == "POST" and path.startswith("/api/marketplace/my/reviews/") and path.endswith(("/approve", "/keep")))
+            or (method == "DELETE" and (
+                path in {"/api/studio/upload/logo", "/api/studio/upload/cover"}
+                or path.startswith("/api/studio/upload/gallery/")
+                or path.startswith("/api/marketplace/my/reviews/")
+            ))
+        )
+        if not allowed:
+            raise HTTPException(status_code=403, detail="LISTING_ONLY")
     return user

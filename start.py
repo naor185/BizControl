@@ -3638,6 +3638,13 @@ def ensure_schema():
                     VALUES ('listing_free', %s, 'unlimited', 'block') ON CONFLICT DO NOTHING
                 """, (_mid,))
 
+        # The free, standalone public listing is not a BizControl billing plan.
+        # Promotion plans remain hidden until an actual payment and sponsorship flow exists.
+        if _once("listing_free_public_v1"):
+            cur.execute("""UPDATE plans SET scope_bizcontrol=false, price_cents=0,
+                           is_visible=true, is_purchasable=true, is_active=true
+                           WHERE id='listing_free' AND kind='management'""")
+
         # ── The commercial plan, X1: the businesses' automatic charge for their plan (services/platform_autopay) ──
         # One record per business per period end (the UNIQUE) — a period can't be charged twice. Off until a clearing
         # company is chosen (platform_config "autopay:provider"); nothing here changes any existing row.

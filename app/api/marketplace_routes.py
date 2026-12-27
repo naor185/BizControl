@@ -152,9 +152,12 @@ def bizfind_register(payload: BizFindRegisterIn, db: Session = Depends(get_db)):
     # forever, no matter what Plan.trial_days on the 'trial' row said.
     # Every new business starts with the free month, everything open (owner, 2026-10-10) — a plan is chosen, and
     # paid for, when the month ends. A plan picked on an older sign-up page doesn't skip the month unpaid.
-    plan_key = "trial"
+    listing_only = payload.plan_key == "listing_free"
+    plan_key = "listing_free" if listing_only else "trial"
     from app.models.module import Plan
     plan = db.get(Plan, plan_key)
+    if listing_only and (not plan or not plan.is_visible or not plan.is_purchasable or plan.price_cents != 0):
+        raise HTTPException(status_code=400, detail="מסלול הכרטיס העסקי עדיין אינו זמין")
     if not plan or not plan.is_active:
         raise HTTPException(status_code=400, detail=f"תכנית לא חוקית: {plan_key}")
 
@@ -176,7 +179,7 @@ def bizfind_register(payload: BizFindRegisterIn, db: Session = Depends(get_db)):
 
     # the free month's length comes from Plan.trial_days (the superadmin sets it)
     days = plan.trial_days
-    expires = datetime.now(timezone.utc) + timedelta(days=days)
+    expires = None if listing_only else datetime.now(timezone.utc) + timedelta(days=days)
     # a type from the one list (an older form's name maps to its type); "other" keeps the owner's words
     business_type, business_type_note = resolve_with_note(db, payload.category, payload.category_other)
 
@@ -213,7 +216,8 @@ def bizfind_register(payload: BizFindRegisterIn, db: Session = Depends(get_db)):
         marketplace_city=payload.city.strip(),
         marketplace_phone=payload.phone.strip() if payload.phone else None,
         marketplace_description=(payload.description or "").strip() or None,
-        marketplace_visible=True,
+        marketplace_visible=not listing_only,
+        self_booking_enabled=False,
     )
     # Dashboard/payment estimates use this separate per-studio VAT percentage.
     if payload.tax_business_type is not None:
@@ -247,7 +251,7 @@ def bizfind_register(payload: BizFindRegisterIn, db: Session = Depends(get_db)):
     from app.core.billing import apply_subscription_event
     apply_subscription_event(
         db, studio.id,
-        "trial_started",
+        "activated" if listing_only else "trial_started",
         source="customer",
         plan_id=plan.id,
         current_period_start=datetime.now(timezone.utc),
@@ -324,7 +328,7 @@ def bizfind_register(payload: BizFindRegisterIn, db: Session = Depends(get_db)):
         "plan_label": plan.display_name,
         "scope_bizcontrol": plan.scope_bizcontrol,
         "trial_days": days,
-        "plan_expires_at": expires.isoformat(),
+        "plan_expires_at": expires.isoformat() if expires else None,
     }
 
 
@@ -521,6 +525,184 @@ def my_onboarding_details(ctx: AuthContext = Depends(require_studio_ctx), db: Se
         "phone": (settings.marketplace_phone if settings else None) or None,
         "description": (settings.marketplace_description if settings else None) or None,
     }
+
+
+# ── Free business listing ───────────────────────────────────────────────────
+def _listing_owner(ctx: AuthContext, db: Session):
+    from app.models.studio import Studio
+    from app.models.studio_settings import StudioSettings
+    from app.models.user import User
+    if ctx.role != "owner":
+        raise HTTPException(403, "רק בעל העסק רשאי לנהל את הכרטיס")
+    studio = db.get(Studio, ctx.studio_id)
+    settings = db.get(StudioSettings, ctx.studio_id)
+    user = db.get(User, ctx.user_id)
+    if not studio or not settings or not user:
+        raise HTTPException(404, "העסק לא נמצא")
+    if studio.subscription_plan != "listing_free":
+        raise HTTPException(403, "חשבון זה מנוהל דרך BizControl")
+    return studio, settings, user
+
+
+class ListingProfileIn(BaseModel):
+    name: str = Field(min_length=2, max_length=120)
+    description: str = Field(default="", max_length=600)
+    city: str = Field(default="", max_length=64)
+    address: str = Field(default="", max_length=200)
+    phone: str = Field(default="", max_length=32)
+    whatsapp: str = Field(default="", max_length=32)
+    hours: str = Field(default="", max_length=1000)
+    website: str = Field(default="", max_length=255)
+    instagram: str = Field(default="", max_length=255)
+    marketplace_visible: bool = False
+
+
+@router.get("/listing/availability")
+def listing_availability(db: Session = Depends(get_db)):
+    from app.models.module import Plan
+    plan = db.get(Plan, "listing_free")
+    return {"available": bool(plan and plan.is_active and plan.is_visible and plan.is_purchasable and plan.price_cents == 0)}
+
+
+@router.get("/listing/profile")
+def get_listing_profile(ctx: AuthContext = Depends(require_studio_ctx), db: Session = Depends(get_db)):
+    from app.models.studio_review import StudioReview
+    studio, settings, user = _listing_owner(ctx, db)
+    rating, review_count = db.execute(select(func.avg(StudioReview.rating), func.count(StudioReview.id)).where(
+        StudioReview.studio_id == studio.id, StudioReview.is_approved == True)).one()  # noqa: E712
+    return {
+        "name": studio.name, "slug": studio.slug, "description": settings.marketplace_description or "",
+        "city": settings.marketplace_city or "", "address": settings.studio_address or "",
+        "phone": settings.marketplace_phone or "", "whatsapp": settings.marketplace_whatsapp or "",
+        "hours": settings.marketplace_hours or "", "website": settings.marketplace_website or "",
+        "instagram": settings.marketplace_instagram or "", "marketplace_visible": bool(settings.marketplace_visible),
+        "logo_url": logo_address(studio.logo_url, settings.logo_filename), "cover_url": settings.marketplace_cover_url,
+        "email_verified": bool(user.email_verified), "rating": float(rating) if rating else None,
+        "review_count": int(review_count or 0),
+    }
+
+
+@router.patch("/listing/profile")
+def save_listing_profile(payload: ListingProfileIn, ctx: AuthContext = Depends(require_studio_ctx), db: Session = Depends(get_db)):
+    studio, settings, user = _listing_owner(ctx, db)
+    if payload.marketplace_visible and not user.email_verified:
+        raise HTTPException(403, "יש לאמת את כתובת המייל לפני פרסום הכרטיס")
+    if payload.marketplace_visible and (not payload.city.strip() or not payload.phone.strip()):
+        raise HTTPException(400, "נדרשים עיר וטלפון לפרסום הכרטיס")
+    if not payload.name.strip() or len(payload.name.strip()) < 2:
+        raise HTTPException(400, "שם העסק חייב להכיל לפחות שתי אותיות")
+    studio.name = payload.name.strip()
+    settings.marketplace_description = payload.description.strip() or None
+    settings.marketplace_city = payload.city.strip() or None
+    settings.studio_address = payload.address.strip() or None
+    settings.marketplace_phone = payload.phone.strip() or None
+    settings.marketplace_whatsapp = payload.whatsapp.strip() or None
+    settings.marketplace_hours = payload.hours.strip() or None
+    for key in ("website", "instagram"):
+        val = getattr(payload, key).strip()
+        if val and not val.startswith(("https://", "http://")):
+            raise HTTPException(400, "יש להזין קישור תקין שמתחיל ב-https://")
+        setattr(settings, "marketplace_" + key, val or None)
+    settings.marketplace_visible = payload.marketplace_visible
+    # A listing never accepts online appointments until the owner upgrades.
+    settings.self_booking_enabled = False
+    db.commit()
+    return {"ok": True}
+
+
+class ListingServiceIn(BaseModel):
+    name: str = Field(min_length=2, max_length=128)
+    description: str = Field(default="", max_length=600)
+    price_cents: int = Field(default=0, ge=0, le=100000000)
+    duration_minutes: int | None = Field(default=None, ge=5, le=480)
+
+
+def _listing_service_payload(service):
+    return {"id": str(service.id), "name": service.name, "description": service.description or "",
+            "price_cents": service.price_cents, "duration_minutes": None if service.duration_varies else service.duration_minutes}
+
+
+@router.get("/listing/services")
+def listing_services(ctx: AuthContext = Depends(require_studio_ctx), db: Session = Depends(get_db)):
+    from app.models.service import Service
+    _listing_owner(ctx, db)
+    rows = db.scalars(select(Service).where(Service.studio_id == ctx.studio_id,
+                       Service.is_active == True).order_by(Service.sort_order, Service.name)).all()  # noqa: E712
+    return [_listing_service_payload(row) for row in rows]
+
+
+@router.post("/listing/services", status_code=201)
+def create_listing_service(payload: ListingServiceIn, ctx: AuthContext = Depends(require_studio_ctx), db: Session = Depends(get_db)):
+    from app.models.service import Service
+    _listing_owner(ctx, db)
+    if len(payload.name.strip()) < 2:
+        raise HTTPException(400, "נדרש שם שירות")
+    svc = Service(studio_id=ctx.studio_id, name=payload.name.strip(), description=payload.description.strip() or None,
+                  price_cents=payload.price_cents, duration_minutes=payload.duration_minutes or 60,
+                  duration_varies=payload.duration_minutes is None, is_bookable_online=False, is_active=True,
+                  requires_deposit=False, send_aftercare=False)
+    db.add(svc)
+    db.commit()
+    db.refresh(svc)
+    return _listing_service_payload(svc)
+
+
+@router.put("/listing/services/{service_id}")
+def update_listing_service(service_id: uuid.UUID, payload: ListingServiceIn, ctx: AuthContext = Depends(require_studio_ctx), db: Session = Depends(get_db)):
+    from app.models.service import Service
+    _listing_owner(ctx, db)
+    svc = db.scalar(select(Service).where(Service.id == service_id, Service.studio_id == ctx.studio_id, Service.is_active == True))  # noqa: E712
+    if not svc:
+        raise HTTPException(404, "השירות לא נמצא")
+    if len(payload.name.strip()) < 2:
+        raise HTTPException(400, "נדרש שם שירות")
+    svc.name, svc.description, svc.price_cents = payload.name.strip(), payload.description.strip() or None, payload.price_cents
+    svc.duration_minutes, svc.duration_varies = payload.duration_minutes or 60, payload.duration_minutes is None
+    svc.is_bookable_online = False
+    db.commit()
+    return _listing_service_payload(svc)
+
+
+@router.delete("/listing/services/{service_id}", status_code=204)
+def remove_listing_service(service_id: uuid.UUID, ctx: AuthContext = Depends(require_studio_ctx), db: Session = Depends(get_db)):
+    from app.models.service import Service
+    _listing_owner(ctx, db)
+    svc = db.scalar(select(Service).where(Service.id == service_id, Service.studio_id == ctx.studio_id))
+    if not svc:
+        raise HTTPException(404, "השירות לא נמצא")
+    # Archive, don't delete scheduling history.
+    svc.is_active = False
+    svc.is_bookable_online = False
+    db.commit()
+
+
+@router.post("/listing/upgrade")
+def upgrade_listing(ctx: AuthContext = Depends(require_studio_ctx), db: Session = Depends(get_db)):
+    from datetime import datetime, timezone, timedelta
+    from app.models.studio import Studio
+    from app.models.subscription import SubscriptionEvent
+    from app.models.module import Plan
+    from app.core.billing import apply_subscription_event
+    studio, settings, user = _listing_owner(ctx, db)
+    if not user.email_verified:
+        raise HTTPException(403, "יש לאמת את כתובת המייל לפני פתיחת היומן")
+    studio = db.scalar(select(Studio).where(Studio.id == ctx.studio_id).with_for_update())
+    if studio.subscription_plan != "listing_free":
+        raise HTTPException(409, "המערכת כבר הופעלה")
+    if db.scalar(select(SubscriptionEvent.id).where(
+        SubscriptionEvent.studio_id == studio.id, SubscriptionEvent.event_type == "trial_started").limit(1)):
+        raise HTTPException(409, "חודש הניסיון כבר נוצל — פנו לתמיכה")
+    plan = db.get(Plan, "trial")
+    if not plan or not plan.is_active or plan.trial_days <= 0:
+        raise HTTPException(400, "חודש ניסיון אינו זמין כרגע")
+    now = datetime.now(timezone.utc)
+    expires = now + timedelta(days=plan.trial_days)
+    studio.subscription_plan = plan.id
+    studio.plan_expires_at = expires
+    # One studio, one user, one slug; keep the same settings, gallery and reviews.
+    apply_subscription_event(db, studio.id, "trial_started", source="customer", plan_id=plan.id,
+                             current_period_start=now, current_period_end=expires, trial_ends_at=expires)
+    return {"ok": True, "next": "/onboarding", "trial_days": plan.trial_days}
 
 
 # ── Smart studio profile for dashboard (authenticated) ────────────────────────
@@ -933,8 +1115,9 @@ def get_studio_profile(slug: str, db: Session = Depends(get_db), authorization: 
         "hours": settings.marketplace_hours,
         "portfolio_link": settings.studio_portfolio_link,
         "review_link_google": settings.review_link_google,
-        "self_booking_enabled": settings.self_booking_enabled,
-        "has_classes": _classes_open(db, studio),          # clients book group classes here (their membership)
+        "listing_only": studio.subscription_plan == "listing_free",
+        "self_booking_enabled": bool(settings.self_booking_enabled and studio.subscription_plan != "listing_free"),
+        "has_classes": studio.subscription_plan != "listing_free" and _classes_open(db, studio),          # clients book group classes here (their membership)
         "services": [
             {
                 "id": str(s.id), "name": s.name, "duration_minutes": s.duration_minutes,
@@ -944,7 +1127,7 @@ def get_studio_profile(slug: str, db: Session = Depends(get_db), authorization: 
             }
             for s in services
         ],
-        "artists": [{"id": str(a.id), "name": a.display_name or a.email} for a in artists],
+        "artists": [] if studio.subscription_plan == "listing_free" else [{"id": str(a.id), "name": a.display_name or a.email} for a in artists],
         "reviews": [
             {
                 "id": str(r.id), "client_name": r.client_name,

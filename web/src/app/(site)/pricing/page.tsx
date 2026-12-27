@@ -83,11 +83,10 @@ export default async function PricingPage() {
                     <div className="s-card" style={{ maxWidth: 760, marginInline: "auto" }}>
                         <div className="s-card__top">
                             <h2 id="ads-title" className="s-h3">פרסום ב־BizFind</h2>
-                            <span className="s-soon"><Clock aria-hidden /> מסלולים נפרדים בקרוב</span>
+                            <span className="s-soon"><Clock aria-hidden /> כרטיס בסיסי חינם</span>
                         </div>
                         <p style={{ color: "var(--foreground-muted)" }}>
-                            עמוד לעסק ב־BizFind כלול במסלולים של BizControl. מסלול פרסום בלבד וקידום בתוצאות החיפוש יגיעו בקרוב — כשיגיעו,
-                            המחירים שלהם יופיעו כאן.
+                            כרטיס עסקי ב־BizFind זמין בחינם גם ללא מערכת הניהול. קידום ממומן בתוצאות החיפוש יגיע בהמשך כשירות נפרד.
                         </p>
                     </div>
                 </div>

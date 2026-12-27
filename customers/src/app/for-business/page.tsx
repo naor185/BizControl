@@ -111,8 +111,8 @@ export default function ForBusinessPage() {
                 </Link>
                 <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
                     <Link href="/studio/login" style={{ color: "var(--bf-muted)", fontWeight: 600, fontSize: "0.9rem", textDecoration: "none" }}>כניסה לעסקים</Link>
-                    <Link href="/for-business/register?plan=trial" style={{ background: "var(--bf-accent)", color: "var(--bf-on-accent)", padding: "0.5rem 1.1rem", borderRadius: 10, fontWeight: 700, fontSize: "0.88rem", textDecoration: "none" }}>
-                        הצטרפו בחינם
+                    <Link href="/for-business/register?plan=listing_free" style={{ background: "var(--bf-accent)", color: "var(--bf-on-accent)", padding: "0.5rem 1.1rem", borderRadius: 10, fontWeight: 700, fontSize: "0.88rem", textDecoration: "none" }}>
+                        כרטיס עסקי חינם
                     </Link>
                 </div>
             </header>
@@ -126,18 +126,17 @@ export default function ForBusinessPage() {
                     </div>
                     <h1 style={{ fontSize: "clamp(2.1rem,7vw,4.6rem)", fontWeight: 900, lineHeight: 1.12, letterSpacing: "-0.02em", marginBottom: "1.5rem", textWrap: "balance" as never }}>
                         <span className="bfx-rise" style={{ display: "block", color: "rgb(var(--bf-text-rgb) / .72)", ["--delay" as string]: "120ms" }}>הגדילו את העסק שלכם.</span>
-                        <span className="bfx-rise bfx-shine" style={{ display: "block", ["--delay" as string]: "260ms" }}>לקוחות חדשים כל יום.</span>
+                        <span className="bfx-rise bfx-shine" style={{ display: "block", ["--delay" as string]: "260ms" }}>נוכחות עסקית בחיפוש.</span>
                     </h1>
                     <p className="bfx-rise" style={{ fontSize: "clamp(1rem,2.2vw,1.2rem)", color: "var(--bf-muted)", lineHeight: 1.7, marginBottom: "2.25rem", maxWidth: 600, marginInline: "auto", ["--delay" as string]: "420ms" }}>
-                        הציגו את העסק שלכם ללקוחות שמחפשים, קבלו הזמנות תורים אונליין,
-                        ונהלו את הפרופיל שלכם בקלות.
+                        פתחו כרטיס עסקי בחינם והציגו שעות פעילות, תמונות ופרטי קשר. אפשר להוסיף קביעת תורים ומערכת ניהול באותו חשבון בהמשך.
                     </p>
                     <div className="bfx-rise" style={{ display: "flex", gap: "0.75rem", justifyContent: "center", flexWrap: "wrap", ["--delay" as string]: "560ms" }}>
-                        <Link href="/for-business/register?plan=trial" style={{ ...PRIMARY_BTN, padding: "0.9rem 2.1rem", fontSize: "1rem" }}>
-                            הצטרפו בחינם <ChevronLeft size={18} aria-hidden />
+                        <Link href="/for-business/register?plan=listing_free" style={{ ...PRIMARY_BTN, padding: "0.9rem 2.1rem", fontSize: "1rem" }}>
+                            פתיחת כרטיס עסקי חינם <ChevronLeft size={18} aria-hidden />
                         </Link>
-                        <a href="#how" style={{ display: "flex", alignItems: "center", background: "var(--bf-glass)", color: "var(--bf-text)", padding: "0.9rem 2.1rem", borderRadius: 14, fontWeight: 700, fontSize: "1rem", textDecoration: "none", border: "1px solid var(--bf-line)" }}>
-                            איך זה עובד?
+                        <a href="/for-business/register?plan=trial" style={{ display: "flex", alignItems: "center", background: "var(--bf-glass)", color: "var(--bf-text)", padding: "0.9rem 2.1rem", borderRadius: 14, fontWeight: 700, fontSize: "1rem", textDecoration: "none", border: "1px solid var(--bf-line)" }}>
+                            חודש ניסיון ב־BizControl
                         </a>
                     </div>
                     <p className="bfx-rise" style={{ color: "var(--bf-faint)", fontSize: "0.82rem", marginTop: "1.1rem", display: "flex", gap: "0.9rem", justifyContent: "center", flexWrap: "wrap", ["--delay" as string]: "680ms" }}>

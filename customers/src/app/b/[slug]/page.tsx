@@ -22,6 +22,7 @@ interface Profile {
     phone?: string; whatsapp?: string; instagram?: string; hours?: string;
     portfolio_link?: string; review_link_google?: string;
     self_booking_enabled: boolean;
+    listing_only?: boolean;
     has_classes?: boolean;          // clients book the business's group classes here (with their membership)
     services: { id: string; name: string; duration_minutes: number; duration_varies?: boolean; price_ils: number; color: string; description?: string; is_bookable_online: boolean }[];
     artists: { id: string; name: string }[];
@@ -289,7 +290,14 @@ export default function BusinessPage() {
     );
 
     let hours: Hours | null = null;
-    if (p!.hours) { try { hours = JSON.parse(p!.hours); } catch {} }
+    if (p!.hours) {
+        try {
+            const parsed = JSON.parse(p!.hours);
+            if (parsed && typeof parsed === "object" && DAYS.every(day => parsed[day] &&
+                typeof parsed[day].open === "string" && typeof parsed[day].close === "string" &&
+                typeof parsed[day].closed === "boolean")) hours = parsed;
+        } catch { /* a free-text opening-hours note is rendered below */ }
+    }
     const openStatus = hours ? isOpenNow(hours) : null;
     const bookableServices = p!.services.filter(s => s.is_bookable_online);
     const hasGallery = p!.gallery.length > 0;
@@ -415,7 +423,7 @@ export default function BusinessPage() {
 
                 {/* ── CTA buttons ── */}
                 <div className="bfx-rise" style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1.5rem", ["--delay" as string]: "180ms" }}>
-                    {p!.is_claimed !== false && (p!.self_booking_enabled ? (
+                    {p!.is_claimed !== false && !p!.listing_only && (p!.self_booking_enabled ? (
                         <Link href={`/b/${slug}/book`} style={PRIMARY_BTN}>
                             <CalendarDays size={17} aria-hidden /> קביעת תור
                         </Link>
@@ -460,7 +468,7 @@ export default function BusinessPage() {
                 <div style={{ display: "flex", gap: "0.25rem", background: "var(--bf-glass)", border: "1px solid var(--bf-line)", borderRadius: 16, padding: "0.3rem", marginBottom: "1.5rem", overflowX: "auto" }}>
                     {([
                         ["about",    "אודות"],
-                        ...(p!.is_claimed !== false ? [["services", `שירותים${p!.services.length > 0 ? ` (${p!.services.length})` : ""}`]] as const : []),
+                        ...(p!.is_claimed !== false && (!p!.listing_only || p!.services.length > 0) ? [["services", `שירותים${p!.services.length > 0 ? ` (${p!.services.length})` : ""}`]] as const : []),
                         ...(hasGallery ? [["gallery", `גלריה (${p!.gallery.length})`]] as const : []),
                         ...(p!.is_claimed !== false ? [["reviews", `ביקורות${p!.review_count > 0 ? ` (${p!.review_count})` : ""}`]] as const : []),
                     ] as [string, string][]).map(([id, label]) => (
@@ -515,7 +523,12 @@ export default function BusinessPage() {
                             </Card>
                         )}
 
-                        {/* Hours */}
+                        {/* Hours — legacy and owner-entered free text is shown without guessing "open now". */}
+                        {!hours && p!.hours && (
+                            <Card><SectionTitle icon={Clock}>שעות פתיחה</SectionTitle>
+                                <p style={{whiteSpace:"pre-line",color:"var(--bf-muted)",lineHeight:1.6}}>{p!.hours}</p>
+                            </Card>
+                        )}
                         {hours && (
                             <Card>
                                 <SectionTitle icon={Clock}>שעות פתיחה</SectionTitle>
@@ -789,7 +802,7 @@ export default function BusinessPage() {
             )}
         </div>
 
-        {showRequestModal && (
+        {showRequestModal && !p!.listing_only && (
             <RequestModal
                 slug={slug}
                 studioName={p!.name}

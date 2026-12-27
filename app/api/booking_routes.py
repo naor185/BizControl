@@ -314,6 +314,8 @@ def public_request_appointment(
     if not studio:
         raise HTTPException(404, "העסק לא נמצא")
     raise_if_archived(db, studio)
+    if studio.subscription_plan == "listing_free":
+        raise HTTPException(403, "העסק מפרסם כרטיס בלבד ואינו מקבל בקשות תור במערכת")
 
     req_id = str(_uuid.uuid4())
     db.execute(
@@ -382,6 +384,8 @@ def public_join_wait_list(slug: str, payload: WaitListJoinIn, db: Session = Depe
     if not studio:
         raise HTTPException(404, "העסק לא נמצא")
     raise_if_archived(db, studio)
+    if studio.subscription_plan == "listing_free":
+        raise HTTPException(403, "העסק מפרסם כרטיס בלבד ואינו מקבל בקשות תור במערכת")
 
     from app.models.wait_list import WaitListEntry
     entry = WaitListEntry(

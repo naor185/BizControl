@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { API } from "@/lib/api";
 import { setStudioToken, goToBizControl } from "@/lib/handoff";
 import { PartyPopper, Rocket, Search, Zap } from "lucide-react";
@@ -42,6 +43,8 @@ function Steps({ current, total }: { current: number; total: number }) {
 // ── Main component ────────────────────────────────────────────────────────────
 
 function RegisterInner() {
+    const listingOnly = useSearchParams().get("plan") === "listing_free";
+    const [listingAvailable, setListingAvailable] = useState(false);
     const [plans, setPlans] = useState<ApiPlan[]>([]);
 
     const [step, setStep] = useState(1);
@@ -66,10 +69,11 @@ function RegisterInner() {
     useEffect(() => {
         fetch(`${API}/api/public/business-types`).then(r => r.json()).then(setTypes).catch(() => setTypes([]));
         fetch(`${API}/api/marketplace/plans`).then(r => r.json()).then(setPlans).catch(() => setPlans([]));
+        fetch(`${API}/api/marketplace/listing/availability`).then(r => r.json()).then(data => setListingAvailable(data.available === true)).catch(() => setListingAvailable(false));
     }, []);
 
     const freeMonth = plans.find(p => p.is_trial);
-    const freeLabel = freeMonth?.label || "חודש ראשון חינם";
+    const freeLabel = listingOnly ? "כרטיס עסקי חינמי" : (freeMonth?.label || "חודש ראשון חינם");
     const freeDays = freeMonth?.days || 30;
     const set = (k: string, v: string) => setForm(f => ({ ...f, [k]: v }));
 
@@ -83,7 +87,7 @@ function RegisterInner() {
     const phoneDigits = form.phone.replace(/\D/g, "");
     const canStep3 = form.owner_name.trim().length >= 2 && form.email.trim()
         && form.password.length >= 6 && passwordsMatch
-        && phoneDigits.length >= 9;
+        && phoneDigits.length >= 9 && (!listingOnly || listingAvailable);
 
     const submit = async () => {
         setLoading(true);
@@ -104,6 +108,7 @@ function RegisterInner() {
                     email: form.email.trim(),
                     password: form.password,
                     phone: form.phone.trim() || undefined,
+                    plan_key: listingOnly ? "listing_free" : "trial",
                 }),
             });
             const data = await res.json();
@@ -134,7 +139,13 @@ function RegisterInner() {
                     העסק שלכם נרשם בהצלחה.
                 </p>
 
-                <div style={{ ...GLASS_CARD, borderRadius: 16, padding: "1.25rem", marginBottom: "1.25rem", textAlign: "right" }}>
+                {listingOnly ? (
+                    <div style={{ ...GLASS_CARD, padding: "1.25rem", marginBottom: "1.25rem" }}>
+                        <h3 style={{fontWeight:800}}>הכרטיס העסקי שלך מוכן לעריכה</h3>
+                        <p style={{color:"var(--bf-muted)", lineHeight:1.6}}>נשלח אליך מייל לאימות. אחרי האימות אפשר לפרסם את הכרטיס, להוסיף תמונות ושעות פעילות. ניתן להוסיף יומן באותו החשבון בהמשך.</p>
+                        <Link href="/studio/dashboard" style={{display:"inline-block",marginTop:16,background:"var(--bf-accent)",color:"var(--bf-on-accent)",padding:"12px 20px",borderRadius:12,fontWeight:800}}>לכרטיס העסקי שלי ←</Link>
+                    </div>
+                ) : <><div style={{ ...GLASS_CARD, borderRadius: 16, padding: "1.25rem", marginBottom: "1.25rem", textAlign: "right" }}>
                     <div style={{ fontWeight: 800, color: "var(--bf-text)", marginBottom: "0.35rem", display: "flex", alignItems: "center", gap: "0.35rem" }}><Zap size={16} aria-hidden /> הצעד הבא — הגדרת BizControl</div>
                     <div style={{ fontSize: "0.85rem", color: "var(--bf-muted)", lineHeight: 1.6 }}>
                         כדי לפתוח את היומן, CRM, תשלומים ואוטומציות — כנסו ל-BizControl והשלימו את הגדרות העסק.
@@ -146,7 +157,7 @@ function RegisterInner() {
                     borderRadius: 14, fontWeight: 800, fontSize: "1rem", cursor: "pointer",
                 }}>
                     פתח BizControl ← הגדר את העסק שלי
-                </button>
+                </button></>}
             </div>
         );
     }
@@ -154,6 +165,7 @@ function RegisterInner() {
     return (
         <>
             <Steps current={step} total={2} />
+            {listingOnly && !listingAvailable && <p role="status" style={{color:"var(--bf-muted)",textAlign:"center",marginBottom:12}}>בודק זמינות של מסלול הכרטיס העסקי החינמי…</p>}
 
             {/* Step 1 — the business, all of it; the free month on top */}
             {step === 1 && (
@@ -162,14 +174,14 @@ function RegisterInner() {
                         <Rocket size={22} aria-hidden />
                         <div style={{ flex: 1 }}>
                             <div style={{ fontWeight: 800, color: "var(--bf-text)" }}>{freeLabel}</div>
-                            <div style={{ fontSize: "0.8rem", color: "var(--bf-muted)" }}>כל המערכת פתוחה ל-{freeDays} יום, בלי כרטיס אשראי</div>
+                            <div style={{ fontSize: "0.8rem", color: "var(--bf-muted)" }}>{listingOnly ? "כרטיס עסקי ללא הגבלת זמן וללא כרטיס אשראי" : `כל המערכת פתוחה ל-${freeDays} יום, בלי כרטיס אשראי`}</div>
                         </div>
                         <div style={{ fontWeight: 900, color: "var(--bf-text)", fontSize: "1.1rem" }}>חינם</div>
                     </div>
 
                     <h2 style={{ fontWeight: 900, fontSize: "1.4rem", color: "var(--bf-text)", marginBottom: "0.4rem" }}>פרטי העסק</h2>
                     <p style={{ color: "var(--bf-muted)", fontSize: "0.88rem", marginBottom: "0.75rem" }}>
-                        ממלאים פעם אחת — הפרטים נכנסים למערכת BizControl וגם לפרופיל של העסק ב-BizFind
+                        {listingOnly ? "ממלאים פעם אחת — הפרטים נשמרים בכרטיס העסקי, ואפשר להוסיף יומן בהמשך בלי להירשם מחדש." : "ממלאים פעם אחת — הפרטים נכנסים למערכת BizControl וגם לפרופיל של העסק ב-BizFind"}
                     </p>
                     {/* people signing up to BizControl don't know what BizFind is (the owner, 2026-12-03) */}
                     <div style={{ background: "rgb(var(--bf-text-rgb) / .05)", border: "1px solid rgb(var(--bf-text-rgb) / .1)", borderRadius: 12, padding: "0.75rem 0.9rem", marginBottom: "1.5rem", display: "flex", gap: "0.6rem", alignItems: "flex-start" }}>
@@ -272,7 +284,7 @@ function RegisterInner() {
                         <div>
                             <label style={labelStyle}>טלפון *</label>
                             <input style={inputStyle} type="tel" placeholder="050-0000000" dir="ltr" value={form.phone} onChange={e => set("phone", e.target.value)} />
-                            <p style={{ color: "var(--bf-faint)", fontSize: "0.78rem", marginTop: "0.35rem" }}>נשלח אליכם וואטסאפ לאימות ולתזכורות</p>
+                            <p style={{ color: "var(--bf-faint)", fontSize: "0.78rem", marginTop: "0.35rem" }}>{listingOnly ? "הטלפון יוצג בכרטיס העסקי לאחר שתבחרו לפרסם אותו." : "הטלפון ישמש את העסק במערכת."}</p>
                         </div>
                     </div>
 

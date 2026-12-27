@@ -1,0 +1,106 @@
+"""Isolated tests for the free BizFind account; all email/WhatsApp sends are captured by conftest."""
+from sqlalchemy import select
+from app.models.studio import Studio
+from app.models.subscription import Subscription
+from app.models.user import User
+from app.models.studio_settings import StudioSettings
+from tests.conftest import SENT
+
+
+def register_listing(client, email, name="Listing test"):
+    response = client.post("/api/marketplace/auth/register", json={
+        "business_name": name, "category": "barber", "city": "חיפה", "owner_name": "Test owner",
+        "email": email, "password": "test-password123", "phone": "0500000000",
+        "description": "Test description", "address": "Test address", "plan_key": "listing_free",
+    })
+    assert response.status_code == 201, response.text
+    SENT.clear()
+    return response.json(), {"Authorization": f"Bearer {response.json()['access_token']}"}
+
+
+def test_free_listing_is_not_management_and_upgrade_preserves_identity(client, db_session):
+    assert client.get("/api/marketplace/listing/availability").json()["available"] is True
+    result, h = register_listing(client, "listing-test@example.com")
+    assert result["plan_key"] == "listing_free" and result["plan_expires_at"] is None
+    studio = db_session.scalar(select(Studio).where(Studio.slug == result["studio_slug"]))
+    original_id, slug = studio.id, studio.slug
+    subscription = db_session.scalar(select(Subscription).where(Subscription.studio_id == original_id))
+    assert subscription.status == "active" and subscription.current_period_end is None
+    assert studio.plan_expires_at is None
+    assert client.get("/api/clients", headers=h).status_code == 403
+    assert client.get("/api/marketplace/listing/profile", headers=h).status_code == 200
+    profile = client.get("/api/marketplace/listing/profile", headers=h).json()
+    profile.update({"name":"Edited test listing", "hours":"יום א׳ 09:00-17:00", "marketplace_visible":True})
+    assert client.patch("/api/marketplace/listing/profile", headers=h, json=profile).status_code == 403
+    user = db_session.scalar(select(User).where(User.email == "listing-test@example.com"))
+    user.email_verified = True
+    db_session.commit()
+    updated = client.patch("/api/marketplace/listing/profile", headers=h, json=profile)
+    assert updated.status_code == 200, updated.text
+    public = client.get(f"/api/marketplace/{slug}")
+    assert public.status_code == 200, public.text
+    assert public.json()["name"] == "Edited test listing"
+    assert public.json()["hours"] == "יום א׳ 09:00-17:00"
+    assert public.json()["self_booking_enabled"] is False
+    assert public.json()["listing_only"] is True
+    assert public.json()["artists"] == []
+    booking = {"client_name":"Test visitor","client_phone":"0501234567"}
+    assert client.post(f"/api/book/{slug}/request",json=booking).status_code == 403
+    assert client.post(f"/api/book/{slug}/wait-list",json=booking).status_code == 403
+
+    assert client.get("/api/marketplace/my/analytics", headers=h).status_code == 200
+    service = client.post("/api/marketplace/listing/services",headers=h,
+                          json={"name":"Test service","price_cents":12000,"duration_minutes":None})
+    assert service.status_code == 201, service.text
+    svc_id = service.json()["id"]
+    shown = client.get(f"/api/marketplace/{slug}").json()["services"]
+    assert len(shown) == 1 and shown[0]["price_ils"] == 120 and shown[0]["is_bookable_online"] is False
+
+    upgraded = client.post("/api/marketplace/listing/upgrade", headers=h)
+    assert upgraded.status_code == 200, upgraded.text
+    db_session.expire_all()
+    studio = db_session.get(Studio, original_id)
+    assert studio.slug == slug and studio.subscription_plan == "trial"
+    assert studio.name == "Edited test listing"
+    assert db_session.get(StudioSettings, original_id).marketplace_hours == "יום א׳ 09:00-17:00"
+    assert client.get(f"/api/marketplace/{slug}").json()["name"] == "Edited test listing"
+    assert any(s["id"]==svc_id for s in client.get("/api/services",headers=h).json())
+
+    assert client.post("/api/marketplace/listing/upgrade", headers=h).status_code in (403, 409)
+
+
+def test_listing_owner_cannot_edit_another_tenant(client, db_session):
+    a, ha = register_listing(client, "listing-a@example.com", "Listing A")
+    b, hb = register_listing(client, "listing-b@example.com", "Listing B")
+    assert a["studio_slug"] != b["studio_slug"]
+    p = client.get("/api/marketplace/listing/profile", headers=ha).json()
+    p.update({"name":"Listing A updated", "slug":b["studio_slug"], "marketplace_visible":False})
+    assert client.patch("/api/marketplace/listing/profile", json=p, headers=ha).status_code == 200
+    assert client.get("/api/marketplace/listing/profile", headers=hb).json()["name"] == "Listing B"
+    assert client.get("/api/clients", headers=hb).status_code == 403
+
+
+def test_gallery_and_review_moderation_use_same_tenant_data(client, db_session, monkeypatch, tmp_path):
+    from pathlib import Path
+    from app.api import upload_routes
+    from app.models.studio_review import StudioReview
+    monkeypatch.setattr(upload_routes, "UPLOAD_DIR", str(tmp_path))
+    monkeypatch.setattr(upload_routes, "_cloudinary_upload", lambda *args, **kwargs: None)
+    a, ha = register_listing(client, "listing-gallery@example.com", "Listing gallery")
+    b, hb = register_listing(client, "listing-review@example.com", "Listing other")
+    studio = db_session.scalar(select(Studio).where(Studio.slug == a["studio_slug"]))
+    actual_asset = Path("customers/public/logo.png").read_bytes()
+    photo = client.post("/api/studio/upload/gallery", headers=ha, files={"file":("test-logo.png",actual_asset,"image/png")})
+    assert photo.status_code == 200, photo.text
+    assert len(client.get("/api/studio/upload/gallery",headers=ha).json()) == 1
+    assert client.get("/api/studio/upload/gallery",headers=hb).json() == []
+    assert client.delete("/api/studio/upload/gallery/"+photo.json()["id"],headers=hb).status_code == 404
+    review = StudioReview(studio_id=studio.id,client_name="Synthetic review for test only",rating=4,comment="Test",is_approved=False)
+    db_session.add(review);db_session.commit()
+    review_id=str(review.id)
+    assert len(client.get("/api/marketplace/my/reviews/pending",headers=ha).json()) == 1
+    assert client.get("/api/marketplace/my/reviews/pending",headers=hb).json() == []
+    assert client.post(f"/api/marketplace/my/reviews/{review_id}/approve",headers=hb).status_code == 404
+    assert client.post(f"/api/marketplace/my/reviews/{review_id}/approve",headers=ha).status_code == 200
+    assert client.get("/api/marketplace/listing/profile",headers=ha).json()["review_count"] == 1
+    assert client.get("/api/marketplace/listing/profile",headers=hb).json()["review_count"] == 0

@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { API, errorText } from "@/lib/api";
-import { getStudioToken, setStudioToken, goToBizControl } from "@/lib/handoff";
+import { getStudioToken, setStudioToken } from "@/lib/handoff";
 import { BIZCONTROL_URL } from "@/lib/sites";
 import { AlertTriangle, Info, Rocket } from "lucide-react";
 import PasswordInput from "@/components/PasswordInput";
@@ -30,7 +30,7 @@ export default function StudioLoginPage() {
     // Already logged in? Skip the form entirely and go straight to BizControl.
     useEffect(() => {
         if (getStudioToken()) {
-            goToBizControl("/dashboard");
+            window.location.replace("/studio/dashboard");
         } else {
             setCheckingSession(false);
         }
@@ -56,7 +56,7 @@ export default function StudioLoginPage() {
                 return;
             }
             setStudioToken(data.access_token);
-            await goToBizControl("/dashboard");
+            window.location.replace("/studio/dashboard");
         } catch (e: any) { setErr(e.message); setLoading(false); }
     };
 

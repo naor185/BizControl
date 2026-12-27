@@ -1,7 +1,7 @@
+import ConsumerBottomNav from "@/components/ConsumerBottomNav";
 import type { CSSProperties, ReactNode } from "react";
 import type { Metadata } from "next";
 import { SITE } from "@/lib/seo";
-import { Home, Search, ClipboardList, Building2 } from "lucide-react";
 import PushRegistrar from "@/components/PushRegistrar";
 import BackButtonHandler from "@/components/BackButtonHandler";
 import ThemeProvider from "@/components/ThemeProvider";
@@ -108,12 +108,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                 <BackButtonHandler />
                 <Reveal />
                 {children}
-                <nav className="bottom-nav">
-                    <a href="/"><Home size={20} /><span>ראשי</span></a>
-                    <a href="/explore"><Search size={20} /><span>חיפוש</span></a>
-                    <a href="/me"><ClipboardList size={20} /><span>התורים שלי</span></a>
-                    <a href="/for-business"><Building2 size={20} /><span>לעסקים</span></a>
-                </nav>
+                <ConsumerBottomNav />
                 </PlatformThemeProvider>
             </body>
         </html>

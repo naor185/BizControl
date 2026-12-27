@@ -106,6 +106,18 @@ def _save_image(file: UploadFile, prefix: str, studio_id) -> str:
     return filename
 
 
+def _read_studio_image(file: UploadFile, ctx: AuthContext, db: Session) -> bytes:
+    from app.models.studio import Studio
+    studio = db.get(Studio, ctx.studio_id)
+    if studio and studio.subscription_plan == "listing_free":
+        limit = 8 * 1024 * 1024
+        content = file.file.read(limit + 1)
+        if len(content) > limit:
+            raise HTTPException(413, "ניתן להעלות תמונה עד 8MB")
+        return content
+    return file.file.read()
+
+
 # ── Logo ──────────────────────────────────────────────────────────────────────
 
 @router.post("/logo")
@@ -121,7 +133,7 @@ def upload_logo(
         raise HTTPException(status_code=404, detail="Settings not found")
     if file.content_type not in ALLOWED_IMAGE_TYPES:
         raise HTTPException(status_code=400, detail="Only image files are allowed")
-    file_bytes = file.file.read()
+    file_bytes = _read_studio_image(file, ctx, db)
     cloud_url = _cloudinary_upload(file_bytes, f"bizfind/{ctx.studio_id}", "logo", db=db)
     if cloud_url:
         from app.models.studio import Studio
@@ -208,7 +220,7 @@ def upload_cover(
         raise HTTPException(status_code=404, detail="Settings not found")
     if file.content_type not in ALLOWED_IMAGE_TYPES:
         raise HTTPException(status_code=400, detail="Only image files are allowed")
-    file_bytes = file.file.read()
+    file_bytes = _read_studio_image(file, ctx, db)
     cloud_url = _cloudinary_upload(file_bytes, f"bizfind/{ctx.studio_id}", "cover", db=db)
     if cloud_url:
         url = cloud_url
@@ -251,7 +263,7 @@ def upload_gallery_photo(
         raise HTTPException(status_code=400, detail="מקסימום 20 תמונות בגלריה")
     if file.content_type not in ALLOWED_IMAGE_TYPES:
         raise HTTPException(status_code=400, detail="Only image files are allowed")
-    file_bytes = file.file.read()
+    file_bytes = _read_studio_image(file, ctx, db)
     ext = _EXT_BY_CONTENT_TYPE.get(file.content_type, "jpg")
     photo_id = uuid4().hex
     cloud_url = _cloudinary_upload(file_bytes, f"bizfind/{ctx.studio_id}/gallery", photo_id, db=db)

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CalendarCheck, ChevronLeft, Clock, Eye, Images, ListChecks, MessageCircle, Search, Star, type LucideIcon } from "lucide-react";
 import ClosingBand from "@/components/site/ClosingBand";
 import { Phone } from "@/components/site/Devices";
-import { BIZFIND, JOIN_URL } from "@/lib/site";
+import { BIZFIND } from "@/lib/site";
 
 export const metadata: Metadata = {
     title: "פרסום העסק ב־BizFind",
@@ -32,14 +32,13 @@ export default function AdvertisePage() {
                             העסק שלך, איפה שהלקוחות מחפשים.
                         </h1>
                         <p className="s-lead">
-                            כל עסק ב־BizControl מקבל עמוד ב־BizFind. מופיעים בחיפוש לפי תחום ועיר, ולקוחות מתקשרים, שולחים וואטסאפ או
-                            קובעים תור — ישר מהעמוד.
+                            כל עסק יכול לפתוח כרטיס חינמי ב־BizFind. מופיעים בחיפוש לפי תחום ועיר, ולקוחות מתקשרים ושולחים וואטסאפ — ישר מהכרטיס.
                         </p>
                         <div className="s-actions">
-                            <a href={JOIN_URL} className="s-btn s-btn--primary s-btn--lg">פותחים עמוד לעסק <ChevronLeft aria-hidden /></a>
+                            <a href={`${BIZFIND}/for-business/register?plan=listing_free`} className="s-btn s-btn--primary s-btn--lg">פותחים כרטיס עסקי חינם <ChevronLeft aria-hidden /></a>
                             <a href={BIZFIND} className="s-btn s-btn--ghost s-btn--lg">לראות את BizFind</a>
                         </div>
-                        <p className="s-note">חודש ראשון חינם · בלי כרטיס אשראי</p>
+                        <p className="s-note">חינם ללא הגבלת זמן · בלי כרטיס אשראי</p>
                     </div>
                     <div className="s-phones s-stage--enter">
                         <Phone src="/site/bizfind-business-phone.webp" alt="עמוד של עסק ב־BizFind בטלפון" priority />
@@ -52,7 +51,7 @@ export default function AdvertisePage() {
                 <div className="s-wrap">
                     <div className="s-head">
                         <h2 id="page-title" className="s-h2">מה יש בעמוד של העסק</h2>
-                        <p className="s-lead">את העמוד ממלאים מתוך BizControl — מה שמשנים במערכת מתעדכן בעמוד.</p>
+                        <p className="s-lead">אפשר לנהל את הכרטיס באזור העסקי של BizFind ולהוסיף את מערכת הניהול של BizControl באותו חשבון בהמשך.</p>
                     </div>
                     <div className="s-grid s-grid--3">
                         {PAGE.map(p => {
@@ -84,15 +83,14 @@ export default function AdvertisePage() {
                             <span className="s-soon"><Clock aria-hidden /> בקרוב</span>
                         </div>
                         <ul className="s-checks">
-                            <li><ChevronLeft aria-hidden /> מסלול פרסום בלבד — עמוד ב־BizFind לעסק שלא צריך את מערכת הניהול</li>
                             <li><ChevronLeft aria-hidden /> קידום בתוצאות החיפוש — תמיד עם התווית ״ממומן״, בלי לשנות את הדירוג והביקורות</li>
                         </ul>
-                        <p className="s-note">עד אז — העמוד ב־BizFind כלול בכל מסלול של BizControl.</p>
+                        <p className="s-note">הכרטיס העסקי נשאר חינמי; קידום ממומן יהיה תוספת נפרדת.</p>
                     </div>
                 </div>
             </section>
 
-            <ClosingBand title="רוצים שימצאו אתכם?" text="פותחים עמוד לעסק בחודש הראשון בחינם — עם כל המערכת פתוחה." />
+            <ClosingBand title="רוצים שימצאו אתכם?" text="הכרטיס העסקי חינם. אפשר להוסיף יומן וניהול עסק בהמשך." href={`${BIZFIND}/for-business/register?plan=listing_free`} buttonText="פתיחת כרטיס עסקי חינם" />
         </>
     );
 }
