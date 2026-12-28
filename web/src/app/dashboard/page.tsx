@@ -261,33 +261,34 @@ export default function Page() {
                     <SetupChecklist />
 
                     {/* ── the widgets — the mockup's order on a wide screen; on a phone what needs doing comes first ── */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
-                        {/* not for someone who may not see the money — then no empty place is left for her; as tall as
-                            what she has to say (no big empty blue card — the owner, 2026-12-18) */}
-                        {!viki.hidden && (
-                            <div className="order-3 xl:order-none flex flex-col md:self-start [&>section]:flex-1">
-                                <VikiInsights viki={viki} onFull={() => openSection("viki")} />
+                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 items-start gap-4 sm:gap-5">
+                        <div className="contents xl:flex xl:min-w-0 xl:flex-col xl:gap-5">
+                            {!viki.hidden && (
+                                <div className="order-3 xl:order-none min-w-0">
+                                    <VikiInsights viki={viki} onFull={() => openSection("viki")} />
+                                </div>
+                            )}
+                            <div className="order-6 xl:order-none min-w-0"><BizFindExposureCard /></div>
+                        </div>
+                        <div className="contents xl:flex xl:min-w-0 xl:flex-col xl:gap-5">
+                            <div className="order-4 xl:order-none min-w-0">
+                                <RevenueChart monthDays={overview?.revenue.month_days ?? []} days30={overview?.revenue.days ?? []}
+                                    total30={overview?.revenue.last_30_cents ?? 0} change30={overview?.revenue.last_30_change_pct ?? null} />
                             </div>
-                        )}
-                        <div className="order-4 xl:order-none flex [&>section]:flex-1">
-                            <RevenueChart monthDays={overview?.revenue.month_days ?? []} days30={overview?.revenue.days ?? []}
-                                total30={overview?.revenue.last_30_cents ?? 0} change30={overview?.revenue.last_30_change_pct ?? null} />
+                            <div className="order-2 xl:order-none min-w-0">
+                                <Widget title={tx("פעולות שדורשות טיפול ({0})", { 0: actions.length })} icon={BellRing}>
+                                    <PendingActionRows rows={actions} onOpen={openSection} />
+                                </Widget>
+                            </div>
                         </div>
-                        {/* today's appointments, and under them the calendar's fill — today, this week, this month */}
-                        <div className="order-1 xl:order-none flex flex-col gap-4 sm:gap-5 md:self-start">
-                            <TodayAppointments list={overview?.appointments.today ?? []} />
-                            {occupancy && <OccupancyCard occupancy={occupancy} />}
-                        </div>
-                        <div className="order-6 xl:order-none flex [&>section]:flex-1">
-                            <BizFindExposureCard />
-                        </div>
-                        <div className="order-2 xl:order-none flex [&>section]:flex-1">
-                            <Widget title={tx("פעולות שדורשות טיפול ({0})", { 0: actions.length })} icon={BellRing}>
-                                <PendingActionRows rows={actions} onOpen={openSection} />
-                            </Widget>
-                        </div>
-                        <div className="order-5 xl:order-none flex [&>section]:flex-1">
-                            <RecentLeads leads={overview?.leads.recent ?? []} unseen={newLeads} onAll={() => openSection("leads")} />
+                        <div className="contents xl:flex xl:min-w-0 xl:flex-col xl:gap-5">
+                            <div className="order-1 xl:order-none flex min-w-0 flex-col gap-4 sm:gap-5">
+                                <TodayAppointments list={overview?.appointments.today ?? []} />
+                                {occupancy && <OccupancyCard occupancy={occupancy} />}
+                            </div>
+                            <div className="order-5 xl:order-none min-w-0">
+                                <RecentLeads leads={overview?.leads.recent ?? []} unseen={newLeads} onAll={() => openSection("leads")} />
+                            </div>
                         </div>
                     </div>
 

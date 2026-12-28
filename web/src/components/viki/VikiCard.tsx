@@ -12,7 +12,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { followSection } from "@/lib/sectionLinks";
-import { CalendarDays, ChevronLeft, CircleCheck, Lightbulb, ScanSearch, Sparkles, Target, TriangleAlert, X } from "lucide-react";
+import { CalendarDays, ChevronDown, ChevronLeft, CircleCheck, Lightbulb, ScanSearch, Sparkles, Target, TriangleAlert, X } from "lucide-react";
 import { ICON_STROKE } from "@/lib/design";
 import { apiFetch } from "@/lib/api";
 import { Switch } from "@/components/ui/switch";
@@ -167,6 +167,7 @@ function emptyText(v: VikiState): string {
  *  what she has to say. */
 export function VikiInsights({ viki, onFull }: { viki: VikiState; onFull: () => void }) {
     const pathname = usePathname();
+    const [expanded, setExpanded] = useState<string | null>(null);
     if (viki.hidden) return null;
     const all = vikiInsights(viki);
     const shown = all.slice(0, 3);
@@ -190,27 +191,31 @@ export function VikiInsights({ viki, onFull }: { viki: VikiState; onFull: () => 
                     <p className="rounded-control bg-on-brand/10 px-3 py-2.5 text-sm text-on-brand">{emptyText(viki)}</p>
                 ) : shown.map(i => {
                     const look = LOOK[i.tone];
-                    const inner = (
-                        <>
-                            <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${look.circle}`}>
-                                <i.icon className={`h-[18px] w-[18px] ${look.fg}`} strokeWidth={ICON_STROKE} aria-hidden />
-                            </span>
-                            <span className="min-w-0 flex-1">
-                                <span className={`block text-xs font-bold ${look.label}`}>{i.label}</span>
-                                <span className="line-clamp-2 text-sm font-semibold leading-snug text-ink">{i.text}</span>
-                            </span>
-                            {i.action && <ChevronLeft className="h-4 w-4 shrink-0 text-ink-muted ltr:rotate-180" strokeWidth={ICON_STROKE} aria-hidden />}
-                        </>
-                    );
-                    const cls = "flex min-w-0 flex-1 items-center gap-3 text-start";
+                    const open = expanded === i.key;
                     return (
-                        <div key={i.key} className="flex items-center gap-1.5 rounded-control bg-white px-3 py-2.5">
-                            {/* only her suggestions lead somewhere — a line of information has no button */}
-                            {i.suggestion && i.action ? (
-                                <Link href={i.action.href} onClick={e => followSection(e, i.action!.href, pathname)} title={i.action.label}
-                                    className={`${cls} rounded-control transition hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-text/40`}>{inner}</Link>
-                            ) : <div className={cls}>{inner}</div>}
-                            <PutAway id={i.id} viki={viki} info={!i.suggestion} />
+                        <div key={i.key} className="rounded-control bg-white px-3 py-2.5">
+                            <div className="flex items-start gap-1.5">
+                                <button type="button" aria-expanded={open}
+                                    data-viki-insight
+                                    onClick={() => setExpanded(open ? null : i.key)}
+                                    className="flex min-w-0 flex-1 items-start gap-3 rounded-control text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-text/40">
+                                    <span className={"flex h-9 w-9 shrink-0 items-center justify-center rounded-full " + look.circle}>
+                                        <i.icon className={"h-[18px] w-[18px] " + look.fg} strokeWidth={ICON_STROKE} aria-hidden />
+                                    </span>
+                                    <span className="min-w-0 flex-1">
+                                        <span className={"block text-xs font-bold " + look.label}>{i.label}</span>
+                                        <span className={(open ? "whitespace-pre-wrap break-words" : "line-clamp-2") + " text-sm font-semibold leading-snug text-ink"}>{i.text}</span>
+                                    </span>
+                                    <ChevronDown className={"mt-1 h-4 w-4 shrink-0 text-ink-muted transition-transform " + (open ? "rotate-180" : "")} strokeWidth={ICON_STROKE} aria-hidden />
+                                </button>
+                                <PutAway id={i.id} viki={viki} info={!i.suggestion} />
+                            </div>
+                            {open && i.suggestion && i.action && (
+                                <Link href={i.action.href} onClick={e => followSection(e, i.action!.href, pathname)}
+                                    className="mt-2 flex min-h-10 items-center justify-center gap-1 rounded-control bg-brand-soft px-3 text-sm font-bold text-brand-text">
+                                    {i.action.label}<ChevronLeft className="h-4 w-4 ltr:rotate-180" aria-hidden />
+                                </Link>
+                            )}
                         </div>
                     );
                 })}

@@ -1,5 +1,5 @@
 "use client";
-// The design system's showcase — every token and component, in every state, in the chosen direction (Deep Green) or in
+// The design system's showcase — every token and component, in every state, in the chosen direction (Logo Cyan) or in
 // the superadmin's theme as it is set today (the switch at the top — the system follows whatever the superadmin picks,
 // and keeps it readable). Synthetic examples only.
 import { useEffect, useState } from "react";
@@ -16,8 +16,8 @@ import {
 import { platformThemeVars } from "@/lib/platformThemeVars";
 import { contrast } from "@/lib/design/contrast";
 
-const DEEP_GREEN = {
-    primary: "#176b60", secondary: "#0f4c44", accent: "#f59e0b", background: "#f7f9f8", surface: "#ffffff",
+const LOGO_CYAN = {
+    primary: "#09a3cf", secondary: "#0e305e", accent: "#f59e0b", background: "#ffffff", surface: "#ffffff",
     text: "#1c2321", text_muted: "#5a6561", heading_font: "Assistant", body_font: "Assistant",
 };
 
@@ -93,7 +93,7 @@ export default function Showcase() {
     // windows that open over the page follow it too; "as in the superadmin today" puts the page's own back
     useEffect(() => {
         if (theme !== "chosen") return;
-        const vars = platformThemeVars(DEEP_GREEN);
+        const vars = platformThemeVars(LOGO_CYAN);
         const root = document.documentElement;
         const before = Object.fromEntries(Object.keys(vars).map(k => [k, root.style.getPropertyValue(k)]));
         const apply = () => Object.entries(vars).forEach(([k, v]) => { if (root.style.getPropertyValue(k) !== v) root.style.setProperty(k, v); });
@@ -114,7 +114,7 @@ export default function Showcase() {
                     actions={
                         <Tabs value={theme} onValueChange={v => setTheme(v as typeof theme)}>
                             <TabsList variant="segment" label="ערכת צבעים">
-                                <TabsTrigger value="chosen">Deep Green (נבחר)</TabsTrigger>
+                                <TabsTrigger value="chosen">Logo Cyan (נבחר)</TabsTrigger>
                                 <TabsTrigger value="current">כמו בסופר אדמין היום</TabsTrigger>
                             </TabsList>
                         </Tabs>

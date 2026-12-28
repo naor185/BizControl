@@ -129,14 +129,14 @@ export function RevenueChart({ monthDays, days30, total30, change30 }: {
                     </>
                 )}
             </div>
-            <figure className="relative mt-2 min-h-[200px] flex-1" dir="ltr"
+            <figure className="relative mt-2 min-h-[220px]" dir="ltr"
                 aria-label={period === "month" ? tx("הכנסות החודש, יום אחר יום — {0}", { 0: range }) : tx("הכנסות ב-30 הימים האחרונים: {0}", { 0: ils(total30) })}>
                 <ResponsiveContainer width="100%" height={220}>
                     <AreaChart data={data} margin={{ top: 8, right: 10, left: 0, bottom: 0 }}>
                         <defs>
                             <linearGradient id="dash-revenue-fill" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stopColor="#2563EB" stopOpacity={0.28} />
-                                <stop offset="100%" stopColor="#2563EB" stopOpacity={0.02} />
+                                <stop offset="0%" stopColor="var(--primary-text)" stopOpacity={0.28} />
+                                <stop offset="100%" stopColor="var(--primary-text)" stopOpacity={0.02} />
                             </linearGradient>
                         </defs>
                         <CartesianGrid vertical={false} stroke="#E2E8F0" strokeDasharray="3 3" />
@@ -148,10 +148,10 @@ export function RevenueChart({ monthDays, days30, total30, change30 }: {
                             formatter={(v) => [ils(Number(v) * 100), tx("הכנסות")]}
                             labelFormatter={(l) => day(String(l), { weekday: "short", day: "numeric", month: "numeric" })}
                             contentStyle={{ fontSize: 12, borderRadius: 10, border: "1px solid #E2E8F0" }} />
-                        <Area type="monotone" dataKey="ils" stroke="#2563EB" strokeWidth={2.5} fill="url(#dash-revenue-fill)"
+                        <Area type="monotone" dataKey="ils" stroke="var(--primary-text)" strokeWidth={2.5} fill="url(#dash-revenue-fill)"
                             isAnimationActive={false} activeDot={{ r: 5, strokeWidth: 2, stroke: "#fff" }}
                             dot={(p: { cx?: number; cy?: number; index?: number }) => p.index === last && p.cx !== undefined && p.cy !== undefined
-                                ? <circle key="last" cx={p.cx} cy={p.cy} r={5} fill="#fff" stroke="#2563EB" strokeWidth={2.5} />
+                                ? <circle key="last" cx={p.cx} cy={p.cy} r={5} fill="#fff" stroke="var(--primary-text)" strokeWidth={2.5} />
                                 : <circle key={`d${p.index}`} r={0} />} />
                     </AreaChart>
                 </ResponsiveContainer>

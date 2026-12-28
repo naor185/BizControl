@@ -583,7 +583,7 @@ export default function PosPage() {
             <div data-tour="pos-pad" dir="ltr" className="grid grid-cols-3 gap-1.5 px-4 pt-2 shrink-0">
                 {[["7","8","9"],["4","5","6"],["1","2","3"],[".", "0","⌫"]].flat().map(k => (
                     <button key={k} type="button" onClick={() => handleNumKey(k)}
-                        className={`h-11 md:h-12 rounded-control font-bold text-lg transition-all active:scale-95 ${k === "⌫" ? "bg-danger-soft text-danger border border-danger/25 hover:bg-danger/15" : "bg-surface-muted border border-line text-ink hover:bg-success-soft hover:border-success/25"}`}>
+                        className={`h-11 md:h-12 rounded-control font-bold text-lg transition-all active:scale-95 ${k === "⌫" ? "bg-danger-soft text-danger border border-danger/25 hover:bg-danger/15" : "bg-surface-muted border border-line text-ink hover:bg-brand-soft hover:border-brand/25"}`}>
                         {k}
                     </button>
                 ))}
@@ -592,7 +592,7 @@ export default function PosPage() {
     const AddPanel = (
             <div className="px-4 pt-2 pb-2 md:pb-4 shrink-0 border-b md:border-b-0 border-line">
                 <button type="button" data-tour="pos-add" onClick={handleAddItem} disabled={calcDisplay === "0" || parseFloat(calcDisplay) <= 0}
-                    className="w-full bg-success hover:bg-success/90 disabled:opacity-40 text-white font-bold min-h-11 rounded-control text-sm transition-all active:scale-95 shadow-raised">
+                    className="w-full bg-brand hover:bg-brand-hover disabled:opacity-40 text-on-brand font-bold min-h-11 rounded-control text-sm transition-all active:scale-95 shadow-raised">
                     {tx("+ הוסף לעגלה")}
                 </button>
             </div>
@@ -611,7 +611,7 @@ export default function PosPage() {
                             if (group.items.length === 1) { setOpenServiceGroup(null); toggleService(group.items[0].name); return; }
                             setOpenServiceGroup(active ? null : group.key);
                         }}
-                        className={"min-h-11 rounded-control border px-3 text-start text-sm font-semibold flex items-center justify-between gap-2 " + (active || picked ? "border-success bg-success-soft text-success" : "border-line bg-white text-ink")}>
+                        className={"min-h-11 rounded-control border px-3 text-start text-sm font-semibold flex items-center justify-between gap-2 " + (active || picked ? "border-brand bg-brand-soft text-brand-text" : "border-line bg-white text-ink")}>
                         <span>{group.items.length === 1 ? group.items[0].name : group.name}</span>{group.items.length > 1 && <ChevronDown className={"w-4 h-4 shrink-0 transition-transform " + (active ? "rotate-180" : "")} aria-hidden />}
                     </button>;
                 })}
@@ -629,7 +629,7 @@ export default function PosPage() {
                                     : pickedNames.filter(n => n !== general.name);
                                 applyServiceNames([...names, svc.name]);
                             }}
-                            className={"min-h-10 px-3 rounded-control text-sm font-semibold border " + (on ? "bg-success text-white border-success" : "bg-white text-ink border-line")}>
+                            className={"min-h-10 px-3 rounded-control text-sm font-semibold border " + (on ? "bg-brand text-on-brand border-brand" : "bg-white text-ink border-line")}>
                             {svc.name}
                         </button>;
                     })}
@@ -704,10 +704,10 @@ export default function PosPage() {
             <div data-pos-client className="bg-white border-b border-line px-4 py-3 shrink-0">
                 <div className="flex items-center justify-between mb-2">
                     <span className="text-sm font-bold text-ink">{tx("לקוח")}</span>
-                    <button type="button" onClick={() => setShowAddClient(true)} className="text-sm text-success font-bold hover:text-success">{tx("+ לקוח חדש")}</button>
+                    <button type="button" onClick={() => setShowAddClient(true)} className="text-sm text-brand-text font-bold hover:text-brand-text">{tx("+ לקוח חדש")}</button>
                 </div>
                 {client ? (
-                    <div className="flex items-center gap-2 bg-success-soft border-2 border-success/25 rounded-control px-4 py-2.5">
+                    <div className="flex items-center gap-2 bg-brand-soft border-2 border-brand/25 rounded-control px-4 py-2.5">
                         <div className="flex-1 min-w-0">
                             <div className="text-base font-bold text-success truncate flex items-center gap-1.5">
                                 {client.full_name || client.name}
@@ -725,7 +725,7 @@ export default function PosPage() {
                             <div className="absolute top-full mt-1 w-full bg-white border border-line rounded-control shadow-lg overflow-hidden z-30">
                                 {clientResults.map(c => (
                                     <button key={c.id} type="button" onClick={() => { setClient({ ...c, name: c.full_name }); setClientSearch(""); setClientResults([]); }}
-                                        className="w-full text-start px-4 py-2.5 hover:bg-success-soft transition-colors border-b border-line last:border-0">
+                                        className="w-full text-start px-4 py-2.5 hover:bg-brand-soft transition-colors border-b border-line last:border-0">
                                         <div className="text-sm font-semibold text-ink flex items-center gap-1.5">
                                             {c.full_name}
                                             {c.is_club_member && <span className="inline-flex items-center bg-warning-soft text-warning px-1.5 py-0.5 rounded-full" role="img" aria-label={tx("מועדון")}><Crown className="h-3 w-3" aria-hidden /></span>}
@@ -899,7 +899,7 @@ export default function PosPage() {
                 <div className={`grid gap-1.5 ${payme?.bit ? "grid-cols-4" : "grid-cols-5"}`}>
                     {PAYMENT_METHODS.filter(pm => !(pm.key === "bit" && payme?.bit)).map(pm => (
                         <button key={pm.key} type="button" onClick={() => setMethod(pm.key)}
-                            className={`rounded-card py-3 text-center transition-all border-2 active:scale-95 ${method === pm.key ? "bg-success text-white border-success shadow-md" : "bg-white text-ink-muted border-line hover:border-success hover:bg-success-soft"}`}>
+                            className={`rounded-card py-3 text-center transition-all border-2 active:scale-95 ${method === pm.key ? "bg-brand text-on-brand border-brand shadow-md" : "bg-white text-ink-muted border-line hover:border-brand hover:bg-brand-soft"}`}>
                             <pm.icon className="mx-auto h-5 w-5" aria-hidden />
                             <div className="text-[10px] font-bold mt-1 leading-tight">{pm.label}</div>
                         </button>
@@ -928,7 +928,7 @@ export default function PosPage() {
                 {cardAtTill && !linkBlocked ? (
                     <>
                         <button type="button" data-tour="pos-checkout" onClick={() => startSale("card")} disabled={loading || cart.length === 0}
-                            className="w-full bg-success hover:bg-success/90 disabled:opacity-50 text-white font-bold py-3 rounded-card text-sm transition-all shadow-md active:scale-95">
+                            className="w-full bg-brand hover:bg-brand-hover disabled:opacity-50 text-on-brand font-bold py-3 rounded-card text-sm transition-all shadow-md active:scale-95">
                             {loading ? tx("מעבד...") : payme?.bit ? tx("חיוב באשראי / ביט ₪{0}", { 0: (total/100).toFixed(2) }) : tx("חיוב באשראי ₪{0}", { 0: (total/100).toFixed(2) })}
                         </button>
                         <button type="button" onClick={() => startSale("charge")} disabled={loading}
@@ -938,7 +938,7 @@ export default function PosPage() {
                     </>
                 ) : (
                     <button type="button" data-tour="pos-checkout" onClick={() => startSale("charge")} disabled={loading || cart.length === 0}
-                        className="w-full bg-success hover:bg-success/90 disabled:opacity-50 text-white font-bold py-3 rounded-card text-sm transition-all shadow-md active:scale-95">
+                        className="w-full bg-brand hover:bg-brand-hover disabled:opacity-50 text-on-brand font-bold py-3 rounded-card text-sm transition-all shadow-md active:scale-95">
                         {loading ? tx("מעבד...") : tx("גבה ₪{0}", { 0: (total/100).toFixed(2) })}
                     </button>
                 )}
@@ -1012,7 +1012,7 @@ export default function PosPage() {
                     <div className="mt-4 grid gap-2">
                         {team.map(m => (
                             <button key={m.id} type="button" onClick={() => pickWho(m.id)} disabled={loading || sendingLink}
-                                className={`min-h-12 rounded-control border-2 px-4 text-start text-sm font-bold transition-colors disabled:opacity-50 ${m.id === performerId ? "border-success bg-success-soft text-success" : "border-line text-ink hover:border-success hover:bg-success-soft"}`}>
+                                className={`min-h-12 rounded-control border-2 px-4 text-start text-sm font-bold transition-colors disabled:opacity-50 ${m.id === performerId ? "border-brand bg-brand-soft text-brand-text" : "border-line text-ink hover:border-brand hover:bg-brand-soft"}`}>
                                 {m.display_name || m.email}
                             </button>
                         ))}

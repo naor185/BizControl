@@ -18,10 +18,10 @@ export interface PlatformTheme {
 // before the fetch resolves and if it ever fails, so the app never renders
 // with no theme at all.
 export const FALLBACK_THEME: PlatformTheme = {
-    primary: "#7c3aed", secondary: "#4c1d95", accent: "#f59e0b",
-    background: "#f8fafc", surface: "#ffffff",
-    text: "#0f172a", text_muted: "#64748b",
-    heading_font: "Heebo", body_font: "Assistant",
+    primary: "#09a3cf", secondary: "#0e305e", accent: "#f59e0b",
+    background: "#ffffff", surface: "#ffffff",
+    text: "#1c2321", text_muted: "#5a6561",
+    heading_font: "Assistant", body_font: "Assistant",
 };
 
 /** The colors the server put in the page (components/PlatformThemeProvider, from app/layout.tsx). */
