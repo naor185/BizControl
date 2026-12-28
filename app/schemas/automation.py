@@ -79,6 +79,7 @@ class AutomationSettingsOut(BaseModel):
 
     # Landing Pages
     landing_page_active_template: int = 1
+    landing_page_brand_color: str | None = None
     landing_page_title: str | None = None
     landing_page_description: str | None = None
     
@@ -282,6 +283,7 @@ class AutomationSettingsUpdate(BaseModel):
 
     # Landing Pages
     landing_page_active_template: int | None = Field(default=None, ge=1, le=3)
+    landing_page_brand_color: str | None = Field(default=None, pattern=r"^#[0-9a-fA-F]{6}$")
     landing_page_title: str | None = None
     landing_page_description: str | None = None
     

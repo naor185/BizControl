@@ -2,7 +2,7 @@
 Public Marketplace API — Phase 4.
 All endpoints are public (no auth required).
 """
-from typing import Optional
+from typing import Literal, Optional
 import uuid
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
@@ -92,6 +92,8 @@ def marketplace_login(request: Request, payload: MarketplaceLoginIn, db: Session
 class BizFindRegisterIn(BaseModel):
     business_name: str = Field(min_length=2, max_length=120)
     category: str = Field(min_length=1, max_length=60)
+    # Distinct from studio category; optional for older clients.
+    tax_business_type: Optional[Literal["osek_patur", "osek_murshe", "chevra_baam"]] = None
     category_other: Optional[str] = Field(None, max_length=60)   # the owner's words when the type is "other"
     city: str = Field(min_length=1, max_length=60)
     owner_name: str = Field(min_length=2, max_length=80)
@@ -192,6 +194,15 @@ def bizfind_register(payload: BizFindRegisterIn, db: Session = Depends(get_db)):
     db.add(studio)
     db.flush()
 
+    # Save the owner's explicit VAT registration for the NEW business only.
+    # Keep accounting setup incomplete; the existing wizard handles remaining details.
+    if payload.tax_business_type is not None:
+        from app.services import vat
+        db.execute(text("""
+            INSERT INTO invoice_settings (studio_id, business_type, business_name, vat_rate)
+            VALUES (:sid, :bt, :name, :rate)
+        """), {"sid": studio.id, "bt": payload.tax_business_type, "name": studio.name, "rate": vat.DEFAULT_RATE})
+
     # Studio settings — tag with category and city; enable marketplace visibility immediately.
     # studios + studio_settings are the single source of truth for profile data
     # (get_studio_profile / get_my_studio_profile already read only from here) —
@@ -204,6 +215,9 @@ def bizfind_register(payload: BizFindRegisterIn, db: Session = Depends(get_db)):
         marketplace_description=(payload.description or "").strip() or None,
         marketplace_visible=True,
     )
+    # Dashboard/payment estimates use this separate per-studio VAT percentage.
+    if payload.tax_business_type is not None:
+        settings.vat_percent = 0 if payload.tax_business_type == "osek_patur" else vat.DEFAULT_RATE
     db.add(settings)
 
     from app.services import email_verify

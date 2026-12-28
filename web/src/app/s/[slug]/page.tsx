@@ -17,6 +17,7 @@ type LandingData = {
     theme_secondary_color: string;
     logo_filename: string | null;
     landing_page_active_template: number;
+    landing_page_brand_color?: string | null;
     landing_page_title: string | null;
     landing_page_description: string | null;
     landing_page_bg_image: string | null;
@@ -173,13 +174,13 @@ function StudioLanding() {
     return (
         <div className="min-h-screen">
             <LandingPageTemplate
-                themePrimary={theme.primary}
+                themePrimary={data.landing_page_brand_color && /^#[0-9a-fA-F]{6}$/.test(data.landing_page_brand_color) ? data.landing_page_brand_color : theme.primary}
                 themeSecondary={theme.secondary}
                 logoUrl={imgUrl(data.logo_filename)}
                 title={data.landing_page_title || ""}
                 description={data.landing_page_description || ""}
                 studioName={data.studio_name}
-                templateId={data.landing_page_active_template}
+                templateId={1}
                 bgImage={imgUrl(data.landing_page_bg_image)}
                 titleFont={theme.heading_font}
                 descFont={theme.body_font}

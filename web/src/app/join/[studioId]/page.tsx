@@ -17,6 +17,7 @@ type PublicStudioInfo = {
     theme_secondary_color: string;
     logo_filename: string | null;
     landing_page_active_template: number;
+    landing_page_brand_color?: string | null;
     landing_page_title: string | null;
     landing_page_description: string | null;
     landing_page_title_font: string;
@@ -121,13 +122,13 @@ function JoinStudio() {
 
     return (
         <LandingPageTemplate
-            themePrimary={theme.primary}
+            themePrimary={info.landing_page_brand_color && /^#[0-9a-fA-F]{6}$/.test(info.landing_page_brand_color) ? info.landing_page_brand_color : theme.primary}
             themeSecondary={theme.secondary}
             logoUrl={logoUrl}
             title={info.landing_page_title || ""}
             description={info.landing_page_description || ""}
             studioName={info.name}
-            templateId={info.landing_page_active_template}
+            templateId={1}
             bgImage={info.landing_page_bg_image ? `${API_BASE}/uploads/${info.landing_page_bg_image}` : null}
             titleFont={theme.heading_font}
             descFont={theme.body_font}

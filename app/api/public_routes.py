@@ -37,6 +37,7 @@ class PublicLandingInfo(BaseModel):
     theme_secondary_color: str
     logo_filename: str | None = None
     landing_page_active_template: int
+    landing_page_brand_color: str | None = None
     landing_page_title: str | None = None
     landing_page_description: str | None = None
     landing_page_bg_image: str | None = None
@@ -56,6 +57,7 @@ class PublicStudioInfo(BaseModel):
     theme_secondary_color: str
     logo_filename: str | None
     landing_page_active_template: int
+    landing_page_brand_color: str | None = None
     landing_page_title: str | None
     landing_page_description: str | None
     landing_page_bg_image: str | None = None
@@ -180,7 +182,8 @@ def get_landing_by_slug(slug: str, db: Session = Depends(get_db)):
         theme_primary_color=settings.theme_primary_color or "#000000",
         theme_secondary_color=settings.theme_secondary_color or "#ffffff",
         logo_filename=settings.logo_filename,
-        landing_page_active_template=settings.landing_page_active_template or 1,
+        landing_page_active_template=1,
+        landing_page_brand_color=settings.landing_page_brand_color,
         landing_page_title=settings.landing_page_title,
         landing_page_description=settings.landing_page_description,
         landing_page_bg_image=settings.landing_page_bg_image,
@@ -221,7 +224,8 @@ def get_public_studio_info(studio_id: str, db: Session = Depends(get_db)):
         theme_primary_color=settings.theme_primary_color,
         theme_secondary_color=settings.theme_secondary_color,
         logo_filename=settings.logo_filename,
-        landing_page_active_template=settings.landing_page_active_template,
+        landing_page_active_template=1,
+        landing_page_brand_color=settings.landing_page_brand_color,
         landing_page_title=settings.landing_page_title,
         landing_page_description=settings.landing_page_description,
         landing_page_bg_image=settings.landing_page_bg_image,

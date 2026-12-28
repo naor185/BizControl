@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import BirthDateBox from "@/components/ui/birth-date-box";
 
 import { tx } from "@/lib/i18n";
+import { onColor, readableOn } from "@/lib/design/contrast";
 export type LandingPageContentProps = {
     themePrimary: string;
     themeSecondary: string;
@@ -61,6 +62,7 @@ function SuccessScreen({ themePrimary, studioName, joinedPoints }: { themePrimar
                     className="w-28 h-28 rounded-full flex items-center justify-center text-white text-5xl shadow-2xl"
                     style={{
                         backgroundColor: themePrimary,
+                        color: onColor(themePrimary),
                         animation: "successPop 0.6s cubic-bezier(0.175,0.885,0.32,1.275) forwards",
                     }}
                 >
@@ -82,7 +84,7 @@ function SuccessScreen({ themePrimary, studioName, joinedPoints }: { themePrimar
                 <h2
                     className="text-3xl font-black tracking-tight"
                     style={{
-                        color: themePrimary,
+                        color: readableOn(themePrimary),
                         animation: "successFade 0.5s ease 0.3s both",
                     }}
                 >
@@ -102,6 +104,7 @@ function SuccessScreen({ themePrimary, studioName, joinedPoints }: { themePrimar
                     className="inline-flex flex-col items-center gap-1 px-8 py-4 rounded-3xl text-white shadow-xl"
                     style={{
                         backgroundColor: themePrimary,
+                        color: onColor(themePrimary),
                         animation: "successFade 0.6s ease 0.7s both",
                     }}
                 >
@@ -220,11 +223,11 @@ export default function LandingPageTemplate({
             {submitErr && <div className="text-red-500 font-medium text-sm mt-2">{submitErr}</div>}
 
             {pointsOnSignup > 0 && !submitting && (
-                <p className="text-center text-sm font-semibold mt-4" style={{ color: themePrimary }}>
+                <p className="text-center text-sm font-semibold mt-4" style={{ color: readableOn(themePrimary) }}>
                     {tx("🎁 קבל")} {pointsOnSignup} {tx("נקודות מתנה בהצטרפות!")}
                 </p>
             )}
-            <button disabled={!isLive || submitting} type="submit" className="w-full text-white font-bold py-3.5 rounded-xl mt-3 shadow-xl disabled:opacity-70 hover:opacity-90 hover:-translate-y-0.5 transition-all overflow-hidden relative group" style={{ backgroundColor: themePrimary }}>
+            <button disabled={!isLive || submitting} type="submit" className="w-full text-white font-bold py-3.5 rounded-xl mt-3 shadow-xl disabled:opacity-70 hover:opacity-90 hover:-translate-y-0.5 transition-all overflow-hidden relative group" style={{ backgroundColor: themePrimary, color: onColor(themePrimary) }}>
                 <div className="absolute inset-0 w-full h-full bg-white/20 -translate-x-full group-hover:animate-[shimmer_1.5s_infinite]"></div>
                 <span className="relative z-10">{submitting ? tx("שולח...") : tx("הצטרפות למועדון")}</span>
             </button>
@@ -242,7 +245,7 @@ export default function LandingPageTemplate({
                 <h2 className="text-2xl font-black text-slate-800">{tx("אתה כבר חבר המועדון!")}</h2>
                 <p className="text-slate-500 text-base">{tx("אנחנו מכירים אותך — אתה כבר VIP אצלנו ב-")}{studioName}.</p>
                 {joinedPoints > 0 && (
-                    <div className="px-6 py-3 rounded-2xl text-white font-bold text-lg shadow-lg" style={{ background: themePrimary }}>
+                    <div className="px-6 py-3 rounded-2xl text-white font-bold text-lg shadow-lg" style={{ background: themePrimary, color: onColor(themePrimary) }}>
                         {tx("יש לך")} {joinedPoints} {tx("נקודות בחשבון ⭐")}
                     </div>
                 )}
@@ -278,7 +281,7 @@ export default function LandingPageTemplate({
             <div className="flex w-full animate-[slider_12s_infinite]">
                 {validGallery.map((img, i) => (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img key={i} src={img} alt={`Gallery ${i}`} className="w-full h-full object-cover flex-shrink-0" />
+                    <img key={i} src={img} alt={`Gallery ${i}`} className="w-full h-full object-contain bg-surface flex-shrink-0" />
                 ))}
             </div>
             {/* Extremely simple pure CSS slider keyframes */}
@@ -297,14 +300,14 @@ export default function LandingPageTemplate({
     // TEMPLATE 1: Modern Centered Card (Upgraded with Glassmorphism)
     if (templateId === 1) {
         return (
-            <div className="min-h-full w-full flex items-center justify-center p-4 sm:p-8 relative overflow-hidden" style={bgStyle}>
+            <div className="min-h-full w-full flex items-center justify-center p-4 sm:p-8 relative overflow-hidden" style={bgStyle} data-club-template="classic">
                 {FontsImport}
 
                 {/* Modern Decorative Orbs (Only if no BG image to prevent clash) */}
                 {!bgImage && (
                     <>
-                        <div className="absolute top-[-10%] start-[-10%] w-[500px] h-[500px] rounded-full opacity-30 mix-blend-multiply blur-[80px] z-0 pointer-events-none transition-all duration-1000" style={{ backgroundColor: themePrimary }}></div>
-                        <div className="absolute bottom-[-15%] end-[-10%] w-[600px] h-[600px] rounded-full opacity-20 mix-blend-multiply blur-[100px] z-0 pointer-events-none transition-all duration-1000" style={{ backgroundColor: themePrimary }}></div>
+                        <div className="absolute top-[-10%] start-[-10%] w-[500px] h-[500px] rounded-full opacity-30 mix-blend-multiply blur-[80px] z-0 pointer-events-none transition-all duration-1000" style={{ backgroundColor: themePrimary, color: onColor(themePrimary) }}></div>
+                        <div className="absolute bottom-[-15%] end-[-10%] w-[600px] h-[600px] rounded-full opacity-20 mix-blend-multiply blur-[100px] z-0 pointer-events-none transition-all duration-1000" style={{ backgroundColor: themePrimary, color: onColor(themePrimary) }}></div>
                         <div className="absolute inset-0 z-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, black 1px, transparent 0)', backgroundSize: '40px 40px' }}></div>
                     </>
                 )}
@@ -376,8 +379,8 @@ export default function LandingPageTemplate({
             {/* Extremely subtle minimalist accents */}
             {!bgImage && (
                 <>
-                    <div className="absolute top-0 w-full h-1" style={{ backgroundColor: themePrimary }}></div>
-                    <div className="absolute bottom-0 end-0 w-32 h-32 rounded-ss-full opacity-5 pointer-events-none" style={{ backgroundColor: themePrimary }}></div>
+                    <div className="absolute top-0 w-full h-1" style={{ backgroundColor: themePrimary, color: onColor(themePrimary) }}></div>
+                    <div className="absolute bottom-0 end-0 w-32 h-32 rounded-ss-full opacity-5 pointer-events-none" style={{ backgroundColor: themePrimary, color: onColor(themePrimary) }}></div>
                 </>
             )}
 

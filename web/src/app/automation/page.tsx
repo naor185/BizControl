@@ -114,6 +114,7 @@ type Settings = {
     logo_filename?: string | null;
 
     landing_page_active_template: number;
+    landing_page_brand_color: string | null;
     landing_page_title: string;
     landing_page_description: string;
     landing_page_title_font: string;
@@ -573,8 +574,6 @@ export default function AutomationSettingsPage() {
     const [voucherPreviewImage, setVoucherPreviewImage] = useState<string | null>(null);
     const [voucherPreviewErr, setVoucherPreviewErr] = useState<string | null>(null);
 
-    const [aiPrompt, setAiPrompt] = useState("");
-    const [isAiLoading, setIsAiLoading] = useState(false);
     const [retroLoading, setRetroLoading] = useState(false);
     const [retroResult, setRetroResult] = useState<{ processed: number; failed: number; clients: { id: string; name: string }[] } | null>(null);
     const [birthdaySweepLoading, setBirthdaySweepLoading] = useState(false);
@@ -633,7 +632,7 @@ export default function AutomationSettingsPage() {
                     points_per_done_appointment: data.points_per_done_appointment ?? 0,
                     points_on_signup: data.points_on_signup ?? 50,
                     points_percent_per_payment: data.points_percent_per_payment ?? 5,
-                    vat_percent: data.vat_percent ?? 17,
+                    vat_percent: data.vat_percent ?? 18,
                     income_tax_percent: data.income_tax_percent ?? 10,
                     social_security_percent: data.social_security_percent ?? 5,
                     birthday_benefit_percent: data.birthday_benefit_percent ?? 10,
@@ -655,6 +654,7 @@ export default function AutomationSettingsPage() {
                     theme_primary_color: data.theme_primary_color ?? "#000000",
                     theme_secondary_color: data.theme_secondary_color ?? "#ffffff",
                     landing_page_active_template: data.landing_page_active_template ?? 1,
+                    landing_page_brand_color: data.landing_page_brand_color ?? null,
                     landing_page_title: data.landing_page_title ?? "",
                     landing_page_description: data.landing_page_description ?? "",
                     landing_page_title_font: data.landing_page_title_font ?? "Heebo",
@@ -814,45 +814,6 @@ export default function AutomationSettingsPage() {
     };
 
 
-    const handleAIGenerate = async () => {
-        if (!aiPrompt.trim()) {
-            setErr(tx("נא להזין תיאור עבור סגנון העסק לפני הפעלת ה-AI."));
-            return;
-        }
-
-        if (settings && settings.ai_generations_count >= 3) {
-            setErr(tx("הגעת למכסת ה-AI החודשית שלך (3 בחודש). נסה שוב בחודש הבא."));
-            return;
-        }
-
-        setIsAiLoading(true);
-        setErr(null);
-        try {
-            const res = await apiFetch<any>("/api/studio/automation/ai-generate", { // eslint-disable-line @typescript-eslint/no-explicit-any
-                method: "POST",
-                body: JSON.stringify({ description: aiPrompt })
-            });
-
-            if (settings) {
-                setSettings({
-                    ...settings,
-                    theme_primary_color: res.theme_primary_color,
-                    theme_secondary_color: res.theme_secondary_color,
-                    landing_page_title: res.landing_page_title,
-                    landing_page_description: res.landing_page_description,
-                    ai_generations_count: settings.ai_generations_count + 1
-                });
-                setMsg(tx("העיצוב המותאם יוצר והוחל בהצלחה! באפשרותך לשמור כעת."));
-                setTimeout(() => setMsg(null), 3000);
-            }
-        } catch (e: any) { // eslint-disable-line @typescript-eslint/no-explicit-any
-            setErr(e?.message || tx("שגיאה בייצור העיצוב ה-AI. נסה שוב."));
-        } finally {
-            setIsAiLoading(false);
-        }
-    };
-
-
     const handleBirthdaySweep = async () => {
         const month = new Date().getMonth() + 2 > 12 ? 1 : new Date().getMonth() + 2;
         if (!confirm(tx("שלח עכשיו הודעות יומולדת לכל חברי המועדון עם יומולדת בחודש {0}?", { 0: month }))) return;
@@ -923,7 +884,7 @@ export default function AutomationSettingsPage() {
     const tabs = [
         { id: "branding", label: tx("זהות ומיתוג"), icon: Palette },
         { id: "policy", label: tx("מדיניות ואוטומציה"), icon: SlidersHorizontal },
-        { id: "finance", label: tx("פיננסים ותשלומים"), icon: Wallet },
+        { id: "finance", label: tx("פיננסים וחשבונאות"), icon: Wallet },
         { id: "integrations", label: tx("חיבורים"), icon: Plug },
         { id: "public", label: tx("נוכחות ציבורית"), icon: Globe },
         { id: "account", label: tx("החשבון שלי"), icon: UserRound },
@@ -960,7 +921,7 @@ export default function AutomationSettingsPage() {
                                 aria-selected={activeTab === tab.id}
                                 onClick={() => setActiveTab(tab.id)}
                                 className={`shrink-0 whitespace-nowrap flex items-center gap-2 px-4 md:px-6 py-2.5 md:py-3 rounded-control font-semibold transition-all duration-300 text-sm md:text-base ${activeTab === tab.id
-                                    ? "bg-white text-ink shadow-raised ring-1 ring-ink-subtle/5"
+                                    ? "bg-brand-soft text-brand-text shadow-raised ring-1 ring-brand/25"
                                     : "text-ink-muted hover:text-ink hover:bg-line"
                                     }`}
                             >
@@ -1167,123 +1128,35 @@ export default function AutomationSettingsPage() {
                                     {/* Left Side: Settings Form */}
                                     <div className="flex flex-col gap-8">
                                         <div>
-                                            <h3 className="text-2xl font-bold text-ink mb-2">{tx("עיצוב דף הנחיתה")}</h3>
+                                            <h3 className="text-2xl font-bold text-ink mb-2">{tx("עיצוב דף הצטרפות למועדון הלקוחות")}</h3>
                                             <p className="text-ink-muted">{tx("איך יראה דף ההרשמה שהלקוחות שלך רואים כשהם מצטרפים למועדון?")}</p>
                                         </div>
 
-                                        {/* AI Generator Box - MOVED TO TOP */}
-                                        <div className="p-6 bg-brand-soft rounded-card border border-brand/25">
-                                            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                                                <div className="flex items-center gap-2">
-                                                    <Sparkles className="shrink-0 h-5 w-5" aria-hidden />
-                                                    <h4 className="font-bold text-brand-text whitespace-nowrap">{tx("מחולל עיצוב ב-AI")}</h4>
-                                                </div>
-                                                <div className={`text-xs font-bold px-2.5 py-1 rounded-full ${settings.ai_generations_count >= 3 ? 'bg-danger-soft text-danger' : 'bg-brand-soft-strong text-brand-text'}`}>
-                                                    {tx("נסיונות החודש:")} {Math.max(0, 3 - settings.ai_generations_count)}{tx("/3 נותרו")}
-                                                </div>
+                                        <div className="rounded-card border border-line bg-surface-muted p-4 space-y-4" data-club-classic-editor>
+                                            <div>
+                                                <p className="text-sm font-bold text-ink">{tx("תבנית קלאסית")}</p>
+                                                <p className="text-sm text-ink-muted">{tx("דף הצטרפות אחיד למועדון הלקוחות. אפשר להתאים את צבע המותג, הלוגו והתוכן של העסק.")}</p>
                                             </div>
-                                            <p className="text-sm text-brand-text/80 mb-4">{tx("תאר/י את האווירה של העסק שלך וניתן לבינה מלאכותית לעצב ולכתוב לך את דף הנחיתה המושלם!")}</p>
-
-                                            <div className="flex flex-col sm:flex-row gap-3">
-                                                <input
-                                                    type="text"
-                                                    value={aiPrompt}
-                                                    onChange={(e) => setAiPrompt(e.target.value)}
-                                                    placeholder={tx("לדוגמה: אווירה נעימה, שירות אישי ו-10 שנות ניסיון...")}
-                                                    className="flex-1 bg-white border border-brand/25 rounded-control px-4 py-2.5 outline-none focus:ring-2 focus:ring-brand-text text-sm disabled:opacity-50"
-                                                    disabled={isAiLoading || settings.ai_generations_count >= 3}
-                                                />
-                                                <button
-                                                    onClick={(e) => { e.preventDefault(); handleAIGenerate(); }}
-                                                    disabled={isAiLoading || settings.ai_generations_count >= 3}
-                                                    className="bg-brand hover:bg-brand-hover text-on-brand font-bold px-6 py-2.5 rounded-control transition-all disabled:opacity-50 flex justify-center items-center gap-2 whitespace-nowrap shadow-md"
-                                                >
-                                                    {isAiLoading ? (
-                                                        <>
-                                                            <div className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin"></div>
-                                                            {tx("מייצר...")}
-                                                        </>
-                                                    ) : (
-                                                        tx("צור עיצוב")
-                                                    )}
-                                                </button>
+                                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                                <label className="flex items-center gap-3 text-sm font-semibold text-ink" htmlFor="club-brand-color">
+                                                    {tx("צבע דף ההצטרפות")}
+                                                    <input id="club-brand-color" type="color" className="size-11 cursor-pointer rounded-control border border-line bg-surface"
+                                                        value={settings.landing_page_brand_color || platformTheme.primary}
+                                                        onChange={e => handleChange("landing_page_brand_color", e.target.value)} />
+                                                    <span dir="ltr" className="font-mono text-xs text-ink-muted">{settings.landing_page_brand_color || platformTheme.primary}</span>
+                                                </label>
+                                                <button type="button" className="text-sm font-bold text-brand-text underline-offset-2 hover:underline"
+                                                    onClick={() => handleChange("landing_page_brand_color", null)}>{tx("השתמש בצבעי המערכת")}</button>
                                             </div>
                                         </div>
 
-                                        <div>
-                                            <label className="block text-sm font-semibold text-ink mb-4">{tx("תבנית דף הנחיתה")}</label>
-                                            <div className="grid gap-3">
-                                                {[
-                                                    { id: 1, name: tx("תבנית קלאסית"), desc: tx("כרטיס הרשמה ממורכז ומרשים.") },
-                                                    { id: 2, name: tx("מסך מפוצל"), desc: tx("מודרני ויוקרתי, הלוגו והצבע הראשי בצד ימין.") },
-                                                    { id: 3, name: tx("מינימליסטית"), desc: tx("נקי ורך, בסגנון מגזין אופנה (Vogue).") }
-                                                ].map(t => (
-                                                    <label
-                                                        key={t.id}
-                                                        className={`relative cursor-pointer flex flex-col p-4 rounded-control border-2 transition-all duration-300 ${settings.landing_page_active_template === t.id
-                                                            ? 'border-brand-text bg-brand-soft/50 shadow-md transform -translate-y-0.5'
-                                                            : 'border-line hover:border-brand/25 hover:bg-surface-muted opacity-80'
-                                                            }`}
-                                                    >
-                                                        <input
-                                                            type="radio"
-                                                            name="template"
-                                                            value={t.id}
-                                                            checked={settings.landing_page_active_template === t.id}
-                                                            onChange={() => handleChange("landing_page_active_template", t.id)}
-                                                            className="sr-only"
-                                                        />
-                                                        <div className="font-bold text-ink text-sm mb-1">{t.name}</div>
-                                                        <div className="text-xs text-ink-muted leading-relaxed">{t.desc}</div>
-
-                                                        {settings.landing_page_active_template === t.id && (
-                                                            <div className="absolute top-4 end-4 w-4 h-4 bg-brand rounded-full flex items-center justify-center">
-                                                                <div className="w-1.5 h-1.5 bg-white rounded-full"></div>
-                                                            </div>
-                                                        )}
-                                                    </label>
-                                                ))}
-                                            </div>
-                                        </div>
-
-                                        <div className="space-y-4 pt-4 border-t border-line">
-                                            <div className="grid grid-cols-2 gap-4">
-                                                <div className="space-y-2">
-                                                    <label className="block text-sm font-semibold text-ink">{tx("פונט לכותרת")}</label>
-                                                    <select
-                                                        value={settings.landing_page_title_font}
-                                                        onChange={e => handleChange("landing_page_title_font", e.target.value)}
-                                                        className="w-full bg-surface-muted border border-line rounded-control px-4 py-3 outline-none focus:ring-2 focus:ring-brand-text transition-all text-sm"
-                                                    >
-                                                        <option value="Heebo">Heebo</option>
-                                                        <option value="Assistant">Assistant</option>
-                                                        <option value="Rubik">Rubik</option>
-                                                        <option value="M PLUS Rounded 1c">M PLUS Rounded 1c</option>
-                                                        <option value="Varela Round">Varela Round</option>
-                                                    </select>
-                                                </div>
-                                                <div className="space-y-2">
-                                                    <label className="block text-sm font-semibold text-ink">{tx("פונט לתיאור")}</label>
-                                                    <select
-                                                        value={settings.landing_page_desc_font}
-                                                        onChange={e => handleChange("landing_page_desc_font", e.target.value)}
-                                                        className="w-full bg-surface-muted border border-line rounded-control px-4 py-3 outline-none focus:ring-2 focus:ring-brand-text transition-all text-sm"
-                                                    >
-                                                        <option value="Heebo">Heebo</option>
-                                                        <option value="Assistant">Assistant</option>
-                                                        <option value="Rubik">Rubik</option>
-                                                        <option value="M PLUS Rounded 1c">M PLUS Rounded 1c</option>
-                                                        <option value="Varela Round">Varela Round</option>
-                                                    </select>
-                                                </div>
-                                            </div>
-
+                                        <div className="space-y-4">
                                             <div className="space-y-2">
                                                 <label className="block text-sm font-semibold text-ink">{tx("תמונת רקע לדף (אופציונלי)")}</label>
                                                 {settings.landing_page_bg_image ? (
                                                     <div className="flex items-center gap-4">
                                                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                                                        <img src={`${process.env.NEXT_PUBLIC_API_BASE || ""}/uploads/${settings.landing_page_bg_image}`} alt="BG" className="h-16 w-16 object-cover rounded-control border border-line" />
+                                                        <img src={`${process.env.NEXT_PUBLIC_API_BASE || ""}/uploads/${settings.landing_page_bg_image}`} alt="BG" className="h-16 w-16 object-contain rounded-control border border-line bg-surface" />
                                                         <button onClick={() => handleChange("landing_page_bg_image", null)} className="text-danger text-sm font-bold hover:underline">{tx("הסר תמונה")}</button>
                                                     </div>
                                                 ) : (
@@ -1326,7 +1199,7 @@ export default function AutomationSettingsPage() {
                                                                 {val ? (
                                                                     <>
                                                                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                                                                        <img src={`${process.env.NEXT_PUBLIC_API_BASE || ""}/uploads/${val}`} alt={`img-${num}`} className="w-full h-full object-cover" />
+                                                                        <img src={`${process.env.NEXT_PUBLIC_API_BASE || ""}/uploads/${val}`} alt={`img-${num}`} className="w-full h-full object-contain" />
                                                                         <button onClick={() => handleChange(key, null)} className="absolute top-1 start-1 bg-danger text-white rounded-full w-5 h-5 flex items-center justify-center text-xs shadow-md pb-0.5">&times;</button>
                                                                     </>
                                                                 ) : (
@@ -1345,22 +1218,14 @@ export default function AutomationSettingsPage() {
                                     </div>
 
                                     {/* Right Side: Live Preview Browser Window */}
-                                    <div className="bg-surface-muted/50 p-6 rounded-dialog border border-line flex flex-col h-[750px] sticky top-10">
+                                    <div className="bg-surface-muted/50 p-6 rounded-dialog border border-line flex flex-col lg:self-start">
                                         <div className="flex items-center justify-between mb-4">
                                             <h4 className="font-bold text-ink flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-brand animate-pulse"></span>{tx("תצוגה מקדימה")}</h4>
                                             <span className="text-xs font-mono text-ink-subtle bg-white px-2 py-1 rounded shadow-raised">Preview</span>
                                         </div>
 
-                                        <div className="mb-4 bg-white border border-line rounded-control p-3 flex flex-col gap-2">
-                                            <label className="text-xs font-bold text-ink-muted uppercase tracking-widest">{tx("לינק הצטרפות אישי")}</label>
-                                            <div className="flex items-center gap-2">
-                                                <input readOnly value={settings.studio_slug ? `${typeof window !== "undefined" ? window.location.origin : ""}/s/${settings.studio_slug}` : tx("לא הוגדר קישור לעסק")} className="flex-1 bg-surface-muted text-ink-muted font-mono text-sm px-3 py-2 rounded-control border border-line outline-none" dir="ltr" />
-                                                <button onClick={() => { const link = `${typeof window !== "undefined" ? window.location.origin : ""}/s/${settings.studio_slug}`; navigator.clipboard.writeText(link); setMsg(tx("הקישור הועתק!")); setTimeout(() => setMsg(null), 2000); }} className="px-3 py-2 bg-brand-soft text-brand-text hover:bg-brand-soft-strong font-bold rounded-control text-sm transition-colors ring-1 ring-brand/25">{tx("העתק")}</button>
-                                            </div>
-                                        </div>
-
                                         {/* Browser frame container */}
-                                        <div className="flex-1 w-full relative bg-white rounded-card shadow-overlay overflow-hidden border border-line flex flex-col">
+                                        <div className="w-full relative bg-white rounded-card shadow-overlay overflow-hidden border border-line flex flex-col">
                                             {/* Browser Header bar */}
                                             <div className="h-10 bg-surface-muted border-b border-line flex items-center px-4 gap-2">
                                                 <div className="flex gap-1.5">
@@ -1374,15 +1239,15 @@ export default function AutomationSettingsPage() {
                                             </div>
 
                                             {/* The actual preview Component */}
-                                            <div className="flex-1 overflow-x-hidden overflow-y-auto relative bg-white scrollbar-thin">
-                                                <div className="absolute inset-0 origin-top w-[140%] h-[140%] scale-[0.714]">
+                                            <div className="overflow-x-hidden relative bg-white">
+                                                <div className="w-full" data-club-preview>
                                                     <LandingPageTemplate
-                                                        themePrimary={platformTheme.primary}
+                                                        themePrimary={settings.landing_page_brand_color || platformTheme.primary}
                                                         themeSecondary={platformTheme.secondary}
                                                         logoUrl={logoSrc(settings.logo_filename)}
                                                         title={settings.landing_page_title || ""}
                                                         description={settings.landing_page_description || ""}
-                                                        templateId={settings.landing_page_active_template}
+                                                        templateId={1}
                                                         bgImage={settings.landing_page_bg_image ? `${process.env.NEXT_PUBLIC_API_BASE || ""}/uploads/${settings.landing_page_bg_image}` : null}
                                                         titleFont={platformTheme.heading_font}
                                                         descFont={platformTheme.body_font}
@@ -1408,39 +1273,6 @@ export default function AutomationSettingsPage() {
                         {/* 3. POLICY + AUTOMATION TAB */}
                         {activeTab === "policy" && (
                             <div className="space-y-8">
-                                {/* Bank Details */}
-                                <div className="bg-white rounded-card border border-line shadow-overlay shadow-slate-200/40 p-6 md:p-10 relative overflow-hidden">
-                                    <div className="absolute top-0 start-0 w-32 h-32 bg-brand/10 rounded-ee-full -z-10"></div>
-                                    <h3 className="text-2xl font-bold text-ink mb-2">{tx("פרטי העברה בנקאית")}</h3>
-                                    <p className="text-ink-muted text-sm mb-8">{tx("פרטים אלו ישולבו אוטומטית בהודעת בקשת המקדמה דרך המשתנה ")}<code className="bg-surface-muted px-1 rounded text-xs">{"{bank_details}"}</code></p>
-                                    <div className="grid md:grid-cols-3 gap-5">
-                                        <div>
-                                            <label className="block text-sm font-semibold text-ink mb-1">{tx("שם הבנק")}</label>
-                                            <input type="text" value={settings.bank_name || ""} onChange={e => handleChange("bank_name", e.target.value)}
-                                                placeholder={tx("לדוג׳: בנק הפועלים")}
-                                                className="w-full bg-surface-muted border border-line rounded-control px-4 py-3 outline-none focus:ring-2 focus:ring-brand-text text-sm" />
-                                        </div>
-                                        <div>
-                                            <label className="block text-sm font-semibold text-ink mb-1">{tx("מספר סניף")}</label>
-                                            <input type="text" dir="ltr" value={settings.bank_branch || ""} onChange={e => handleChange("bank_branch", e.target.value)}
-                                                placeholder="612"
-                                                className="w-full bg-surface-muted border border-line rounded-control px-4 py-3 outline-none focus:ring-2 focus:ring-brand-text text-sm" />
-                                        </div>
-                                        <div>
-                                            <label className="block text-sm font-semibold text-ink mb-1">{tx("מספר חשבון")}</label>
-                                            <input type="text" dir="ltr" value={settings.bank_account || ""} onChange={e => handleChange("bank_account", e.target.value)}
-                                                placeholder="123456"
-                                                className="w-full bg-surface-muted border border-line rounded-control px-4 py-3 outline-none focus:ring-2 focus:ring-brand-text text-sm" />
-                                        </div>
-                                    </div>
-                                    {(settings.bank_name || settings.bank_branch || settings.bank_account) && (
-                                        <div className="mt-4 bg-surface-muted border border-line rounded-control px-4 py-3 text-sm text-ink-muted" dir="ltr">
-                                            <span className="font-semibold text-ink">{tx("תצוגה מקדימה: ")}</span>
-                                            {settings.bank_name}{tx(" | סניף ")}{settings.bank_branch}{tx(" | חשבון ")}{settings.bank_account}
-                                        </div>
-                                    )}
-                                </div>
-
                                 {/* The deposit's amount — on each service, the one place for it (the owner, 2026-10-24: "one place"; the
                                     fixed amount and the minimum length that were here are gone) */}
                                 <div className="bg-white rounded-card border border-line shadow-overlay shadow-slate-200/40 p-6 md:p-10">
@@ -1950,7 +1782,41 @@ export default function AutomationSettingsPage() {
 
                         {/* 5. FINANCE TAB */}
                         {activeTab === "finance" && (
-                            <div className="bg-white rounded-card border border-line shadow-overlay shadow-slate-200/40 p-6 md:p-10 relative overflow-hidden">
+                            <div className="space-y-6">
+                                {/* Bank Details */}
+                                <div className="bg-white rounded-card border border-line shadow-overlay shadow-slate-200/40 p-4 md:p-6 relative overflow-hidden">
+                                    <div className="absolute top-0 start-0 w-32 h-32 bg-brand/10 rounded-ee-full -z-10"></div>
+                                    <h3 className="text-2xl font-bold text-ink mb-2">{tx("פרטי העברה בנקאית")}</h3>
+                                    <p className="text-ink-muted text-sm mb-8">{tx("הפרטים יופיעו אוטומטית בהודעת בקשת המקדמה.")}</p>
+                                    <div className="grid md:grid-cols-3 gap-5">
+                                        <div>
+                                            <label className="block text-sm font-semibold text-ink mb-1">{tx("שם הבנק")}</label>
+                                            <input type="text" value={settings.bank_name || ""} onChange={e => handleChange("bank_name", e.target.value)}
+                                                placeholder={tx("לדוג׳: בנק הפועלים")}
+                                                className="w-full bg-surface-muted border border-line rounded-control px-4 py-3 outline-none focus:ring-2 focus:ring-brand-text text-sm" />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-semibold text-ink mb-1">{tx("מספר סניף")}</label>
+                                            <input type="text" dir="ltr" value={settings.bank_branch || ""} onChange={e => handleChange("bank_branch", e.target.value)}
+                                                placeholder="612"
+                                                className="w-full bg-surface-muted border border-line rounded-control px-4 py-3 outline-none focus:ring-2 focus:ring-brand-text text-sm" />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-semibold text-ink mb-1">{tx("מספר חשבון")}</label>
+                                            <input type="text" dir="ltr" value={settings.bank_account || ""} onChange={e => handleChange("bank_account", e.target.value)}
+                                                placeholder="123456"
+                                                className="w-full bg-surface-muted border border-line rounded-control px-4 py-3 outline-none focus:ring-2 focus:ring-brand-text text-sm" />
+                                        </div>
+                                    </div>
+                                    {(settings.bank_name || settings.bank_branch || settings.bank_account) && (
+                                        <div className="mt-4 bg-surface-muted border border-line rounded-control px-4 py-3 text-sm text-ink-muted" dir="ltr">
+                                            <span className="font-semibold text-ink">{tx("תצוגה מקדימה: ")}</span>
+                                            {settings.bank_name}{tx(" | סניף ")}{settings.bank_branch}{tx(" | חשבון ")}{settings.bank_account}
+                                        </div>
+                                    )}
+                                </div>
+
+                            <div className="bg-white rounded-card border border-line shadow-overlay shadow-slate-200/40 p-4 md:p-6 relative overflow-hidden">
                                 <div className="absolute top-0 start-0 w-32 h-32 bg-success/10 rounded-ee-full -z-10"></div>
                                 <h3 className="text-2xl font-bold text-ink mb-6">{tx("ניהול פיננסי ומיסוי")}</h3>
                                 
@@ -1989,10 +1855,10 @@ export default function AutomationSettingsPage() {
                                         </div>
                                     </div>
 
-                                    <div className="bg-surface-muted p-6 rounded-card border border-line">
+                                    <div className="bg-surface-muted p-4 rounded-card border border-line md:col-span-2">
                                         <label className="block text-base font-bold text-ink mb-2">{tx("קישורי תשלום מהירים (Bit/Paybox)")}</label>
                                         <p className="text-sm text-ink-muted mb-4">{tx("קישורים אלו יצורפו לחשבוניות ולהודעות התשלום שיישלחו ללקוחות.")}</p>
-                                        <div className="space-y-4">
+                                        <div className="grid sm:grid-cols-2 gap-4">
                                             <div className="space-y-1">
                                                 <span className="text-xs font-bold text-ink-muted uppercase">{tx("לינק Bit")}</span>
                                                 <input data-tour="pay-bit" type="url" dir="ltr" value={settings.bit_link || ""} onChange={e => handleChange("bit_link", e.target.value)} className="w-full bg-white border border-line rounded-control px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-brand-text" />
@@ -2004,27 +1870,20 @@ export default function AutomationSettingsPage() {
                                         </div>
                                     </div>
 
-                                    <div className="bg-surface-muted p-6 rounded-card border border-line">
-                                        <label className="block text-base font-bold text-ink mb-2">{tx("קישור לביקורת בגוגל ⭐")}</label>
-                                        <p className="text-sm text-ink-muted mb-4">{tx("הקישור יצורף להודעת תודה לאחר תשלום בקופה (POS) כדי לעודד ביקורות.")}</p>
-                                        <input type="url" dir="ltr" value={settings.review_link_google || ""} onChange={e => handleChange("review_link_google", e.target.value)}
-                                            placeholder="https://g.page/r/..."
-                                            className="w-full bg-white border border-line rounded-control px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-warning" />
-                                    </div>
-
                                     <div className="md:col-span-2">
                                         <AccountantEmailCard />
                                     </div>
                                 </div>
                             </div>
+                            </div>
                         )}
 
                         {/* 6. INTEGRATIONS TAB */}
                         {activeTab === "integrations" && (<>
-                            <div className="bg-white rounded-card border border-line shadow-overlay shadow-slate-200/40 p-6 md:p-10">
+                            <div className="bg-white rounded-card border border-line shadow-overlay shadow-slate-200/40 p-4 md:p-6">
                                 <div className="mb-8">
                                     <h3 className="text-2xl font-bold text-ink mb-2">{tx("חיבורים חיצוניים")}</h3>
-                                    <p className="text-ink-muted">{tx("כל חיבור מגיע עם אשף הגדרה אישי שמנחה אותך שלב אחרי שלב.")}</p>
+                                    <p className="text-ink-muted">{tx("כאן מנהלים את החיבורים והקישורים החיצוניים של העסק.")}</p>
                                 </div>
 
                                 <div className="flex flex-col gap-4">
@@ -2056,7 +1915,7 @@ export default function AutomationSettingsPage() {
                                                 <p className="text-sm text-ink-muted">{item.desc}</p>
                                             </div>
                                             </div>
-                                            <Link href={item.href} className="flex-shrink-0 w-full sm:w-auto justify-center bg-ink hover:bg-ink-muted text-white px-6 py-3 sm:py-2.5 rounded-control font-bold text-sm transition-all flex items-center gap-2 whitespace-nowrap">
+                                            <Link href={item.href} className="flex-shrink-0 w-full sm:w-auto justify-center bg-brand hover:bg-brand-hover text-on-brand px-6 py-3 sm:py-2.5 rounded-control font-bold text-sm transition-all flex items-center gap-2 whitespace-nowrap">
                                                 {item.connected ? tx("ערוך הגדרות") : tx("הגדר עכשיו")} <span>←</span>
                                             </Link>
                                         </div>
@@ -2064,6 +1923,17 @@ export default function AutomationSettingsPage() {
                                 </div>
                             </div>
 
+                            <div className="bg-white rounded-card border border-line shadow-raised p-5 md:p-6">
+                                <h3 className="font-bold text-ink mb-3">{tx("קישורים חיצוניים")}</h3>
+                                    <div className="bg-surface-muted p-4 rounded-card border border-line">
+                                        <label className="block text-base font-bold text-ink mb-2">{tx("קישור לביקורת בגוגל ⭐")}</label>
+                                        <p className="text-sm text-ink-muted mb-4">{tx("הקישור יצורף להודעת תודה לאחר תשלום בקופה (POS) כדי לעודד ביקורות.")}</p>
+                                        <input type="url" dir="ltr" value={settings.review_link_google || ""} onChange={e => handleChange("review_link_google", e.target.value)}
+                                            placeholder="https://g.page/r/..."
+                                            className="w-full bg-white border border-line rounded-control px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-brand-text" />
+                                    </div>
+
+                            </div>
                             {/* Email Settings — the business's e-mails to its clients (reply address, signature, which are sent): a business
                                 setting, so among the connections, not in "החשבון שלי" */}
                             <div className="bg-white rounded-card border border-line shadow-raised p-5 md:p-6 flex items-center justify-between gap-4 flex-wrap">
@@ -2074,7 +1944,7 @@ export default function AutomationSettingsPage() {
                                         <p className="text-sm text-ink-muted">{tx("כתובת מענה, חתימה, ואילו מיילים נשלחים ללקוחות")}</p>
                                     </div>
                                 </div>
-                                <Link href="/settings/email" className="bg-ink text-white text-sm font-semibold px-5 py-2.5 rounded-control hover:bg-ink/90 transition whitespace-nowrap">
+                                <Link href="/settings/email" className="bg-brand text-on-brand text-sm font-semibold px-5 py-2.5 rounded-control hover:bg-brand-hover transition whitespace-nowrap">
                                     {tx("פתח הגדרות מייל ←")}
                                 </Link>
                             </div>

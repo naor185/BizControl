@@ -59,6 +59,8 @@ def patch_settings(payload: AutomationSettingsUpdate, ctx: AuthContext = Depends
         raise HTTPException(status_code=404, detail="Settings not found")
 
     data = payload.model_dump(exclude_unset=True)
+    # The club page always renders classic; retain legacy stored selections for rollback.
+    data.pop("landing_page_active_template", None)
     # Email sending is centralized (app/services/email_center.py) — studios can no
     # longer configure their own Resend credentials, even via a direct API call.
     data.pop("resend_api_key", None)

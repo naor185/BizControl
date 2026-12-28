@@ -131,6 +131,7 @@ class StudioSettings(Base):
 
     # Landing Pages
     landing_page_active_template: Mapped[int] = mapped_column(Integer, nullable=False, default=1, server_default="1")
+    landing_page_brand_color: Mapped[str | None] = mapped_column(String(7), nullable=True)
     # The owner's own words for their business, over their field's (app/services/business_types.studio_terms)
     business_terms: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict, server_default="{}")
     landing_page_title: Mapped[str | None] = mapped_column(String(255), nullable=True)

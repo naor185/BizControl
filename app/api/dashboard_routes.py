@@ -21,6 +21,7 @@ from app.models.studio import Studio
 from app.models.service import Service
 from app.models.product import Product
 from app.core.features import get_studio_modules
+from app.services import vat
 
 router = APIRouter(prefix="/dashboard", tags=["Dashboard"])
 
@@ -149,11 +150,11 @@ def get_dashboard_stats(
 
     # 6. Professional Financials (Advanced) - Now uses filtered revenue
     if settings:
-        vat_rate = float(settings.vat_percent or 17.0) / 100
+        vat_rate = float(settings.vat_percent if settings.vat_percent is not None else vat.DEFAULT_RATE) / 100
         income_tax_rate = float(settings.income_tax_percent or 10.0) / 100
         social_rate = float(settings.social_security_percent or 5.0) / 100
     else:
-        vat_rate = 0.17
+        vat_rate = vat.DEFAULT_RATE / 100
         income_tax_rate = 0.10
         social_rate = 0.05
 

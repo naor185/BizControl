@@ -5997,4 +5997,12 @@ export const EN: Record<string, string> = {
     "צבעי המערכת": "Platform colors",
     "סכום לתשלום": "Amount to pay",
     "התשלום מתבצע באמצעות Bit": "Payment is made with Bit",
+    "פיננסים וחשבונאות": "Finance & accounting",
+    "קישורים חיצוניים": "External links",
+    "עיצוב דף הצטרפות למועדון הלקוחות": "Customer club registration page",
+    "דף הצטרפות אחיד למועדון הלקוחות. אפשר להתאים את צבע המותג, הלוגו והתוכן של העסק.": "A consistent customer club registration page. Customize the business's brand color, logo and content.",
+    "צבע דף ההצטרפות": "Registration page color",
+    "השתמש בצבעי המערכת": "Use platform colors",
+    "הפרטים יופיעו אוטומטית בהודעת בקשת המקדמה.": "These details will appear automatically in the deposit request.",
+    "כאן מנהלים את החיבורים והקישורים החיצוניים של העסק.": "Manage the business's external connections and links here.",
 };
