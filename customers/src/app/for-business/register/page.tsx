@@ -82,7 +82,7 @@ function RegisterInner() {
 
     const canStep2 = form.business_name.trim().length >= 2 && form.category
         && (form.category !== "other" || form.category_other.trim().length >= 2)
-        && form.city.trim() && form.tax_business_type;
+        && form.city.trim() && (listingOnly || form.tax_business_type);
     const passwordsMatch = form.password === form.password_confirm;
     const phoneDigits = form.phone.replace(/\D/g, "");
     const canStep3 = form.owner_name.trim().length >= 2 && form.email.trim()
@@ -99,7 +99,7 @@ function RegisterInner() {
                 body: JSON.stringify({
                     business_name: form.business_name.trim(),
                     category: form.category,
-                    tax_business_type: form.tax_business_type,
+                    tax_business_type: listingOnly ? undefined : form.tax_business_type,
                     category_other: form.category === "other" ? form.category_other.trim() : undefined,
                     city: form.city.trim(),
                     address: form.address.trim() || undefined,
@@ -213,7 +213,7 @@ function RegisterInner() {
                                 />
                             )}
                         </div>
-                        <div>
+                        {!listingOnly && <div>
                             <label htmlFor="tax-business-type" style={labelStyle}>סיווג העסק לצורך מע"מ *</label>
                             <select id="tax-business-type" required style={inputStyle} value={form.tax_business_type} onChange={e => set("tax_business_type", e.target.value)}>
                                 <option value="" style={OPTION_STYLE}>בחרו את סוג העוסק</option>
@@ -222,7 +222,7 @@ function RegisterInner() {
                                 <option value="chevra_baam" style={OPTION_STYLE}>חברה בע"מ</option>
                             </select>
                             <p style={{ color: "var(--bf-muted)", fontSize: "0.78rem", marginTop: "0.35rem" }}>לפי רישום העסק במע"מ. פרטי החשבוניות יושלמו בהמשך.</p>
-                        </div>
+                        </div>}
                         <div>
                             <label style={labelStyle}>עיר *</label>
                             <CityInput style={inputStyle} value={form.city} onChange={v => set("city", v)} />

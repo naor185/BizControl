@@ -1,5 +1,5 @@
 """Isolated tests for the free BizFind account; all email/WhatsApp sends are captured by conftest."""
-from sqlalchemy import select
+from sqlalchemy import select, text
 from app.models.studio import Studio
 from app.models.subscription import Subscription
 from app.models.user import User
@@ -27,7 +27,9 @@ def test_free_listing_is_not_management_and_upgrade_preserves_identity(client, d
     subscription = db_session.scalar(select(Subscription).where(Subscription.studio_id == original_id))
     assert subscription.status == "active" and subscription.current_period_end is None
     assert studio.plan_expires_at is None
-    assert client.get("/api/clients", headers=h).status_code == 403
+    for path in ("/api/clients", "/api/appointments", "/api/services", "/api/pos/history", "/api/calendar/view", "/api/invoices/settings"):
+        assert client.get(path, headers=h).status_code == 403, path
+    assert db_session.scalar(text("SELECT business_type FROM invoice_settings WHERE studio_id=:sid"), {"sid":original_id}) is None
     assert client.get("/api/marketplace/listing/profile", headers=h).status_code == 200
     profile = client.get("/api/marketplace/listing/profile", headers=h).json()
     profile.update({"name":"Edited test listing", "hours":"יום א׳ 09:00-17:00", "marketplace_visible":True})
@@ -56,11 +58,14 @@ def test_free_listing_is_not_management_and_upgrade_preserves_identity(client, d
     shown = client.get(f"/api/marketplace/{slug}").json()["services"]
     assert len(shown) == 1 and shown[0]["price_ils"] == 120 and shown[0]["is_bookable_online"] is False
 
-    upgraded = client.post("/api/marketplace/listing/upgrade", headers=h)
+    assert client.post("/api/marketplace/listing/upgrade", headers=h).status_code == 400
+    upgraded = client.post("/api/marketplace/listing/upgrade", headers=h, json={"tax_business_type":"osek_patur"})
     assert upgraded.status_code == 200, upgraded.text
     db_session.expire_all()
     studio = db_session.get(Studio, original_id)
     assert studio.slug == slug and studio.subscription_plan == "trial"
+    assert db_session.scalar(text("SELECT business_type FROM invoice_settings WHERE studio_id=:sid"), {"sid":original_id}) == "osek_patur"
+    assert db_session.get(StudioSettings, original_id).vat_percent == 0
     assert studio.name == "Edited test listing"
     assert db_session.get(StudioSettings, original_id).marketplace_hours == "יום א׳ 09:00-17:00"
     assert client.get(f"/api/marketplace/{slug}").json()["name"] == "Edited test listing"

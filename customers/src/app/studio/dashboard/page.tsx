@@ -7,7 +7,7 @@ import { API, imgUrl } from "@/lib/api";
 import { getStudioToken, clearStudioToken, goToBizControl } from "@/lib/handoff";
 import { GLASS_CARD, GLASS_INPUT, PRIMARY_BTN, GLASS_BTN } from "@/lib/look";
 
-type Profile = { name:string; slug:string; description:string; city:string; address:string; phone:string; whatsapp:string; hours:string; website:string; instagram:string; marketplace_visible:boolean; logo_url:string|null; cover_url:string|null; email_verified:boolean; rating:number|null; review_count:number };
+type Profile = { name:string; slug:string; description:string; city:string; address:string; phone:string; whatsapp:string; hours:string; website:string; instagram:string; marketplace_visible:boolean; logo_url:string|null; cover_url:string|null; email_verified:boolean; tax_business_type:string|null; rating:number|null; review_count:number };
 type Gallery = { id:string; url:string; caption:string|null };
 type Review = { id:string; client_name:string; rating:number; comment:string|null; is_approved:boolean; reports:number };
 type Stats = { views:{ last_7_days:number; last_30_days:number }; favorites_count:number };
@@ -50,10 +50,11 @@ export default function StudioDashboard(){
     const [error,setError]=useState("");
     const [notice,setNotice]=useState("");
     const [confirmUpgrade,setConfirmUpgrade]=useState(false);
+    const [taxType,setTaxType]=useState("");
     const [trialDays,setTrialDays]=useState<number|null>(null);
     const refresh=async()=>{
         const data=await request<Profile>("/api/marketplace/listing/profile");
-        setProfile(data);setSaved(data);
+        setProfile(data);setSaved(data);setTaxType(data.tax_business_type??"");
         setGallery(await request<Gallery[]>("/api/studio/upload/gallery"));
         request<ListedService[]>("/api/marketplace/listing/services").then(setServices).catch(()=>{});
         request<Stats>("/api/marketplace/my/analytics").then(setStats).catch(()=>setStats(null));
@@ -128,7 +129,7 @@ export default function StudioDashboard(){
     };
     const upgrade=async()=>{
         setBusy(true);setError("");
-        try{await request("/api/marketplace/listing/upgrade",{method:"POST"});await goToBizControl("/onboarding");}
+        try{await request("/api/marketplace/listing/upgrade",{method:"POST",body:JSON.stringify({tax_business_type:taxType||undefined})});await goToBizControl("/onboarding");}
         catch(e){setError(e instanceof Error?e.message:"לא ניתן לפתוח את היומן כרגע");}
         finally{setBusy(false);}
     };
@@ -190,7 +191,7 @@ export default function StudioDashboard(){
             {tab==="stats"&&<section style={card}><h2 style={title}>חשיפה וביקורות</h2><p style={muted}>נתוני הכרטיס בפועל, ללא הערכות.</p><div className="listing-metrics">{[{label:"צפיות ב־7 ימים",value:stats?.views.last_7_days,icon:Eye},{label:"צפיות ב־30 ימים",value:stats?.views.last_30_days,icon:Eye},{label:"מועדפים",value:stats?.favorites_count,icon:Heart},{label:"ביקורות",value:profile.review_count,icon:Star}].map(({label,value,icon:Icon})=><div key={label} style={{...GLASS_CARD,padding:18,borderRadius:12}}><Icon size={20}/><div style={{fontWeight:850,fontSize:26,margin:"10px 0 2px"}}>{value??"—"}</div><div style={muted}>{label}</div></div>)}</div><h3 style={{...title,marginTop:24}}>ביקורות לטיפול</h3>{reviews===null?<p style={muted}>נתוני הביקורות אינם זמינים כרגע.</p>:reviews.length===0?<p style={muted}>אין ביקורות שממתינות לטיפול.</p>:reviews.map(r=><article key={r.id} style={{...GLASS_CARD,padding:14,marginTop:10}}><strong>{r.client_name}</strong><span style={{marginInlineStart:10}}>{r.rating}/5</span>{r.comment&&<p style={muted}>{r.comment}</p>}<div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:10}}><button type="button" disabled={busy} onClick={()=>moderate(r.id,r.is_approved?"keep":"approve")} style={PRIMARY_BTN}>{r.is_approved?"השארת הביקורת":"אישור לפרסום"}</button><button type="button" disabled={busy} onClick={()=>moderate(r.id,"delete")} style={GLASS_BTN}>הסרה</button></div></article>)}</section>}
             {tab==="upgrade"&&<div className="listing-grid"><section style={card}><CalendarDays size={26}/><h2 style={{...title,marginTop:12}}>הצטרפות ל־BizControl</h2><p style={muted}>הכרטיס, התמונות, הביקורות ופרטי ההתחברות נשארים כפי שהם. אפשר להוסיף יומן, קופה וניהול העסק במסגרת ניסיון ללא כרטיס אשראי.</p>
                 {trialDays!==null&&<p style={{fontWeight:700}}>{trialDays} ימים חינם</p>}
-                {!confirmUpgrade?<button type="button" style={PRIMARY_BTN} disabled={!profile.email_verified||trialDays===null} onClick={()=>setConfirmUpgrade(true)}>פתיחת יומן ומערכת ניהול</button>:<div style={{...GLASS_CARD,padding:14}}><p>להתחיל עכשיו את חודש הניסיון? לא יתבצע חיוב.</p><div style={{display:"flex",gap:8,flexWrap:"wrap"}}><button type="button" style={PRIMARY_BTN} disabled={busy} onClick={upgrade}>אישור והתחלה</button><button type="button" style={GLASS_BTN} onClick={()=>setConfirmUpgrade(false)}>ביטול</button></div></div>}
+                {!confirmUpgrade?<button type="button" style={PRIMARY_BTN} disabled={!profile.email_verified||trialDays===null} onClick={()=>setConfirmUpgrade(true)}>פתיחת יומן ומערכת ניהול</button>:<div style={{...GLASS_CARD,padding:14}}><p>להתחיל עכשיו את חודש הניסיון? לא יתבצע חיוב.</p>{!profile.tax_business_type&&<label style={{display:"block",marginBottom:12}}>סיווג העסק לצורך מע״מ<select aria-label="סיווג העסק לצורך מע״מ" style={GLASS_INPUT} value={taxType} onChange={e=>setTaxType(e.target.value)} required><option value="">בחרו את סוג העוסק</option><option value="osek_patur">עוסק פטור</option><option value="osek_murshe">עוסק מורשה</option><option value="chevra_baam">חברה בע״מ</option></select></label>}<div style={{display:"flex",gap:8,flexWrap:"wrap"}}><button type="button" style={PRIMARY_BTN} disabled={busy||(!profile.tax_business_type&&!taxType)} onClick={upgrade}>אישור והתחלה</button><button type="button" style={GLASS_BTN} onClick={()=>setConfirmUpgrade(false)}>ביטול</button></div></div>}
                 {!profile.email_verified&&<p style={muted}>נדרש אימות מייל לפני השדרוג.</p>}</section>
                 <section style={card}><Megaphone size={26}/><h2 style={{...title,marginTop:12}}>קידום ממומן</h2><p style={muted}>הכרטיס נשאר חינם. ניתן יהיה לבחור קידום נפרד בתוצאות החיפוש, עם סימון ממומן ברור. השירות עדיין אינו פעיל, ואין אפשרות לבצע חיוב.</p><span style={{...GLASS_BTN,display:"inline-flex",cursor:"default"}}>בקרוב</span></section></div>}
         </main>

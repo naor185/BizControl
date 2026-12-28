@@ -1,6 +1,6 @@
 "use client";
 import AfterMount from "@/components/AfterMount";
-import { useEffect, Suspense } from "react";
+import { useEffect, useRef, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { setToken } from "@/lib/api";
 
@@ -10,6 +10,7 @@ const API = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
 function AutoLoginInner() {
     const router = useRouter();
     const params = useSearchParams();
+    const attemptedCode = useRef<string | null>(null);
 
     useEffect(() => {
         const code = params.get("code");
@@ -23,6 +24,10 @@ function AutoLoginInner() {
             router.replace("/login");
             return;
         }
+
+        // A one-time exchange must not be repeated by React effect re-runs (including Strict Mode).
+        if (attemptedCode.current === code) return;
+        attemptedCode.current = code;
 
         // Exchange the one-time code for a real JWT — code never stays in history
         fetch(`${API}/api/auth/use-handoff`, {

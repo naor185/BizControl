@@ -9,17 +9,17 @@ import { GLASS_CARD, PRIMARY_BTN } from "@/lib/look";
 
 const FEATURES: { icon: LucideIcon; title: string; desc: string }[] = [
     { icon: MapPin,       title: "חשיפה ללקוחות", desc: "הופיעו בחיפוש של לקוחות שמחפשים עסקים כמו שלכם באזורכם" },
-    { icon: CalendarDays, title: "הזמנות אונליין", desc: "לקוחות יכולים לקבוע תור ישירות מהפרופיל שלכם — 24/7" },
+    { icon: CalendarDays, title: "יומן והזמנות בשדרוג", desc: "הוסיפו יומן BizControl בעתיד כדי להפעיל קביעת תורים אונליין" },
     { icon: Star,         title: "ביקורות ודירוג", desc: "בנו אמינות עם ביקורות אמיתיות שמוצגות בפרופיל הציבורי" },
-    { icon: BarChart3,    title: "סטטיסטיקות", desc: "ראו כמה אנשים צפו בעמוד שלכם, חייגו ובקשו תורים" },
+    { icon: BarChart3,    title: "סטטיסטיקות", desc: "ראו צפיות בכרטיס, מועדפים וביקורות" },
     { icon: Images,       title: "גלריית תמונות", desc: "העלו תמונות של עבודות, הסביבה וחווית הלקוח" },
     { icon: Link2,        title: "חיבור ל-BizControl", desc: "יש לכם מערכת ניהול? חברו אותה וקבלו את כל הכלים במקום אחד" },
 ];
 
 const STEPS = [
     { n: "1", title: "צרו פרופיל", desc: "הכניסו את שם העסק, קטגוריה ותמונות" },
-    { n: "2", title: "אמתו את הפרטים", desc: "נאמת שאתם הבעלים האמיתיים של העסק" },
-    { n: "3", title: "קבלו לקוחות", desc: "הופיעו בחיפוש וקבלו הזמנות תורים" },
+    { n: "2", title: "אמתו את הפרטים", desc: "אמתו את כתובת המייל לפני פרסום הכרטיס" },
+    { n: "3", title: "קבלו לקוחות", desc: "הופיעו בחיפוש וקבלו פניות ישירות" },
 ];
 
 // The growth picture — an illustration (it says so under it), not anyone's numbers: twelve bars that rise, a line
@@ -217,7 +217,7 @@ export default function ForBusinessPage() {
                     <div data-reveal="">
                         <h2 style={h2}>כל מה שהעסק שלכם צריך</h2>
                         <p style={{ textAlign: "center", color: "var(--bf-muted)", marginBottom: "3rem", fontSize: "1.05rem" }}>
-                            פרופיל מלא, הזמנות, ביקורות וסטטיסטיקות — במקום אחד
+                            פרופיל מלא, ביקורות ונתוני חשיפה — ואפשר להוסיף יומן בהמשך
                         </p>
                     </div>
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(280px,1fr))", gap: "1.25rem" }}>
@@ -287,8 +287,8 @@ export default function ForBusinessPage() {
                 <div data-reveal="" style={{ maxWidth: 560, margin: "0 auto" }}>
                     <h2 style={{ ...h2, fontSize: "clamp(2rem,5vw,3rem)", marginBottom: "1rem" }}>מוכנים להתחיל?</h2>
                     <p style={{ color: "var(--bf-muted)", marginBottom: "2rem", fontSize: "1.05rem" }}>הצטרפו לעסקים שכבר נמצאים על המפה</p>
-                    <Link href="/for-business/register?plan=trial" style={{ ...PRIMARY_BTN, display: "inline-flex", padding: "0.95rem 2.5rem", fontSize: "1.05rem" }}>
-                        הצטרפו בחינם <ChevronLeft size={18} aria-hidden />
+                    <Link href="/for-business/register?plan=listing_free" style={{ ...PRIMARY_BTN, display: "inline-flex", padding: "0.95rem 2.5rem", fontSize: "1.05rem" }}>
+                        פתיחת כרטיס עסקי חינם <ChevronLeft size={18} aria-hidden />
                     </Link>
                 </div>
             </section>

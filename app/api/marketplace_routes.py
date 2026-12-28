@@ -570,6 +570,7 @@ def get_listing_profile(ctx: AuthContext = Depends(require_studio_ctx), db: Sess
     studio, settings, user = _listing_owner(ctx, db)
     rating, review_count = db.execute(select(func.avg(StudioReview.rating), func.count(StudioReview.id)).where(
         StudioReview.studio_id == studio.id, StudioReview.is_approved == True)).one()  # noqa: E712
+    tax_business_type = db.scalar(text("SELECT business_type FROM invoice_settings WHERE studio_id=:sid"), {"sid": studio.id})
     return {
         "name": studio.name, "slug": studio.slug, "description": settings.marketplace_description or "",
         "city": settings.marketplace_city or "", "address": settings.studio_address or "",
@@ -578,7 +579,7 @@ def get_listing_profile(ctx: AuthContext = Depends(require_studio_ctx), db: Sess
         "instagram": settings.marketplace_instagram or "", "marketplace_visible": bool(settings.marketplace_visible),
         "logo_url": logo_address(studio.logo_url, settings.logo_filename), "cover_url": settings.marketplace_cover_url,
         "email_verified": bool(user.email_verified), "rating": float(rating) if rating else None,
-        "review_count": int(review_count or 0),
+        "review_count": int(review_count or 0), "tax_business_type": tax_business_type,
     }
 
 
@@ -676,8 +677,12 @@ def remove_listing_service(service_id: uuid.UUID, ctx: AuthContext = Depends(req
     db.commit()
 
 
+class ListingUpgradeIn(BaseModel):
+    tax_business_type: Optional[Literal["osek_patur", "osek_murshe", "chevra_baam"]] = None
+
+
 @router.post("/listing/upgrade")
-def upgrade_listing(ctx: AuthContext = Depends(require_studio_ctx), db: Session = Depends(get_db)):
+def upgrade_listing(payload: Optional[ListingUpgradeIn] = None, ctx: AuthContext = Depends(require_studio_ctx), db: Session = Depends(get_db)):
     from datetime import datetime, timezone, timedelta
     from app.models.studio import Studio
     from app.models.subscription import SubscriptionEvent
@@ -695,6 +700,16 @@ def upgrade_listing(ctx: AuthContext = Depends(require_studio_ctx), db: Session 
     plan = db.get(Plan, "trial")
     if not plan or not plan.is_active or plan.trial_days <= 0:
         raise HTTPException(400, "חודש ניסיון אינו זמין כרגע")
+    # Collect tax details only when management is first enabled. Never overwrite existing accounting settings.
+    tax_business_type = db.scalar(text("SELECT business_type FROM invoice_settings WHERE studio_id=:sid"), {"sid": studio.id})
+    if tax_business_type is None:
+        if payload is None or payload.tax_business_type is None:
+            raise HTTPException(400, "יש לבחור את סיווג העסק לצורך מע״מ לפני פתיחת היומן")
+        from app.services import vat
+        db.execute(text("""INSERT INTO invoice_settings (studio_id, business_type, business_name, vat_rate)
+                            VALUES (:sid, :bt, :name, :rate)"""),
+                   {"sid": studio.id, "bt": payload.tax_business_type, "name": studio.name, "rate": vat.DEFAULT_RATE})
+        settings.vat_percent = 0 if payload.tax_business_type == "osek_patur" else vat.DEFAULT_RATE
     now = datetime.now(timezone.utc)
     expires = now + timedelta(days=plan.trial_days)
     studio.subscription_plan = plan.id

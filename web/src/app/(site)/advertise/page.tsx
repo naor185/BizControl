@@ -6,7 +6,7 @@ import { BIZFIND } from "@/lib/site";
 
 export const metadata: Metadata = {
     title: "פרסום העסק ב־BizFind",
-    description: "עמוד לעסק ב־BizFind: מופיעים בחיפוש לפי תחום ועיר, עם שירותים, מחירים, תמונות וביקורות — ולקוחות מתקשרים, שולחים וואטסאפ או קובעים תור.",
+    description: "עמוד לעסק ב־BizFind: מופיעים בחיפוש לפי תחום ועיר, עם שירותים, מחירים, תמונות וביקורות — ולקוחות מתקשרים או שולחים וואטסאפ. הזמנות אונליין זמינות לאחר הצטרפות ליומן.",
     alternates: { canonical: "/advertise" },
 };
 
@@ -16,7 +16,7 @@ const PAGE: { icon: LucideIcon; title: string; text: string }[] = [
     { icon: Images, title: "תמונות ועבודות", text: "גלריה שמראה את מה שאתם עושים." },
     { icon: ListChecks, title: "שירותים ומחירים", text: "מה יש אצלכם, כמה זמן זה לוקח ומאיזה מחיר." },
     { icon: Star, title: "דירוג וביקורות", text: "מה לקוחות אומרים — ליד שם העסק." },
-    { icon: CalendarCheck, title: "תור אונליין", text: "עסק שמפעיל הזמנות אונליין מקבל את הבקשה ישר למערכת." },
+    { icon: CalendarCheck, title: "תור אונליין", text: "עם שדרוג ל־BizControl והפעלת הזמנות אונליין, מקבלים בקשות ישירות ליומן." },
     { icon: MessageCircle, title: "וואטסאפ וטלפון", text: "הלקוח פונה בלחיצה, ישר מהעמוד." },
     { icon: Eye, title: "כמה צפו בעמוד", text: "רואים במערכת כמה אנשים נכנסו לעמוד של העסק." },
 ];
