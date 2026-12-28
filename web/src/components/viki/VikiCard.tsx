@@ -174,21 +174,21 @@ export function VikiInsights({ viki, onFull }: { viki: VikiState; onFull: () => 
     // the rest of the lines in the full analysis — the ones there, each once
     const rest = all.length - shown.length;
     return (
-        <section className="flex min-w-0 flex-col rounded-card border border-brand/70 bg-brand-soft-strong p-4 sm:p-5 text-ink shadow-raised">
+        <section className="flex min-w-0 flex-col rounded-card border border-brand/25 bg-brand-soft p-4 sm:p-5 text-ink shadow-raised">
             <header className="flex items-start gap-3">
                 <div className="min-w-0 flex-1">
                     <h2 className="flex items-center gap-2 text-lg font-bold">
-                        <Sparkles className="h-5 w-5 shrink-0 text-on-brand/80" strokeWidth={ICON_STROKE} aria-hidden />{tx("ויקי | תובנות והמלצות")}
+                        <Sparkles className="h-5 w-5 shrink-0 text-brand-text" strokeWidth={ICON_STROKE} aria-hidden />{tx("ויקי | תובנות והמלצות")}
                     </h2>
-                    <p className="mt-0.5 text-sm text-on-brand/80">{tx("העוזרת העסקית שלך")}</p>
+                    <p className="mt-0.5 text-sm text-brand-text">{tx("העוזרת העסקית שלך")}</p>
                 </div>
                 <Viki size={shown.length ? 64 : 48} pose="wave" className="shrink-0 -my-2" />
             </header>
             <div className="mt-3 space-y-2">
                 {viki.items === null ? (
-                    [0, 1, 2].map(i => <div key={i} className="h-14 animate-pulse rounded-control bg-on-brand/15 motion-reduce:animate-none" />)
+                    [0, 1, 2].map(i => <div key={i} className="h-14 animate-pulse rounded-control bg-brand-soft-strong motion-reduce:animate-none" />)
                 ) : shown.length === 0 ? (
-                    <p className="rounded-control bg-on-brand/10 px-3 py-2.5 text-sm text-on-brand">{emptyText(viki)}</p>
+                    <p className="rounded-control bg-surface px-3 py-2.5 text-sm text-ink">{emptyText(viki)}</p>
                 ) : shown.map(i => {
                     const look = LOOK[i.tone];
                     const open = expanded === i.key;
@@ -219,10 +219,10 @@ export function VikiInsights({ viki, onFull }: { viki: VikiState; onFull: () => 
                         </div>
                     );
                 })}
-                {rest > 0 && <p className="text-center text-xs text-on-brand/80">{rest === 1 ? tx("ועוד תובנה אחת בניתוח המלא") : tx("ועוד {0} תובנות בניתוח המלא", { 0: rest })}</p>}
+                {rest > 0 && <p className="text-center text-xs text-brand-text">{rest === 1 ? tx("ועוד תובנה אחת בניתוח המלא") : tx("ועוד {0} תובנות בניתוח המלא", { 0: rest })}</p>}
             </div>
             <button type="button" onClick={onFull}
-                className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-control border border-brand/80 bg-brand-soft text-sm font-bold text-ink transition hover:bg-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-text">
+                className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-control border border-brand/35 bg-surface text-sm font-bold text-brand-text transition hover:bg-brand-soft-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-text">
                 <Sparkles className="h-4 w-4" strokeWidth={ICON_STROKE} aria-hidden />{tx("הצג ניתוח מלא")}
             </button>
         </section>

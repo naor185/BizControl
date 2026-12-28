@@ -17,7 +17,7 @@ import { platformThemeVars } from "@/lib/platformThemeVars";
 import { contrast } from "@/lib/design/contrast";
 
 const LOGO_CYAN = {
-    primary: "#9ad9e9", secondary: "#0e305e", accent: "#f59e0b", background: "#ffffff", surface: "#ffffff",
+    primary: "#087da7", secondary: "#0e305e", accent: "#f59e0b", background: "#ffffff", surface: "#ffffff",
     text: "#1c2321", text_muted: "#5a6561", heading_font: "Assistant", body_font: "Assistant",
 };
 
