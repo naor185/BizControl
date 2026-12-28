@@ -18,7 +18,7 @@ export interface PlatformTheme {
 // before the fetch resolves and if it ever fails, so the app never renders
 // with no theme at all.
 export const FALLBACK_THEME: PlatformTheme = {
-    primary: "#09a3cf", secondary: "#0e305e", accent: "#f59e0b",
+    primary: "#9ad9e9", secondary: "#0e305e", accent: "#f59e0b",
     background: "#ffffff", surface: "#ffffff",
     text: "#1c2321", text_muted: "#5a6561",
     heading_font: "Assistant", body_font: "Assistant",

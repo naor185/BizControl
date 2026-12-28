@@ -174,7 +174,7 @@ export function VikiInsights({ viki, onFull }: { viki: VikiState; onFull: () => 
     // the rest of the lines in the full analysis — the ones there, each once
     const rest = all.length - shown.length;
     return (
-        <section className="flex min-w-0 flex-col rounded-card bg-brand p-4 sm:p-5 text-on-brand shadow-raised">
+        <section className="flex min-w-0 flex-col rounded-card border border-brand/70 bg-brand-soft-strong p-4 sm:p-5 text-ink shadow-raised">
             <header className="flex items-start gap-3">
                 <div className="min-w-0 flex-1">
                     <h2 className="flex items-center gap-2 text-lg font-bold">
@@ -222,7 +222,7 @@ export function VikiInsights({ viki, onFull }: { viki: VikiState; onFull: () => 
                 {rest > 0 && <p className="text-center text-xs text-on-brand/80">{rest === 1 ? tx("ועוד תובנה אחת בניתוח המלא") : tx("ועוד {0} תובנות בניתוח המלא", { 0: rest })}</p>}
             </div>
             <button type="button" onClick={onFull}
-                className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-control border border-on-brand/60 text-sm font-bold text-on-brand transition hover:bg-on-brand/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-brand">
+                className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-control border border-brand/80 bg-brand-soft text-sm font-bold text-ink transition hover:bg-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-text">
                 <Sparkles className="h-4 w-4" strokeWidth={ICON_STROKE} aria-hidden />{tx("הצג ניתוח מלא")}
             </button>
         </section>
