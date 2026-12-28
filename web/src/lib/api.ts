@@ -199,6 +199,11 @@ export async function apiFetch<T>(path: string, options: ApiOptions = {}): Promi
             throw new Error("Session expired");
         }
 
+        if (res.status === 403 && data?.detail === "LISTING_ONLY" && typeof window !== "undefined") {
+            window.location.href = "/suspended?reason=listing";
+            throw new Error("Listing only");
+        }
+
         if (res.status === 402 && typeof window !== "undefined") {
             const detail = data?.detail || "";
             window.location.href = detail === "STUDIO_SUSPENDED" ? "/suspended?reason=suspended"

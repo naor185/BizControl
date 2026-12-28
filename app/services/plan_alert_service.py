@@ -21,7 +21,7 @@ from datetime import datetime, timezone, timedelta
 from html import escape
 
 import pytz
-from sqlalchemy import and_, or_, select
+from sqlalchemy import and_, or_, select, text
 from sqlalchemy.orm import Session
 
 from app.crud.push import enqueue_push_to_studio_admins
@@ -315,6 +315,11 @@ def sweep_plan_expiry_alerts(db: Session) -> None:
         try:
             if _renews_automatically(sub):
                 continue
+            if sub is not None and _listing_origin(db, studio.id):
+                from app.services.platform_autopay import card
+                if not sub.provider_subscription_id and not studio.stripe_subscription_id and card(db, studio.id) is None:
+                    # This cohort's public listing stays available; don't send the legacy "site disappears" copy.
+                    continue
             end = _access_end(studio, sub)
             if end is None:
                 continue
@@ -328,6 +333,83 @@ def sweep_plan_expiry_alerts(db: Session) -> None:
             logger.error("plan expiry notice failed for %s: %s", studio.slug, exc)
     if sent:
         logger.info("sweep_plan_expiry_alerts: %d notice(s) sent", sent)
+
+
+def _listing_origin(db: Session, studio_id) -> bool:
+    from app.models.subscription import SubscriptionEvent
+    return db.scalar(select(SubscriptionEvent.id).where(
+        SubscriptionEvent.studio_id == studio_id,
+        SubscriptionEvent.event_type == "trial_started",
+        SubscriptionEvent.from_plan == "listing_free",
+        SubscriptionEvent.source == "customer",
+    ).limit(1)) is not None
+
+
+def restore_expired_listing_trial(db: Session, studio_id, now: datetime) -> bool:
+    """Return a free-listing-origin expired trial or manually paid expired term to its original plan.
+    Never revive a suspended/deleted business or a paid/provider subscription.
+    """
+    from app.core.billing import apply_subscription_event
+    from app.models.module import Plan
+    studio = db.scalar(select(Studio).where(Studio.id == studio_id).with_for_update()
+                       .execution_options(populate_existing=True))
+    sub = db.scalar(select(Subscription).where(Subscription.studio_id == studio_id)
+                    .with_for_update().execution_options(populate_existing=True))
+    if (studio is None or studio.is_platform or not studio.is_active
+            or studio.deletion_requested_at is not None
+            or sub is None or sub.plan_id != studio.subscription_plan
+            or sub.provider_subscription_id or studio.stripe_subscription_id
+            or not _listing_origin(db, studio_id)):
+        return False
+    # A stored card/provider renewal must never be interrupted by this fallback.
+    from app.services.platform_autopay import card
+    if card(db, studio_id) is not None:
+        return False
+    trial_ended = (sub.plan_id == "trial" and sub.status == "trial"
+                   and sub.trial_ends_at is not None and sub.trial_ends_at < now)
+    current_plan = db.get(Plan, sub.plan_id)
+    manual_paid_ended = (
+        sub.status in {"active", "canceled"} and current_plan is not None
+        and current_plan.scope_bizcontrol and current_plan.price_cents > 0
+        and studio.plan_expires_at is not None and studio.plan_expires_at < now
+        and sub.current_period_end is not None and sub.current_period_end < now
+        and db.scalar(text("""SELECT 1 FROM platform_payments
+                              WHERE studio_id=:sid AND plan_id=:plan AND undone_at IS NULL
+                                AND period_end=:end AND method <> 'card_auto' LIMIT 1"""),
+                      {"sid": studio_id, "plan": sub.plan_id, "end": sub.current_period_end}) is not None
+    )
+    if not (trial_ended or manual_paid_ended):
+        return False
+    plan = db.get(Plan, "listing_free")
+    if not plan or not plan.is_active or plan.price_cents != 0:
+        return False
+    studio.subscription_plan = "listing_free"
+    studio.plan_expires_at = None
+    apply_subscription_event(db, studio.id, "listing_trial_ended" if trial_ended else "listing_management_ended", source="system",
+                             plan_id="listing_free", current_period_start=now)
+    return True
+
+
+def sweep_expired_listing_trials(db: Session) -> None:
+    """Only the new free-origin trials are checked frequently; legacy expiry policy stays unchanged."""
+    from app.models.subscription import SubscriptionEvent
+    now = datetime.now(timezone.utc)
+    ids = db.scalars(select(Subscription.studio_id).join(Studio, Studio.id == Subscription.studio_id).where(
+        or_(and_(Subscription.status == "trial", Subscription.plan_id == "trial", Subscription.trial_ends_at < now),
+            and_(Subscription.status.in_(("active", "canceled")), Subscription.current_period_end < now, Studio.plan_expires_at < now)),
+        Subscription.studio_id.in_(select(SubscriptionEvent.studio_id).where(
+            SubscriptionEvent.event_type == "trial_started",
+            SubscriptionEvent.from_plan == "listing_free",
+            SubscriptionEvent.source == "customer",
+        )),
+    )).all()
+    for studio_id in ids:
+        try:
+            if not restore_expired_listing_trial(db, studio_id, now):
+                db.rollback()
+        except Exception:
+            db.rollback()
+            logger.exception("Free listing trial fallback failed for %s", studio_id)
 
 
 def sweep_subscription_transitions(db: Session) -> None:
@@ -364,6 +446,11 @@ def sweep_subscription_transitions(db: Session) -> None:
         )
     ).all()
     for sub in canceled:
+        if _listing_origin(db, sub.studio_id):
+            if restore_expired_listing_trial(db, sub.studio_id, now):
+                continue
+            if sub.status != "canceled" or sub.current_period_end is None or sub.current_period_end >= now:
+                continue
         transition(sub, "expired", notify=True)
 
     # trial past trial_ends_at with no payment → expired
@@ -375,6 +462,12 @@ def sweep_subscription_transitions(db: Session) -> None:
         )
     ).all()
     for sub in trials:
+        if _listing_origin(db, sub.studio_id):
+            if restore_expired_listing_trial(db, sub.studio_id, now):
+                continue
+            # The frequent sweep may have completed while this query was waiting.
+            if sub.status != "trial" or sub.trial_ends_at is None or sub.trial_ends_at >= now:
+                continue
         transition(sub, "expired", notify=True)
 
     # past_due for too long → grace_period

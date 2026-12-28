@@ -37,6 +37,8 @@ _STATUS_TRANSITIONS: dict[str, str] = {
     "canceled": "canceled",
     "reactivated": "active",
     "expired": "expired",
+    "listing_trial_ended": "active",
+    "listing_management_ended": "active",
     # upgraded/downgraded/refunded/addon_purchased/overage_recorded don't
     # change status by themselves — plan_id or metadata changes instead.
 }
@@ -97,6 +99,12 @@ def apply_subscription_event(
     if cancel_at_period_end is not None:
         sub.cancel_at_period_end = cancel_at_period_end
         sub.canceled_at = datetime.now(timezone.utc) if cancel_at_period_end else None
+    if event_type in {"listing_trial_ended", "listing_management_ended"}:
+        sub.current_period_end = None
+        sub.trial_ends_at = None
+        sub.cancel_at_period_end = False
+        sub.canceled_at = None
+        sub.auto_renew = False
     if provider_customer_id:
         sub.provider_customer_id = provider_customer_id
     if provider_subscription_id:

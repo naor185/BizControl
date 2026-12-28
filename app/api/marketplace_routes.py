@@ -571,7 +571,11 @@ def get_listing_profile(ctx: AuthContext = Depends(require_studio_ctx), db: Sess
     rating, review_count = db.execute(select(func.avg(StudioReview.rating), func.count(StudioReview.id)).where(
         StudioReview.studio_id == studio.id, StudioReview.is_approved == True)).one()  # noqa: E712
     tax_business_type = db.scalar(text("SELECT business_type FROM invoice_settings WHERE studio_id=:sid"), {"sid": studio.id})
+    from app.models.subscription import SubscriptionEvent
+    trial_used = db.scalar(select(SubscriptionEvent.id).where(
+        SubscriptionEvent.studio_id == studio.id, SubscriptionEvent.event_type == "trial_started").limit(1)) is not None
     return {
+        "trial_used": trial_used,
         "name": studio.name, "slug": studio.slug, "description": settings.marketplace_description or "",
         "city": settings.marketplace_city or "", "address": settings.studio_address or "",
         "phone": settings.marketplace_phone or "", "whatsapp": settings.marketplace_whatsapp or "",

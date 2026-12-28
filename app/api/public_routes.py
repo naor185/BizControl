@@ -13,7 +13,7 @@ from typing import Optional
 from app.core.database import get_db
 from app.core.limiter import rate_limit
 from app.core.sites import logo_address
-from app.core.studio_access import raise_if_archived
+from app.core.studio_access import raise_if_management_unavailable
 from app.models.studio import Studio
 from app.models.user import User
 from app.services import vat as _vat
@@ -172,7 +172,7 @@ def get_landing_by_slug(slug: str, db: Session = Depends(get_db)):
     studio = db.query(Studio).filter(Studio.slug == slug, Studio.is_active == True).first()  # noqa: E712
     if not studio:
         raise HTTPException(status_code=404, detail="Studio not found")
-    raise_if_archived(db, studio)
+    raise_if_management_unavailable(db, studio)
     settings = db.get(StudioSettings, studio.id)
     if not settings:
         raise HTTPException(status_code=404, detail="Settings not found")
@@ -212,7 +212,7 @@ def get_public_studio_info(studio_id: str, db: Session = Depends(get_db)):
     studio = db.query(Studio).filter(Studio.id == studio_id).first()
     if not studio:
         raise HTTPException(status_code=404, detail="Studio not found")
-    raise_if_archived(db, studio)
+    raise_if_management_unavailable(db, studio)
     
     settings = db.get(StudioSettings, studio_id)
     if not settings:
@@ -245,7 +245,7 @@ def join_studio(studio_id: str, payload: ClientJoinRequest, db: Session = Depend
     studio = db.query(Studio).filter(Studio.id == studio_id).first()
     if not studio:
         raise HTTPException(status_code=404, detail="Studio not found")
-    raise_if_archived(db, studio)
+    raise_if_management_unavailable(db, studio)
     from app.services.club import club_on
     if not club_on(db, studio.id):
         raise HTTPException(status_code=404, detail="מועדון הלקוחות לא פעיל אצל העסק")
@@ -457,7 +457,7 @@ def _get_booking_studio(slug: str, db: Session):
     studio = db.scalar(select(Studio).where(Studio.slug == slug, Studio.is_active == True))  # noqa: E712
     if not studio:
         raise HTTPException(status_code=404, detail="Studio not found")
-    raise_if_archived(db, studio)
+    raise_if_management_unavailable(db, studio)
     settings = db.get(StudioSettings, studio.id)
     if not settings:
         raise HTTPException(status_code=404, detail="Settings not found")
@@ -892,7 +892,7 @@ def join_waitlist(
     studio = db.scalar(select(Studio).where(Studio.slug == slug, Studio.is_active == True))  # noqa
     if not studio:
         raise HTTPException(status_code=404, detail="Studio not found")
-    raise_if_archived(db, studio)
+    raise_if_management_unavailable(db, studio)
 
     customer = db.execute(
         text("SELECT phone, first_name, last_name FROM marketplace_customers WHERE id = :id"),

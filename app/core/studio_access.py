@@ -50,6 +50,13 @@ def raise_if_archived(db: Session, studio: Studio) -> None:
         raise HTTPException(status_code=410, detail=ARCHIVED_DETAIL)
 
 
+def raise_if_management_unavailable(db: Session, studio: Studio) -> None:
+    """Separate public management pages from the free BizFind business card."""
+    raise_if_archived(db, studio)
+    if studio.subscription_plan == "listing_free":
+        raise HTTPException(status_code=403, detail="LISTING_ONLY")
+
+
 def studio_site_live():
     """SQL condition for .where(): the studios whose site is NOT archived (same rule as
     studio_is_archived, for listings that filter many studios at once)."""

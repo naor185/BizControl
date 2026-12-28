@@ -53,11 +53,11 @@ def record_payment(db: Session, studio_id: str, *, plan_id: str, cycle: str, amo
     from app.models.studio import Studio
     from app.models.subscription import Subscription
 
-    studio = db.get(Studio, uuid.UUID(str(studio_id)))
+    studio = db.scalar(select(Studio).where(Studio.id == uuid.UUID(str(studio_id))).with_for_update().execution_options(populate_existing=True))
     if studio is None:
         raise LookupError("העסק לא נמצא")
     plan = db.get(Plan, plan_id)
-    if plan is None or not (plan.is_purchasable or renewal):
+    if plan is None or plan.id == "listing_free" or not (plan.is_purchasable or renewal):
         raise ValueError("אפשר לרשום תשלום רק על מסלול שנמכר")
     if cycle not in CYCLES or method not in (LABELS if renewal else METHODS):
         raise ValueError("סוג תשלום לא מוכר")
@@ -194,7 +194,7 @@ def options(db: Session) -> dict:
     """What the payment window offers: the plans for sale with their prices, and the ways to pay."""
     from app.models.module import Plan
     plans = db.scalars(select(Plan).where(Plan.is_purchasable.is_(True), Plan.is_active.is_(True),
-                                          Plan.kind == "management").order_by(Plan.sort_order)).all()
+                                          Plan.kind == "management", Plan.scope_bizcontrol.is_(True)).order_by(Plan.sort_order)).all()
     return {"plans": [{"id": p.id, "label": p.display_name, "monthly_ils": price_cents(p, "monthly") / 100,
                        "annual_ils": price_cents(p, "annual") / 100} for p in plans],
             "methods": METHODS}

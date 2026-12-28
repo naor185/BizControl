@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.limiter import rate_limit
 from app.core.sites import logo_address
-from app.core.studio_access import raise_if_archived
+from app.core.studio_access import raise_if_management_unavailable
 from fastapi import Depends
 
 router = APIRouter(prefix="/book", tags=["PublicBooking"])
@@ -36,7 +36,7 @@ def get_booking_info(slug: str, db: Session = Depends(get_db)):
     studio = db.scalar(select(Studio).where(Studio.slug == slug, Studio.is_active == True))  # noqa
     if not studio:
         raise HTTPException(404, "העסק לא נמצא")
-    raise_if_archived(db, studio)
+    raise_if_management_unavailable(db, studio)
 
     settings = db.get(StudioSettings, studio.id)
     if not settings or not getattr(settings, "self_booking_enabled", False):
@@ -106,7 +106,7 @@ def get_available_slots(
     studio = db.scalar(select(Studio).where(Studio.slug == slug, Studio.is_active == True))  # noqa
     if not studio:
         raise HTTPException(404, "העסק לא נמצא")
-    raise_if_archived(db, studio)
+    raise_if_management_unavailable(db, studio)
 
     settings = db.get(StudioSettings, studio.id)
     if not settings or not getattr(settings, "self_booking_enabled", False):
@@ -172,7 +172,7 @@ def create_booking(slug: str, payload: BookingRequest, db: Session = Depends(get
     studio = db.scalar(select(Studio).where(Studio.slug == slug, Studio.is_active == True))  # noqa
     if not studio:
         raise HTTPException(404, "העסק לא נמצא")
-    raise_if_archived(db, studio)
+    raise_if_management_unavailable(db, studio)
 
     settings = db.get(StudioSettings, studio.id)
     if not settings or not getattr(settings, "self_booking_enabled", False):
@@ -313,7 +313,7 @@ def public_request_appointment(
     studio = db.scalar(select(Studio).where(Studio.slug == slug, Studio.is_active == True))  # noqa
     if not studio:
         raise HTTPException(404, "העסק לא נמצא")
-    raise_if_archived(db, studio)
+    raise_if_management_unavailable(db, studio)
     if studio.subscription_plan == "listing_free":
         raise HTTPException(403, "העסק מפרסם כרטיס בלבד ואינו מקבל בקשות תור במערכת")
 
@@ -383,7 +383,7 @@ def public_join_wait_list(slug: str, payload: WaitListJoinIn, db: Session = Depe
     studio = db.scalar(select(Studio).where(Studio.slug == slug, Studio.is_active == True))  # noqa
     if not studio:
         raise HTTPException(404, "העסק לא נמצא")
-    raise_if_archived(db, studio)
+    raise_if_management_unavailable(db, studio)
     if studio.subscription_plan == "listing_free":
         raise HTTPException(403, "העסק מפרסם כרטיס בלבד ואינו מקבל בקשות תור במערכת")
 

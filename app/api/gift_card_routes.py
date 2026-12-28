@@ -1201,9 +1201,9 @@ def public_gift_card_shop_info(studio_id: str, db: Session = Depends(get_db)):
     ).fetchone()
     if not row:
         raise HTTPException(404, "עסק לא נמצא")
-    from app.core.studio_access import raise_if_archived
+    from app.core.studio_access import raise_if_management_unavailable
     from app.models.studio import Studio
-    raise_if_archived(db, db.get(Studio, studio_id))
+    raise_if_management_unavailable(db, db.get(Studio, studio_id))
     if not _shop_open(db, studio_id):
         raise HTTPException(404, "העסק לא מוכר גיפט קארד כרגע")
     return {
@@ -1226,7 +1226,7 @@ def track_gift_card_page_view(studio_id: str, db: Session = Depends(get_db)):
     from app.core.studio_access import studio_is_archived
     from app.models.studio import Studio
     studio = db.get(Studio, studio_id)
-    if studio is None or studio_is_archived(db, studio) or not _shop_open(db, studio_id):
+    if studio is None or studio.subscription_plan == "listing_free" or studio_is_archived(db, studio) or not _shop_open(db, studio_id):
         return
     db.execute(
         text("""
@@ -1258,9 +1258,9 @@ def public_create_gift_card_order(studio_id: str, body: PublicGiftCardOrderIn, d
     ).fetchone()
     if not studio:
         raise HTTPException(404, "עסק לא נמצא")
-    from app.core.studio_access import raise_if_archived
+    from app.core.studio_access import raise_if_management_unavailable
     from app.models.studio import Studio
-    raise_if_archived(db, db.get(Studio, studio_id))
+    raise_if_management_unavailable(db, db.get(Studio, studio_id))
     if not _shop_open(db, studio_id):
         raise HTTPException(404, "העסק לא מוכר גיפט קארד כרגע")
     studio_name = studio[0]

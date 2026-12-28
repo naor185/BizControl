@@ -100,6 +100,14 @@ def start_scheduler():
         finally:
             db.close()
 
+    def tick_listing_trial_fallback():
+        from app.services.plan_alert_service import sweep_expired_listing_trials
+        db = SessionLocal()
+        try:
+            sweep_expired_listing_trials(db)
+        finally:
+            db.close()
+
     def tick_autopay():
         # the businesses' automatic charge for their plan — does nothing until a clearing company is chosen
         from app.services.platform_autopay import run_due
@@ -183,6 +191,7 @@ def start_scheduler():
     # every morning hour a business can choose for its morning reminder (7–10)
     scheduler.add_job(tick_same_day_reminders, "cron", hour="7-10", minute=0, timezone="Asia/Jerusalem", id="same_day_reminders_tick", replace_existing=True)
     scheduler.add_job(tick_plan_alerts, "cron", hour=9, minute=0, id="plan_alerts_tick", replace_existing=True)
+    scheduler.add_job(tick_listing_trial_fallback, "interval", minutes=5, id="listing_trial_fallback", replace_existing=True)
     scheduler.add_job(tick_subscription_transitions, "cron", hour=9, minute=15, id="subscription_transitions_tick", replace_existing=True)
     scheduler.add_job(tick_autopay, "cron", hour=9, minute=30, timezone="Asia/Jerusalem", misfire_grace_time=6 * 3600,
                       id="autopay_tick", replace_existing=True)

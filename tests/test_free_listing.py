@@ -109,3 +109,88 @@ def test_gallery_and_review_moderation_use_same_tenant_data(client, db_session, 
     assert client.post(f"/api/marketplace/my/reviews/{review_id}/approve",headers=ha).status_code == 200
     assert client.get("/api/marketplace/listing/profile",headers=ha).json()["review_count"] == 1
     assert client.get("/api/marketplace/listing/profile",headers=hb).json()["review_count"] == 0
+
+def test_expired_free_origin_trial_returns_to_listing_only(client, db_session):
+    from datetime import datetime, timedelta, timezone
+    from app.services.plan_alert_service import sweep_expired_listing_trials, sweep_subscription_transitions
+    from app.models.subscription import SubscriptionEvent
+    result, h = register_listing(client, "listing-expiry@example.com")
+    studio = db_session.scalar(select(Studio).where(Studio.slug == result["studio_slug"]))
+    sid, slug = studio.id, studio.slug
+    user = db_session.scalar(select(User).where(User.studio_id == sid))
+    user.email_verified = True
+    db_session.commit()
+    profile = client.get("/api/marketplace/listing/profile", headers=h).json()
+    profile.update({"name": "Same listing after trial", "marketplace_visible": True})
+    assert client.patch("/api/marketplace/listing/profile", headers=h, json=profile).status_code == 200
+    assert client.post("/api/marketplace/listing/upgrade", headers=h, json={"tax_business_type": "osek_patur"}).status_code == 200
+    db_session.expire_all()
+    studio = db_session.get(Studio, sid)
+    sub = db_session.scalar(select(Subscription).where(Subscription.studio_id == sid))
+    expiry = datetime.now(timezone.utc) - timedelta(minutes=1)
+    studio.plan_expires_at = expiry
+    sub.trial_ends_at = expiry
+    sub.current_period_end = expiry
+    db_session.commit()
+    sweep_expired_listing_trials(db_session)
+    sweep_expired_listing_trials(db_session)
+    sweep_subscription_transitions(db_session)
+    db_session.expire_all()
+    studio = db_session.get(Studio, sid)
+    sub = db_session.scalar(select(Subscription).where(Subscription.studio_id == sid))
+    assert (studio.subscription_plan, studio.plan_expires_at, studio.slug) == ("listing_free", None, slug)
+    assert (sub.plan_id, sub.status, sub.trial_ends_at, sub.current_period_end) == ("listing_free", "active", None, None)
+    assert client.get("/api/marketplace/listing/profile", headers=h).status_code == 200
+    assert client.get(f"/api/marketplace/{slug}").json()["name"] == "Same listing after trial"
+    assert client.get("/api/clients", headers=h).status_code == 403
+    # A previous trial's self-booking configuration may still be stored; the free plan cannot use it.
+    db_session.get(StudioSettings, sid).self_booking_enabled = True
+    db_session.commit()
+    assert client.get(f"/api/book/{slug}/info").status_code == 403
+    assert client.get(f"/api/public/book/{slug}").status_code == 403
+    assert client.get(f"/api/public/landing/{slug}").status_code == 403
+    assert client.post("/api/marketplace/listing/upgrade", headers=h, json={"tax_business_type": "osek_patur"}).status_code == 409
+    assert len(db_session.scalars(select(SubscriptionEvent).where(SubscriptionEvent.studio_id == sid, SubscriptionEvent.event_type == "listing_trial_ended")).all()) == 1
+    assert client.get("/api/marketplace/listing/profile", headers=h).json()["trial_used"] is True
+    # Existing Super Admin manual payment reopens the very same account without another trial.
+    from app.services.platform_billing import record_payment
+    paid_start = datetime.now(timezone.utc) - timedelta(days=65)
+    record_payment(db_session, str(sid), plan_id="starter", cycle="monthly", amount_cents=11900,
+                   method="cash", paid_at=paid_start, note="synthetic test", recorded_by=None, period_start=paid_start)
+    db_session.expire_all()
+    sweep_expired_listing_trials(db_session)
+    db_session.expire_all()
+    assert db_session.get(Studio, sid).subscription_plan == "listing_free"
+    assert client.get("/api/clients", headers=h).status_code == 403
+    record_payment(db_session, str(sid), plan_id="starter", cycle="monthly", amount_cents=11900,
+                   method="cash", paid_at=datetime.now(timezone.utc), note="synthetic renewal", recorded_by=None)
+    db_session.expire_all()
+    assert db_session.get(Studio, sid).subscription_plan == "starter"
+    assert db_session.get(Studio, sid).slug == slug
+    assert client.get("/api/clients", headers=h).status_code == 200
+    assert client.get(f"/api/marketplace/{slug}").json()["name"] == "Same listing after trial"
+
+
+
+def test_no_fallback_for_suspended_or_legacy_trial(client, db_session):
+    from datetime import datetime, timedelta, timezone
+    from app.services.plan_alert_service import sweep_expired_listing_trials
+    result, h = register_listing(client, "listing-no-revive@example.com")
+    studio = db_session.scalar(select(Studio).where(Studio.slug == result["studio_slug"]))
+    sid = studio.id
+    user = db_session.scalar(select(User).where(User.studio_id == sid))
+    user.email_verified = True
+    db_session.commit()
+    assert client.post("/api/marketplace/listing/upgrade", headers=h, json={"tax_business_type": "osek_patur"}).status_code == 200
+    db_session.expire_all()
+    studio = db_session.get(Studio, sid)
+    sub = db_session.scalar(select(Subscription).where(Subscription.studio_id == sid))
+    expiry = datetime.now(timezone.utc) - timedelta(minutes=1)
+    sub.trial_ends_at = expiry
+    studio.plan_expires_at = expiry
+    studio.is_active = False
+    db_session.commit()
+    sweep_expired_listing_trials(db_session)
+    db_session.expire_all()
+    assert db_session.get(Studio, sid).subscription_plan == "trial"
+    assert db_session.get(Studio, sid).is_active is False
