@@ -20,7 +20,7 @@ function RingProgress({ pct, size = 110, color }: { pct: number; size?: number; 
     const offset = circ * (1 - Math.min(pct, 100) / 100);
     return (
         <svg width={size} height={size} style={{ transform: "rotate(-90deg)" }}>
-            <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#f1f5f9" strokeWidth={10} />
+            <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--line)" strokeWidth={10} />
             <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth={10}
                 strokeDasharray={circ} strokeDashoffset={offset}
                 strokeLinecap="round" style={{ transition: "stroke-dashoffset 1s ease" }} />
@@ -79,7 +79,7 @@ export default function GoalWidget({ month, year }: { month?: number; year?: num
     const trendData = (progress.daily_revenue ?? []).map(r => ({ day: r.day, value: Number(r.amount) }));
     const hasTrend = trendData.some(p => p.value > 0);
 
-    const color = isTargetMet ? "#10b981" : "#2563eb";
+    const color = isTargetMet ? "var(--success)" : "var(--primary-text)";
     const workDays = progress.work_days ?? [0, 1, 2, 3, 4, 5, 6];
     const offDays = DAY_NAMES.filter((_, d) => !workDays.includes(d));
 

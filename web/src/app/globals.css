@@ -13,14 +13,14 @@
  */
 :root {
   /* the superadmin's base tokens — these are only the fallback; the values below are the design system's chosen
-     direction (Logo Cyan, the owner 2026-12-28): brand #087DA7, background #FFFFFF, Assistant */
+     direction (Super Admin selection, 2026-12-28): brand #733912, background #FFFFFF, Assistant */
   --background: #ffffff;
   --surface: #ffffff;
   --foreground: #1c2321;
   --foreground-muted: #5a6561;
-  --primary: #087da7;
-  --secondary: #0e305e;
-  --accent: #f59e0b;
+  --primary: #733912;
+  --secondary: #ffffff;
+  --accent: #000000;
   --font-heading: "Assistant", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-body: "Assistant", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --primary-600: color-mix(in srgb, var(--primary) 85%, black);
@@ -30,7 +30,7 @@
   --primary-200: color-mix(in srgb, var(--primary) 25%, white);
   /* worked out from --primary by platformThemeVars (lib/design/contrast) — the text on it, the brand as text */
   --on-primary: #ffffff;
-  --primary-text: #087da7;
+  --primary-text: #733912;
 
   /* ── the design system's tokens (BizControl 2.0) — derived from the base tokens, so the superadmin's choice flows
      into every one of them; a screen uses these (as Tailwind utilities, @theme below), never a raw colour ── */

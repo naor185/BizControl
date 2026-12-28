@@ -57,7 +57,7 @@ class AutomationSettingsOut(BaseModel):
     gift_card_bonus_percent: int = 10
     gift_card_min_amount_cents: int = 100
     gift_card_max_amount_cents: int = 0
-    gift_voucher_theme: str = "black_gold"
+    gift_voucher_theme: str = "platform"
     gift_card_validity_months: int = 12
     optout_page_message: str | None = None
     points_celebration_enabled: bool = True
@@ -264,7 +264,7 @@ class AutomationSettingsUpdate(BaseModel):
     @field_validator("gift_voucher_theme")
     @classmethod
     def _validate_gift_voucher_theme(cls, v):
-        if v is not None and v not in ("black_gold", "purple_classic", "cream_rose"):
+        if v is not None and v not in ("platform", "black_gold", "purple_classic", "cream_rose"):
             raise ValueError("ערך עיצוב שובר לא תקין")
         return v
 

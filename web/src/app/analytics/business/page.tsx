@@ -57,7 +57,7 @@ function KpiCard({ title, value, growth, icon: Icon, color }: {
     title: string; value: string; growth?: number; icon: LucideIcon; color: string;
 }) {
     return (
-        <div className="bg-white rounded-card border border-line shadow-raised p-5" style={{ borderTop: `3px solid ${color}` }}>
+        <div className="bg-surface rounded-card border border-line shadow-raised p-5" style={{ borderTop: `3px solid ${color}` }}>
             <div className="flex justify-between items-start mb-2">
                 <Icon className="w-6 h-6" style={{ color }} aria-hidden />
                 {growth !== undefined && <GrowthBadge value={growth} />}
@@ -72,7 +72,7 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
     return (
         <section>
             <h2 className="text-base font-bold text-ink mb-3">{title}</h2>
-            <div className="bg-white rounded-card border border-line shadow-raised p-5">{children}</div>
+            <div className="bg-surface rounded-card border border-line shadow-raised p-5">{children}</div>
         </section>
     );
 }
@@ -108,11 +108,11 @@ export default function BusinessAnalyticsPage() {
                             <h2 className="text-base font-bold text-ink mb-3">{tx("סיכום החודש")}</h2>
                             <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
                                 <KpiCard title={tx("הכנסות החודש")} value={fmt(data.kpis.revenue_this_month_ils)}
-                                    growth={data.kpis.revenue_growth_pct} icon={Wallet} color="#7c3aed" />
+                                    growth={data.kpis.revenue_growth_pct} icon={Wallet} color="var(--primary-text)" />
                                 <KpiCard title={tx("תורים החודש")} value={String(data.kpis.appts_this_month)}
-                                    growth={data.kpis.appts_growth_pct} icon={CalendarCheck} color="#0ea5e9" />
+                                    growth={data.kpis.appts_growth_pct} icon={CalendarCheck} color="var(--primary-text)" />
                                 <KpiCard title={tx("ממוצע לתור (30 יום)")} value={fmt(data.kpis.avg_appt_value_ils)}
-                                    icon={Receipt} color="#6366f1" />
+                                    icon={Receipt} color="var(--primary-text)" />
                             </div>
                         </section>
 
@@ -122,21 +122,21 @@ export default function BusinessAnalyticsPage() {
                                 <Card title={tx("הכנסה לפי חודש — 6 חודשים אחרונים")}>
                                     <ResponsiveContainer width="100%" height={200}>
                                         <BarChart data={byMonth.revenue_by_month} margin={{ top: 4, right: 8, left: 8, bottom: 0 }}>
-                                            <XAxis dataKey="month" tick={{ fontSize: 12, fill: "#94a3b8" }} />
-                                            <YAxis tick={{ fontSize: 11, fill: "#94a3b8" }} tickFormatter={shortIls} />
+                                            <XAxis dataKey="month" tick={{ fontSize: 12, fill: "var(--foreground-muted)" }} />
+                                            <YAxis tick={{ fontSize: 11, fill: "var(--foreground-muted)" }} tickFormatter={shortIls} />
                                             <Tooltip formatter={v => [`₪${Number(v).toLocaleString()}`, tx("הכנסה")]} contentStyle={TIP} />
-                                            <Bar dataKey="revenue" radius={[6, 6, 0, 0]} fill="#7c3aed" />
+                                            <Bar dataKey="revenue" radius={[6, 6, 0, 0]} fill="var(--primary-text)" />
                                         </BarChart>
                                     </ResponsiveContainer>
                                 </Card>
                                 <Card title={tx("תורים לפי חודש — 6 חודשים אחרונים")}>
                                     <ResponsiveContainer width="100%" height={200}>
                                         <LineChart data={byMonth.appts_by_month} margin={{ top: 4, right: 8, left: 8, bottom: 0 }}>
-                                            <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                                            <XAxis dataKey="month" tick={{ fontSize: 12, fill: "#94a3b8" }} />
-                                            <YAxis tick={{ fontSize: 11, fill: "#94a3b8" }} allowDecimals={false} />
+                                            <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" />
+                                            <XAxis dataKey="month" tick={{ fontSize: 12, fill: "var(--foreground-muted)" }} />
+                                            <YAxis tick={{ fontSize: 11, fill: "var(--foreground-muted)" }} allowDecimals={false} />
                                             <Tooltip formatter={v => [Number(v), tx("תורים")]} contentStyle={TIP} />
-                                            <Line type="monotone" dataKey="count" stroke="#0ea5e9" strokeWidth={2.5} dot={{ r: 4, fill: "#0ea5e9" }} activeDot={{ r: 6 }} />
+                                            <Line type="monotone" dataKey="count" stroke="var(--primary-text)" strokeWidth={2.5} dot={{ r: 4, fill: "var(--primary-text)" }} activeDot={{ r: 6 }} />
                                         </LineChart>
                                     </ResponsiveContainer>
                                 </Card>
@@ -149,10 +149,10 @@ export default function BusinessAnalyticsPage() {
                                 <Card title={tx("ימים עמוסים — 90 ימים אחרונים")}>
                                     <ResponsiveContainer width="100%" height={180}>
                                         <BarChart data={byMonth.busiest_days} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
-                                            <XAxis dataKey="day" tick={{ fontSize: 11, fill: "#94a3b8" }} />
-                                            <YAxis tick={{ fontSize: 10, fill: "#94a3b8" }} allowDecimals={false} />
+                                            <XAxis dataKey="day" tick={{ fontSize: 11, fill: "var(--foreground-muted)" }} />
+                                            <YAxis tick={{ fontSize: 10, fill: "var(--foreground-muted)" }} allowDecimals={false} />
                                             <Tooltip formatter={v => [Number(v), tx("תורים")]} contentStyle={TIP} />
-                                            <Bar dataKey="count" radius={[4, 4, 0, 0]} fill="#6366f1" />
+                                            <Bar dataKey="count" radius={[4, 4, 0, 0]} fill="var(--primary-text)" />
                                         </BarChart>
                                     </ResponsiveContainer>
                                 </Card>
@@ -160,17 +160,14 @@ export default function BusinessAnalyticsPage() {
                             <Card title={tx("שעות עמוסות — 90 ימים אחרונים")}>
                                 <ResponsiveContainer width="100%" height={180}>
                                     <BarChart data={data.hourly_heatmap} margin={{ top: 4, right: 4, left: -16, bottom: 0 }}>
-                                        <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#94a3b8" }} />
-                                        <YAxis tick={{ fontSize: 10, fill: "#94a3b8" }} allowDecimals={false} />
+                                        <XAxis dataKey="label" tick={{ fontSize: 10, fill: "var(--foreground-muted)" }} />
+                                        <YAxis tick={{ fontSize: 10, fill: "var(--foreground-muted)" }} allowDecimals={false} />
                                         <Tooltip formatter={v => [v, tx("תורים")]} contentStyle={TIP} />
                                         <Bar dataKey="count" radius={[4, 4, 0, 0]}>
                                             {data.hourly_heatmap.map((entry, i) => {
                                                 const max = Math.max(...data.hourly_heatmap.map(h => h.count));
                                                 const intensity = max > 0 ? entry.count / max : 0;
-                                                const r = Math.round(124 + (intensity * (239 - 124)));
-                                                const g = Math.round(58 + (intensity * (68 - 58)));
-                                                const b = Math.round(237 + (intensity * (68 - 237)));
-                                                return <Cell key={i} fill={`rgb(${r},${g},${b})`} />;
+                                                return <Cell key={i} fill="var(--primary-text)" fillOpacity={0.25 + intensity * 0.75} />;
                                             })}
                                         </Bar>
                                     </BarChart>
@@ -182,12 +179,12 @@ export default function BusinessAnalyticsPage() {
                         <Card title={tx("ממוצע לתור — מגמה")}>
                             <ResponsiveContainer width="100%" height={180}>
                                 <LineChart data={data.avg_value_trend} margin={{ top: 4, right: 4, left: -4, bottom: 0 }}>
-                                    <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                                    <XAxis dataKey="month" tick={{ fontSize: 12, fill: "#94a3b8" }} />
-                                    <YAxis tick={{ fontSize: 11, fill: "#94a3b8" }} tickFormatter={v => `₪${v}`} />
+                                    <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" />
+                                    <XAxis dataKey="month" tick={{ fontSize: 12, fill: "var(--foreground-muted)" }} />
+                                    <YAxis tick={{ fontSize: 11, fill: "var(--foreground-muted)" }} tickFormatter={v => `₪${v}`} />
                                     <Tooltip formatter={v => [`₪${Number(v).toLocaleString()}`, tx("ממוצע לתור")]} contentStyle={TIP} />
-                                    <Line type="monotone" dataKey="avg_ils" stroke="#7c3aed"
-                                        strokeWidth={2.5} dot={{ r: 4, fill: "#7c3aed" }} activeDot={{ r: 6 }} />
+                                    <Line type="monotone" dataKey="avg_ils" stroke="var(--primary-text)"
+                                        strokeWidth={2.5} dot={{ r: 4, fill: "var(--primary-text)" }} activeDot={{ r: 6 }} />
                                 </LineChart>
                             </ResponsiveContainer>
                         </Card>
@@ -201,11 +198,11 @@ export default function BusinessAnalyticsPage() {
                                     <ResponsiveContainer width="100%" height={200}>
                                         <BarChart data={data.revenue_by_service} layout="vertical"
                                             margin={{ top: 4, right: 16, left: 0, bottom: 0 }}>
-                                            <XAxis type="number" tick={{ fontSize: 11, fill: "#94a3b8" }} tickFormatter={shortIls} />
+                                            <XAxis type="number" tick={{ fontSize: 11, fill: "var(--foreground-muted)" }} tickFormatter={shortIls} />
                                             <YAxis type="category" dataKey="service" width={90}
-                                                tick={{ fontSize: 11, fill: "#334155" }} />
+                                                tick={{ fontSize: 11, fill: "var(--foreground)" }} />
                                             <Tooltip formatter={v => [`₪${Number(v).toLocaleString()}`, tx("הכנסות")]} contentStyle={TIP} />
-                                            <Bar dataKey="revenue_ils" radius={[0, 6, 6, 0]} fill="#7c3aed" />
+                                            <Bar dataKey="revenue_ils" radius={[0, 6, 6, 0]} fill="var(--primary-text)" />
                                         </BarChart>
                                     </ResponsiveContainer>
                                     <div className="mt-3 space-y-1">
@@ -227,7 +224,7 @@ export default function BusinessAnalyticsPage() {
                         {byMonth && byMonth.artists.length > 0 && (
                             <section>
                                 <h2 className="text-base font-bold text-ink mb-3">{tx("ביצועי ")}{terms.staff_plural}</h2>
-                                <div className="bg-white rounded-card border border-line shadow-raised overflow-hidden divide-y divide-line">
+                                <div className="bg-surface rounded-card border border-line shadow-raised overflow-hidden divide-y divide-line">
                                     {byMonth.artists.map((a, i) => (
                                         <div key={a.name} className="px-5 py-4 flex items-center gap-4">
                                             <div className="w-8 h-8 rounded-full bg-surface-muted flex items-center justify-center text-sm font-bold text-ink-muted shrink-0">

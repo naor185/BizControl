@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 
 import { tx, speakBusiness, langHeader } from "@/lib/i18n";
 import AfterMount from "@/components/AfterMount";
+import { CheckCircle2, CreditCard, Gift, Heart, ArrowLeft } from "lucide-react";
 const API = (process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_BASE || "").replace(/^http:\/\//, "https://");
 
 type ShopInfo = {
@@ -119,179 +120,138 @@ function GiftCardShop() {
         }
     };
 
-    if (loading) {
-        return <div style={pageStyle}><FontImport /><div style={{ color: "#c9a227" }}>{tx("טוען...")}</div></div>;
-    }
-    if (loadErr || !info) {
-        return <div style={pageStyle}><FontImport /><div style={{ color: "#e5484d" }}>{loadErr || tx("העסק לא נמצא")}</div></div>;
+    const shell = "min-h-dvh bg-canvas text-ink px-4 py-6 sm:px-6 sm:py-10";
+    const panel = "rounded-dialog border border-line bg-surface shadow-raised p-4 sm:p-6";
+    const pill = "min-h-11 rounded-control border px-3 py-2 text-sm font-bold transition-colors text-start";
+    const active = "border-brand-text bg-brand-soft text-brand-text";
+    const idle = "border-line bg-surface text-ink hover:border-brand-text";
+    const button = "flex min-h-12 w-full items-center justify-center gap-2 rounded-control bg-brand px-4 py-3 text-base font-bold text-on-brand hover:bg-brand-hover disabled:opacity-50";
+    const field = "w-full min-h-11 rounded-control border border-line bg-surface px-3 py-2.5 text-body text-ink placeholder:text-ink-subtle";
+    const label = "block text-sm font-semibold text-ink mb-1.5";
+
+    if (loading || loadErr || !info) {
+        return <main className={shell + " grid place-items-center"}>
+            <p role={loadErr ? "alert" : "status"} className={loadErr ? "text-danger" : "text-ink-muted"}>
+                {loading ? tx("טוען...") : loadErr || tx("העסק לא נמצא")}
+            </p>
+        </main>;
     }
 
     if (orderedAmountIls !== null) {
         return (
-            <div style={pageStyle}>
-                <FontImport />
-                <div style={cardStyle}>
-                    <div style={{ fontSize: 44, marginBottom: 12, textAlign: "center" }}>🎉</div>
-                    <h2 style={{ ...headingStyle, textAlign: "center" }}>{tx("ההזמנה נקלטה")}</h2>
-                    {orderedBonusIls > 0 && (
-                        <p style={{ color: "#c9a227", textAlign: "center", fontWeight: 700, fontSize: 15, margin: "10px 0 0", fontFamily: SERIF }}>
+            <main className={shell + " grid place-items-center"}>
+                <section className={panel + " w-full max-w-lg text-center space-y-4"}>
+                    <CheckCircle2 className="mx-auto size-12 text-success" aria-hidden />
+                    <h1 className="text-display font-bold">{tx("ההזמנה נקלטה")}</h1>
+                    <div className="rounded-card border border-brand/25 bg-brand-soft p-5">
+                        <p className="text-sm text-brand-text">{tx("סכום לתשלום")}</p>
+                        <p className="mt-1 text-3xl font-black text-ink" dir="ltr">₪{orderedAmountIls.toFixed(0)}</p>
+                        {orderedBonusIls > 0 && <p className="mt-2 text-sm font-semibold text-brand-text">
                             {tx("כולל בונוס של ₪")}{orderedBonusIls.toFixed(0)}{tx(" — השובר יהיה בשווי ₪")}{(orderedAmountIls + orderedBonusIls).toFixed(0)}
-                        </p>
-                    )}
-                    <p style={{ color: "#8f8570", textAlign: "center", lineHeight: 1.8, margin: "14px 0 26px", fontSize: 15 }}>
-                        {tx("נשאר רק לשלם ₪")}{orderedAmountIls.toFixed(0)} {tx("דרך ביט, ונשלח לך אישור עם קוד השובר לאחר אימות התשלום.")}
-                    </p>
-                    {info.bit_link ? (
-                        <a href={info.bit_link} target="_blank" rel="noopener noreferrer" style={goldButtonStyle}>
-                            {tx("שלם ₪")}{orderedAmountIls.toFixed(0)} {tx("דרך ביט")}
+                        </p>}
+                    </div>
+                    {info.bit_link ? <>
+                        <p className="text-sm leading-relaxed text-ink-muted">{tx("נשאר רק לשלם ₪")}{orderedAmountIls.toFixed(0)} {tx("דרך ביט, ונשלח לך אישור עם קוד השובר לאחר אימות התשלום.")}</p>
+                        <a href={info.bit_link} target="_blank" rel="noopener noreferrer" className={button}>
+                            <CreditCard className="size-5" aria-hidden />{tx("שלם ₪")}{orderedAmountIls.toFixed(0)} {tx("דרך ביט")}
                         </a>
-                    ) : (
-                        <p style={{ color: "#c9a227", textAlign: "center" }}>{tx("ניתן לתאם תשלום ישירות מול ")}{info.studio_name}</p>
-                    )}
-                    <p style={{ color: "#5c5344", fontSize: 10.5, textAlign: "center", marginTop: 22 }}>
-                        {tx("נוצר באמצעות מערכת BizControl")}
-                    </p>
-                </div>
-            </div>
+                    </> : <p className="text-sm text-ink-muted leading-relaxed">{tx("ניתן לתאם תשלום ישירות מול ")}{info.studio_name}</p>}
+                    <p className="text-xs text-ink-muted">{tx("נוצר באמצעות מערכת BizControl")}</p>
+                </section>
+            </main>
         );
     }
 
     return (
-        <div style={pageStyle}>
-            <FontImport />
-            <div style={cardStyle}>
-                <div style={{ textAlign: "center", marginBottom: 28 }}>
-                    {resolvedLogo ? (
-                        <img src={resolvedLogo} alt={info.studio_name} style={{ width: 76, height: 76, borderRadius: 14, objectFit: "contain", background: "#141414", border: "2px solid #c9a227", padding: 6, marginBottom: 10, display: "block", marginInline: "auto" }} />
-                    ) : (
-                        <div style={{ fontSize: 38, marginBottom: 6 }}>🎁</div>
-                    )}
-                    <h1 style={headingStyle}>{info.studio_name}{tx(" — כרטיס מתנה")}</h1>
-                    <p style={{ color: "#8f8570", fontSize: 13.5, letterSpacing: "0.03em" }}>{tx("תן/י מתנה שתמיד מתאימה")}</p>
-                </div>
-
-                <label style={labelStyle}>{tx("שם הנמען — למי המתנה? *")}</label>
-                <input value={recipientName} onChange={e => setRecipientName(e.target.value)} placeholder={tx("למי המתנה?")} style={inputStyle} />
-
-                <label style={labelStyle}>{tx("טלפון הנמען/ת (אופציונלי)")}</label>
-                <input value={recipientPhone} onChange={e => setRecipientPhone(e.target.value)} type="tel" placeholder="050..." style={inputStyle} dir="ltr" />
-
-                <label style={labelStyle}>{tx("ברכה אישית (אופציונלי)")}</label>
-                <textarea value={personalMessage} onChange={e => setPersonalMessage(e.target.value)} rows={2} placeholder={tx("כתוב/י כמה מילים...")} style={{ ...inputStyle, resize: "none" }} />
-
-                <div style={dividerStyle} />
-
-                <label style={labelStyle}>{tx("שם מלא שלך *")}</label>
-                <input value={buyerName} onChange={e => setBuyerName(e.target.value)} placeholder={tx("השם שלך")} style={inputStyle} />
-
-                <label style={labelStyle}>{tx("טלפון שלך *")}</label>
-                <input value={buyerPhone} onChange={e => setBuyerPhone(e.target.value)} type="tel" placeholder="050..." style={inputStyle} dir="ltr" />
-
-                <label style={labelStyle}>{tx("אימייל שלך (לקבלת אישור)")}</label>
-                <input value={buyerEmail} onChange={e => setBuyerEmail(e.target.value)} type="email" placeholder="email@..." style={inputStyle} dir="ltr" />
-
-                <label style={labelStyle}>{tx("למי לשלוח את השובר?")}</label>
-                <div style={{ display: "flex", gap: 8, marginBottom: 4 }}>
-                    <button type="button" onClick={() => setDeliverTo("buyer")}
-                        style={{ ...pillButtonStyle, flex: 1, ...(deliverTo === "buyer" ? pillButtonActiveStyle : {}) }}>
-                        {tx("אליי (אעביר בעצמי)")}
-                    </button>
-                    <button type="button" onClick={() => setDeliverTo("recipient")}
-                        style={{ ...pillButtonStyle, flex: 1, ...(deliverTo === "recipient" ? pillButtonActiveStyle : {}) }}>
-                        {tx("ישירות לנמען/ת")}
-                    </button>
-                </div>
-
-                <div style={dividerStyle} />
-
-                <label style={labelStyle}>{tx("סכום הכרטיס")}</label>
-                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-                    {effectivePresets.map(a => (
-                        <button key={a} type="button" onClick={() => { setAmount(a); setCustomAmount(""); }}
-                            style={{ ...pillButtonStyle, ...(amount === a ? pillButtonActiveStyle : {}) }}>
-                            ₪{a.toFixed(0)}
+        <main className={shell}>
+            <div className="mx-auto max-w-5xl space-y-4 sm:space-y-6" data-gift-shop>
+                <header className="flex items-center gap-3 sm:gap-4">
+                    {resolvedLogo ? <img src={resolvedLogo} alt={info.studio_name} className="size-14 sm:size-16 shrink-0 rounded-card border border-line bg-surface object-contain p-1.5" />
+                        : <span className="grid size-14 sm:size-16 shrink-0 place-items-center rounded-card bg-brand-soft text-brand-text"><Gift className="size-7" aria-hidden /></span>}
+                    <div className="min-w-0 flex-1">
+                        <p className="text-caption font-semibold text-brand-text">{info.studio_name}</p>
+                        <h1 className="text-display font-bold">{tx("כרטיס מתנה")}</h1>
+                        <p className="text-sm text-ink-muted">{tx("תן/י מתנה שתמיד מתאימה")}</p>
+                    </div>
+                </header>
+                <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+                    <section className={panel + " space-y-5"}>
+                        <div className="rounded-dialog border border-brand/25 bg-brand-soft p-5 sm:p-6 overflow-hidden relative" data-gift-card-preview>
+                            <div className="flex justify-between items-center gap-2">
+                                <span className="text-sm font-bold text-brand-text">{tx("כרטיס מתנה")}</span>
+                                {resolvedLogo ? <img src={resolvedLogo} alt={info.studio_name} className="h-12 max-w-24 rounded-control bg-surface object-contain p-1" data-gift-studio-logo /> : <Gift aria-hidden className="size-8 text-brand-text" />}
+                            </div>
+                            <p className="mt-3 text-4xl sm:text-5xl font-black tracking-tight text-brand-text" dir="ltr" data-gift-amount>₪{effectiveAmount.toLocaleString("he-IL")}</p>
+                            <div className="mt-3 flex items-center gap-2 text-sm text-ink-muted">
+                                <Heart className="size-4 shrink-0 text-brand-text" aria-hidden />
+                                <span className="truncate">{recipientName.trim() || info.studio_name}</span>
+                            </div>
+                        </div>
+                        <div>
+                            <h2 className="font-bold text-heading mb-2">{tx("סכום הכרטיס")}</h2>
+                            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
+                                {effectivePresets.map(a => <button key={a} type="button" aria-pressed={amount === a} onClick={() => { setAmount(a); setCustomAmount(""); }}
+                                    className={pill + " text-center " + (amount === a ? active : idle)}>₪{a.toFixed(0)}</button>)}
+                            </div>
+                            <label className="sr-only" htmlFor="gift-custom-amount">{tx("סכום אחר")}</label>
+                            <input id="gift-custom-amount" value={customAmount} onChange={e => { setCustomAmount(e.target.value); setAmount(null); }}
+                                type="number" min={minIls} max={maxIls !== Infinity ? maxIls : undefined} placeholder={tx("סכום אחר")}
+                                className={field + " mt-3"} dir="ltr" />
+                            <p className={"mt-2 text-xs " + (amountOutOfRange ? "text-danger" : "text-ink-muted")}>
+                                {tx("טווח: ₪")}{minIls.toFixed(0)}{maxIls !== Infinity ? " – ₪"+maxIls.toFixed(0) : tx(" ומעלה")}
+                            </p>
+                        </div>
+                    </section>
+                    <form className={panel + " space-y-4"} onSubmit={e => { e.preventDefault(); void submit(); }}>
+                        <div className="space-y-3">
+                            <h2 className="text-heading font-bold">{tx("פרטי הנמען")}</h2>
+                            <div>
+                                <label className={label} htmlFor="gift-recipient">{tx("שם הנמען — למי המתנה? *")}</label>
+                                <input id="gift-recipient" value={recipientName} onChange={e => setRecipientName(e.target.value)} placeholder={tx("למי המתנה?")} className={field} />
+                            </div>
+                            <div>
+                                <label className={label} htmlFor="gift-recipient-phone">{tx("טלפון הנמען/ת (אופציונלי)")}</label>
+                                <input id="gift-recipient-phone" value={recipientPhone} onChange={e => setRecipientPhone(e.target.value)} type="tel" placeholder="050..." className={field} dir="ltr" />
+                            </div>
+                            <div>
+                                <label className={label} htmlFor="gift-message">{tx("ברכה אישית (אופציונלי)")}</label>
+                                <textarea id="gift-message" value={personalMessage} onChange={e => setPersonalMessage(e.target.value)} rows={2} placeholder={tx("כתוב/י כמה מילים...")} className={field+" resize-y"} />
+                            </div>
+                        </div>
+                        <div className="border-t border-line pt-4 space-y-3">
+                            <h2 className="text-heading font-bold">{tx("הפרטים שלך")}</h2>
+                            <div>
+                                <label className={label} htmlFor="gift-buyer">{tx("שם מלא שלך *")}</label>
+                                <input id="gift-buyer" value={buyerName} onChange={e => setBuyerName(e.target.value)} placeholder={tx("השם שלך")} className={field} />
+                            </div>
+                            <div>
+                                <label className={label} htmlFor="gift-buyer-phone">{tx("טלפון שלך *")}</label>
+                                <input id="gift-buyer-phone" value={buyerPhone} onChange={e => setBuyerPhone(e.target.value)} type="tel" placeholder="050..." className={field} dir="ltr" />
+                            </div>
+                            <div>
+                                <label className={label} htmlFor="gift-buyer-email">{tx("אימייל שלך (לקבלת אישור)")}</label>
+                                <input id="gift-buyer-email" value={buyerEmail} onChange={e => setBuyerEmail(e.target.value)} type="email" placeholder="email@..." className={field} dir="ltr" />
+                            </div>
+                            <div>
+                                <p className={label}>{tx("למי לשלוח את השובר?")}</p>
+                                <div className="grid grid-cols-2 gap-2">
+                                    <button type="button" aria-pressed={deliverTo === "buyer"} onClick={() => setDeliverTo("buyer")} className={pill + " " + (deliverTo === "buyer" ? active : idle)}>{tx("אליי (אעביר בעצמי)")}</button>
+                                    <button type="button" aria-pressed={deliverTo === "recipient"} onClick={() => setDeliverTo("recipient")} className={pill + " " + (deliverTo === "recipient" ? active : idle)}>{tx("ישירות לנמען/ת")}</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="rounded-card border border-line bg-surface-muted p-3 flex items-center gap-2 text-sm text-ink-muted">
+                            <CreditCard className="size-5 text-brand-text shrink-0" aria-hidden />
+                            {info.bit_link ? tx("התשלום מתבצע באמצעות Bit") : tx("ניתן לתאם תשלום ישירות מול ")+info.studio_name}
+                        </div>
+                        {submitErr && <p role="alert" className="rounded-control bg-danger-soft text-danger px-3 py-2 text-sm">{submitErr}</p>}
+                        <button type="submit" disabled={submitting || amountOutOfRange} className={button}>
+                            {submitting ? tx("שולח...") : tx("המשך לתשלום — ₪{0}", { 0: effectiveAmount || 0 })}<ArrowLeft className="size-5 ltr:rotate-180" aria-hidden />
                         </button>
-                    ))}
-                    <input
-                        value={customAmount}
-                        onChange={e => { setCustomAmount(e.target.value); setAmount(null); }}
-                        type="number" min={minIls} max={maxIls !== Infinity ? maxIls : undefined} placeholder={tx("סכום אחר")}
-                        style={{ ...inputStyle, width: 110, textAlign: "center", marginBottom: 0 }}
-                        dir="ltr"
-                    />
+                        <p className="text-center text-xs text-ink-muted">{tx("נוצר באמצעות מערכת BizControl")}</p>
+                    </form>
                 </div>
-                <p style={{ color: "#6b6252", fontSize: 12, margin: "0 0 4px" }}>
-                    {tx("טווח: ₪")}{minIls.toFixed(0)}{maxIls !== Infinity ? ` – ₪${maxIls.toFixed(0)}` : tx(" ומעלה")}
-                </p>
-                <p style={{ color: "#9a8f77", fontSize: 12.5, margin: "6px 0 0" }}>
-                    {tx("💳 התשלום מתבצע באמצעות Bit")}
-                </p>
-
-                {submitErr && <p style={{ color: "#e5484d", fontSize: 14, marginTop: 12 }}>{submitErr}</p>}
-
-                <button type="button" onClick={submit} disabled={submitting} style={{ ...goldButtonStyle, width: "100%", marginTop: 20, opacity: submitting ? 0.6 : 1 }}>
-                    {submitting ? tx("שולח...") : tx("המשך לתשלום — ₪{0}", { 0: effectiveAmount || 0 })}
-                </button>
-
-                <p style={{ color: "#5c5344", fontSize: 10.5, textAlign: "center", marginTop: 22 }}>
-                    {tx("נוצר באמצעות מערכת BizControl")}
-                </p>
             </div>
-        </div>
+        </main>
     );
 }
-
-const SERIF = "'Frank Ruhl Libre', Georgia, serif";
-
-function FontImport() {
-    return <style>{`@import url('https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&display=swap');`}</style>;
-}
-
-const pageStyle: React.CSSProperties = {
-    minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center",
-    background: "radial-gradient(circle at 50% 0%, #1a1a1a 0%, #050505 70%)", padding: "24px",
-    fontFamily: "system-ui,-apple-system,sans-serif",
-};
-
-const cardStyle: React.CSSProperties = {
-    width: "100%", maxWidth: 440, background: "linear-gradient(160deg,#161616,#0a0a0a)",
-    border: "1px solid #c9a227", borderRadius: 20, padding: "30px 26px",
-    boxShadow: "0 0 40px rgba(201,162,39,.06), 0 10px 40px rgba(0,0,0,.6)",
-};
-
-// Headings/body read as warm cream white — gold is reserved as an accent
-// (border, dividers, primary button, selected state), not for running text,
-// which otherwise reads as flat yellow on black.
-const headingStyle: React.CSSProperties = {
-    color: "#f3ede0", fontSize: 23, fontWeight: 700, margin: "10px 0 4px",
-    fontFamily: SERIF, letterSpacing: "0.015em",
-};
-
-const labelStyle: React.CSSProperties = {
-    display: "block", color: "#c7bfa8", fontSize: 13, fontWeight: 600, margin: "14px 0 6px",
-    fontFamily: SERIF,
-};
-
-const dividerStyle: React.CSSProperties = { borderTop: "1px solid rgba(201,162,39,.2)", margin: "20px 0 4px" };
-
-const inputStyle: React.CSSProperties = {
-    width: "100%", background: "rgba(255,255,255,.03)", border: "1px solid rgba(201,162,39,.25)",
-    borderRadius: 10, padding: "10px 14px", color: "#f0ebe0", fontSize: 15, outline: "none",
-    marginBottom: 2,
-};
-
-const pillButtonStyle: React.CSSProperties = {
-    background: "rgba(255,255,255,.03)", border: "1px solid rgba(201,162,39,.3)", color: "#d8d2c2",
-    borderRadius: 10, padding: "10px 16px", fontSize: 14, fontWeight: 700, cursor: "pointer",
-    fontFamily: SERIF,
-};
-
-const pillButtonActiveStyle: React.CSSProperties = {
-    background: "linear-gradient(135deg,#e9c766,#a3791f)", borderColor: "#e9c766", color: "#141414",
-};
-
-const goldButtonStyle: React.CSSProperties = {
-    display: "block", textAlign: "center", background: "linear-gradient(135deg,#e9c766,#a3791f)", color: "#141414",
-    textDecoration: "none", borderRadius: 12, padding: "14px", fontSize: 16, fontWeight: 700,
-    fontFamily: SERIF, border: "none", cursor: "pointer",
-};

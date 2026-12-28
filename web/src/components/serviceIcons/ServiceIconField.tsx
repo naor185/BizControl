@@ -30,14 +30,14 @@ export default function ServiceIconField({ name, category, businessType, mode, i
     const status = mode === "none"
         ? { icon: Ban, text: tx("ללא אייקון"), look: "bg-slate-100 text-slate-600" }
         : custom
-            ? { icon: Pencil, text: tx("נבחר ידנית"), look: "bg-blue-50 text-blue-700" }
+            ? { icon: Pencil, text: tx("נבחר ידנית"), look: "bg-brand-soft text-brand-text" }
             : { icon: CircleCheck, text: tx("נבחר אוטומטית"), look: "bg-emerald-50 text-emerald-700" };
     const Status = status.icon;
 
     return (
-        <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-b from-emerald-50/50 to-white p-3.5">
+        <div className="rounded-2xl border border-brand/25 bg-brand-soft p-3.5">
             <div className="mb-2.5 flex items-center gap-1.5 text-xs font-bold text-slate-700">
-                <Sparkles className="size-4 text-emerald-600" strokeWidth={ICON_STROKE} aria-hidden />
+                <Sparkles className="size-4 text-brand-text" strokeWidth={ICON_STROKE} aria-hidden />
                 {tx("אייקון השירות")}
             </div>
             <div className="flex items-center gap-3">
@@ -68,7 +68,7 @@ export default function ServiceIconField({ name, category, businessType, mode, i
                 )}
                 {mode !== "auto" && (
                     <button type="button" onClick={() => onChange("auto", null)}
-                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold text-emerald-700 hover:bg-emerald-50">
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold text-brand-text hover:bg-brand-soft-strong">
                         <RotateCcw className="size-3.5" strokeWidth={ICON_STROKE} aria-hidden />{tx("חזרה לבחירה אוטומטית")}
                     </button>
                 )}

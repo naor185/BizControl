@@ -83,7 +83,7 @@ export default function BizFindExposureCard() {
                     <ResponsiveContainer width="100%" height={36}>
                         <BarChart data={stats.daily_views} margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
                             <XAxis dataKey="date" hide />
-                            <Bar dataKey="count" radius={[3, 3, 0, 0]} fill="#2563EB" opacity={0.55} />
+                            <Bar dataKey="count" radius={[3, 3, 0, 0]} fill="var(--primary-text)" opacity={0.55} />
                             <Tooltip
                                 formatter={(v) => [Number(v), tx("צפיות")]}
                                 labelFormatter={(l) => new Date(l).toLocaleDateString(intl())}

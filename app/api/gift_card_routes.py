@@ -21,6 +21,7 @@ from app.core.database import get_db
 from app.core.limiter import rate_limit
 from app.core.deps import require_studio_ctx, AuthContext
 from app.core.permissions import require_roles, Perms
+from app.services.gift_card_theme import platform_gift_palette, voucher_palette
 
 router = APIRouter(prefix="/gift-cards", tags=["GiftCards"])
 public_router = APIRouter(prefix="/public/gift-cards", tags=["GiftCardsPublic"])
@@ -60,48 +61,41 @@ def _send_gift_card_email(
     studio_name = _esc(studio_name or "")
     message = _esc(message) if message else None
 
+    palette = platform_gift_palette(db)
+    code = _esc(code or "")
     expiry_str = expires_at.strftime("%d/%m/%Y") if expires_at else "ללא תפוגה"
-    msg_block = f"<p style='color:#64748b;font-size:15px;line-height:1.6;margin:16px 0;'>\"{message}\"</p>" if message else ""
+    msg_block = f"<p style='color:{palette['muted']};font-size:15px;line-height:1.6;margin:16px 0;'>{message}</p>" if message else ""
     voucher_block = (
-        f"<div style='text-align:center;margin:24px 0;'><img src='{voucher_url}' alt='שובר מתנה' style='max-width:100%;border-radius:16px;'/></div>"
-        if voucher_url and voucher_url.startswith("http") else ""
+        f"<div style='text-align:center;margin:24px 0;'><img src='{_esc(voucher_url, quote=True)}' alt='שובר מתנה' style='max-width:100%;border-radius:12px;'/></div>"
+        if voucher_url and voucher_url.startswith(("https://", "http://")) else ""
     )
-
     html = f"""
 <!DOCTYPE html>
 <html dir="rtl" lang="he">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
-<body style="margin:0;padding:0;background:#f8fafc;font-family:system-ui,-apple-system,sans-serif;">
-  <div style="max-width:520px;margin:32px auto;background:linear-gradient(160deg,#161616,#0a0a0a);border:1px solid #c9a227;border-radius:24px;overflow:hidden;box-shadow:0 4px 32px rgba(0,0,0,0.4);">
-    <!-- Header -->
-    <div style="padding:40px 32px 24px;text-align:center;border-bottom:1px solid rgba(201,162,39,.25);">
-      <div style="font-size:48px;margin-bottom:8px;">🎁</div>
-      <h1 style="color:#e9c766;margin:0;font-size:26px;font-weight:900;">כרטיס מתנה</h1>
-      <p style="color:#c7bfa8;margin:8px 0 0;font-size:15px;">{studio_name}</p>
+<body style="margin:0;padding:16px;background:{palette['background']};font-family:Arial,sans-serif;color:{palette['canvas_text']};">
+  <div style="max-width:520px;margin:16px auto;background:{palette['surface']};border:1px solid {palette['line']};border-radius:18px;overflow:hidden;">
+    <div style="padding:28px 24px;text-align:center;background:{palette['tint']};border-bottom:1px solid {palette['line']};">
+      <div style="font-size:38px;margin-bottom:8px;">🎁</div>
+      <h1 style="color:{palette['tint_text']};margin:0;font-size:26px;font-weight:800;">כרטיס מתנה</h1>
+      <p style="color:{palette['tint_text']};margin:8px 0 0;font-size:15px;">{studio_name}</p>
     </div>
-    <!-- Body -->
-    <div style="padding:32px;">
-      <p style="font-size:16px;color:#f3ede0;margin:0 0 8px;">איזה כיף, {recipient_name}! קיבלת מתנה 🎁</p>
-      <p style="font-size:15px;color:#c7bfa8;line-height:1.6;margin:0 0 24px;">
-        {sender_name} שלח/ה לך כרטיס מתנה ל-{studio_name}!
-      </p>
+    <div style="padding:24px;color:{palette['text']};">
+      <p style="font-size:16px;margin:0 0 8px;font-weight:bold;">איזה כיף, {recipient_name}! קיבלת מתנה 🎁</p>
+      <p style="font-size:15px;color:{palette['muted']};line-height:1.6;">{sender_name} שלח/ה לך כרטיס מתנה ל-{studio_name}!</p>
       {msg_block}
       {voucher_block}
-      <!-- Amount -->
-      <div style="background:rgba(233,199,102,.06);border:2px solid #c9a227;border-radius:16px;padding:24px;text-align:center;margin:24px 0;">
-        <div style="font-size:42px;font-weight:900;color:#e9c766;">₪{amount_ils:.0f}</div>
-        <div style="color:#c7bfa8;font-size:14px;margin-top:4px;">שווי הכרטיס</div>
+      <div style="background:{palette['tint']};border:1px solid {palette['line']};border-radius:14px;padding:20px;text-align:center;margin:20px 0;color:{palette['tint_text']};">
+        <div style="font-size:42px;font-weight:800;">₪{amount_ils:.0f}</div>
+        <div style="font-size:14px;margin-top:4px;">שווי הכרטיס</div>
       </div>
-      <!-- Code -->
-      <div style="background:linear-gradient(135deg,#e9c766,#a3791f);border-radius:14px;padding:20px;text-align:center;margin:24px 0;">
-        <div style="color:#3a2e0a;font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;">קוד המימוש שלך</div>
-        <div style="color:#141414;font-size:28px;font-weight:900;letter-spacing:4px;font-family:monospace;">{code}</div>
+      <div style="background:{palette['primary']};color:{palette['on_primary']};border-radius:12px;padding:20px;text-align:center;margin:20px 0;">
+        <div style="font-size:12px;margin-bottom:8px;">קוד המימוש שלך</div>
+        <div dir="ltr" style="font-size:24px;font-weight:800;letter-spacing:2px;font-family:monospace;">{code}</div>
       </div>
-      <p style="font-size:13px;color:#8a8270;text-align:center;">תוקף: {expiry_str}</p>
-      <hr style="border:none;border-top:1px solid rgba(201,162,39,.2);margin:24px 0;">
-      <p style="font-size:13px;color:#8a8270;text-align:center;">
-        הצג/י את הקוד בעסק בזמן התשלום לניכוי האוטומטי מהסכום.
-      </p>
+      <p style="font-size:13px;color:{palette['muted']};text-align:center;">תוקף: {expiry_str}</p>
+      <hr style="border:none;border-top:1px solid {palette['line']};margin:20px 0;">
+      <p style="font-size:13px;color:{palette['muted']};text-align:center;">הצג/י את הקוד בעסק בזמן התשלום לניכוי האוטומטי מהסכום.</p>
     </div>
   </div>
 </body>
@@ -142,16 +136,20 @@ def _fetch_studio_logo(logo_url: Optional[str], logo_filename: Optional[str]):
     import urllib.request
     from app.services.image_store import open_image
 
-    try:
-        if logo_url and logo_url.startswith("http"):
+    if logo_url and logo_url.startswith(("http://", "https://")):
+        try:
             with urllib.request.urlopen(logo_url, timeout=4) as resp:
                 return open_image(io.BytesIO(resp.read())).convert("RGBA")
-        if logo_filename:
-            path = os.path.join("uploads", logo_filename)
-            if os.path.exists(path):
+        except Exception:
+            pass
+    if logo_filename:
+        try:
+            root = os.path.realpath("uploads")
+            path = os.path.realpath(os.path.join(root, logo_filename))
+            if os.path.commonpath([root, path]) == root and os.path.isfile(path):
                 return open_image(path).convert("RGBA")
-    except Exception:
-        pass
+        except Exception:
+            pass
     return None
 
 
@@ -189,6 +187,7 @@ _VOUCHER_THEMES = {
 }
 
 VOUCHER_THEME_LABELS = {
+    "platform": "צבעי המערכת",
     "black_gold": "שחור-זהב (VIP)",
     "purple_classic": "סגול קלאסי",
     "cream_rose": "שמנת-רוזגולד",
@@ -204,7 +203,8 @@ def _build_gift_card_voucher_png(
     expires_at: Optional[date],
     bonus_ils: float = 0,
     logo_image=None,
-    theme: str = "black_gold",
+    theme: str = "platform",
+    platform_palette: Optional[dict] = None,
 ) -> bytes:
     """Draw a portrait-free landscape gift-card voucher as a PNG (not a PDF) so
     it previews inline as a photo on WhatsApp instead of a document icon.
@@ -213,8 +213,8 @@ def _build_gift_card_voucher_png(
     from PIL import Image, ImageDraw, ImageFont
     from app.api.invoice_routes import _find_font_path
 
-    th = _VOUCHER_THEMES.get(theme) or _VOUCHER_THEMES["black_gold"]
-    W, H = 1200, 750
+    th = _VOUCHER_THEMES.get(theme) or voucher_palette(platform_palette)
+    W, H = 1200, 840 if logo_image is not None and personal_message else 750
 
     img = Image.new("RGB", (W, H), th["bg_top"])
     draw = ImageDraw.Draw(img)
@@ -249,12 +249,13 @@ def _build_gift_card_voucher_png(
     title_y = 44
     if logo_image is not None:
         try:
-            logo_h = 90
-            ratio = logo_h / logo_image.height
-            logo_w = int(logo_image.width * ratio)
-            logo_resized = logo_image.resize((logo_w, logo_h))
-            img.paste(logo_resized, ((W - logo_w) // 2, title_y), logo_resized)
-            title_y += logo_h + 24
+            logo_resized = logo_image.convert("RGBA")
+            visible = logo_resized.getchannel("A").point(lambda value: 255 if value >= 16 else 0).getbbox()
+            if visible:
+                logo_resized = logo_resized.crop(visible)
+                logo_resized.thumbnail((180, 90), Image.Resampling.LANCZOS)
+                img.paste(logo_resized, ((W - logo_resized.width) // 2, title_y), logo_resized)
+                title_y += logo_resized.height + 20
         except Exception:
             pass
 
@@ -291,7 +292,7 @@ def _build_gift_card_voucher_png(
         if line:
             lines.append(line)
         y = panel_top + 240
-        for ln in lines[:3]:
+        for ln in lines[:max(0, min(3, (H - pad - 130 - y - 10) // 32))]:
             bbox = draw.textbbox((0, 0), ln, font=f_msg)
             draw.text(((W - (bbox[2] - bbox[0])) / 2, y), ln, font=f_msg, fill=th["panel_muted"])
             y += 32
@@ -472,11 +473,12 @@ def _enqueue_gift_card_receipt_link(db: Session, studio_id, invoice_id: str, cli
         from app.services.email_center import studio_email_allowed as _email_ok
         if _email_ok(db, studio_id, "email_receipt_enabled"):
             from app.utils.email_templates import _email_base
+            theme_colors = platform_gift_palette(db)
             email_html = (
                 f"<p>שלום <strong>{client.full_name or ''}</strong>,</p>"
                 f"<p>תודה על הרכישה! 🙏<br>הקבלה שלך עבור כרטיס המתנה מוכנה.</p>"
                 f"<p style='margin:24px 0;'>"
-                f"<a href='{receipt_url}' style='display:inline-block;background:#141414;color:#e9c766;padding:14px 28px;border-radius:10px;text-decoration:none;font-weight:bold;font-size:15px;'>🧾 צפה בקבלה</a>"
+                f"<a href='{receipt_url}' style='display:inline-block;background:{theme_colors['primary']};color:{theme_colors['on_primary']};padding:14px 28px;border-radius:10px;text-decoration:none;font-weight:bold;font-size:15px;'>🧾 צפה בקבלה</a>"
                 f"</p>"
             )
             db.add(MessageJob(
@@ -651,7 +653,7 @@ def preview_gift_card_voucher(
     a theme looks like (with their own logo) before choosing it in settings."""
     import base64
 
-    if theme and theme not in _VOUCHER_THEMES:
+    if theme and theme not in _VOUCHER_THEMES and theme != "platform":
         raise HTTPException(400, "עיצוב לא תקין")
 
     studio_row = db.execute(
@@ -665,7 +667,7 @@ def preview_gift_card_voucher(
     ).fetchone()
     studio_name = studio_row[0] if studio_row else "העסק שלי"
     logo_image = _fetch_studio_logo(studio_row[1] if studio_row else None, studio_row[2] if studio_row else None)
-    chosen_theme = theme or (studio_row[3] if studio_row else None) or "black_gold"
+    chosen_theme = theme or (studio_row[3] if studio_row else None) or "platform"
 
     png_bytes = _build_gift_card_voucher_png(
         studio_name=studio_name,
@@ -677,6 +679,7 @@ def preview_gift_card_voucher(
         bonus_ils=25,
         logo_image=logo_image,
         theme=chosen_theme,
+        platform_palette=platform_gift_palette(db),
     )
     return {"image_b64": base64.b64encode(png_bytes).decode("ascii")}
 
@@ -941,7 +944,7 @@ def approve_gift_card_payment(
     ).fetchone()
     studio_name = studio_row[0] if studio_row else "העסק"
     logo_image = _fetch_studio_logo(studio_row[1] if studio_row else None, studio_row[2] if studio_row else None)
-    voucher_theme = (studio_row[3] if studio_row else None) or "black_gold"
+    voucher_theme = (studio_row[3] if studio_row else None) or "platform"
     design_on = bool(studio_row[4]) if studio_row else True     # off: the card goes as a message with its link
 
     voucher_url = None
@@ -957,6 +960,7 @@ def approve_gift_card_payment(
                 bonus_ils=(card.get("bonus_cents") or 0) / 100,
                 logo_image=logo_image,
                 theme=voucher_theme,
+                platform_palette=platform_gift_palette(db),
             )
             voucher_url = _save_voucher_image(png_bytes, str(ctx.studio_id), db=db)
         except Exception:

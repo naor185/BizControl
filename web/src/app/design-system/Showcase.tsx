@@ -1,5 +1,5 @@
 "use client";
-// The design system's showcase — every token and component, in every state, in the chosen direction (Logo Cyan) or in
+// The design system's showcase — every token and component, in every state, in the chosen direction (Platform theme) or in
 // the superadmin's theme as it is set today (the switch at the top — the system follows whatever the superadmin picks,
 // and keeps it readable). Synthetic examples only.
 import { useEffect, useState } from "react";
@@ -16,8 +16,8 @@ import {
 import { platformThemeVars } from "@/lib/platformThemeVars";
 import { contrast } from "@/lib/design/contrast";
 
-const LOGO_CYAN = {
-    primary: "#087da7", secondary: "#0e305e", accent: "#f59e0b", background: "#ffffff", surface: "#ffffff",
+const CHOSEN_THEME = {
+    primary: "#733912", secondary: "#ffffff", accent: "#000000", background: "#ffffff", surface: "#ffffff",
     text: "#1c2321", text_muted: "#5a6561", heading_font: "Assistant", body_font: "Assistant",
 };
 
@@ -93,7 +93,7 @@ export default function Showcase() {
     // windows that open over the page follow it too; "as in the superadmin today" puts the page's own back
     useEffect(() => {
         if (theme !== "chosen") return;
-        const vars = platformThemeVars(LOGO_CYAN);
+        const vars = platformThemeVars(CHOSEN_THEME);
         const root = document.documentElement;
         const before = Object.fromEntries(Object.keys(vars).map(k => [k, root.style.getPropertyValue(k)]));
         const apply = () => Object.entries(vars).forEach(([k, v]) => { if (root.style.getPropertyValue(k) !== v) root.style.setProperty(k, v); });
@@ -114,7 +114,7 @@ export default function Showcase() {
                     actions={
                         <Tabs value={theme} onValueChange={v => setTheme(v as typeof theme)}>
                             <TabsList variant="segment" label="ערכת צבעים">
-                                <TabsTrigger value="chosen">Logo Cyan (נבחר)</TabsTrigger>
+                                <TabsTrigger value="chosen">Platform theme (נבחר)</TabsTrigger>
                                 <TabsTrigger value="current">כמו בסופר אדמין היום</TabsTrigger>
                             </TabsList>
                         </Tabs>

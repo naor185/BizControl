@@ -91,7 +91,7 @@ export default function HealthFormFill({ form, fileSrc, onSubmit }: {
                                             {(["no", "yes"] as const).map(v => (
                                                 <button key={v} type="button" onClick={() => set(q.id, { answer: v })} aria-pressed={a.answer === v}
                                                     className={`py-3 rounded-xl text-base font-bold border-2 transition-colors ${a.answer === v
-                                                        ? (v === "yes" ? "bg-amber-50 border-amber-500 text-amber-900" : "bg-slate-900 border-slate-900 text-white")
+                                                        ? (v === "yes" ? "bg-amber-50 border-amber-500 text-amber-900" : "bg-brand border-brand text-on-brand")
                                                         : "bg-white border-slate-200 text-slate-700"}`}>
                                                     {v === "yes" ? tx("כן") : tx("לא")}
                                                 </button>
@@ -100,12 +100,12 @@ export default function HealthFormFill({ form, fileSrc, onSubmit }: {
                                         {a.answer === "yes" && (
                                             <textarea value={a.details ?? ""} onChange={e => set(q.id, { details: e.target.value })} maxLength={1000}
                                                 placeholder={tx("פירוט (לא חובה)")} rows={2}
-                                                className="w-full border border-slate-200 rounded-xl px-3 py-2 text-[15px] outline-none focus:ring-2 focus:ring-slate-300" />
+                                                className="w-full border border-slate-200 rounded-xl px-3 py-2 text-[15px] outline-none focus:ring-2 focus:ring-brand-text/40" />
                                         )}
                                     </>
                                 ) : q.kind === "text" ? (
                                     <textarea value={a.text ?? ""} onChange={e => set(q.id, { text: e.target.value })} maxLength={2000} rows={3}
-                                        className="w-full border border-slate-200 rounded-xl px-3 py-2 text-[15px] outline-none focus:ring-2 focus:ring-slate-300" />
+                                        className="w-full border border-slate-200 rounded-xl px-3 py-2 text-[15px] outline-none focus:ring-2 focus:ring-brand-text/40" />
                                 ) : null}
                             </li>
                         );
@@ -117,12 +117,12 @@ export default function HealthFormFill({ form, fileSrc, onSubmit }: {
                 <label className="block">
                     <span className="text-sm font-semibold text-slate-700">{tx("גיל")}</span>
                     <input value={age} onChange={e => setAge(e.target.value)} inputMode="numeric" autoComplete="off" maxLength={3} dir="ltr"
-                        className="mt-1 w-32 border border-slate-200 rounded-xl px-3 py-3 text-base tabular-nums text-page-start outline-none focus:ring-2 focus:ring-slate-300" />
+                        className="mt-1 w-32 border border-slate-200 rounded-xl px-3 py-3 text-base tabular-nums text-page-start outline-none focus:ring-2 focus:ring-brand-text/40" />
                 </label>
             )}
 
             <label className="flex items-start gap-3 rounded-2xl bg-slate-50 border border-slate-200 p-4 cursor-pointer">
-                <input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} className="mt-1 h-5 w-5 accent-slate-900 shrink-0" />
+                <input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} className="mt-1 h-5 w-5 accent-brand shrink-0" />
                 <span className="text-[15px] leading-relaxed text-slate-800 whitespace-pre-wrap">{form.closing || tx("אני מצהיר/ה שהפרטים שמסרתי נכונים.")}</span>
             </label>
 
@@ -131,7 +131,7 @@ export default function HealthFormFill({ form, fileSrc, onSubmit }: {
             {err && <p className="text-sm text-rose-600">{err}</p>}
             <div className="space-y-2">
                 <button type="button" onClick={submit} disabled={missing.length > 0 || sending}
-                    className="w-full py-4 rounded-2xl bg-slate-900 text-white text-lg font-bold disabled:opacity-40">
+                    className="w-full py-4 rounded-2xl bg-brand text-on-brand text-lg font-bold disabled:opacity-40">
                     {sending ? tx("שולח...") : tx("חתימה ושליחה")}
                 </button>
                 {missing.length > 0 && <p className="text-center text-xs text-slate-500">{tx("חסר: ")}{missing.join(" · ")}</p>}

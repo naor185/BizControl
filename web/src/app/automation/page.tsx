@@ -644,7 +644,7 @@ export default function AutomationSettingsPage() {
                     gift_card_bonus_percent: data.gift_card_bonus_percent ?? 10,
                     gift_card_min_amount_cents: data.gift_card_min_amount_cents ?? 100,
                     gift_card_max_amount_cents: data.gift_card_max_amount_cents ?? 0,
-                    gift_voucher_theme: data.gift_voucher_theme ?? "black_gold",
+                    gift_voucher_theme: data.gift_voucher_theme ?? "platform",
                     gift_card_validity_months: data.gift_card_validity_months ?? 12,
                     optout_page_message: data.optout_page_message ?? "",
                     points_celebration_enabled: data.points_celebration_enabled ?? true,
@@ -1777,6 +1777,7 @@ export default function AutomationSettingsPage() {
                                             </p>
                                             <div className="flex flex-wrap gap-2 mb-3">
                                                 {[
+                                                    { key: "platform", label: tx("צבעי המערכת") },
                                                     { key: "black_gold", label: tx("שחור-זהב (VIP)") },
                                                     { key: "purple_classic", label: tx("סגול קלאסי") },
                                                     { key: "cream_rose", label: tx("שמנת-רוזגולד") },
@@ -1793,7 +1794,7 @@ export default function AutomationSettingsPage() {
                                             </div>
                                             <button
                                                 type="button"
-                                                onClick={() => handlePreviewVoucher(settings.gift_voucher_theme || "black_gold")}
+                                                onClick={() => handlePreviewVoucher(settings.gift_voucher_theme || "platform")}
                                                 disabled={voucherPreviewLoading}
                                                 className="text-sm font-semibold text-brand-text bg-white border border-brand/25 rounded-control px-4 py-2 hover:bg-brand-soft-strong transition-colors disabled:opacity-50"
                                             >

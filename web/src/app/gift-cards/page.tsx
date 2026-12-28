@@ -143,7 +143,7 @@ export default function GiftCardsPage() {
                     <div role="tablist" className="flex gap-2">
                         {([["gift", tx("גיפט קארד"), Gift], ["coupons", tx("קופונים"), Ticket]] as const).map(([id, label, Icon]) => (
                             <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => openTab(id)}
-                                className={`inline-flex items-center gap-2 min-h-11 px-5 rounded-control text-sm font-bold border transition-colors ${tab === id ? "bg-ink border-ink-subtle text-white" : "bg-white border-line text-ink-muted hover:border-line-strong"}`}>
+                                className={`inline-flex items-center gap-2 min-h-11 px-5 rounded-control text-sm font-bold border transition-colors ${tab === id ? "bg-brand border-brand-text text-on-brand" : "bg-white border-line text-ink-muted hover:border-line-strong"}`}>
                                 <Icon className="w-4 h-4" aria-hidden /> {label}
                             </button>
                         ))}

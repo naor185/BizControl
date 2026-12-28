@@ -70,8 +70,8 @@ class StudioSettings(Base):
     gift_card_min_amount_cents: Mapped[int] = mapped_column(Integer, nullable=False, default=100, server_default="100")
     gift_card_max_amount_cents: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
 
-    # Gift card voucher appearance — one of "black_gold" | "purple_classic" | "cream_rose"
-    gift_voucher_theme: Mapped[str] = mapped_column(String(30), nullable=False, default="black_gold", server_default="'black_gold'")
+    # Gift card voucher appearance — platform (default) or an explicitly chosen legacy design
+    gift_voucher_theme: Mapped[str] = mapped_column(String(30), nullable=False, default="platform", server_default="'platform'")
 
     # How many months a purchased gift card stays valid for (public purchase flow)
     gift_card_validity_months: Mapped[int] = mapped_column(Integer, nullable=False, default=12, server_default="12")

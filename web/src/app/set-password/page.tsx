@@ -48,15 +48,15 @@ function SetPasswordContent() {
     }
 
     return (
-        <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-gradient-to-br from-[#f8fafc] to-[#e2e8f0]">
-            <div className="bg-white rounded-2xl shadow-lg p-8 w-full max-w-md">
+        <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-canvas">
+            <div className="bg-surface rounded-2xl shadow-raised border border-line p-8 w-full max-w-md">
                 <h1 className="text-2xl font-bold text-center mb-2">{tx("הגדרת סיסמה חדשה")}</h1>
-                <p className="text-center text-gray-500 mb-6">{tx("בחר סיסמה אישית לחשבון שלך")}</p>
+                <p className="text-center text-ink-muted mb-6">{tx("בחר סיסמה אישית לחשבון שלך")}</p>
 
                 {success ? (
                     <div className="text-center">
                         <p className="text-green-600 font-semibold text-lg">{tx("✓ הסיסמה עודכנה בהצלחה!")}</p>
-                        <p className="text-gray-500 mt-2">{tx("מועבר לדף ההתחברות...")}</p>
+                        <p className="text-ink-muted mt-2">{tx("מועבר לדף ההתחברות...")}</p>
                     </div>
                 ) : (
                     <form onSubmit={onSubmit} className="flex flex-col gap-4">
@@ -65,7 +65,7 @@ function SetPasswordContent() {
                             <PasswordInput
                                 value={password}
                                 onChange={e => setPassword(e.target.value)}
-                                className="w-full border rounded-lg px-4 py-3 text-start focus:outline-none focus:ring-2 focus:ring-sky-500"
+                                className="w-full border rounded-lg px-4 py-3 text-start focus:outline-none focus:ring-2 focus:ring-brand-text"
                                 placeholder={tx("לפחות 6 תווים")}
                                 required
                             />
@@ -75,7 +75,7 @@ function SetPasswordContent() {
                             <PasswordInput
                                 value={confirm}
                                 onChange={e => setConfirm(e.target.value)}
-                                className="w-full border rounded-lg px-4 py-3 text-start focus:outline-none focus:ring-2 focus:ring-sky-500"
+                                className="w-full border rounded-lg px-4 py-3 text-start focus:outline-none focus:ring-2 focus:ring-brand-text"
                                 placeholder={tx("הכנס שוב את הסיסמה")}
                                 required
                             />
@@ -84,7 +84,7 @@ function SetPasswordContent() {
                         <button
                             type="submit"
                             disabled={loading}
-                            className="bg-sky-600 text-white rounded-lg py-3 font-semibold hover:bg-sky-700 transition disabled:opacity-50"
+                            className="bg-brand text-on-brand rounded-lg py-3 font-semibold hover:bg-brand-hover transition disabled:opacity-50"
                         >
                             {loading ? tx("מעדכן...") : tx("שמור סיסמה")}
                         </button>

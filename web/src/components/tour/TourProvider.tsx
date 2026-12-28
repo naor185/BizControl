@@ -309,7 +309,7 @@ export default function TourProvider({ children }: { children: React.ReactNode }
 
     let body: React.ReactNode = null;
     let buttons: React.ReactNode = null;
-    const primary = "flex-1 min-h-11 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold transition";
+    const primary = "flex-1 min-h-11 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-sm font-bold transition";
     const secondary = "min-h-11 px-4 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition";
     if (picking) {
         body = <>
@@ -321,7 +321,7 @@ export default function TourProvider({ children }: { children: React.ReactNode }
                     const did = all.filter(s => isDone(t, s)).length;
                     return (
                         <button key={t.id} type="button" onClick={() => begin(t)}
-                            className="w-full min-h-12 flex items-center gap-3 rounded-2xl border border-slate-200 px-3 py-2 text-start hover:border-sky-300 hover:bg-sky-50 transition">
+                            className="w-full min-h-12 flex items-center gap-3 rounded-2xl border border-slate-200 px-3 py-2 text-start hover:border-brand/40 hover:bg-brand-soft transition">
                             <span className="flex-1 min-w-0">
                                 <span className="block font-bold text-slate-800">{t.title}</span>
                                 <span className="block text-xs text-slate-500">{all.map(s => s.title).join(" · ")}</span>
@@ -367,7 +367,7 @@ export default function TourProvider({ children }: { children: React.ReactNode }
             <p className="mt-1">{say ?? current.intro}</p>
             {current.video && (
                 <button type="button" onClick={() => setWatching(current)}
-                    className="mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-sky-700 hover:text-sky-900">
+                    className="mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-brand-text hover:underline">
                     <PlayCircle className="w-4 h-4" aria-hidden /> {tx("צפו בסרטון קצר")}
                 </button>
             )}
@@ -414,14 +414,14 @@ export default function TourProvider({ children }: { children: React.ReactNode }
             {showGuide && tour && r && !minimized && (
                 <div aria-hidden className="fixed z-[1090] pointer-events-none rounded-xl"
                     style={{ top: r.top - 6, left: r.left - 6, width: r.width + 12, height: r.height + 12,
-                             boxShadow: "0 0 0 3px #38bdf8, 0 0 0 9999px rgba(15, 23, 42, 0.38)" }} />
+                             boxShadow: "0 0 0 3px var(--primary-text), 0 0 0 9999px rgba(15, 23, 42, 0.38)" }} />
             )}
             {showGuide && tour && (minimized || tucked) && (
                 <button type="button" data-viki-guide aria-label={tx("ויקי — המשך ההדרכה")}
                     onClick={() => (minimized ? setMinimized(false) : setPeekAt(shown?.move.target ?? null))}
                     className="fixed z-[1100] right-4 bottom-[calc(140px+env(safe-area-inset-bottom,0px))] md:right-auto md:left-6 md:bottom-6 w-14 h-14 rounded-full shadow-xl ring-2 ring-white flex items-center justify-center">
                     <VikiAvatar size={56} />
-                    <span className="absolute -top-1 -end-1 min-w-6 h-6 px-1 rounded-full bg-white text-sky-700 text-[11px] font-black flex items-center justify-center border border-sky-200">
+                    <span className="absolute -top-1 -end-1 min-w-6 h-6 px-1 rounded-full bg-surface text-brand-text text-[11px] font-black flex items-center justify-center border border-brand/25">
                         {doneCount}/{steps.length}
                     </span>
                 </button>
@@ -443,7 +443,7 @@ export default function TourProvider({ children }: { children: React.ReactNode }
                         </div>
                         {speaker && (voice && blocked ? (
                             <button type="button" onClick={toggleVoice}
-                                className="inline-flex items-center gap-1 min-h-9 px-3 rounded-full bg-sky-50 text-sky-700 text-xs font-bold hover:bg-sky-100">
+                                className="inline-flex items-center gap-1 min-h-9 px-3 rounded-full bg-brand-soft text-brand-text text-xs font-bold hover:bg-brand-soft-strong">
                                 <Volume2 className="w-4 h-4" aria-hidden /> {tx("להשמיע")}
                             </button>
                         ) : (
@@ -457,7 +457,7 @@ export default function TourProvider({ children }: { children: React.ReactNode }
                             <button type="button" dir="ltr"
                                 onClick={() => { const v = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]; setSpeed(v); saveVoiceSpeed(v); }}
                                 aria-label={tx("מהירות הקול של ויקי: {0}", { 0: `x${speed}` })} title={tx("מהירות הקול")}
-                                className={`min-w-9 h-9 px-1.5 flex items-center justify-center rounded-full text-xs font-black tabular-nums ${speed === 1 ? "text-slate-400 hover:bg-slate-100" : "bg-sky-50 text-sky-700 hover:bg-sky-100"}`}>
+                                className={`min-w-9 h-9 px-1.5 flex items-center justify-center rounded-full text-xs font-black tabular-nums ${speed === 1 ? "text-slate-400 hover:bg-slate-100" : "bg-brand-soft text-brand-text hover:bg-brand-soft-strong"}`}>
                                 x{speed}
                             </button>
                         )}
@@ -475,7 +475,7 @@ export default function TourProvider({ children }: { children: React.ReactNode }
                     {tour && !picking && (
                         <div className="mt-3 flex items-center justify-center gap-1.5" aria-label={tx("הושלמו {0} מתוך {1}", { 0: doneCount, 1: steps.length })}>
                             {steps.map(s => (
-                                <span key={s.id} className={`h-1.5 rounded-full transition-all ${isDone(tour, s) ? "w-6 bg-emerald-500" : s === current ? "w-6 bg-sky-500" : "w-3 bg-slate-200"}`} />
+                                <span key={s.id} className={`h-1.5 rounded-full transition-all ${isDone(tour, s) ? "w-6 bg-emerald-500" : s === current ? "w-6 bg-brand" : "w-3 bg-slate-200"}`} />
                             ))}
                         </div>
                     )}

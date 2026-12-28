@@ -5992,4 +5992,9 @@ export const EN: Record<string, string> = {
     "הקלד או סרוק ברקוד": "Enter or scan a barcode",
     "חפש מוצר, קטגוריה או ברקוד...": "Search product, category or barcode...",
     "חיפוש מוצר": "Search product",
+    "פרטי הנמען": "Recipient details",
+    "הפרטים שלך": "Your details",
+    "צבעי המערכת": "Platform colors",
+    "סכום לתשלום": "Amount to pay",
+    "התשלום מתבצע באמצעות Bit": "Payment is made with Bit",
 };

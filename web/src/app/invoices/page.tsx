@@ -1220,10 +1220,10 @@ function ReportsTab() {
             {!loading && !err && data && (<>
             {/* KPIs */}
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem", marginBottom: "1.5rem" }}>
-                <KpiCard title={tx("הכנסות")} value={`₪${data.total_ils.toFixed(2)}`} color="#7c3aed" />
-                <KpiCard title={tx("מע\"מ שנגבה")} value={`₪${data.vat_ils.toFixed(2)}`} color="#0ea5e9" />
-                <KpiCard title={tx("מסמכים")} value={String(data.count)} color="#059669" />
-                <KpiCard title={tx("ממוצע עסקה")} value={`₪${data.avg_ils.toFixed(2)}`} color="#f59e0b" />
+                <KpiCard title={tx("הכנסות")} value={`₪${data.total_ils.toFixed(2)}`} color="var(--primary-text)" />
+                <KpiCard title={tx("מע\"מ שנגבה")} value={`₪${data.vat_ils.toFixed(2)}`} color="var(--primary-text)" />
+                <KpiCard title={tx("מסמכים")} value={String(data.count)} color="var(--primary-text)" />
+                <KpiCard title={tx("ממוצע עסקה")} value={`₪${data.avg_ils.toFixed(2)}`} color="var(--primary-text)" />
             </div>
 
             {/* By doc type */}

@@ -52,6 +52,7 @@ import {
     Pie,
     Cell,
     Legend,
+    type PieLabelRenderProps,
 } from "recharts";
 
 import { tx, intl } from "@/lib/i18n";
@@ -885,11 +886,10 @@ const PIE_COLORS = ["var(--primary)", "#3b82f6", "#8b5cf6", "#f59e0b", "#ef4444"
 
 function renderCustomizedLabel({
     cx, cy, midAngle, innerRadius, outerRadius, percent,
-}: {
-    cx: number; cy: number; midAngle: number;
-    innerRadius: number; outerRadius: number; percent: number;
-}) {
-    if (percent < 0.05) return null;
+}: PieLabelRenderProps) {
+    if (typeof percent !== "number" || percent < 0.05 || typeof midAngle !== "number"
+        || typeof innerRadius !== "number" || typeof outerRadius !== "number"
+        || typeof cx !== "number" || typeof cy !== "number") return null;
     const radius = innerRadius + (outerRadius - innerRadius) * 0.6;
     const x = cx + radius * Math.cos(-midAngle * RADIAN);
     const y = cy + radius * Math.sin(-midAngle * RADIAN);
@@ -1186,7 +1186,7 @@ export default function ExpensesPage() {
                         </div>
 
                         {/* ── KPI Row ── */}
-                        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "0.75rem", marginBottom: "1rem" }}>
+                        <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 mb-4">
                             {[
                                 { label: tx("הכנסות ברוטו"), sub: tx("עסקאות שנסגרו"), color: "var(--success)", value: stats ? (stats.financials.gross_income_cents / 100).toLocaleString() : "—" },
                                 { label: tx("רווח נקי"), sub: tx("אחרי כל הניכויים"), color: "var(--primary)", value: stats ? (stats.financials.net_income_cents / 100).toLocaleString() : "—" },
@@ -1205,7 +1205,7 @@ export default function ExpensesPage() {
                         </div>
 
                         {/* ── Charts Row ── */}
-                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1.25rem", marginBottom: "1.5rem" }}>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
 
                             {/* Bar Chart — Income vs Expenses */}
                             <div style={{ background: "var(--surface)", borderRadius: "12px", boxShadow: "0 1px 3px rgba(0,0,0,0.08)", border: "1px solid var(--line)", padding: "1.5rem" }}>
@@ -1219,7 +1219,7 @@ export default function ExpensesPage() {
                                         <XAxis dataKey="name" tick={{ fontSize: 12, fill: "var(--foreground-muted)" }} axisLine={false} tickLine={false} />
                                         <YAxis tick={{ fontSize: 11, fill: "var(--foreground-muted)" }} tickFormatter={(v: number) => `₪${(v / 1000).toFixed(0)}k`} axisLine={false} tickLine={false} />
                                         <Tooltip
-                                            formatter={(value: number) => [`₪${Number(value).toLocaleString()}`, ""]}
+                                            formatter={(value) => [value == null ? "—" : `₪${Number(value).toLocaleString()}`, ""]}
                                             contentStyle={{ borderRadius: 8, border: "1px solid var(--line)", fontSize: 13, boxShadow: "0 2px 8px rgba(0,0,0,0.08)" }}
                                             cursor={{ fill: "var(--surface-muted)" }}
                                         />
@@ -1263,7 +1263,7 @@ export default function ExpensesPage() {
                                                 ))}
                                             </Pie>
                                             <Tooltip
-                                                formatter={(value: number) => [`₪${Number(value).toLocaleString()}`, ""]}
+                                                formatter={(value) => [value == null ? "—" : `₪${Number(value).toLocaleString()}`, ""]}
                                                 contentStyle={{ borderRadius: 8, border: "1px solid var(--line)", fontSize: 13, boxShadow: "0 2px 8px rgba(0,0,0,0.08)" }}
                                             />
                                             <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, color: "var(--foreground-muted)" }} />

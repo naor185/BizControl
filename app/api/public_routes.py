@@ -119,7 +119,7 @@ class PublicPlatformTheme(BaseModel):
 # an environment — this endpoint must never 404/500, since customers/ (fully
 # public, no auth) fetches it at boot on every page load.
 _DEFAULT_PLATFORM_THEME = PublicPlatformTheme(
-    primary="#087da7", secondary="#0e305e", accent="#f59e0b",
+    primary="#733912", secondary="#ffffff", accent="#000000",
     background="#ffffff", surface="#ffffff",
     text="#1c2321", text_muted="#5a6561",
     heading_font="Assistant", body_font="Assistant",

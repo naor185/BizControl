@@ -77,7 +77,7 @@ export default function PullToRefresh() {
     return (
         <div className="fixed inset-x-0 z-[80] flex justify-center pointer-events-none"
             style={{ top: `calc(env(safe-area-inset-top, 0px) + ${Math.max(8, pull - 36)}px)` }} aria-hidden>
-            <div className={`w-10 h-10 rounded-full bg-white shadow-lg border border-slate-100 flex items-center justify-center ${ready ? "text-sky-600" : "text-slate-400"}`}>
+            <div className={`w-10 h-10 rounded-full bg-surface shadow-lg border border-line flex items-center justify-center ${ready ? "text-brand-text" : "text-ink-muted"}`}>
                 <RefreshCw className={`w-5 h-5 ${reloading ? "animate-spin" : ""}`}
                     style={reloading ? undefined : { transform: `rotate(${(pull / TRIGGER) * 270}deg)` }} />
             </div>
