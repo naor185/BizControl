@@ -2667,18 +2667,21 @@ function Calendar() {
                 {showTypeChooser && (
                     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/50 backdrop-blur-sm p-4 animate-in fade-in duration-150"
                         onClick={() => setShowTypeChooser(false)}>
-                        <div className={`bg-white rounded-dialog shadow-overlay p-6 w-full ${canSetTasks || (classesOn && canSetUpClasses) ? "max-w-sm" : "max-w-xs"} animate-in zoom-in-95 duration-200`}
+                        <div className={`bg-surface rounded-dialog shadow-overlay p-5 sm:p-6 w-full max-h-[90dvh] overflow-y-auto ${canSetTasks || (classesOn && canSetUpClasses) ? "max-w-md sm:max-w-2xl" : "max-w-xs"} animate-in zoom-in-95 duration-200`}
                             onClick={e => e.stopPropagation()}>
                             <h3 className="text-lg font-bold text-ink mb-1 text-center">{tx("מה תרצה להוסיף?")}</h3>
                             <p className="text-xs text-ink-subtle text-center mb-5">{tx("בחר סוג האירוע ביומן")}</p>
-                            <div className="flex gap-3">
+                            <div className={`grid grid-cols-1 gap-2.5 sm:gap-3 ${canSetTasks ? (classesOn && canSetUpClasses ? "sm:grid-cols-4" : "sm:grid-cols-3") : (classesOn && canSetUpClasses ? "sm:grid-cols-2" : "sm:grid-cols-1")}`}>
                                 <button
                                     data-tour="type-appointment"
                                     onClick={() => { setShowTypeChooser(false); openAppointmentModal(pendingSelectInfo); }}
-                                    className="flex-1 flex flex-col items-center gap-2 p-4 rounded-card border-2 border-brand/25 bg-brand-soft hover:bg-brand-soft-strong transition-colors"
+                                    className="flex min-w-0 items-center gap-3 px-3 py-3.5 sm:flex-col sm:items-center sm:justify-start sm:px-3 sm:py-5 rounded-card border text-start sm:text-center focus-visible:outline-2 focus-visible:outline-brand-text border-brand/25 bg-brand-soft hover:bg-brand-soft-strong transition-colors"
                                 >
-                                    <CalendarPlus className="w-7 h-7 text-brand-text" aria-hidden />
-                                    <span className="text-sm font-bold text-brand-text">{tx("קביעת תור")}</span>
+                                    <CalendarPlus className="w-7 h-7 shrink-0 text-brand-text" aria-hidden />
+                                    <span className="min-w-0">
+                                        <span className="block text-sm font-bold text-brand-text">{tx("קביעת תור")}</span>
+                                        <span className="mt-1 block text-xs leading-relaxed text-ink-muted">{tx("טיפול ללקוח, כולל שירות ומחיר.")}</span>
+                                    </span>
                                 </button>
                                 {canSetTasks && (<button
                                     data-tour="type-task"
@@ -2692,10 +2695,13 @@ function Calendar() {
                                         const endMatch = pendingSelectInfo?.endStr?.match(/T(\d{2}:\d{2})/);
                                         openNewTaskModal(dateStr, startMatch?.[1] || "", endMatch?.[1] || "");
                                     }}
-                                    className="flex-1 flex flex-col items-center gap-2 p-4 rounded-card border-2 border-brand/25 bg-brand-soft hover:bg-brand-soft-strong transition-colors"
+                                    className="flex min-w-0 items-center gap-3 px-3 py-3.5 sm:flex-col sm:items-center sm:justify-start sm:px-3 sm:py-5 rounded-card border text-start sm:text-center focus-visible:outline-2 focus-visible:outline-brand-text border-[#a5c9d9] bg-[#e7f3f9] hover:bg-[#d8ebf5] transition-colors"
                                 >
-                                    <Pin className="w-7 h-7 text-brand-text" aria-hidden />
-                                    <span className="text-sm font-bold text-brand-text">{tx("משימה / תזכורת")}</span>
+                                    <Pin className="w-7 h-7 shrink-0 text-[#205a70]" aria-hidden />
+                                    <span className="min-w-0">
+                                        <span className="block text-sm font-bold text-[#205a70]">{tx("משימה / תזכורת")}</span>
+                                        <span className="mt-1 block text-xs leading-relaxed text-ink-muted">{tx("משימה לצוות, תזכורת ומעקב ביצוע.")}</span>
+                                    </span>
                                 </button>)}
                                 {canSetTasks && (<button
                                     onClick={() => {
@@ -2705,18 +2711,24 @@ function Calendar() {
                                         const endMatch = pendingSelectInfo?.endStr?.match(/T(\d{2}:\d{2})/);
                                         openNewTaskModal(dateStr, startMatch?.[1] || "", endMatch?.[1] || "", "break");
                                     }}
-                                    className="flex-1 flex flex-col items-center gap-2 p-4 rounded-card border-2 border-line bg-surface-muted hover:bg-line/70 transition-colors"
+                                    className="flex min-w-0 items-center gap-3 px-3 py-3.5 sm:flex-col sm:items-center sm:justify-start sm:px-3 sm:py-5 rounded-card border text-start sm:text-center focus-visible:outline-2 focus-visible:outline-brand-text border-line bg-surface-muted hover:bg-line/70 transition-colors"
                                 >
-                                    <Coffee className="w-7 h-7 text-ink-muted" aria-hidden />
-                                    <span className="text-sm font-bold text-ink">{tx("הפסקה / פגישה")}</span>
+                                    <Coffee className="w-7 h-7 shrink-0 text-ink-muted" aria-hidden />
+                                    <span className="min-w-0">
+                                        <span className="block text-sm font-bold text-ink">{tx("הפסקה / פגישה")}</span>
+                                        <span className="mt-1 block text-xs leading-relaxed text-ink-muted">{tx("חסימת זמן ביומן, ללא קביעת תורים.")}</span>
+                                    </span>
                                 </button>)}
                                 {classesOn && canSetUpClasses && (
                                     <button
                                         onClick={() => { setShowTypeChooser(false); openNewClass(pendingSelectInfo); }}
-                                        className="flex-1 flex flex-col items-center gap-2 p-4 rounded-card border-2 border-brand/25 bg-brand-soft hover:bg-brand-soft-strong transition-colors"
+                                        className="flex min-w-0 items-center gap-3 px-3 py-3.5 sm:flex-col sm:items-center sm:justify-start sm:px-3 sm:py-5 rounded-card border text-start sm:text-center focus-visible:outline-2 focus-visible:outline-brand-text border-brand/25 bg-brand-soft hover:bg-brand-soft-strong transition-colors"
                                     >
-                                        <UsersRound className="w-7 h-7 text-brand-text" aria-hidden />
-                                        <span className="text-sm font-bold text-brand-text">{tx("שיעור")}</span>
+                                        <UsersRound className="w-7 h-7 shrink-0 text-brand-text" aria-hidden />
+                                        <span className="min-w-0">
+                                        <span className="block text-sm font-bold text-brand-text">{tx("שיעור")}</span>
+                                        <span className="mt-1 block text-xs leading-relaxed text-ink-muted">{tx("מפגש קבוצתי עם משתתפים.")}</span>
+                                    </span>
                                     </button>
                                 )}
                             </div>
