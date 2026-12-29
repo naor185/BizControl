@@ -1,5 +1,7 @@
 "use client";
 import PickerBox from "@/components/ui/picker-box";
+import { Modal, ModalContent } from "@/components/ui/modal";
+import { Button } from "@/components/ui/button";
 import { toast } from "@/lib/toast";
 import { toLocalDateStr, whatsappNumber } from "@/lib/format";
 import { Camera, CircleCheck, FileText, Folder, Hourglass } from "lucide-react";
@@ -77,12 +79,41 @@ function receiptImgUrl(url: string | undefined): string | null {
     return `${API_BASE}${url}`;
 }
 
+
+function DuplicateExpenseDialog({ onCancel, onSaveSeparate }: { onCancel: () => void; onSaveSeparate: () => void }) {
+    const [confirmSeparate, setConfirmSeparate] = useState(false);
+    return (
+        <Modal open onOpenChange={open => { if (!open) onCancel(); }}>
+            <ModalContent title={tx("קבלה דומה כבר קיימת")} size="sm"
+                description={tx("נמצאה קבלה עם פרטים תואמים במערכת. ההוצאה המקורית לא תשתנה.")}>
+                {confirmSeparate ? (
+                    <div className="space-y-3">
+                        <p className="text-sm text-danger">{tx("שמור רק אם זו באמת קבלה אחרת. שמירת אותה קבלה פעם נוספת תיצור כפילות בדוחות.")}</p>
+                        <Button block onClick={onCancel}>{tx("בטל קליטה")}</Button>
+                        <Button block variant="danger" onClick={onSaveSeparate}>{tx("אישור שמירה נפרדת")}</Button>
+                        <Button block variant="quiet" onClick={() => setConfirmSeparate(false)}>{tx("חזור")}</Button>
+                    </div>
+                ) : (
+                    <div className="space-y-3">
+                        <p className="text-sm text-ink-muted">{tx("אם זו אותה קבלה, בטל את הקליטה כדי למנוע כפילות.")}</p>
+                        <Button block onClick={onCancel}>{tx("בטל קליטה")}</Button>
+                        <Button block variant="secondary" onClick={() => setConfirmSeparate(true)}>{tx("שמור כהוצאה נפרדת")}</Button>
+                    </div>
+                )}
+            </ModalContent>
+        </Modal>
+    );
+}
+
+const EXPENSE_DATE_FIELD = "w-full min-h-11 text-start rounded-[10px] border border-line-strong bg-surface px-[.9rem] py-[.65rem] text-[.9rem] text-ink";
+
 // ── Modal: Upload / AI Scan ───────────────────────────────────────────────────
 function InvoiceUploadModal({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
     const [file, setFile] = useState<File | null>(null);
     const [scanResult, setScanResult] = useState<InvoiceScanResult | null>(null);
     const [scanning, setScanning] = useState(false);
     const [saving, setSaving] = useState(false);
+    const [duplicateFound, setDuplicateFound] = useState(false);
     const [error, setError] = useState("");
     const [showScanner, setShowScanner] = useState(false);
 
@@ -133,55 +164,29 @@ function InvoiceUploadModal({ onClose, onSaved }: { onClose: () => void; onSaved
         }
     };
 
-    const handleSave = async () => {
+    const handleSave = async (saveSeparate = false) => {
+        if (saving || (duplicateFound && !saveSeparate)) return;
+        setError("");
         if (!title || !amount || !invoiceDate) {
             setError(tx("יש למלא: שם עסק/ספק, סכום, תאריך"));
             return;
         }
-        let existingId: string | null = null;
-        try {
-            const dup = await checkDuplicateExpense(title, invoiceDate, parseFloat(amount));
-            if (dup.is_duplicate) existingId = dup.existing_id;
-        } catch { /* duplicate check is advisory — never block saving if it fails */ }
-
-        if (existingId) {
-            const attachToExisting = confirm(
-                tx("קבלה עם אותו ספק, תאריך וסכום כבר קיימת במערכת.\nאישור = לצרף את התמונה שסרקת להוצאה הקיימת (מומלץ). ביטול = לבחור אפשרות אחרת.")
-            );
-            if (attachToExisting) {
-                if (!file) { setError(tx("לא נמצאה תמונה לצירוף")); return; }
-                setSaving(true);
-                try {
-                    // Matching on supplier+date+amount only guarantees THOSE three
-                    // fields already agree — invoice number, VAT breakdown, payment
-                    // method and category from this fresh scan were previously
-                    // discarded on "attach to existing", silently keeping whatever
-                    // (possibly blank/wrong) values the existing record already had.
-                    // Sync them in along with the image.
-                    await updateExpense(existingId, {
-                        title,
-                        supplier_name: title,
-                        invoice_number: invoiceNum || undefined,
-                        category: category === "אחר" && categoryOther ? tx("אחר: {0}", { 0: categoryOther }) : category || undefined,
-                        vat_amount: vat ? parseFloat(vat) : undefined,
-                        pretax_amount: pretax ? parseFloat(pretax) : undefined,
-                        payment_method: paymentMethod || undefined,
-                    });
-                    await uploadExpenseImage(existingId, file);
-                    toast.success(tx("התמונה והפרטים עודכנו בהוצאה הקיימת"));
-                    onSaved();
-                    resetForNextScan();
-                } catch (e: any) {
-                    setError(e.message || tx("שגיאה בצירוף התמונה"));
-                } finally {
-                    setSaving(false);
+        if (!saveSeparate) {
+            setSaving(true);
+            try {
+                const dup = await checkDuplicateExpense(title, invoiceDate, parseFloat(amount), invoiceNum);
+                if (dup.is_duplicate) {
+                    setDuplicateFound(true);
+                    return;
                 }
+            } catch {
+                setError(tx("לא ניתן לבדוק כפילות כרגע. נסו שוב לפני שמירת ההוצאה."));
                 return;
-            }
-            if (!confirm(tx("ליצור הוצאה חדשה ונפרדת בכל זאת? (יגרום לכפילות בדוחות)"))) {
-                return;
+            } finally {
+                setSaving(false);
             }
         }
+        setDuplicateFound(false);
         setSaving(true);
         try {
             await createExpense({
@@ -210,6 +215,8 @@ function InvoiceUploadModal({ onClose, onSaved }: { onClose: () => void; onSaved
 
     return (
         <div>
+        {duplicateFound && <DuplicateExpenseDialog onCancel={() => { setDuplicateFound(false); resetForNextScan(); }}
+            onSaveSeparate={() => void handleSave(true)} />}
         {showScanner && (
             <DocumentScanner
                 onCapture={(f) => { setFile(f); setShowScanner(false); }}
@@ -301,7 +308,7 @@ function InvoiceUploadModal({ onClose, onSaved }: { onClose: () => void; onSaved
                                 <input type="number" value={vat} onChange={e => setVat(e.target.value)} />
                             </label>
                             <label>{tx("תאריך חשבונית")}
-                                <PickerBox type="date" label={tx("תאריך החשבונית")} value={invoiceDate} onChange={v => setInvoiceDate(v)} className="w-full text-start rounded-[10px] border border-white/15 bg-white/[.08] px-[.9rem] py-[.65rem] text-[.9rem] text-white" />
+                                <PickerBox type="date" label={tx("תאריך החשבונית")} value={invoiceDate} onChange={v => setInvoiceDate(v)} className={EXPENSE_DATE_FIELD} />
                             </label>
                             <label>{tx("אמצעי תשלום")}
                                 <select value={paymentMethod} onChange={e => setPaymentMethod(e.target.value)}>
@@ -333,7 +340,7 @@ function InvoiceUploadModal({ onClose, onSaved }: { onClose: () => void; onSaved
                         {error && <p className="error-msg">{error}</p>}
                         <div className="modal-actions">
                             <button className="btn-secondary" onClick={() => setScanResult(null)}>{tx("חזור")}</button>
-                            <button className="btn-primary" onClick={handleSave} disabled={saving}>
+                            <button className="btn-primary" onClick={() => void handleSave()} disabled={saving}>
                                 {saving ? tx("שומר...") : tx("שמור הוצאה")}
                             </button>
                         </div>
@@ -356,6 +363,7 @@ function ManualExpenseModal({ onClose, onSaved }: { onClose: () => void; onSaved
     const [imageFile, setImageFile] = useState<File | null>(null);
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     const [saving, setSaving] = useState(false);
+    const [duplicateFound, setDuplicateFound] = useState(false);
     const [error, setError] = useState("");
 
     const set = (k: keyof ExpenseCreate, v: any) => setForm(f => ({ ...f, [k]: v }));
@@ -367,44 +375,29 @@ function ManualExpenseModal({ onClose, onSaved }: { onClose: () => void; onSaved
         setImagePreview(URL.createObjectURL(f));
     };
 
-    const handleSave = async () => {
+    const handleSave = async (saveSeparate = false) => {
+        if (saving || (duplicateFound && !saveSeparate)) return;
+        setError("");
         if (!form.title || !form.amount || !form.expense_date) {
             setError(tx("שם/ספק, סכום ותאריך הם שדות חובה"));
             return;
         }
-        let existingId: string | null = null;
-        try {
-            const dup = await checkDuplicateExpense(form.supplier_name || form.title, form.expense_date, form.amount);
-            if (dup.is_duplicate) existingId = dup.existing_id;
-        } catch { /* duplicate check is advisory — never block saving if it fails */ }
-
-        if (existingId) {
-            const attachToExisting = confirm(
-                tx("קבלה עם אותו ספק, תאריך וסכום כבר קיימת במערכת.\nאישור = לצרף את התמונה להוצאה הקיימת (מומלץ). ביטול = לבחור אפשרות אחרת.")
-            );
-            if (attachToExisting) {
-                if (!imageFile) { setError(tx("לא נבחרה תמונה לצירוף")); return; }
-                setSaving(true);
-                try {
-                    // See scan-modal handleSave for why this sync matters — matching
-                    // only guarantees supplier+date+amount already agree, everything
-                    // else in this form was previously discarded on "attach to existing".
-                    const { title, supplier_name, invoice_number, category, vat_amount, pretax_amount, payment_method } = form;
-                    await updateExpense(existingId, { title, supplier_name, invoice_number, category, vat_amount, pretax_amount, payment_method });
-                    await uploadExpenseImage(existingId, imageFile);
-                    onSaved();
-                    onClose();
-                } catch (e: any) {
-                    setError(e.message || tx("שגיאה בצירוף התמונה"));
-                } finally {
-                    setSaving(false);
+        if (!saveSeparate) {
+            setSaving(true);
+            try {
+                const dup = await checkDuplicateExpense(form.supplier_name || form.title, form.expense_date, form.amount, form.invoice_number);
+                if (dup.is_duplicate) {
+                    setDuplicateFound(true);
+                    return;
                 }
+            } catch {
+                setError(tx("לא ניתן לבדוק כפילות כרגע. נסו שוב לפני שמירת ההוצאה."));
                 return;
-            }
-            if (!confirm(tx("ליצור הוצאה חדשה ונפרדת בכל זאת? (יגרום לכפילות בדוחות)"))) {
-                return;
+            } finally {
+                setSaving(false);
             }
         }
+        setDuplicateFound(false);
         setSaving(true);
         try {
             const saved = await createExpense(form);
@@ -423,6 +416,9 @@ function ManualExpenseModal({ onClose, onSaved }: { onClose: () => void; onSaved
     };
 
     return (
+        <>
+        {duplicateFound && <DuplicateExpenseDialog onCancel={() => { setDuplicateFound(false); onClose(); }}
+            onSaveSeparate={() => void handleSave(true)} />}
         <div className="modal-overlay" onClick={onClose}>
             <div className="modal-panel" onClick={e => e.stopPropagation()}>
                 <div className="modal-header">
@@ -443,7 +439,7 @@ function ManualExpenseModal({ onClose, onSaved }: { onClose: () => void; onSaved
                         <input type="number" step="0.01" min="0" value={form.vat_amount || ""} onChange={e => set("vat_amount", parseFloat(e.target.value))} />
                     </label>
                     <label>{tx("תאריך *")}
-                        <PickerBox type="date" label={tx("תאריך ההוצאה")} value={form.expense_date} onChange={v => set("expense_date", v)} className="w-full text-start rounded-[10px] border border-white/15 bg-white/[.08] px-[.9rem] py-[.65rem] text-[.9rem] text-white" />
+                        <PickerBox type="date" label={tx("תאריך ההוצאה")} value={form.expense_date} onChange={v => set("expense_date", v)} className={EXPENSE_DATE_FIELD} />
                     </label>
                     <label>{tx("קטגוריה")}
                         <select value={form.category || ""} onChange={e => set("category", e.target.value)}>
@@ -484,12 +480,13 @@ function ManualExpenseModal({ onClose, onSaved }: { onClose: () => void; onSaved
                 {error && <p className="error-msg">{error}</p>}
                 <div className="modal-actions">
                     <button className="btn-secondary" onClick={onClose}>{tx("ביטול")}</button>
-                    <button className="btn-primary" onClick={handleSave} disabled={saving}>
+                    <button className="btn-primary" onClick={() => void handleSave()} disabled={saving}>
                         {saving ? tx("שומר...") : tx("שמור")}
                     </button>
                 </div>
             </div>
         </div>
+        </>
     );
 }
 
@@ -730,10 +727,10 @@ function SendToAccountantModal({
                 </div>
                 <div className="form-grid">
                     <label>{tx("מתאריך")}
-                        <PickerBox type="date" label={tx("מתאריך")} value={dateFrom} onChange={v => setDateFrom(v)} className="w-full text-start rounded-[10px] border border-white/15 bg-white/[.08] px-[.9rem] py-[.65rem] text-[.9rem] text-white" />
+                        <PickerBox type="date" label={tx("מתאריך")} value={dateFrom} onChange={v => setDateFrom(v)} className={EXPENSE_DATE_FIELD} />
                     </label>
                     <label>{tx("עד תאריך")}
-                        <PickerBox type="date" label={tx("עד תאריך")} value={dateTo} onChange={v => setDateTo(v)} className="w-full text-start rounded-[10px] border border-white/15 bg-white/[.08] px-[.9rem] py-[.65rem] text-[.9rem] text-white" />
+                        <PickerBox type="date" label={tx("עד תאריך")} value={dateTo} onChange={v => setDateTo(v)} className={EXPENSE_DATE_FIELD} />
                     </label>
                 </div>
                 {emailHere ? (

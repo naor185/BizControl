@@ -201,28 +201,35 @@ def create_expense(
     return repo.create(studio_id=ctx.studio_id, expense_in=payload)
 
 
-# ── Duplicate check (warn before saving, never blocks) ────────────────────────
+# ── Duplicate check (before saving) ────────────────────────
 @router.get("/check-duplicate")
 def check_duplicate_expense(
     supplier: str = Query(...),
     date: date = Query(...),
     amount: Decimal = Query(...),
+    invoice_number: str | None = Query(None),
     ctx: AuthContext = Depends(require_studio_ctx),
     db: Session = Depends(get_db),
 ):
     from app.models.expense import Expense as ExpenseModel
-    from sqlalchemy import func
+    from sqlalchemy import func, or_
 
     supplier_norm = supplier.strip().lower()
     if not supplier_norm:
         return {"is_duplicate": False, "existing_id": None}
 
-    existing = db.query(ExpenseModel).filter(
+    candidates = db.query(ExpenseModel).filter(
         ExpenseModel.studio_id == ctx.studio_id,
         ExpenseModel.expense_date == date,
         ExpenseModel.amount == amount,
         func.lower(func.trim(func.coalesce(ExpenseModel.supplier_name, ExpenseModel.title))) == supplier_norm,
-    ).first()
+    )
+    # Same supplier/date/amount can legitimately have different invoice numbers.
+    # Keep matching legacy receipts without a number, but don't block a distinct numbered receipt.
+    if invoice_number and invoice_number.strip():
+        stored_number = func.lower(func.trim(func.coalesce(ExpenseModel.invoice_number, "")))
+        candidates = candidates.filter(or_(stored_number == "", stored_number == invoice_number.strip().lower()))
+    existing = candidates.first()
 
     return {"is_duplicate": existing is not None, "existing_id": str(existing.id) if existing else None}
 

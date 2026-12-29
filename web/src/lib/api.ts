@@ -311,8 +311,9 @@ export function sendExpensesToAccountant(dateFrom: string, dateTo: string): Prom
     });
 }
 
-export function checkDuplicateExpense(supplier: string, date: string, amount: number): Promise<{ is_duplicate: boolean; existing_id: string | null }> {
+export function checkDuplicateExpense(supplier: string, date: string, amount: number, invoiceNumber?: string): Promise<{ is_duplicate: boolean; existing_id: string | null }> {
     const params = new URLSearchParams({ supplier, date, amount: String(amount) });
+    if (invoiceNumber?.trim()) params.set("invoice_number", invoiceNumber.trim());
     return apiFetch<{ is_duplicate: boolean; existing_id: string | null }>(`/api/expenses/check-duplicate?${params.toString()}`);
 }
 
