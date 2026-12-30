@@ -30,6 +30,9 @@ class MessageJob(Base):
     deep_link: Mapped[str | None] = mapped_column(Text, nullable=True)
     # reminder_type used for dedup (same_day | 1day | 3day | 7day | ...)
     reminder_type: Mapped[str | None] = mapped_column(String(32), nullable=True, index=True)
+    # what the message is, for a WhatsApp that has no reminder_type — picks Meta's approved template
+    # (services/whatsapp_templates). Never used for dedup.
+    wa_kind: Mapped[str | None] = mapped_column(String(32), nullable=True)
 
     scheduled_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
     status: Mapped[str] = mapped_column(String(16), nullable=False, default="pending", index=True)

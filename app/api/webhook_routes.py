@@ -1,10 +1,12 @@
 """
-Webhook endpoint for incoming WhatsApp messages — Green API (a linked device), the only WhatsApp the system uses
-(the Meta connection was removed, 2026-11-07).
+What WhatsApp tells us: Green API (a linked device) — incoming messages; Meta's official WhatsApp
+(services/whatsapp_center) — what was delivered, incoming messages, and a template's approval.
 """
 from __future__ import annotations
 import uuid
-from fastapi import APIRouter, Request, Depends
+from fastapi import APIRouter, HTTPException, Request, Depends
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import PlainTextResponse
 from app.utils.logger import get_logger
 
 log = get_logger(__name__)
@@ -137,4 +139,44 @@ async def green_incoming(instance_id: str, request: Request, db: Session = Depen
 
     except Exception as e:
         log.exception("[green_webhook] error: %s", e)
+    return {"status": "ok"}
+
+
+# ── Meta's official WhatsApp (Cloud API) ──────────────────────────────────────
+
+@router.get("/whatsapp-cloud")
+def meta_verify(request: Request, db: Session = Depends(get_db)):
+    """Meta checks the address once, with the verify token from the WhatsApp center."""
+    import hmac
+    from app.services.whatsapp_center import secret
+    q, ours = request.query_params, secret(db, "verify_token")
+    given = q.get("hub.verify_token") or ""
+    if q.get("hub.mode") != "subscribe" or not ours or not hmac.compare_digest(given.encode(), ours.encode()):
+        raise HTTPException(status_code=403, detail="forbidden")
+    return PlainTextResponse(q.get("hub.challenge") or "")
+
+
+@router.post("/whatsapp-cloud")
+async def meta_incoming(request: Request, db: Session = Depends(get_db)):
+    """Only a report signed with our app's secret is read. An error answers 500, so Meta sends the report again."""
+    import json
+    from app.services import whatsapp_center
+    from app.services.meta_whatsapp import signature_ok
+    raw = await request.body()
+
+    def _handle():
+        if not signature_ok(whatsapp_center.secret(db, "app_secret"), raw, request.headers.get("x-hub-signature-256")):
+            raise HTTPException(status_code=403, detail="forbidden")
+        try:
+            data = json.loads(raw)
+        except ValueError:
+            raise HTTPException(status_code=400, detail="bad request") from None
+        try:
+            whatsapp_center.on_event(db, data if isinstance(data, dict) else {})
+            db.commit()
+        except Exception:
+            db.rollback()
+            log.exception("[meta_webhook] failed")
+            raise HTTPException(status_code=500, detail="error") from None
+    await run_in_threadpool(_handle)
     return {"status": "ok"}

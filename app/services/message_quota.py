@@ -71,8 +71,8 @@ def _tell_owner(db: Session, studio_id, share: int, limit: int, month: str) -> N
                         action_url="/billing", dedup_key=key))
 
 
-def out_of_messages(db: Session, job) -> None:
-    """A queued WhatsApp with no messages left this month: marketing is cancelled; a service message becomes an
+def out_of_messages(db: Session, job, why: str = OUT) -> None:
+    """A queued WhatsApp with no messages left this month (or that WhatsApp may not send — `why`): marketing is cancelled; a service message becomes an
     e-mail when the client has one (or is cancelled when its e-mail twin already went out). The job's note says so."""
     from app.models.client import Client
     from app.models.message_job import MessageJob
@@ -81,11 +81,11 @@ def out_of_messages(db: Session, job) -> None:
 
     kind = getattr(job, "reminder_type", None)
     if is_marketing(kind):
-        job.status, job.last_error = "canceled", f"{OUT} — הודעה שיווקית לא נשלחה"
+        job.status, job.last_error = "canceled", f"{why} — הודעה שיווקית לא נשלחה"
         return
     if kind and job.appointment_id and db.scalar(select(MessageJob.id).where(
             MessageJob.appointment_id == job.appointment_id, MessageJob.reminder_type == f"{kind}_email").limit(1)):
-        job.status, job.last_error = "canceled", f"{OUT} — הלקוח מקבל אותה במייל"
+        job.status, job.last_error = "canceled", f"{why} — הלקוח מקבל אותה במייל"
         return
     client = db.get(Client, job.client_id) if job.client_id else None
     if client and client.email:
@@ -93,7 +93,7 @@ def out_of_messages(db: Session, job) -> None:
         job.channel, job.to_phone = "email", client.email
         job.subject = job.subject or f"הודעה מ{studio.name if studio else 'העסק'}"
         return
-    job.status, job.last_error = "canceled", f"{OUT} — ללקוח אין מייל"
+    job.status, job.last_error = "canceled", f"{why} — ללקוח אין מייל"
 
 
 def broadcasts_left(db: Session, studio_id) -> int | None:

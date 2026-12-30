@@ -446,6 +446,9 @@ def _send_reset_code_whatsapp(phone: str, code: str, db: Session) -> None:
     recovery for the business owner themselves, so it deliberately does
     NOT go through that studio's own WhatsApp integration — which may be
     unconfigured or broken, i.e. exactly when recovery is most needed."""
+    from app.services import whatsapp_center
+    if whatsapp_center.send_code(db, phone, code):
+        return
     clean = phone.lstrip("+").replace("-", "").replace(" ", "")
     if clean.startswith("0"):
         clean = "972" + clean[1:]

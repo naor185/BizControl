@@ -229,7 +229,7 @@ def approve_request(
     if req.client_phone and message_on(settings, "booking_request_approved"):
         db.add(MessageJob(
             studio_id=current_user.studio_id,
-            channel="whatsapp",
+            channel="whatsapp", wa_kind="request_approved",
             to_phone=req.client_phone,
             body=confirm_msg,
             scheduled_at=now,
@@ -294,7 +294,7 @@ def reject_request(
     if req.client_phone and message_on(settings, "booking_request_rejected"):
         db.add(MessageJob(
             studio_id=current_user.studio_id,
-            channel="whatsapp",
+            channel="whatsapp", wa_kind="request_declined",
             to_phone=req.client_phone,
             body=reject_msg,
             scheduled_at=now,

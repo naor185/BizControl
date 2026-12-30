@@ -264,23 +264,30 @@ def _log_whatsapp(db: Session, studio_id, phone: str, body: str, status: str,
         except Exception: pass
 
 
-_PLATFORM_FOOTER = (
-    "\n\n—\n"
-    "🤖 הודעה אוטומטית ממערכת BizControl.\n"
-    "אין להשיב להודעה זו."
-)
-
-
 def send_whatsapp_message(to_phone: str, body: str, settings=None, db: Session | None = None, media_url: str | None = None,
-                          footer: bool = True) -> None:
+                          footer: bool = True, job=None) -> None:
     # the superadmin stopped WhatsApp (services/kill_switches) — a direct send is refused with a clear reason
     from app.services import kill_switches
     if kill_switches.is_stopped(db, "whatsapp"):
         raise kill_switches.Stopped(kill_switches.REFUSED)
     provider = getattr(settings, "whatsapp_provider", None) if settings else None
-    if provider != "green_api":     # Green API is the only WhatsApp (the Meta connection was removed, 2026-11-07) —
-        provider = None             # anything else left in a business's settings sends from the platform's number
+    if provider != "green_api":     # anything else left in a business's settings sends from the platform's number
+        provider = None
     studio_id = getattr(settings, "studio_id", None) if settings else None
+    # Meta's official WhatsApp, when the superadmin turned a number on (services/whatsapp_center) — a message that
+    # belongs there never goes on to Green API, also when Meta refused it
+    if db is not None:
+        from app.services import whatsapp_center
+        try:
+            meta_number = whatsapp_center.try_send(db, to_phone, body, studio_id, job=job, media_url=media_url)
+        except whatsapp_center.NotCovered:
+            raise
+        except Exception as exc:
+            _log_whatsapp(db, studio_id, to_phone, body, "failed", "meta", "", str(exc))
+            raise
+        if meta_number:
+            _log_whatsapp(db, studio_id, to_phone, body, "sent", "meta", meta_number)
+            return
     using_platform_fallback = False
     lang = getattr(settings, "default_locale", None) if settings else None     # the business's, before a fallback
 
@@ -295,11 +302,12 @@ def send_whatsapp_message(to_phone: str, body: str, settings=None, db: Session |
     if not provider:
         raise ValueError("WhatsApp provider not configured for this studio")
 
-    # Append system footer when sending from BizControl's own number — not on a message from the company itself,
-    # which the owner may answer
+    # From BizControl's own number: whose message it is, and that nobody reads replies there (services/whatsapp_wording
+    # — the same words as through Meta) — not on a message from the company itself, which the owner may answer
     if using_platform_fallback and footer:
-        from app.services.client_language import speak
-        body = body.rstrip() + speak(_PLATFORM_FOOTER, "en" if lang == "en" else "he")
+        from app.services.whatsapp_wording import frame
+        kind = getattr(job, "wa_kind", None) or getattr(job, "reminder_type", None)
+        body = frame(db, studio_id, kind, body, "en" if lang == "en" else "he") if studio_id else body
 
     instance_id_used = ""
     try:
@@ -507,7 +515,7 @@ def process_due_jobs(db: Session, limit: int = 20) -> int:
                 # the company's own messages go from the number every business without its own uses
                 settings = None if from_company else db.get(StudioSettings, job.studio_id)
                 send_whatsapp_message(job.to_phone, job.body, settings, db=db,
-                                      media_url=getattr(job, "media_url", None), footer=not from_company)
+                                      media_url=getattr(job, "media_url", None), footer=not from_company, job=job)
                 from app.services import message_quota
                 message_quota.count_sent(db, job.studio_id)
 
@@ -516,10 +524,17 @@ def process_due_jobs(db: Session, limit: int = 20) -> int:
             job.last_error = None
         except Exception as e:
             from app.services.integration_alerts import alert_account_failure, mask_secrets
+            from app.services.whatsapp_center import NotCovered
+            if isinstance(e, NotCovered):       # Green API is off and Meta has no template for it: by e-mail, or not at all
+                from app.services import message_quota
+                message_quota.out_of_messages(db, job, str(e))
+                count += 1
+                continue
             job.attempts = int(job.attempts or 0) + 1
             job.last_error = mask_secrets(str(e))          # a provider's error can carry the account's key
             alert_account_failure(db, job.studio_id, job.channel, job.last_error)   # the superadmin, by e-mail
-            if job.attempts > len(RETRY_AFTER_MINUTES):
+            # Meta's final "no", or an answer that was lost (the message may be on its way) — never sent again by itself
+            if job.attempts > len(RETRY_AFTER_MINUTES) or getattr(e, "no_retry", False):
                 job.status = "failed"
                 _notify_message_failed(db, job)
             else:

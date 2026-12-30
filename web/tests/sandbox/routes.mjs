@@ -66,6 +66,7 @@ export const ROUTES = [
     web("/admin", "superadmin"),
     web("/admin/studios/[id]", "superadmin", "dynamic", `/admin/studios/${S}`),
     web("/admin/crm", "superadmin"),
+    web("/admin/whatsapp", "superadmin"),
     web("/admin/plans", "superadmin"),
     web("/admin/packages", "superadmin"),
     web("/admin/modules", "superadmin"),
@@ -132,4 +133,4 @@ export const ROLE_VIEWS = [
     web("/calendar", "staff", "page", "/calendar", { view: "staff" }),
 ];
 
-if (ROUTES.length !== 104) throw new Error(`routes.mjs: ${ROUTES.length} routes, expected 104`);
+if (ROUTES.length !== 105) throw new Error(`routes.mjs: ${ROUTES.length} routes, expected 105`);

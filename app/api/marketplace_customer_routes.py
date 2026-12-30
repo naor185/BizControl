@@ -90,6 +90,10 @@ def _send_sms(phone: str, code: str, db=None):
     log = logging.getLogger(__name__)
     log.debug(f"[OTP] requested for {phone}")
 
+    from app.services import whatsapp_center
+    if whatsapp_center.send_code(db, phone, code):       # BizControl's official number, once it is turned on
+        return
+
     # Normalize to international format
     clean = phone.lstrip("+").replace("-", "").replace(" ", "")
     if clean.startswith("0"):

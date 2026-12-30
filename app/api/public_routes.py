@@ -695,7 +695,7 @@ def _notify_booking_request(db, req: BookingRequest, studio, settings, artist) -
     # Notify artist via WhatsApp
     if artist.phone:
         db.add(MessageJob(
-            studio_id=studio.id, channel="whatsapp",
+            studio_id=studio.id, channel="whatsapp", wa_kind="booking_request_new",
             to_phone=artist.phone, body=msg,
             scheduled_at=now, status="pending",
         ))
@@ -708,7 +708,7 @@ def _notify_booking_request(db, req: BookingRequest, studio, settings, artist) -
     ))
     if owner and owner.id != artist.id and owner.phone:
         db.add(MessageJob(
-            studio_id=studio.id, channel="whatsapp",
+            studio_id=studio.id, channel="whatsapp", wa_kind="booking_request_new",
             to_phone=owner.phone, body=msg,
             scheduled_at=now, status="pending",
         ))

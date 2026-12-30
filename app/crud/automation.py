@@ -193,7 +193,7 @@ def enqueue_confirmation_message(db: Session, appt: Appointment, artist_name: st
 
         db.add(MessageJob(
             studio_id=appt.studio_id, client_id=client.id, appointment_id=appt.id,
-            channel="whatsapp", to_phone=client.phone, body=wa_body,
+            channel="whatsapp", wa_kind="deposit_request" if has_deposit else "appt_confirmed", to_phone=client.phone, body=wa_body,
             scheduled_at=now, status="pending",
         ))
 
@@ -290,7 +290,7 @@ def enqueue_deposit_approved_message(db: Session, appt: Appointment, artist_name
     if client.phone:
         db.add(MessageJob(
             studio_id=appt.studio_id, client_id=client.id, appointment_id=appt.id,
-            channel="whatsapp", to_phone=client.phone,
+            channel="whatsapp", wa_kind="deposit_approved", to_phone=client.phone,
             body=smart_format(wa_template, context),
             scheduled_at=now, status="pending",
         ))
@@ -373,7 +373,7 @@ def enqueue_reschedule_message(db: Session, appt: Appointment) -> None:
             studio_id=appt.studio_id,
             client_id=client.id,
             appointment_id=appt.id,
-            channel="whatsapp",
+            channel="whatsapp", wa_kind="appt_moved",
             to_phone=client.phone,
             body=body,
             scheduled_at=now,
@@ -447,7 +447,7 @@ def enqueue_cancel_message(db: Session, appt: Appointment) -> None:
             studio_id=appt.studio_id,
             client_id=client.id,
             appointment_id=appt.id,
-            channel="whatsapp",
+            channel="whatsapp", wa_kind="appt_canceled",
             to_phone=client.phone,
             body=body,
             scheduled_at=now,
@@ -929,7 +929,7 @@ def enqueue_aftercare_if_needed(db: Session, appt: Appointment) -> None:
         studio_id=appt.studio_id,
         client_id=appt.client_id,
         appointment_id=appt.id,
-        channel="whatsapp",
+        channel="whatsapp", wa_kind="aftercare",
         to_phone=client.phone,
         body=body,
         scheduled_at=scheduled_at,

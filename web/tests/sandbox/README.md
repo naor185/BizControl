@@ -16,7 +16,7 @@ node tests/sandbox/run.mjs --grep "web /calendar" # מסך אחד
 
 הפקודה מפעילה לבד את שרת הדמה (127.0.0.1:4010), את BizControl (localhost:3200) ואת BizFind (localhost:3201), מריצה את הבדיקות, עוצרת הכול, וכותבת:
 
-- **[ROUTES.md](ROUTES.md)** — רשימת המעקב של כל 104 הנתיבים: מה צולם, באיזה גודל מסך, ומה חסר.
+- **[ROUTES.md](ROUTES.md)** — רשימת המעקב של כל 105 הנתיבים: מה צולם, באיזה גודל מסך, ומה חסר.
 - **[BEHAVIOR.md](BEHAVIOR.md)** — מה כל פעולה עסקית מרכזית שולחת לשרת היום.
 - תמונות הבסיס: `מסמכים\BizControl 2.0 Audit\Screenshots\baseline\desktop|mobile`. הן מחוץ למאגר הקוד, כי המאגר ציבורי. אפשר לשנות את המיקום עם `SANDBOX_SHOTS_DIR`.
 - יומני הריצה: `tests/sandbox/.runs/<זמן>/`. הם לא נכנסים ל-git.
@@ -57,7 +57,7 @@ node tests/sandbox/run.mjs --grep "web /calendar" # מסך אחד
 | `data.mjs` | נתוני הדמה: עסק, צוות, לקוחות, שבוע תורים, תשלומים, לקוח BizFind |
 | `net-guard.cjs` | שומר הרשת של שרתי האתרים |
 | `support.ts` | ההתחברות, השעון הקבוע וחסימת הדפדפן |
-| `routes.mjs` | כל 104 הנתיבים, ולכל אחד המשתמש שפותח אותו |
+| `routes.mjs` | כל 105 הנתיבים, ולכל אחד המשתמש שפותח אותו |
 | `screens.spec.ts` | צילום כל מסך במחשב (1440×900) ובטלפון (390×844) |
 | `flows.spec.ts` | הפעולות העסקיות המרכזיות ומה הן שולחות |
 | `isolation.spec.ts` | בדיקת הבידוד עצמו |

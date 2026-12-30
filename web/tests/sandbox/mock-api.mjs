@@ -74,6 +74,27 @@ get(/^\/api\/classes\/sessions$/, () => []);                      // a tattoo st
 get(/^\/api\/clients\/([0-9a-f-]{36})\/photos$/, () => []);
 get(/^\/api\/studio\/features\/me$/, () => ({}));
 get(/^\/api\/admin\/crm\/customers$/, () => []);
+// the WhatsApp center: BizControl's number sending through Meta, a business's number still waiting for a test
+const waChecks = (ok) => [["connected", "המספר פעיל ב-Meta"], ["webhook", "Meta מדווחת לנו על מסירה"], ["templates", "התבניות ההכרחיות מאושרות"], ["test", "הודעת בדיקה הגיעה לטלפון"]]
+    .map(([key, label]) => ({ key, label, ok: ok || key !== "test", detail: "" }));
+const waTemplates = [["code", "קוד אימות", "", "APPROVED"], ["appt_confirmed", "אישור תור", "היי {client}, התור שלך ב{business} נקבע בהצלחה לתאריך {date} בשעה {time}. נתראה!", "APPROVED"],
+    ["appt_reminder", "תזכורת לתור", "היי {client}, תזכורת לתור שלך ב{business} בתאריך {date} בשעה {time}. נתראה!", "PENDING"], ["receipt", "קבלה", "היי {client}, הקבלה על התשלום שלך ב{business} מוכנה לצפייה: {link} תודה!", null]]
+    .map(([key, label, text, status]) => ({ key, label, lang: "he", text, status, reason: null, ready: status === "APPROVED", moved_to: null }));
+const waNumber = (id, studio, on) => ({ id, studio_id: studio ? D.STUDIO.id : null, studio_name: studio ? D.STUDIO.name : null, waba_id: "100000000000001", phone_number_id: `20000000000000${id}`,
+    own_token: false, active: on, checked_at: "2026-12-01T08:00:00Z", last_error: null, checks: waChecks(on), templates: waTemplates,
+    wordings: [{ name: "bc_w_1", label: "תזכורת יום לפני", text: "הודעה מ-*{{1}}*\n\nהיי {{2}} 👋\nמזכירים שמחר יש לך תור ל{{3}}\n📅 {{4}} בשעה {{5}}\nמחכים לך! 🙏\n\n—\nיש שאלות? אפשר לפנות ל{{6}}: {{7}}\n🤖 הודעה אוטומטית ממערכת ההודעות של BizControl. אין להשיב להודעה זו.", count: 60, status: "APPROVED", reason: null, moved_to: null, ready: true },
+        { name: "bc_w_2", label: "הוראות טיפול אחרי התור", text: "היי {{1}}, לשטוף בעדינות פעמיים ביום ולמרוח שכבה דקה.", count: 22, status: null, reason: null, moved_to: null, ready: false }],
+    state: { display_phone_number: "+972 50-000-000" + id, verified_name: studio ? D.STUDIO.name : "BizControl", status: "CONNECTED", quality_rating: "GREEN", limit: "TIER_250", name_status: "APPROVED", verification: "verified" } });
+get(/^\/api\/admin\/whatsapp$/, () => ({ secrets: { token: true, app_secret: true, verify_token: false }, webhook_url: "https://api.example.com/api/webhook/whatsapp-cloud", webhook_at: "2026-12-01T08:00:00Z",
+    green_off: false, platform_serves: false, stopped: false, numbers: [waNumber("1", false, true), waNumber("2", true, false)],
+    businesses: [{ id: D.STUDIO.id, name: D.STUDIO.name, sent_30d: 120, provider: "green" }, { id: "b2", name: "מספרת הדמו", sent_30d: 14, provider: "green_platform" }],
+    coverage: [{ kind: "1day", label: "תזכורת יום לפני", count: 60, template: "appt_reminder", marketing: false, by_email: false }, { kind: "aftercare", label: "הוראות טיפול אחרי התור", count: 22, template: null, marketing: false, by_email: false }, { kind: "broadcast", label: "תפוצה", count: 9, template: null, marketing: true, by_email: false }],
+    readiness: [["platform", "המספר של BizControl עובר דרך Meta", true, ""], ["numbers", "כל המספרים הפעילים תקינים", true, ""], ["codes", "קוד אימות אמיתי הגיע ללקוח", true, ""], ["confirmations", "אישור תור אמיתי הגיע ללקוח", false, ""],
+        ["reminders", "תזכורת אמיתית הגיעה ללקוח", false, ""], ["businesses", "כל העסקים ששולחים הודעות עברו", false, `${D.STUDIO.name}, מספרת הדמו`], ["kinds", "לכל סוגי ההודעות יש תבנית מאושרת או החלטה לשלוח במייל", false, "הוראות טיפול אחרי התור"], ["failures", "פחות מ-5% כשלים בשבוע האחרון", true, "0/8"]]
+        .map(([key, label, ok, detail]) => ({ key, label, ok, detail })) }));
+get(/^\/api\/admin\/whatsapp\/deliveries$/, () => ({ week: { delivered: 5, read: 2, failed: 1 }, rows: [
+    { id: "d1", label: "תזכורת לתור", phone_tail: "4567", is_test: true, status: "delivered", error_text: null, created_at: "2026-12-01T08:00:00Z", studio_name: D.STUDIO.name },
+    { id: "d2", label: "קוד אימות", phone_tail: "1122", is_test: false, status: "failed", error_text: "ההודעה לא ניתנת למסירה (Meta 131026)", created_at: "2026-12-01T07:00:00Z", studio_name: null }] }));
 get(/^\/api\/services$/, () => D.SERVICES);
 get(/^\/api\/services\/aftercare-templates$/, () => []);
 get(/^\/api\/locations$/, () => []);

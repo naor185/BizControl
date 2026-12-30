@@ -548,7 +548,7 @@ def send_points_balance(
     db.add(MessageJob(
         studio_id=ctx.studio_id,
         client_id=client.id,
-        channel="whatsapp",
+        channel="whatsapp", wa_kind="points_balance",
         to_phone=phone,
         body=body,
         scheduled_at=datetime.now(timezone.utc),

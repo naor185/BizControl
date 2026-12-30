@@ -3671,6 +3671,71 @@ def ensure_schema():
             )
         """)
         cur.execute("CREATE INDEX IF NOT EXISTS ix_platform_charges_open ON platform_charges (status, next_attempt_at)")
+
+        # ── Meta's official WhatsApp (services/whatsapp_center) — off until the superadmin turns a number on ──
+        cur.execute("ALTER TABLE message_jobs ADD COLUMN IF NOT EXISTS wa_kind VARCHAR(32)")
+        # one row per number; studio_id NULL = BizControl's own number (codes, messages from the company)
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS whatsapp_numbers (
+                id UUID PRIMARY KEY,
+                studio_id UUID UNIQUE REFERENCES studios(id) ON DELETE CASCADE,
+                waba_id VARCHAR(32) NOT NULL,
+                phone_number_id VARCHAR(32) NOT NULL UNIQUE,
+                token_encrypted TEXT,
+                active BOOLEAN NOT NULL DEFAULT false,
+                state JSONB NOT NULL DEFAULT '{}',
+                checked_at TIMESTAMPTZ,
+                last_error TEXT,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )
+        """)
+        cur.execute("CREATE UNIQUE INDEX IF NOT EXISTS uq_whatsapp_numbers_platform ON whatsapp_numbers ((1)) WHERE studio_id IS NULL")
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS whatsapp_templates (
+                waba_id VARCHAR(32) NOT NULL,
+                name VARCHAR(128) NOT NULL,
+                language VARCHAR(12) NOT NULL,
+                status VARCHAR(32) NOT NULL,
+                category VARCHAR(32),
+                reason TEXT,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                PRIMARY KEY (waba_id, name, language)
+            )
+        """)
+        # what happened to each message sent through Meta; Meta's report can arrive before the send is written down, so
+        # either side may create the row (ON CONFLICT wamid). No text, no code, only the phone's last digits.
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS whatsapp_deliveries (
+                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                wamid VARCHAR(255) UNIQUE,
+                number_id UUID REFERENCES whatsapp_numbers(id) ON DELETE SET NULL,
+                studio_id UUID REFERENCES studios(id) ON DELETE CASCADE,
+                job_id UUID REFERENCES message_jobs(id) ON DELETE SET NULL,
+                kind VARCHAR(40),
+                template VARCHAR(40),
+                phone_tail VARCHAR(4),
+                is_test BOOLEAN NOT NULL DEFAULT false,
+                status VARCHAR(12) NOT NULL DEFAULT 'accepted',
+                error_code INTEGER,
+                error_text TEXT,
+                sent_at TIMESTAMPTZ,
+                delivered_at TIMESTAMPTZ,
+                read_at TIMESTAMPTZ,
+                failed_at TIMESTAMPTZ,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )
+        """)
+        cur.execute("CREATE INDEX IF NOT EXISTS ix_whatsapp_deliveries_created ON whatsapp_deliveries (created_at DESC)")
+        # the client's last message to a number — free text may answer it for 24 hours
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS whatsapp_windows (
+                phone_number_id VARCHAR(32) NOT NULL,
+                phone VARCHAR(20) NOT NULL,
+                last_inbound_at TIMESTAMPTZ NOT NULL,
+                PRIMARY KEY (phone_number_id, phone)
+            )
+        """)
         conn.commit()
         cur.close()
         conn.close()

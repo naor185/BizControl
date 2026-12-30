@@ -119,6 +119,8 @@ def mask_secrets(text_: str | None) -> str:
 
 def _what_to_check(area: str, detail: str) -> str:
     d = (detail or "").lower()
+    if area == "whatsapp" and "meta" in d:
+        return "החיבור הרשמי של WhatsApp (Meta) — לפתוח את מרכז WhatsApp בסופר אדמין ולרענן את מצב המספר."
     if area == "whatsapp" and ("מצב: unknown" in detail or "timed out" in d):
         return "שירות ה-WhatsApp (Green API) לא עונה — לבדוק שהחשבון פעיל ושהשירות שלהם לא בתקלה."
     if area == "whatsapp" and ("notauthorized" in d or "מצב:" in detail):

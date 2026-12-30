@@ -163,8 +163,6 @@ LINES: dict[str, str] = {
     "הצהרת בריאות": "Health declaration",
 
     # ── marketing footers, the platform's own number ──
-    "🤖 הודעה אוטומטית ממערכת BizControl.": "🤖 An automatic message from BizControl.",
-    "אין להשיב להודעה זו.": "Please don't reply to this message.",
     "האפליקציה שלנו": "Our app",
     "בפעם הבאה אפשר לקבוע תור בעצמך ולראות מתי יש תור פנוי — באפליקציית BizFind.": "Next time you can book yourself and see free times — in the BizFind app.",
     "באפליקציית BizFind אפשר לראות את התורים והקבלות שלך.": "In the BizFind app you can see your appointments and receipts.",
