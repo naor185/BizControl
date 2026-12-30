@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Check, Smartphone } from "lucide-react";
-import MotionHero, { ProductExplorer, TwoRoutes } from "@/components/site/MotionHero";
+import MotionHero, { AutomationShowcase, ProductExplorer, TwoRoutes, VikiShowcase } from "@/components/site/MotionHero";
 import PlanCards from "@/components/site/PlanCards";
 import Faq, { OWNER_QUESTIONS } from "@/components/site/Faq";
 import ClosingBand from "@/components/site/ClosingBand";
 import { APP_STORE_URL, JOIN_URL, SITE_URL, SUPPORT_EMAIL, getPlans } from "@/lib/site";
 import "./motion.css";
+import "./orbit.css";
 
 export const metadata: Metadata = {
  title:{absolute:"BizControl — מערכת לניהול עסקי שירות"},
@@ -20,6 +21,8 @@ export default async function HomePage(){
  <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(org)}}/>
  <MotionHero/>
  <ProductExplorer/>
+ <AutomationShowcase/>
+ <VikiShowcase/>
  <TwoRoutes/>
  <section className="m-mobile-section"><div className="s-wrap m-mobile-grid"><div className="m-mobile-copy"><span className="m-overline">בכל מקום שאתם נמצאים</span><h2>העסק לא נשאר<br/>במשרד.</h2><p>יומן, קופה וניהול העסק גם בנייד. באייפון דרך האפליקציה, ובמחשב ובאנדרואיד דרך הדפדפן.</p><a className="m-button m-primary" href={APP_STORE_URL}><Smartphone size={20}/> להורדה ב־App Store <ArrowLeft size={18}/></a><Link href="/download" className="m-text-link">כל הדרכים להשתמש <ArrowLeft size={18}/></Link></div><div className="m-mobile-visual" aria-label="המחשת גישה לעסק בנייד"><div className="m-phone"><div className="m-phone-notch"/><img src="/logo.png" alt="BizControl"/><b>העסק שלי</b><div className="m-phone-card"><span>יומן</span><Check/></div><div className="m-phone-card"><span>קופה</span><Check/></div><div className="m-phone-card"><span>לקוחות</span><Check/></div><small>כלים לניהול העסק</small></div><div className="m-phone-float"><Smartphone size={22}/><span>במחשב ובנייד<br/><b>אותו חשבון</b></span></div></div></div></section>
  <section className="m-plans s-section s-section--paper" aria-labelledby="plans-title"><div className="s-wrap"><div className="m-section-intro"><span className="m-overline">מחירים</span><h2 id="plans-title">מתחילים בחינם.<br/>בוחרים מה מתאים לעסק.</h2><p>חודש ניסיון בלי כרטיס אשראי. המחירים לחודש לפני מע״מ.</p></div><PlanCards plans={plans} joinUrl={JOIN_URL}/><div className="m-plan-link"><Link href="/pricing" className="m-text-link">השוו בין כל המסלולים <ArrowLeft size={18}/></Link></div></div></section>

@@ -1,14 +1,20 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowLeft, CalendarDays, Check, ChevronLeft, CircleDollarSign, Clock3, CreditCard, Gift, LayoutDashboard, MapPin, MessageCircle, Pause, Play, Search, Sparkles, Store, Users, Wallet } from "lucide-react";
+import { ArrowDown, ArrowLeft, BarChart3, BellRing, CalendarDays, Check, ChevronLeft, Contact, CreditCard, Gift, HeartHandshake, LayoutDashboard, MapPin, MessageCircle, Pause, Play, Receipt, Search, Sparkles, Store, Users, Zap } from "lucide-react";
 import { BIZFIND, JOIN_URL } from "@/lib/site";
 
 const steps = [
- {icon:CalendarDays,label:"קביעת תור",title:"תור חדש",sub:"קביעת תורים אונליין",detail:"התור מופיע ביומן של נותן השירות.",color:"sky"},
- {icon:MessageCircle,label:"תזכורת",title:"מזכירים בזמן",sub:"הודעות אוטומטיות",detail:"תזכורות לפי ההגדרות של העסק.",color:"aqua"},
- {icon:Wallet,label:"תשלום",title:"התשלום נרשם",sub:"קופה ומקדמות",detail:"רושמים תשלום ומנהלים את המכירה.",color:"indigo"},
- {icon:Gift,label:"מועדון לקוחות",title:"הלקוח חוזר",sub:"נקודות והטבות",detail:"היסטוריית פעילות ומועדון מחוברים.",color:"gold"},
+ {icon:CalendarDays,label:"יומן ותורים",title:"יום עבודה בשליטה",sub:"קביעה · זמינות",detail:"תורים אונליין, זמינות, תורים חוזרים, רשימת המתנה, שיעורים ומנויים, סנכרון גוגל.",color:"sky"},
+ {icon:Contact,label:"לקוחות ולידים",title:"כל לקוח במקום אחד",sub:"CRM · פניות",detail:"כרטיס לקוח, היסטוריה, תמונות, הערות, הצהרות בריאות ופניות מהערוצים המחוברים.",color:"aqua"},
+ {icon:Users,label:"צוות",title:"הצוות מסונכרן",sub:"ניהול · הרשאות",detail:"משמרות, נוכחות, הרשאות, משימות, יעדים, שכר וזמינות לכל איש צוות.",color:"sky"},
+ {icon:MessageCircle,label:"הודעות",title:"תקשורת מסודרת",sub:"WhatsApp · מייל",detail:"הודעות ללקוחות בערוצים שהעסק חיבר, עם תבניות ותפוצה לפי קבוצה.",color:"aqua"},
+ {icon:CreditCard,label:"קופה ותשלומים",title:"התשלום נרשם",sub:"מכירות · מקדמות",detail:"קופה, ניהול מלאי, שירותים, מקדמות, קישורי תשלום וקבלות.",color:"indigo"},
+ {icon:Zap,label:"אוטומציות",title:"הפעולות קורות בזמן",sub:"תהליכים חכמים",detail:"אישורים, שינויים, ביטולים, הודעות לאחר טיפול, מקדמות והצטרפות למועדון.",color:"aqua"},
+ {icon:BarChart3,label:"פיננסים ודוחות",title:"תמונה ברורה של העסק",sub:"הכנסות · הוצאות",detail:"דוחות, חשבוניות ספק, הוצאות, התחייבויות ותובנות עסקיות.",color:"sky"},
+ {icon:BellRing,label:"תזכורות",title:"מזכירים לפני התור",sub:"לפי הגדרת העסק",detail:"תזכורות מראש וביום התור, בהתאם להגדרות ולערוץ המחובר.",color:"sky"},
+ {icon:Gift,label:"מועדון לקוחות",title:"מתגמלים לקוחות",sub:"נקודות · הטבות",detail:"נקודות, קאשבק לפי הגדרה, קופונים, כרטיסי מתנה וכרטיס מועדון דיגיטלי.",color:"gold"},
+ {icon:HeartHandshake,label:"שימור לקוחות",title:"נותנים סיבה לחזור",sub:"יום הולדת · הטבות",detail:"הטבות יום הולדת, הזמנה למועדון, יתרת נקודות ותפוצה לפי קבוצות.",color:"aqua"},
 ] as const;
 
 export default function MotionHero(){
@@ -43,16 +49,15 @@ export default function MotionHero(){
     </div>
     <div className="m-promise"><span><Check size={15}/> בלי כרטיס אשראי</span><span><Check size={15}/> במחשב ובטלפון</span><span><Check size={15}/> בעברית</span></div>
    </div>
-   <div className="m-motion" data-playing={playing && visible} ref={ref} aria-label="המחשה אינטראקטיבית של מסלול לקוח בעסק">
-    <div className="m-motion-top"><div className="m-motion-brand"><span className="m-status"/><span>העסק שלכם, מחובר</span></div><button className="m-pause" onClick={()=>setPlaying(p=>!p)} aria-label={playing?"השהיית אנימציה":"הפעלת אנימציה"}>{playing?<Pause size={15}/>:<Play size={15}/>}</button></div>
+   <div className="m-motion" data-playing={playing && visible} ref={ref} aria-label="מעגל יכולות BizControl – המחשה אינטראקטיבית">
+    <div className="m-motion-top"><div className="m-motion-brand"><span className="m-status"/><span>כל העסק מחובר</span></div><button className="m-pause" onClick={()=>setPlaying(p=>!p)} aria-label={playing?"השהיית אנימציה":"הפעלת אנימציה"}>{playing?<Pause size={15}/>:<Play size={15}/>}</button></div>
     <div className="m-stage">
       <div className="m-orbit m-orbit-a"/><div className="m-orbit m-orbit-b"/><div className="m-orbit m-orbit-c"/>
-      <svg className="m-lines" viewBox="0 0 600 350" fill="none" aria-hidden><path d="M300 175 Q365 75 475 63 M300 175 Q220 75 130 63 M300 175 Q395 270 475 277 M300 175 Q200 270 130 277" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 5"/><circle cx="300" cy="175" r="79" stroke="currentColor" strokeOpacity=".4"/></svg>
-      <div className="m-hub" aria-hidden><div className="m-hub-ripple"/><div className="m-hub-face"><img src="/logo.png" alt=""/><b>BizControl</b><small>מרכז השליטה</small></div></div>
-      {steps.map((s,i)=>{const I=s.icon;return <button key={s.label} type="button" className={`m-node m-node-${i} ${active===i?"is-active":""}`} aria-pressed={active===i} onClick={()=>{setActive(i);setPlaying(false)}}><span className="m-node-icon"><I size={22} aria-hidden/></span><span><b>{s.label}</b><small>{s.sub}</small></span></button>})}
+      <div className="m-hub" aria-label="מרכז השליטה של BizControl"><div className="m-hub-ripple"/><div className="m-hub-face"><img src="/logo.png" alt="BizControl"/></div></div>
+      {steps.map((s,i)=>{const I=s.icon;return <button key={s.label} type="button" className={`m-node m-node-${i} ${active===i?"is-active":""}`} style={{"--m-node-angle": `${i*36-90}deg`} as CSSProperties} aria-label={s.label} aria-pressed={active===i} onClick={()=>{setActive(i);setPlaying(false)}}><span className="m-node-icon"><I size={22} aria-hidden/></span><span><b>{s.label}</b><small>{s.sub}</small></span></button>})}
     </div>
     <div className="m-event" key={step.label}><span className="m-event-icon"><Icon size={23}/></span><div><b>{step.title}</b><small>{step.detail}</small></div><span className="m-event-check"><Check size={18}/></span></div>
-    <div className="m-motion-bottom"><span>המחשת תהליך, לא נתוני לקוחות</span><div className="m-dots">{steps.map((s,i)=><button key={s.label} aria-label={s.label} aria-pressed={active===i} onClick={()=>{setActive(i);setPlaying(false)}}/>)}</div></div>
+    <div className="m-motion-bottom"><span>לחצו על יכולת כדי לגלות עוד</span><span className="m-orbit-count">{String(active+1).padStart(2,"0")} / {steps.length}</span></div><div className="m-orbit-legend" aria-label="כל היכולות">{steps.map((s,i)=><button key={s.label} type="button" aria-pressed={active===i} onClick={()=>{setActive(i);setPlaying(false)}}>{s.label}</button>)}</div>
    </div>
   </div>
   <div className="m-rail s-wrap"><span><CalendarDays/> יומן ותורים</span><span><CreditCard/> קופה ותשלומים</span><span><Users/> ניהול צוות</span><span><Gift/> מועדון לקוחות</span><span><LayoutDashboard/> תובנות עסקיות</span></div>
@@ -79,4 +84,23 @@ export function TwoRoutes(){
  <article className="m-route m-route-blue"><span className="m-route-tag"><Store size={18}/> לבעלי עסקים</span><h3>העסק שלכם.<br/>העולם יכול למצוא אותו.</h3><p>פתחו כרטיס עסקי בחינם עם שירותים, תמונות, שעות פעילות וביקורות. כשתרצו, תוכלו להוסיף יומן באותו חשבון.</p><a href={`${BIZFIND}/for-business/register?plan=listing_free`} className="m-button m-primary">פותחים כרטיס בחינם <ArrowLeft size={18}/></a><Link href="/advertise" className="m-text-link">איך זה עובד <ArrowLeft size={17}/></Link></article>
  <article className="m-route m-route-light"><span className="m-route-tag"><Search size={18}/> למי שמחפש עסק</span><h3>מה מחפשים היום?</h3><p>גלו עסקים לפי תחום ומיקום, ראו שירותים וביקורות וקבעו תור אצל עסקים שמציעים הזמנה אונליין.</p><form action={`${BIZFIND}/explore`} method="get" className="m-find-form"><label><Search size={20}/><input name="q" placeholder="מה מחפשים?" aria-label="מה מחפשים" /></label><label><MapPin size={20}/><input name="city" placeholder="עיר" aria-label="עיר"/></label><button type="submit" className="m-button m-primary">חיפוש <ArrowLeft size={18}/></button></form><a href={BIZFIND} className="m-text-link">לכל העסקים ב־BizFind <ArrowLeft size={17}/></a></article>
  </div></section>
+}
+
+const automationGroups = [
+ {icon:CalendarDays,title:"לפני התור",items:["אישור תור וקביעת אונליין","תזכורות שבוע, 3 ימים, יום, בוקר ושעתיים לפני","עדכון שינוי או ביטול","בקשת מקדמה, תזכורת ואישור תשלום"]},
+ {icon:Receipt,title:"אחרי הביקור",items:["הודעה לאחר תשלום","הנחיות אחרי טיפול לפי שירות","קישור לביקורות בהודעות אחרי טיפול","רישום תשלום והטבות מועדון"]},
+ {icon:Gift,title:"מועדון ושימור",items:["ברוכים הבאים והצטרפות למועדון","מתנת הצטרפות ונקודות","הטבת יום הולדת וקופון","הודעות מימוש ויתרת נקודות (גם ידנית)"]},
+ {icon:MessageCircle,title:"תקשורת חכמה",items:["תבניות הודעות מותאמות לעסק","WhatsApp ומייל לפי חיבור","הודעות תפוצה לפי קבוצות","ניהול הסרה מדיוור"]},
+];
+export function AutomationShowcase(){
+ return <section className="m-auto s-wrap" aria-labelledby="m-auto-title"><div className="m-section-intro"><span className="m-overline">אוטומציות ושימור לקוחות</span><h2 id="m-auto-title">פחות משימות.<br/>יותר זמן ללקוחות.</h2><p>מהרגע שלקוח קובע תור ועד לביקור הבא, כל הפעולות מחוברות. בחרו מה להפעיל לפי סוג העסק, המסלול והחיבורים שלכם.</p></div><div className="m-auto-grid">{automationGroups.map((g,i)=><article className="m-auto-card" key={g.title}><span className="m-auto-index">0{i+1}</span><div className="m-auto-icon"><g.icon size={26} aria-hidden/></div><h3>{g.title}</h3><ul>{g.items.map(s=><li key={s}><Check size={16} aria-hidden/>{s}</li>)}</ul></article>)}</div><div className="m-auto-note">שליחה ופעולות אוטומטיות בהתאם להגדרות, הרשאות, מסלול וחיבורי העסק.</div><Link href="/features" className="m-text-link">לכל יכולות המערכת <ArrowLeft size={18}/></Link></section>
+}
+export function VikiShowcase(){
+ const video=useRef<HTMLVideoElement>(null);
+ const stage=useRef<HTMLDivElement>(null);
+ const [playing,setPlaying]=useState(false);
+ const [visible,setVisible]=useState(false);
+ useEffect(()=>{const mq=window.matchMedia("(prefers-reduced-motion: reduce)");const change=()=>setPlaying(!mq.matches);change();mq.addEventListener("change",change);const obs=new IntersectionObserver(([e])=>setVisible(e.isIntersecting),{threshold:.25});if(stage.current)obs.observe(stage.current);return()=>{mq.removeEventListener("change",change);obs.disconnect()}},[]);
+ useEffect(()=>{if(playing&&visible){video.current?.play().catch(()=>setPlaying(false))}else video.current?.pause()},[playing,visible]);
+ return <section className="m-viki-section" id="m-viki" aria-labelledby="m-viki-title"><div className="s-wrap m-viki-grid"><div className="m-viki-copy"><span className="m-overline"><Sparkles size={17} aria-hidden/> הכירו את ויקי</span><h2 id="m-viki-title">העוזרת האישית<br/>של העסק שלכם.</h2><p>ויקי מרכזת את מה שחשוב לכם לדעת על העסק, לפי הנתונים שכבר קיימים במערכת. פחות לחפש מספרים, יותר לדעת מה כדאי לעשות עכשיו.</p><div className="m-viki-list"><div><BarChart3 size={22} aria-hidden/><span><b>תובנות על העסק</b><small>סיכומים שבועיים וחודשיים, הכנסות והתקדמות ליעדים.</small></span></div><div><CalendarDays size={22} aria-hidden/><span><b>מבט קדימה</b><small>התורים והמשימות הקרובים, מתוך הפעילות הקיימת.</small></span></div><div><Sparkles size={22} aria-hidden/><span><b>המלצות מעשיות</b><small>תובנות והצעות לפעולה מתוך לוח הבקרה, בהתאם להרשאות.</small></span></div></div><Link href="/features" className="m-text-link">גלו מה עוד המערכת עושה <ArrowLeft size={18}/></Link></div><div className="m-viki-visual" ref={stage}><div className="m-viki-top"><span><i/> VIKI <span className="m-viki-top-caption">העוזרת שלכם</span></span><button type="button" className="m-viki-play" onClick={()=>setPlaying(v=>!v)} aria-label={playing?"השהיית ההנפשה של ויקי":"הפעלת ההנפשה של ויקי"}>{playing?<Pause size={18}/>:<Play size={18}/>}</button></div><video ref={video} muted loop playsInline preload="metadata" poster="/site/viki-marketing-poster.webp" src="/site/Viki-BizControl-Animation.mp4" aria-label="הנפשה של ויקי עם המחשת המלצה עסקית"/><div className="m-viki-bottom"><Sparkles size={16} aria-hidden/> המחשת אנימציה בלבד · לא נתוני עסק אמיתיים</div></div></div></section>
 }
