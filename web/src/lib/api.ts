@@ -101,6 +101,10 @@ function decodeJwtPayload(token: string): Record<string, unknown> | null {
     }
 }
 
+export function isImpersonatedSession(): boolean {
+    const token = getToken();
+    return !!(token && decodeJwtPayload(token)?.impersonated_by);
+}
 export function getCurrentUserRole(): string | null {
     const token = getToken();
     if (!token) return null;

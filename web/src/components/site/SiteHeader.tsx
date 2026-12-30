@@ -40,7 +40,7 @@ export default function SiteHeader() {
                 </nav>
                 <div className="s-header__end">
                     {signedIn
-                        ? <Link href="/calendar" className="s-btn s-btn--quiet">למערכת</Link>
+                        ? <Link href={LOGIN_URL} className="s-btn s-btn--quiet">למערכת</Link>
                         : <Link href={LOGIN_URL} className="s-btn s-btn--quiet">התחברות</Link>}
                     <a href={JOIN_URL} className="s-btn s-btn--primary">חודש ראשון חינם</a>
                     <button type="button" className="s-burger" aria-expanded={open} aria-controls="s-menu" aria-label={open ? "סגירת התפריט" : "פתיחת התפריט"}
@@ -54,7 +54,7 @@ export default function SiteHeader() {
                     ? <a key={n.href} href={n.href}>{n.label}<ChevronLeft size={18} aria-hidden /></a>
                     : <Link key={n.href} href={n.href} onClick={close} aria-current={pathname === n.href ? "page" : undefined}>{n.label}<ChevronLeft size={18} aria-hidden /></Link>)}
                 {signedIn
-                    ? <Link href="/calendar" onClick={close}>למערכת<ChevronLeft size={18} aria-hidden /></Link>
+                    ? <Link href={LOGIN_URL} onClick={close}>למערכת<ChevronLeft size={18} aria-hidden /></Link>
                     : <Link href={LOGIN_URL} onClick={close}>התחברות<ChevronLeft size={18} aria-hidden /></Link>}
             </nav>
         </header>

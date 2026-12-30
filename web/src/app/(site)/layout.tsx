@@ -7,7 +7,7 @@ import { SITE_URL } from "@/lib/site";
 
 // The marketing site — www.biz-control.com for a visitor (T11 of the commercial plan; the owner, 2026-12-25: up before
 // the first businesses join). Its own top and bottom, no app shell. The app itself is untouched: inside the native app,
-// and for a signed-in owner opening "/", SiteGate goes straight to the calendar as before.
+// SiteGate preserves direct calendar entry; in a browser the marketing site remains visible.
 export const metadata: Metadata = {
     metadataBase: new URL(SITE_URL),
     title: { default: "BizControl — ניהול עסק ופרסום ב־BizFind", template: "%s · BizControl" },

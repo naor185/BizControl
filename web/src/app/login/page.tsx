@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState, Suspense, lazy } from "react";
+import { useEffect, useMemo, useState, useRef, Suspense, lazy } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { apiFetch, setToken, getToken, clearToken } from "@/lib/api";
+import { apiFetch, setToken, getToken, clearToken, isImpersonatedSession } from "@/lib/api";
 import { useLang } from "@/components/LanguageProvider";
 import { LOCALES } from "@/lib/i18n";
 import { BIZFIND_URL } from "@/lib/config";
@@ -156,6 +156,37 @@ function LoginContent() {
         studios?: StudioOption[];
     };
 
+    // One business sign-in, using the authenticated account's actual plan.
+    // Do not change native app behavior or the existing superadmin route.
+    async function routeAuthenticated() {
+        const me = await apiFetch<{ role: string }>("/api/auth/me");
+        if (me.role === "superadmin") { router.replace("/admin"); return; }
+        if (!isNativeApp() && me.role === "owner" && !isImpersonatedSession() && !sessionStorage.getItem("admin_return")) {
+            const studio = await apiFetch<{ subscription_plan: string }>("/api/auth/studio-info");
+            if (studio.subscription_plan === "listing_free") {
+                if (!BIZFIND_URL) throw new Error(locale.startsWith("en") ? "Business portal unavailable" : "פורטל העסק אינו זמין כרגע");
+                const { code } = await apiFetch<{ code: string }>("/api/auth/create-handoff", {method:"POST"});
+                if (!code) throw new Error(locale.startsWith("en") ? "Could not complete sign-in" : "לא ניתן היה להשלים את הכניסה");
+                window.location.replace(BIZFIND_URL + "/studio/login#handoff=" + encodeURIComponent(code));
+                return;
+            }
+        }
+        router.replace(nextUrl);
+    }
+
+    // Only the explicit public business CTA may resume a saved web session.
+    // Direct login and native biometric screens keep their existing behavior.
+    const resumeAttempted = useRef(false);
+    useEffect(() => {
+        if (resumeAttempted.current || sp.get("entry") !== "business" || isNativeApp() || !getToken()) return;
+        resumeAttempted.current = true;
+        setLoading(true);
+        routeAuthenticated().catch(() => {
+            // An expired session can authenticate again through the same form.
+        }).finally(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [sp]);
+
     async function finishLogin(res: LoginResponse, emailVal: string) {
         if (res.requires_2fa && res.pending_token) {
             setPendingToken(res.pending_token);
@@ -176,8 +207,7 @@ function LoginContent() {
         }
 
         setToken(res.access_token!, res.refresh_token);
-        const me = await apiFetch<{ role: string }>("/api/auth/me");
-        router.replace(me.role === "superadmin" ? "/admin" : nextUrl);
+        await routeAuthenticated();
     }
 
     async function performLogin(emailVal: string, pwd: string) {
@@ -265,8 +295,7 @@ function LoginContent() {
                 { method: "POST", auth: false, body: JSON.stringify({ pending_token: pendingToken, code: totpCode }) },
             );
             setToken(res.access_token, res.refresh_token);
-            const me = await apiFetch<{ role: string }>("/api/auth/me");
-            router.replace(me.role === "superadmin" ? "/admin" : nextUrl);
+            await routeAuthenticated();
         } catch (e: unknown) {
             setErr(parseErr(String((e as Error)?.message || (locale.startsWith("en") ? "Wrong code" : "קוד שגוי")), locale).text);
         } finally {

@@ -10,7 +10,7 @@ import { API_URL, BIZFIND_URL } from "@/lib/config";
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.biz-control.com").replace(/\/$/, "");
 export const BIZFIND = BIZFIND_URL || "https://find.biz-control.com";
 export const JOIN_URL = `${BIZFIND}/for-business/register?plan=trial`;      // the one sign-up (BizFind's, free month)
-export const LOGIN_URL = "/login";
+export const LOGIN_URL = "/login?entry=business";
 export const SUPPORT_EMAIL = "support@biz-control.com";
 // BizControl in the App Store (live since 2026-10-10; Apple's lookup for com.bizcontrol.app)
 export const APP_STORE_URL = "https://apps.apple.com/il/app/id6807552479";
