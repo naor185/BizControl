@@ -56,20 +56,69 @@
 @media(prefers-reduced-motion:reduce){.m-stage{animation:none!important}}
 
 
-/* Mobile: labels stay attached to every rotating icon. A taller orbit keeps
-   adjacent Hebrew labels apart even while the circle is moving. */
+
+/* Display the exact original wordmark, cropped from the lower part of the existing logo.
+   The dolphin stays only at the center of the capability wheel (and in site navigation). */
+.m-hero-brand{display:flex;flex-direction:column;align-items:flex-start;gap:.45rem;margin-bottom:1.4rem;color:var(--m-ink)}
+.m-brand-wordmark{display:block;position:relative;width:clamp(176px,17vw,236px);aspect-ratio:960/142;overflow:hidden;isolation:isolate;direction:ltr}
+.m-brand-wordmark img{display:block;position:absolute;bottom:0;left:0;width:100%;height:auto;max-width:none;mix-blend-mode:multiply}
+.m-brand-tagline{font-size:clamp(1rem,1.6vw,1.2rem);font-weight:650;line-height:1.4}
+.m-motion-top{justify-content:flex-end}
+@property --m-atom-phase{syntax:"<angle>";inherits:true;initial-value:0deg}
+.m-atom-orbit{position:absolute;left:50%;top:50%;width:69%;height:30%;transform:translate(-50%,-50%) rotate(-32deg);border:1px solid #bcccd0;border-radius:50%;pointer-events:none;z-index:1;--m-atom-phase:0deg;animation:m-atom-revolve 12s linear infinite}
+.m-atom-satellite{position:absolute;left:calc(50% + 50% * cos(var(--m-atom-phase)));top:calc(50% + 50% * sin(var(--m-atom-phase)));width:7px;height:7px;transform:translate(-50%,-50%);border-radius:50%;background:var(--m-blue);box-shadow:0 0 0 3px #076e9c20}
+@keyframes m-atom-revolve{to{--m-atom-phase:-360deg}}
+.m-motion[data-playing=false] .m-atom-orbit,.m-stage:focus-within .m-atom-orbit{animation-play-state:paused}
+@media(hover:hover){.m-stage:hover .m-atom-orbit{animation-play-state:paused}}
+.m-node-icon{transition:background .3s,color .3s,border-color .3s,box-shadow .3s,transform .35s}
+.m-node.is-active .m-node-icon{transform:scale(1.18);animation:m-node-emphasis .42s ease-out both}
+@keyframes m-node-emphasis{0%{transform:scale(1)}60%{transform:scale(1.23)}100%{transform:scale(1.18)}}
+@media(max-width:900px){
+ .m-stage{aspect-ratio:1;width:100%;height:auto;min-height:0;max-height:none}
+ .m-orbit{height:34%}.m-orbit-b{height:56%}.m-orbit-c{height:78%}
+ .m-node{top:calc(50% + 39% * sin(var(--m-orbit-angle)))}
+}
 @media(max-width:480px){
- .m-stage{aspect-ratio:auto;height:clamp(414px,111vw,500px);max-height:none}
- .m-node{width:64px;height:64px;gap:3px;justify-content:center}
+ .m-stage{aspect-ratio:1;height:auto;max-height:none;margin-bottom:.4rem}
+ .m-node{width:clamp(43px,15.6vw,60px);height:clamp(41px,14vw,55px);gap:2px;justify-content:center}
  .m-node>span:last-child{display:block;width:100%}
- .m-node-icon{width:34px;height:34px}
- .m-node-icon svg{width:18px;height:18px}
- .m-node b{font-size:.75rem;line-height:1.12;text-wrap:balance}
- .m-hub{width:34%}
- .m-orbit-legend{display:none}
+ .m-node-icon{width:clamp(24px,8.2vw,34px);height:clamp(24px,8.2vw,34px)}
+ .m-node-icon svg{width:clamp(14px,4.4vw,18px);height:clamp(14px,4.4vw,18px)}
+ .m-node b{font-size:clamp(.58rem,2.8vw,.72rem);line-height:1.1;text-wrap:balance}
+ .m-hub{width:34%}.m-orbit-legend{display:none}
+ .m-hero-brand{gap:.35rem;margin-bottom:1rem}
+ .m-brand-wordmark{width:180px}
+ .m-brand-tagline{font-size:1rem}
 }
-@media(max-width:359px){
- .m-stage{height:466px}
- .m-node{width:55px;height:65px}
- .m-node b{font-size:.71rem}
+@media(prefers-reduced-motion:reduce){.m-atom-orbit,.m-node.is-active .m-node-icon{animation:none!important}}
+
+/* Cinematic, restrained entrance choreography: typography first, product second.
+   Scroll effects are applied only to the marketing homepage, never to the app. */
+@media(prefers-reduced-motion:no-preference){
+ .m-copy{animation:none}
+ .m-copy>*{animation:m-cinematic-in .85s cubic-bezier(.16,1,.3,1) both}
+ .m-copy .m-hero-brand{animation-delay:0s}
+ .m-copy h1{animation-delay:.09s}
+ .m-copy p{animation-delay:.18s}
+ .m-copy .m-actions{animation-delay:.25s}
+ .m-copy .m-promise{animation-delay:.30s}
+ .m-motion{animation:m-cinematic-product 1.2s .12s cubic-bezier(.16,1,.3,1) both}
+ .m-reveal-ready{opacity:0;translate:0 26px;transition:opacity .72s cubic-bezier(.22,1,.36,1),translate .9s cubic-bezier(.22,1,.36,1)}
+ .m-reveal-ready.m-reveal-visible,.m-reveal-ready:focus-within{opacity:1;translate:0 0}
+ .m-auto-card:nth-child(2).m-reveal-ready{transition-delay:70ms}
+ .m-auto-card:nth-child(3).m-reveal-ready{transition-delay:140ms}
+ .m-auto-card:nth-child(4).m-reveal-ready{transition-delay:210ms}
+ .m-route:nth-child(2).m-reveal-ready{transition-delay:90ms}
+ .m-viki-visual.m-reveal-ready,.m-mobile-visual.m-reveal-ready{scale:.965;transition:opacity .75s,translate .9s cubic-bezier(.16,1,.3,1),scale 1.05s cubic-bezier(.16,1,.3,1)}
+ .m-viki-visual.m-reveal-visible,.m-mobile-visual.m-reveal-visible,.m-viki-visual:focus-within,.m-mobile-visual:focus-within{scale:1}
+ /* Progressive enhancement: zoom and settle the product graphic as it actually
+    enters the viewport, rather than forcing a timed scroll or blocking interaction. */
+ @supports(animation-timeline:view()){
+  .m-product-demo{animation:m-viewport-settle 1s linear both;animation-timeline:view();animation-range:entry 0% cover 32%}
+  .m-viki-visual.m-reveal-visible{animation:m-viewport-settle 1s linear both;animation-timeline:view();animation-range:entry 0% cover 34%}
+ }
 }
+@keyframes m-cinematic-in{from{opacity:0;translate:0 20px}to{opacity:1;translate:0 0}}
+@keyframes m-cinematic-product{from{opacity:0;transform:translateY(25px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes m-viewport-settle{from{transform:scale(.95) translateY(14px)}to{transform:scale(1) translateY(0)}}
+@media(prefers-reduced-motion:reduce){.m-reveal-ready{opacity:1!important;translate:none!important;scale:1!important}}
