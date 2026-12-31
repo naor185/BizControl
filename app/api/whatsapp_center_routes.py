@@ -1,6 +1,8 @@
 """The superadmin's WhatsApp center (app/services/whatsapp_center.py):
 GET    /api/admin/whatsapp                         — the whole picture: settings, numbers, businesses, templates, readiness
 PUT    /api/admin/whatsapp/secrets                 — Meta's keys (kept encrypted, never shown again)
+POST   /api/admin/whatsapp/webhook                 — connect Meta's delivery reports by itself
+POST   /api/admin/whatsapp/find                    — the numbers the saved key may use
 POST   /api/admin/whatsapp/numbers                 — connect a number to a business (or to BizControl) — saved turned off
 POST   /api/admin/whatsapp/numbers/{id}/refresh    — ask Meta for its state and templates
 POST   /api/admin/whatsapp/numbers/{id}/register   — activate the number at Meta with a PIN
@@ -16,6 +18,8 @@ from __future__ import annotations
 
 import json
 import os
+import secrets
+from datetime import datetime, timezone
 from typing import Literal, Optional
 from uuid import UUID
 
@@ -32,7 +36,7 @@ from app.models.studio import Studio
 from app.models.user import User
 from app.services import kill_switches, whatsapp_center as center
 from app.services import whatsapp_templates as wt
-from app.services.meta_whatsapp import MetaError, register
+from app.services.meta_whatsapp import MetaError, find_numbers, register, set_webhook
 
 router = APIRouter(prefix="/admin/whatsapp", tags=["SuperAdmin"])
 
@@ -64,13 +68,25 @@ def _out(db: Session, n: dict, names: dict) -> dict:
                          for w in center.wordings(db, n)]}
 
 
+def _webhook_url(request: Request) -> str:
+    base = (os.getenv("PUBLIC_API_URL") or f"https://{request.url.netloc}").rstrip("/")
+    return f"{base}/api/webhook/whatsapp-cloud"
+
+
+def _keys(db: Session) -> tuple[str, str]:
+    token, app_secret = center.secret(db, "token"), center.secret(db, "app_secret")
+    if not token or not app_secret:
+        raise HTTPException(status_code=409, detail="קודם שומרים את מפתח הגישה ואת סוד האפליקציה")
+    return token, app_secret
+
+
 @router.get("")
 def overview(request: Request, admin: User = Depends(require_superadmin), db: Session = Depends(get_db)):
-    base = (os.getenv("PUBLIC_API_URL") or f"https://{request.url.netloc}").rstrip("/")
     names = {str(i): n for i, n in db.execute(text("SELECT id, name FROM studios"))}
     return {
         "secrets": {k: bool(center.secret(db, k)) for k in center.SECRETS},
-        "webhook_url": f"{base}/api/webhook/whatsapp-cloud", "webhook_at": center.cfg(db, "webhook_at"),
+        "webhook_url": _webhook_url(request), "webhook_at": center.cfg(db, "webhook_at"),
+        "webhook_connected": bool(center.cfg(db, "webhook_connected")),
         "green_off": center.green_off(db), "platform_serves": center.cfg(db, "platform_serves") == "1",
         "stopped": kill_switches.is_stopped(db, "whatsapp"),
         "numbers": [_out(db, n, names) for n in center._numbers(db)],
@@ -92,6 +108,34 @@ def save_secrets(payload: SecretsIn, admin: User = Depends(require_superadmin), 
     _audit(db, admin, "whatsapp_meta_keys_saved", None, {"saved": sorted(saved)})      # never the keys themselves
     db.commit()
     return {"saved": sorted(saved)}
+
+
+@router.post("/webhook")
+@limiter.limit("10/minute")
+def connect_webhook(request: Request, admin: User = Depends(require_superadmin), db: Session = Depends(get_db)):
+    token, app_secret = _keys(db)
+    word = center.secret(db, "verify_token")
+    if not word:
+        word = secrets.token_urlsafe(24)
+        center.set_secret(db, "verify_token", word)
+    db.commit()      # Meta calls /api/webhook/whatsapp-cloud during the next line, and it reads the saved word
+    try:
+        set_webhook(token, app_secret, _webhook_url(request), word)
+    except MetaError as e:
+        raise HTTPException(status_code=502, detail=str(e)) from None
+    center.set_cfg(db, "webhook_connected", datetime.now(timezone.utc).isoformat())
+    _audit(db, admin, "whatsapp_webhook_connected", None, {})
+    db.commit()
+    return {"ok": True}
+
+
+@router.post("/find")
+@limiter.limit("10/minute")
+def find(request: Request, admin: User = Depends(require_superadmin), db: Session = Depends(get_db)):
+    try:
+        return {"numbers": find_numbers(*_keys(db))}
+    except MetaError as e:
+        raise HTTPException(status_code=502, detail=str(e)) from None
 
 
 class NumberIn(BaseModel):

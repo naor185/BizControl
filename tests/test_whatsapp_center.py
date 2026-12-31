@@ -365,3 +365,46 @@ def test_every_template_keeps_metas_rules():
             assert not body.startswith("{") and not body.rstrip(".! ").endswith("}"), t.key
             assert all("{%s}" % p in body for p in t.params) or t is wt.CODE
     assert set(k for v in wt.KINDS.values() for k in v) <= set(wt.TEMPLATES)
+
+
+def test_one_button_connects_the_reports_and_finds_the_numbers(world, monkeypatch):
+    w = world
+    assert w.http.post(f"{URL}/webhook", headers=w.admin).status_code == 409            # no keys yet
+    assert w.http.post(f"{URL}/find", headers=w.owner).status_code == 403               # the superadmin only
+    w.http.put(f"{URL}/secrets", headers=w.admin, json={"token": "T", "app_secret": "app-secret"})
+    subs, calls = [], []
+
+    def call(method, path, token, payload=None, params=None):
+        calls.append((method, path, token))
+        if path == "app":
+            return {"id": "555"}
+        if path == "555/subscriptions":
+            assert token == "555|app-secret"
+            if method == "POST":      # Meta checks the address with the word before it agrees
+                r = w.http.get("/api/webhook/whatsapp-cloud", params={"hub.mode": "subscribe", "hub.verify_token": payload["verify_token"], "hub.challenge": "42"})
+                assert r.status_code == 200 and r.text == "42"
+                subs.append({"object": payload["object"], "callback_url": payload["callback_url"], "active": True,
+                             "fields": [{"name": f} for f in payload["fields"].split(",")]})
+                return {"success": True}
+            return {"data": subs}
+        if path == "debug_token":
+            return {"data": {"granular_scopes": [{"scope": "whatsapp_business_management", "target_ids": ["999999999", "888888888"]}]}}
+        if path == "888888888":
+            raise meta.MetaError("no access", 100)
+        if path == "999999999":
+            return {"name": "BizControl"}
+        if path == "999999999/phone_numbers":
+            return {"data": [{"id": "111111111", "display_phone_number": "+972 50-000-0000", "verified_name": "BizControl"}]}
+        raise AssertionError(path)
+    monkeypatch.setattr(meta, "call", call)
+    assert w.http.get(URL, headers=w.admin).json()["webhook_connected"] is False
+    r = w.http.post(f"{URL}/webhook", headers=w.admin)
+    assert r.status_code == 200, r.text
+    seen = w.http.get(URL, headers=w.admin).json()
+    assert seen["webhook_connected"] and subs[0]["callback_url"] == seen["webhook_url"]
+    r = w.http.post(f"{URL}/find", headers=w.admin).json()
+    assert r == {"numbers": [{"waba_id": "999999999", "account": "BizControl", "phone_number_id": "111111111",
+                              "phone": "+972 50-000-0000", "name": "BizControl"}]}
+    subs[0]["active"] = False
+    monkeypatch.setattr(meta, "call", lambda m, p, t, payload=None, params=None: {"success": True} if m == "POST" else call(m, p, t, payload, params))
+    assert w.http.post(f"{URL}/webhook", headers=w.admin).status_code == 502             # not confirmed: said so

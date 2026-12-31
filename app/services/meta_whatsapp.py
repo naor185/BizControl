@@ -151,6 +151,48 @@ def subscribe(waba_id: str, token: str) -> None:
     call("POST", f"{waba_id}/subscribed_apps", token, {})
 
 
+WEBHOOK_FIELDS = ("messages", "message_template_status_update", "template_category_update")
+
+
+def app_token(token: str, app_secret: str) -> tuple[str, str]:
+    """(the app's id, the app's own token) — the app is the one the access token was made for."""
+    app_id = str(call("GET", "app", token, params={"fields": "id"}).get("id") or "")
+    if not app_id:
+        raise MetaError("Meta לא החזירה את האפליקציה של המפתח")
+    return app_id, f"{app_id}|{app_secret}"
+
+
+def set_webhook(token: str, app_secret: str, url: str, verify_token: str) -> None:
+    """Points the app's WhatsApp reports at us. Meta calls the address with the verify token before it agrees."""
+    app_id, own = app_token(token, app_secret)
+    call("POST", f"{app_id}/subscriptions", own, {"object": "whatsapp_business_account", "callback_url": url,
+                                                  "verify_token": verify_token, "fields": ",".join(WEBHOOK_FIELDS)})
+    for s in call("GET", f"{app_id}/subscriptions", own).get("data") or []:
+        if s.get("object") == "whatsapp_business_account" and s.get("callback_url") == url and s.get("active"):
+            if set(WEBHOOK_FIELDS) <= {f.get("name") if isinstance(f, dict) else f for f in s.get("fields") or []}:
+                return
+    raise MetaError("Meta לא אישרה את חיבור הדיווחים. אפשר לחבר ידנית במסך של Meta")
+
+
+def find_numbers(token: str, app_secret: str) -> list[dict]:
+    """The numbers this access token may use, with their account — so nobody has to copy ids."""
+    info = call("GET", "debug_token", app_token(token, app_secret)[1], params={"input_token": token}).get("data") or {}
+    wabas = {str(i) for g in info.get("granular_scopes") or [] if g.get("scope") == "whatsapp_business_management"
+             for i in g.get("target_ids") or []}
+    if not wabas:      # Meta leaves the list out when the permission covers everything
+        wabas = {str(r["id"]) for r in _pages("me/assigned_whatsapp_business_accounts", token, {"fields": "id"})}
+    found = []
+    for waba in sorted(wabas):
+        try:
+            name = call("GET", waba, token, params={"fields": "name"}).get("name")
+            rows = _pages(f"{waba}/phone_numbers", token, {"fields": "id,display_phone_number,verified_name"})
+        except MetaError:
+            continue      # an account the token can't open doesn't hide the others
+        found += [{"waba_id": waba, "account": name, "phone_number_id": str(r["id"]), "phone": r.get("display_phone_number"),
+                   "name": r.get("verified_name")} for r in rows]
+    return found
+
+
 def register(phone_number_id: str, token: str, pin: str) -> None:
     call("POST", f"{phone_number_id}/register", token, {"messaging_product": "whatsapp", "pin": pin})
 

@@ -19,7 +19,7 @@ export type WaNumber = {
 };
 export type Provider = "meta" | "meta_platform" | "green" | "green_platform" | "none";
 export type Overview = {
-    secrets: Record<"token" | "app_secret" | "verify_token", boolean>; webhook_url: string; webhook_at: string | null;
+    secrets: Record<"token" | "app_secret" | "verify_token", boolean>; webhook_url: string; webhook_at: string | null; webhook_connected: boolean;
     green_off: boolean; platform_serves: boolean; stopped: boolean; numbers: WaNumber[];
     businesses: { id: string; name: string; sent_30d: number; provider: Provider }[];
     coverage: { kind: string; label: string; count: number; template: string | null; marketing: boolean; by_email: boolean }[];

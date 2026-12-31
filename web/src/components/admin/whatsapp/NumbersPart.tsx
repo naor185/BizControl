@@ -60,9 +60,13 @@ function NumberCard({ n, act, busy }: { n: WaNumber } & Omit<PartProps, "data">)
     );
 }
 
+type Found = { waba_id: string; account: string | null; phone_number_id: string; phone: string | null; name: string | null };
+
 export default function NumbersPart({ data, act, busy }: PartProps) {
     const empty = { studio_id: "", waba_id: "", phone_number_id: "", token: "" };
     const [form, setForm] = useState(empty);
+    const [found, setFound] = useState<Found[] | null>(null);
+    const find = async () => { const r = await act("find", "/find", "POST") as { numbers: Found[] } | null; if (r) setFound(r.numbers); };
     const taken = new Set(data.numbers.map(n => n.studio_id ?? "platform"));
     const field = (k: "waba_id" | "phone_number_id" | "token", label: string) => (
         <label className="block text-sm font-semibold text-slate-700">{label}
@@ -81,6 +85,20 @@ export default function NumbersPart({ data, act, busy }: PartProps) {
                     <h2 className="font-bold text-slate-900">{tx("חיבור מספר")}</h2>
                     <p className="text-sm text-slate-500 mt-1">{tx("המספר נבדק מול Meta ונשמר כבוי. שום הודעה לא עוברת דרכו עד שמפעילים אותו.")}</p>
                 </div>
+                <button type="button" onClick={find} disabled={busy === "find" || !data.secrets.token || !data.secrets.app_secret} className={second}>{busy === "find" ? tx("מחפש ב-Meta...") : tx("למצוא את המספרים שלי ב-Meta")}</button>
+                {found && (found.length === 0 ? <p className="text-sm text-slate-500">{tx("Meta לא החזירה מספרים. אפשר למלא את המזהים ידנית.")}</p> : (
+                    <div className="space-y-2">
+                        <p className="text-sm text-slate-500">{tx("לוחצים על המספר הנכון, והמזהים מתמלאים לבד.")}</p>
+                        {found.map(f => (
+                            <button key={f.phone_number_id} type="button" aria-pressed={form.phone_number_id === f.phone_number_id}
+                                onClick={() => setForm(v => ({ ...v, waba_id: f.waba_id, phone_number_id: f.phone_number_id }))}
+                                className={`block w-full text-start rounded-xl border px-3 py-2 text-sm ${form.phone_number_id === f.phone_number_id ? "border-slate-900 bg-slate-50" : "border-slate-200 hover:bg-slate-50"}`}>
+                                <span dir="ltr" className="font-bold text-slate-900">{f.phone ?? f.phone_number_id}</span>
+                                <span className="block text-xs text-slate-500 break-words">{[f.name, f.account].filter(Boolean).join(" · ")}</span>
+                            </button>
+                        ))}
+                    </div>
+                ))}
                 <div className="grid sm:grid-cols-2 gap-4">
                     <label className="block text-sm font-semibold text-slate-700">{tx("של מי המספר")}
                         <select value={form.studio_id} onChange={e => setForm(f => ({ ...f, studio_id: e.target.value }))} className={`${input} mt-1 font-normal`}>

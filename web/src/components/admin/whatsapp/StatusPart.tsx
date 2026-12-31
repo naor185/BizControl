@@ -48,6 +48,10 @@ export default function StatusPart({ data, act, busy }: PartProps) {
                 ))}
                 <button type="button" onClick={save} disabled={busy === "secrets" || !Object.values(keys).some(v => v.trim())} className={primary}>{tx("שמירה")}</button>
                 <div className="text-sm border-t border-slate-100 pt-4">
+                    <button type="button" onClick={() => act("webhook", "/webhook", "POST")} disabled={busy === "webhook" || !data.secrets.token || !data.secrets.app_secret} className={data.webhook_connected ? second : primary}>
+                        {busy === "webhook" ? tx("מחבר...") : data.webhook_connected ? tx("לחבר שוב את דיווחי המסירה") : tx("לחבר את דיווחי המסירה")}
+                    </button>
+                    <p className="text-xs text-slate-500 mt-2 mb-4">{data.webhook_connected ? tx("דיווחי המסירה מחוברים.") : tx("המערכת מחברת אותם ב-Meta לבד, אחרי ששומרים את המפתחות.")}</p>
                     <div className="font-semibold text-slate-700">{tx("כתובת הדיווח להדבקה ב-Meta (Webhook)")}</div>
                     <code dir="ltr" className="block mt-1 text-xs bg-slate-50 rounded-lg px-3 py-2 break-all select-all">{data.webhook_url}</code>
                     <p className="text-xs text-slate-500 mt-2">{tx("ב-Meta יש לסמן את השדות:")} <span dir="ltr">messages, message_template_status_update, template_category_update</span></p>
