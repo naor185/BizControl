@@ -561,7 +561,7 @@ def generate_staff_pay_summary_pdf(
     if pay_type == "global":
         lines.append([f"₪{float(item.get('global_salary', 0)):,.2f}", h("לחודש"), h("משכורת קבועה")])
     if pay_type == "commission":
-        lines.append([f"₪{float(item.get('commission_pay', 0)):,.2f}", h(f"{float(item.get('commission_rate', 0)):g}% מהתשלומים על התורים"),
+        lines.append([f"₪{float(item.get('commission_pay', 0)):,.2f}", h(f"{float(item.get('commission_rate', 0)):g}% מהתורים ומהמכירות בקופה"),
                       h("עמלה")])
     if (item.get("class_pay_mode") or "none") != "none":
         lines.append([f"₪{float(item.get('class_pay', 0)):,.2f}",

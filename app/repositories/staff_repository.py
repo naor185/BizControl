@@ -10,6 +10,7 @@ from app.models.work_session import WorkSession
 from app.models.user import User
 from app.models.payment import Payment
 from app.models.appointment import Appointment
+from app.models.pos_transaction import PosTransaction
 
 def paid_start(shift: WorkSession) -> datetime:
     """From when the shift counts — the opening hour when clocked in before it (services/nfc_clock.paid_from)."""
@@ -153,6 +154,14 @@ class StaffRepository:
                     )
                 )
                 total_cents = self.session.execute(commission_stmt).scalar() or 0
+                # and the till's sales they did or made (the till's "מי מכר") — they have no appointment, so they were
+                # in the reports and the goal but not in the pay (the owner, 2026-12-31). A voided sale isn't counted.
+                total_cents += self.session.scalar(select(func.sum(PosTransaction.total_cents)).where(
+                    PosTransaction.studio_id == studio_id,
+                    PosTransaction.performer_id == user.id,
+                    PosTransaction.status == "paid",
+                    PosTransaction.created_at >= start_date,
+                    PosTransaction.created_at <= end_date)) or 0
                 total_amount = Decimal(total_cents) / Decimal(100)
                 # Apply commission percentage
                 c_pay = (total_amount * (user.commission_rate / Decimal(100))).quantize(Decimal("0.01"))

@@ -37,3 +37,50 @@ def test_a_workers_pay_summary(client, db_session):
                                                   "password": "secret123"}).json()["access_token"]
     assert client.get(f"/api/staff/payroll/{w['id']}/pdf?{OCTOBER}",
                       headers={"Authorization": f"Bearer {worker}"}).status_code == 403   # pay is the management's
+
+
+def test_pay_by_percent_counts_the_till_too(client, db_session):
+    """A percent worker is paid on everything they brought in — appointments and till sales, less what was given back —
+    and it's the same money their goal shows, so the two can't drift apart again (the owner, 2026-12-31)."""
+    from datetime import timedelta
+    from app.services.worker_progress import sales_cents
+    h = register_and_login(client, slug="till-pay", email="owner@till-pay.com")
+    s = db_session.scalar(select(Studio).where(Studio.slug == "till-pay"))
+    noa, dan = [client.post("/api/users/artists", headers=h, json={
+        "email": f"{n}@till-pay.com", "password": "secret123", "display_name": n, "role": "artist",
+        "pay_type": "commission", "commission_rate": 30}).json()["id"] for n in ("noa", "dan")]
+    c = client.post("/api/clients", headers=h, json={"full_name": "שי", "phone": "0521113399"}).json()
+    now = datetime.now(timezone.utc)
+    a = client.post("/api/appointments", headers=h, json={
+        "client_id": c["id"], "artist_id": noa, "title": "קעקוע", "starts_at": now.isoformat(),
+        "ends_at": (now + timedelta(hours=1)).isoformat()}).json()
+    paid = client.post("/api/payments", headers=h, json={"appointment_id": a["id"], "client_id": c["id"], "amount_cents": 60000,
+                                                         "method": "cash", "type": "payment", "send_receipt": False})
+    assert paid.status_code in (200, 201), paid.text
+
+    def sell(who, cents):
+        r = client.post("/api/pos/checkout", headers=h, json={
+            "items": [{"description": "טראגוס", "quantity": 1, "unit_price_cents": cents}],
+            "method": "cash", "performer_id": who, "send_receipt": False})
+        assert r.status_code in (200, 201), r.text
+        return r.json()
+
+    def pay(who):
+        span = {"start_date": (now - timedelta(days=1)).isoformat(), "end_date": (now + timedelta(days=1)).isoformat()}
+        items = client.get("/api/staff/payroll", params=span, headers=h).json()["items"]
+        got = float(next(i for i in items if i["user_id"] == who)["total_pay"])
+        day = now.date()
+        db_session.expire_all()
+        assert got == round(sales_cents(db_session, s.id, who, day - timedelta(days=1), day + timedelta(days=2)) * 0.30 / 100, 2)
+        return got
+
+    assert pay(noa) == 180
+    sell(noa, 20000)
+    wrong = sell(noa, 20000)
+    sell(dan, 10000)
+    sell(None, 50000)                                   # nobody chosen: nobody's pay
+    assert pay(noa) == 300 and pay(dan) == 30
+    from app.models.pos_transaction import PosTransaction
+    db_session.get(PosTransaction, wrong["id"]).status = "void"
+    db_session.commit()
+    assert pay(noa) == 240                              # a cancelled sale isn't paid for
