@@ -84,3 +84,49 @@ def test_pay_by_percent_counts_the_till_too(client, db_session):
     db_session.get(PosTransaction, wrong["id"]).status = "void"
     db_session.commit()
     assert pay(noa) == 240                              # a cancelled sale isn't paid for
+
+
+def test_club_points_are_paid_for_only_when_the_business_chose_so(client, db_session):
+    """Points and coupons aren't money that came in; the switch adds the points — in the calendar and at the till."""
+    from datetime import timedelta
+    from app.models.client import Client
+    from app.models.payment import Payment
+    from app.models.studio_settings import StudioSettings
+    h = register_and_login(client, slug="points-pay", email="owner@points-pay.com")
+    s = db_session.scalar(select(Studio).where(Studio.slug == "points-pay"))
+    s.subscription_plan = "pro"                                             # the club is in the plan
+    db_session.commit()
+    noa = client.post("/api/users/artists", headers=h, json={
+        "email": "noa@points-pay.com", "password": "secret123", "display_name": "נועה", "role": "artist",
+        "pay_type": "commission", "commission_rate": 50}).json()["id"]
+    c = client.post("/api/clients", headers=h, json={"full_name": "שי", "phone": "0521113388"}).json()
+    row = db_session.get(Client, c["id"])
+    row.is_club_member, row.loyalty_points = True, 500
+    db_session.commit()
+    now = datetime.now(timezone.utc)
+    a = client.post("/api/appointments", headers=h, json={
+        "client_id": c["id"], "artist_id": noa, "title": "קעקוע", "starts_at": now.isoformat(),
+        "ends_at": (now + timedelta(hours=1)).isoformat()}).json()
+    r = client.post("/api/payments", headers=h, json={"appointment_id": a["id"], "client_id": c["id"], "amount_cents": 60000,
+                                                      "method": "cash", "type": "payment", "points_redeemed": 100})
+    assert r.status_code in (200, 201), r.text                              # 500 in cash, 100 in points
+    db_session.add(Payment(studio_id=s.id, appointment_id=a["id"], client_id=c["id"], amount_cents=4000, currency="ILS",
+                           type="payment", status="paid", method="other", notes="[מערכת] קופון X — 10% הנחה"))
+    db_session.commit()
+    r = client.post("/api/pos/checkout", headers=h, json={
+        "items": [{"description": "טראגוס", "quantity": 1, "unit_price_cents": 20000}], "client_id": c["id"], "no_points": True,
+        "discount_cents": 5000, "points_redeemed": 50, "method": "cash", "performer_id": noa, "send_receipt": False})
+    assert r.status_code in (200, 201), r.text                              # 150 in cash, 50 in points
+    span = {"start_date": (now - timedelta(days=1)).isoformat(), "end_date": (now + timedelta(days=1)).isoformat()}
+
+    def pay():
+        d = client.get("/api/staff/payroll", params=span, headers=h).json()
+        return d["commission_on_points"], float(next(i for i in d["items"] if i["user_id"] == noa)["total_pay"])
+    assert pay() == (False, 325)                                            # half of 500 + 150
+    assert client.post("/api/staff/payroll/points", headers=h, json={"on": True}).status_code == 200
+    db_session.expire_all()
+    assert db_session.get(StudioSettings, s.id).commission_on_points is True
+    assert pay() == (True, 400)                                             # half of 600 + 200; the coupon never
+    worker = client.post("/api/auth/login", json={"studio_slug": "points-pay", "email": "noa@points-pay.com",
+                                                  "password": "secret123"}).json()["access_token"]
+    assert client.post("/api/staff/payroll/points", headers={"Authorization": f"Bearer {worker}"}, json={"on": False}).status_code == 403

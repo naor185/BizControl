@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from typing import List, Optional, Tuple
 
-from sqlalchemy import select, and_, case, func
+from sqlalchemy import select, and_, func, or_
 from sqlalchemy.orm import Session
 
 from app.models.work_session import WorkSession
@@ -98,6 +98,34 @@ class StaffRepository:
         self.session.refresh(db_session)
         return db_session
 
+    def commission_on_points(self, studio_id: uuid.UUID) -> bool:
+        from app.models.studio_settings import StudioSettings
+        settings = self.session.get(StudioSettings, studio_id)
+        return bool(settings and settings.commission_on_points)
+
+    def _brought_in_cents(self, studio_id, user_id, start_date, end_date, with_points: bool) -> int:
+        """What pay by percent is counted on: the payments on their appointments and the till's sales they did or made
+        (the till's "מי מכר"), less what was given back — a refund is a second Payment row and counts as minus, in the
+        month it was given (the owner, 2026-10-26); a voided sale isn't counted. Only money that came in: a coupon is
+        a discount, and club points count only where the business chose so (the owner, 2026-12-31)."""
+        from app.crud.payment import money_received, net_cents
+        from app.models.client_points_ledger import ClientPointsLedger
+        counted = money_received()
+        if with_points:
+            counted = or_(counted, Payment.notes.ilike("[מערכת]%נקודות%"))      # crud/payment.create_payment
+        total = self.session.scalar(select(func.sum(net_cents())).join(Appointment, Appointment.id == Payment.appointment_id).where(
+            Appointment.artist_id == user_id, Payment.studio_id == studio_id, Payment.status == "paid", counted,
+            Payment.created_at >= start_date, Payment.created_at <= end_date)) or 0
+        theirs = and_(PosTransaction.studio_id == studio_id, PosTransaction.performer_id == user_id, PosTransaction.status == "paid",
+                      PosTransaction.created_at >= start_date, PosTransaction.created_at <= end_date)
+        total += self.session.scalar(select(func.sum(PosTransaction.total_cents)).where(theirs)) or 0
+        if with_points:      # the till takes the points off the total and keeps them in the points history (1 = 1 ₪)
+            total += 100 * (self.session.scalar(
+                select(func.sum(-ClientPointsLedger.delta_points))
+                .join(PosTransaction, PosTransaction.id == ClientPointsLedger.pos_transaction_id)
+                .where(theirs, ClientPointsLedger.delta_points < 0)) or 0)
+        return int(total)
+
     def get_user_payroll_summary(
         self, 
         studio_id: uuid.UUID, 
@@ -111,6 +139,7 @@ class StaffRepository:
         ).scalars().all()
         
         results = []
+        with_points = self.commission_on_points(studio_id)
         
         for user in users:
             # 2. Sum hourly pay from work sessions
@@ -133,35 +162,7 @@ class StaffRepository:
             # 3. Sum commission pay (if applicable)
             c_pay = Decimal("0.00")
             if user.pay_type == "commission" and user.commission_rate > 0:
-                # Sum payments from appointments where user is the artist, less
-                # the money given back: a refund is a SECOND, separate positive-
-                # amount Payment row (crud/payment.record_refund — every credit
-                # note), so it counts as minus. Summing it as plus paid commission
-                # twice; leaving it out paid commission on credited work (the
-                # owner, 2026-10-26: "everything resets when a payment is
-                # credited"). A refund in a later month comes off that month.
-                commission_stmt = select(
-                    func.sum(case((Payment.type == "refund", -Payment.amount_cents), else_=Payment.amount_cents))
-                ).join(
-                    Appointment, Appointment.id == Payment.appointment_id
-                ).where(
-                    and_(
-                        Appointment.artist_id == user.id,
-                        Payment.studio_id == studio_id,
-                        Payment.status == "paid",
-                        Payment.created_at >= start_date,
-                        Payment.created_at <= end_date
-                    )
-                )
-                total_cents = self.session.execute(commission_stmt).scalar() or 0
-                # and the till's sales they did or made (the till's "מי מכר") — they have no appointment, so they were
-                # in the reports and the goal but not in the pay (the owner, 2026-12-31). A voided sale isn't counted.
-                total_cents += self.session.scalar(select(func.sum(PosTransaction.total_cents)).where(
-                    PosTransaction.studio_id == studio_id,
-                    PosTransaction.performer_id == user.id,
-                    PosTransaction.status == "paid",
-                    PosTransaction.created_at >= start_date,
-                    PosTransaction.created_at <= end_date)) or 0
+                total_cents = self._brought_in_cents(studio_id, user.id, start_date, end_date, with_points)
                 total_amount = Decimal(total_cents) / Decimal(100)
                 # Apply commission percentage
                 c_pay = (total_amount * (user.commission_rate / Decimal(100))).quantize(Decimal("0.01"))

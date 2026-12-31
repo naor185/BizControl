@@ -60,3 +60,4 @@ class StaffPayrollSummary(BaseModel):
     grand_total: Decimal
     period_start: datetime
     period_end: datetime
+    commission_on_points: bool = False            # pay by percent also on what was paid with club points

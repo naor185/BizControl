@@ -483,6 +483,7 @@ export interface PayrollSummary {
     grand_total: number;
     period_start: string;
     period_end: string;
+    commission_on_points: boolean;   // pay by percent also on what was paid with club points
 }
 
 export function getClockStatus(): Promise<ClockStatus> {

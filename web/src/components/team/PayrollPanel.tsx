@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import BottomSheet from "@/components/ui/bottom-sheet";
+import { Switch } from "@/components/ui/switch";
 import PickerBox from "@/components/ui/picker-box";
 import { apiFetch, getPayroll, downloadPayrollPdf, downloadStaffPaySummaryPdf, PayrollSummary, PayrollItem } from "@/lib/api";
 import { toast } from "@/lib/toast";
@@ -68,6 +69,14 @@ export default function PayrollPanel() {
         return () => { gone = true; };
     }, [month]);
 
+    const setPoints = async (on: boolean) => {
+        try {
+            await apiFetch("/api/staff/payroll/points", { method: "POST", body: JSON.stringify({ on }) });
+            const r = range(month);
+            setPayroll(await getPayroll(r.start, r.end));
+        } catch (e) { toast.error(e instanceof Error ? e.message : tx("השמירה נכשלה")); }
+    };
+
     const downloadAll = async () => {
         const r = range(month);
         try { setPdfLoading(true); await downloadPayrollPdf(r.start, r.end); } catch (e) { console.error(e); } finally { setPdfLoading(false); }
@@ -96,6 +105,18 @@ export default function PayrollPanel() {
                             </div>
 
                             <AccountantCard month={month} />
+
+                            {payroll.items.some(i => i.pay_type === "commission") && (
+                                <section className="bg-white rounded-card border border-line shadow-raised p-4 flex items-center gap-3">
+                                    <div className="flex-1 min-w-0">
+                                        <p id="pay-points" className="font-bold text-ink">{tx("עמלה גם על תשלום בנקודות מועדון")}</p>
+                                        <p className="text-sm text-ink-muted mt-0.5 leading-relaxed">
+                                            {payroll.commission_on_points ? tx("העמלה מחושבת על כסף שנכנס וגם על מה ששולם בנקודות.") : tx("העמלה מחושבת רק על כסף שנכנס, בלי נקודות.")} {tx("הנחת קופון לא נספרת. השינוי חל גם על חודשים קודמים.")}
+                                        </p>
+                                    </div>
+                                    <Switch checked={payroll.commission_on_points} labelledBy="pay-points" onChange={setPoints} />
+                                </section>
+                            )}
 
                             {payroll.items.length === 0 ? (
                                 <p className="text-center text-ink-subtle py-10">{tx("אין עובדים להציג")}</p>

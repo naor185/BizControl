@@ -228,6 +228,9 @@ class StudioSettings(Base):
     # the month's hours and pay to the accountant on the 1st, by itself; the month last sent so (services/payroll_report.py)
     payroll_to_accountant_auto: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="false")
     payroll_sent_month: Mapped[str | None] = mapped_column(String(7), nullable=True)
+    # pay by percent also on what a client paid with club points (staff_repository) — off: only on money that came in
+    # (the owner, 2026-12-31)
+    commission_on_points: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="false")
     # the shift schedule (services/schedule.py): the ready shifts (JSON — none: morning and evening), and until when the
     # workers send constraints for a coming week (the day, 0 = Sunday, and the hour, in the week before)
     shift_templates: Mapped[str | None] = mapped_column(Text, nullable=True)

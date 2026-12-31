@@ -3146,6 +3146,8 @@ def ensure_schema():
         # last sent that way
         cur.execute("ALTER TABLE studio_settings ADD COLUMN IF NOT EXISTS payroll_to_accountant_auto BOOLEAN NOT NULL DEFAULT FALSE")
         cur.execute("ALTER TABLE studio_settings ADD COLUMN IF NOT EXISTS payroll_sent_month VARCHAR(7)")
+        # pay by percent also on what was paid with club points — the business's choice, off (the owner, 2026-12-31)
+        cur.execute("ALTER TABLE studio_settings ADD COLUMN IF NOT EXISTS commission_on_points BOOLEAN NOT NULL DEFAULT FALSE")
         # the shift schedule (services/schedule.py — the workers center's stage 2, 2026-10-19)
         cur.execute("ALTER TABLE studio_settings ADD COLUMN IF NOT EXISTS shift_templates TEXT")
         cur.execute("ALTER TABLE studio_settings ADD COLUMN IF NOT EXISTS constraints_deadline_day SMALLINT")

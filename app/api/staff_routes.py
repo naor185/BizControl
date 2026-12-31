@@ -264,8 +264,22 @@ def get_payroll(
         items=items,
         grand_total=grand_total,
         period_start=start_date,
-        period_end=end_date
+        period_end=end_date,
+        commission_on_points=repo.commission_on_points(ctx.studio_id),
     )
+
+
+@router.post("/payroll/points")
+def payroll_points(body: dict, ctx: AuthContext = Depends(require_studio_ctx), db: Session = Depends(get_db)):
+    """Pay by percent also on what clients paid with club points, or only on money that came in."""
+    if not may_do(db, ctx.studio_id, ctx.role, "money"):
+        raise HTTPException(status_code=403, detail="Forbidden")
+    from app.services.activity_log import record
+    settings = db.get(StudioSettings, ctx.studio_id)
+    on = settings.commission_on_points = bool(body.get("on"))
+    db.commit()
+    record(db, ctx, "money", "עמלת עובדים גם על תשלום בנקודות מועדון — " + ("מופעל" if on else "כבוי"))
+    return {"on": on}
 
 
 class AccountantSendIn(BaseModel):
