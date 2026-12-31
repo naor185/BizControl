@@ -28,7 +28,7 @@ import { useNewLeadsCount } from "@/lib/useNewLeadsCount";
 import { SECTION_EVENT } from "@/lib/sectionLinks";
 import { ICON_STROKE } from "@/lib/design";
 import { Change, DashSection, KpiCard, Skeleton, Widget, ils } from "@/components/dashboard/ui";
-import { RecentLeads, RevenueChart, TodayAppointments, type RecentLead, type TodayAppt } from "@/components/dashboard/Widgets";
+import { ClubPoints, RecentLeads, RevenueChart, TodayAppointments, type ClubMonth, type RecentLead, type TodayAppt } from "@/components/dashboard/Widgets";
 import {
     DepositsList, GiftCardsList, PaymentReportsList, PendingActionRows,
     type ActionRow, type PendingDeposit, type PendingGiftCard, type PendingPayment,
@@ -41,6 +41,7 @@ type Overview = {
     cover_url: string | null;
     revenue: { month_cents: number; month_change_pct: number | null; month_days: { date: string; cents: number }[];
                days: { date: string; cents: number }[]; last_30_cents: number; last_30_change_pct: number | null };
+    club_month: ClubMonth | null;
     appointments: { today: TodayAppt[]; today_count: number; today_change_pct: number | null };
     leads: { last_7: number; last_7_change_pct: number | null; recent: RecentLead[] };
 };
@@ -271,6 +272,11 @@ export default function Page() {
                             <div className="order-6 xl:order-none min-w-0"><BizFindExposureCard /></div>
                         </div>
                         <div className="contents xl:flex xl:min-w-0 xl:flex-col xl:gap-5">
+                            {overview?.club_month && (
+                                <div className="order-4 xl:order-none min-w-0">
+                                    <ClubPoints club={overview.club_month} moneyCents={overview.revenue.month_cents} />
+                                </div>
+                            )}
                             <div className="order-4 xl:order-none min-w-0">
                                 <RevenueChart monthDays={overview?.revenue.month_days ?? []} days30={overview?.revenue.days ?? []}
                                     total30={overview?.revenue.last_30_cents ?? 0} change30={overview?.revenue.last_30_change_pct ?? null} />

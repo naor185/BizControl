@@ -34,6 +34,25 @@ def net_cents():
     return case((Payment.type == "refund", -Payment.amount_cents), else_=Payment.amount_cents)
 
 
+def points_used_cents(db: Session, studio_id, start, end, worker_id=None) -> int:
+    """What clients paid with club points from start to end, in agorot (1 point = 1 ₪) — not money (money_received): on
+    appointments (create_payment's own row) and at the till (it takes them off the total and keeps them in the points
+    history). What was credited or voided isn't counted. worker_id: only that worker's appointments and till sales."""
+    from app.models.client_points_ledger import ClientPointsLedger
+    from app.models.pos_transaction import PosTransaction
+    booked = select(func.sum(Payment.amount_cents)).where(
+        Payment.studio_id == studio_id, Payment.status == "paid", Payment.type != "refund",
+        Payment.notes.ilike("[מערכת]%נקודות%"), Payment.created_at >= start, Payment.created_at <= end)
+    till = select(func.sum(-ClientPointsLedger.delta_points)).join(
+        PosTransaction, PosTransaction.id == ClientPointsLedger.pos_transaction_id).where(
+        PosTransaction.studio_id == studio_id, PosTransaction.status == "paid", ClientPointsLedger.delta_points < 0,
+        PosTransaction.created_at >= start, PosTransaction.created_at <= end)
+    if worker_id is not None:
+        booked = booked.join(Appointment, Appointment.id == Payment.appointment_id).where(Appointment.artist_id == worker_id)
+        till = till.where(PosTransaction.performer_id == worker_id)
+    return int(db.scalar(booked) or 0) + 100 * int(db.scalar(till) or 0)
+
+
 def clients_paid(db: Session, studio_id, client_ids=None) -> dict:
     """What each client really paid: payments and till sales, less refunds, club points left out — the one sum the client
     card, the club leaderboard and the average per client all show. {client_id: {"paid", "refund", "net", "not_money"}} in

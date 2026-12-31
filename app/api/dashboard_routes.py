@@ -12,7 +12,7 @@ from app.models.appointment import Appointment
 from app.models.client import Client
 from app.models.client_points_ledger import ClientPointsLedger
 from app.models.payment import Payment
-from app.crud.payment import money_received, net_cents
+from app.crud.payment import money_received, net_cents, points_used_cents
 from app.models.pos_transaction import PosTransaction
 from app.models.message_job import MessageJob
 from app.models.studio_settings import StudioSettings
@@ -1081,6 +1081,13 @@ def dashboard_overview(ctx: AuthContext = Depends(require_studio_ctx), db: Sessi
     month_cents = _money_in(db, ctx.studio_id, month_start, now)
     prev_month_cents = _money_in(db, ctx.studio_id, prev_month_start, prev_month_end)
 
+    # what was paid with club points this month — not money, so beside it, never in it (the owner, 2026-12-31); none:
+    # the business has no club and nobody used points
+    from app.services.club import club_on
+    points_cents = points_used_cents(db, ctx.studio_id, month_start, now)
+    club = {"points_cents": points_cents, "with_points_cents": month_cents + points_cents} \
+        if points_cents or club_on(db, ctx.studio_id) else None
+
     # by day — this month from its 1st (the chart's "החודש"), and the last 30 days (its "30 ימים אחרונים"); one query
     # covers both (on the 31st the 30 days start on the 2nd)
     first_day = today - timedelta(days=29)
@@ -1129,6 +1136,7 @@ def dashboard_overview(ctx: AuthContext = Depends(require_studio_ctx), db: Sessi
         "revenue": {"month_cents": month_cents, "month_change_pct": _change_pct(month_cents, prev_month_cents),
                     "month_days": month_days,
                     "days": days, "last_30_cents": total_30, "last_30_change_pct": _change_pct(total_30, prev_30)},
+        "club_month": club,
         "appointments": {"today": today_list, "today_count": len(today_list),
                          "today_change_pct": _change_pct(len(today_list), yesterday_count)},
         "leads": {"last_7": leads_7, "last_7_change_pct": _change_pct(leads_7, leads_prev_7),

@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from typing import List, Optional, Tuple
 
-from sqlalchemy import select, and_, func, or_
+from sqlalchemy import select, and_, func
 from sqlalchemy.orm import Session
 
 from app.models.work_session import WorkSession
@@ -108,22 +108,15 @@ class StaffRepository:
         (the till's "מי מכר"), less what was given back — a refund is a second Payment row and counts as minus, in the
         month it was given (the owner, 2026-10-26); a voided sale isn't counted. Only money that came in: a coupon is
         a discount, and club points count only where the business chose so (the owner, 2026-12-31)."""
-        from app.crud.payment import money_received, net_cents
-        from app.models.client_points_ledger import ClientPointsLedger
-        counted = money_received()
-        if with_points:
-            counted = or_(counted, Payment.notes.ilike("[מערכת]%נקודות%"))      # crud/payment.create_payment
+        from app.crud.payment import money_received, net_cents, points_used_cents
         total = self.session.scalar(select(func.sum(net_cents())).join(Appointment, Appointment.id == Payment.appointment_id).where(
-            Appointment.artist_id == user_id, Payment.studio_id == studio_id, Payment.status == "paid", counted,
+            Appointment.artist_id == user_id, Payment.studio_id == studio_id, Payment.status == "paid", money_received(),
             Payment.created_at >= start_date, Payment.created_at <= end_date)) or 0
-        theirs = and_(PosTransaction.studio_id == studio_id, PosTransaction.performer_id == user_id, PosTransaction.status == "paid",
-                      PosTransaction.created_at >= start_date, PosTransaction.created_at <= end_date)
-        total += self.session.scalar(select(func.sum(PosTransaction.total_cents)).where(theirs)) or 0
-        if with_points:      # the till takes the points off the total and keeps them in the points history (1 = 1 ₪)
-            total += 100 * (self.session.scalar(
-                select(func.sum(-ClientPointsLedger.delta_points))
-                .join(PosTransaction, PosTransaction.id == ClientPointsLedger.pos_transaction_id)
-                .where(theirs, ClientPointsLedger.delta_points < 0)) or 0)
+        total += self.session.scalar(select(func.sum(PosTransaction.total_cents)).where(
+            PosTransaction.studio_id == studio_id, PosTransaction.performer_id == user_id, PosTransaction.status == "paid",
+            PosTransaction.created_at >= start_date, PosTransaction.created_at <= end_date)) or 0
+        if with_points:
+            total += points_used_cents(self.session, studio_id, start_date, end_date, user_id)
         return int(total)
 
     def get_user_payroll_summary(

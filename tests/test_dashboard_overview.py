@@ -76,6 +76,8 @@ def test_the_overview_is_the_business_own_numbers(client, db_session):
 
     assert o["revenue"]["month_cents"] == 35_000                      # 300 − 50 + 100 (no points, no other business)
     assert o["revenue"]["month_change_pct"] == 250                    # against ₪100 the same days last month
+    # what was paid with points is beside the money, never in it (the owner, 2026-12-31)
+    assert o["club_month"] == {"points_cents": 7_000, "with_points_cents": 42_000}
     days = o["revenue"]["days"]
     assert len(days) == 30 and days[-1]["date"] == now.date().isoformat() and days[-1]["cents"] == 35_000
     assert o["revenue"]["last_30_cents"] == sum(d["cents"] for d in days)
@@ -95,6 +97,7 @@ def test_nothing_to_compare_with_is_said_so_not_made_up(client, db_session):
     o = client.get("/api/dashboard/overview", headers=h).json()
     assert o["revenue"]["month_change_pct"] is None and o["revenue"]["last_30_change_pct"] is None
     assert o["appointments"]["today_change_pct"] is None and o["leads"]["last_7_change_pct"] is None
+    assert o["club_month"] is None                                    # no club in the plan, no points used
     assert o["revenue"]["month_cents"] == 0 and o["appointments"]["today"] == [] and o["leads"]["recent"] == []
 
 
@@ -129,4 +132,35 @@ def test_the_month_starts_on_its_first_day_last_month_never_counted(client, db_s
     assert sum(d["cents"] for d in md) == o["month_cents"]
     # the last 30 days are their own stretch — last month's payment is in them when it falls inside
     in_30 = (now.date() - (month_start - timedelta(minutes=1)).date()).days < 30
-    assert o["last_30_cents"] == (52_000 if in_30 else 12_000)
+    # (on the 31st the 30 days start on the 2nd, so this month's payment on the 1st is out of them)
+    assert o["last_30_cents"] == (40_000 if in_30 else 0) + (12_000 if now.day <= 30 else 0)
+
+
+def test_points_used_at_the_till_and_what_was_cancelled(client, db_session):
+    """Points paid at the till count too; a cancelled sale's or payment's points, last month's and another's don't."""
+    from app.models.client_points_ledger import ClientPointsLedger
+    h, s, owner, c = _studio(client, db_session, "ov6")
+    now = datetime.now(TZ)
+    before = TZ.localize(datetime(now.year, now.month, 1)) - timedelta(minutes=5)
+
+    def sale(points, status="paid", at=None):
+        t = PosTransaction(studio_id=s.id, client_id=c.id, total_cents=10_000, discount_cents=points * 100, method="cash",
+                           status=status, **({"created_at": at} if at else {}))
+        db_session.add(t)
+        db_session.flush()
+        db_session.add(ClientPointsLedger(studio_id=s.id, client_id=c.id, pos_transaction_id=t.id, delta_points=-points, reason="מימוש נקודות בקופה"))
+        db_session.add(ClientPointsLedger(studio_id=s.id, client_id=c.id, pos_transaction_id=t.id, delta_points=5, reason="רכישה בקופה"))
+    sale(50)
+    sale(30, status="void")
+    sale(20, at=before)
+    a = Appointment(studio_id=s.id, client_id=c.id, artist_id=owner.id, title="x", status="done", starts_at=now, ends_at=now)
+    db_session.add(a)
+    db_session.flush()
+    points = dict(studio_id=s.id, client_id=c.id, appointment_id=a.id, type="payment", method="other", amount_cents=4_000)
+    db_session.add_all([Payment(**points, status="paid", notes="[מערכת] הלקוח מימש 40 ש״ח באמצעות נקודות מועדון"),
+                        Payment(**points, status="void", notes="[מערכת] הלקוח מימש 40 ש״ח באמצעות נקודות מועדון"),
+                        Payment(**points, status="paid", notes="[מערכת] קופון X — 10% הנחה")])          # a coupon isn't points
+    db_session.commit()
+    o = client.get("/api/dashboard/overview", headers=h).json()
+    assert o["revenue"]["month_cents"] == 10_000
+    assert o["club_month"] == {"points_cents": 9_000, "with_points_cents": 19_000}

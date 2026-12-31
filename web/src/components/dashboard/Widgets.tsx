@@ -6,7 +6,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import {
-    CalendarDays, ChartColumn, Camera, CircleCheck, Compass, MessageCircle, Music2, PencilLine, Search, ThumbsUp, Users,
+    CalendarDays, ChartColumn, Camera, CircleCheck, Compass, Gem, MessageCircle, Music2, PencilLine, Search, ThumbsUp, Users,
     type LucideIcon,
 } from "lucide-react";
 import { ICON_STROKE } from "@/lib/design";
@@ -163,6 +163,28 @@ export function RevenueChart({ monthDays, days30, total30, change30 }: {
                     </figcaption>
                 )}
             </figure>
+        </Widget>
+    );
+}
+
+// ── what was paid with club points this month ──
+export type ClubMonth = { points_cents: number; with_points_cents: number };
+
+/** Two separate sums — the money that came in, and with what was paid in points (the owner, 2026-12-31). */
+export function ClubPoints({ club, moneyCents }: { club: ClubMonth; moneyCents: number }) {
+    const row = (label: string, cents: number, note?: string) => (
+        <div className="flex items-baseline justify-between gap-3 py-2.5">
+            <dt className="min-w-0 text-sm text-ink">{label}{note && <span className="block text-xs text-ink-muted">{note}</span>}</dt>
+            <dd className="shrink-0 text-lg font-black tabular-nums text-ink" dir="ltr">{ils(cents)}</dd>
+        </div>
+    );
+    return (
+        <Widget title={tx("נקודות מועדון החודש")} icon={Gem}>
+            <dl className="divide-y divide-line">
+                {row(tx("נוצלו בנקודות"), club.points_cents)}
+                {row(tx("הכנסות בלי הנקודות"), moneyCents, tx("כסף שנכנס בפועל"))}
+                {row(tx("הכנסות עם הנקודות"), club.with_points_cents)}
+            </dl>
         </Widget>
     );
 }

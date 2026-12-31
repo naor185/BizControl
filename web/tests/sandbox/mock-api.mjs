@@ -125,6 +125,7 @@ const todays = D.APPOINTMENTS.filter(a => a.starts_at.slice(0, 10) === D.TODAY |
 get(/^\/api\/dashboard\/overview$/, () => ({
     first_name: "דנה", cover_url: null,
     revenue: { month_cents: 1845000, month_change_pct: 12, month_days: [], days: [], last_30_cents: 2310000, last_30_change_pct: 8 },
+    club_month: { points_cents: 12000, with_points_cents: 1857000 },
     appointments: { today: todays.map(a => ({ id: a.id, starts_at: a.starts_at, ends_at: a.ends_at, client_name: a.client_name, title: a.title,
         artist_name: a.artist_name, status: a.status })), today_count: todays.length, today_change_pct: null },
     leads: { last_7: D.LEADS.length, last_7_change_pct: null, recent: D.LEADS },
