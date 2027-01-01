@@ -59,6 +59,7 @@ export default function SiteFooter() {
                 <div className="s-footer__bottom">
                     <span>© {new Date().getFullYear()} BizControl</span>
                     <span>BizFind הוא שירות של BizControl</span>
+                    <span>BizControl מופעלת על ידי כהן נאור ישראל</span>
                 </div>
             </div>
         </footer>
