@@ -823,6 +823,10 @@ export default function AdminPage() {
                         <Database className="h-4 w-4" aria-hidden /> {tx("ייבוא נתונים")}
                     </a>
                     <a
+                        href="/admin/portal-listings"
+                        className="px-4 py-2 rounded-xl text-sm font-semibold text-slate-400 hover:text-white"
+                    >ניהול פורטל</a>
+                    <a
                         href="/admin/business-import"
                         className="px-4 py-2 rounded-xl text-sm font-semibold transition-colors text-slate-400 hover:text-white inline-flex items-center gap-1.5"
                     >

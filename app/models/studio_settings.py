@@ -260,6 +260,7 @@ class StudioSettings(Base):
     same_day_reminder_wa_template: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     # ── Marketplace (Phase 4) ─────────────────────────────────────────────────
+    marketplace_admin_hidden: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="false")
     marketplace_visible: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="false")
     marketplace_description: Mapped[str | None] = mapped_column(Text, nullable=True)
     marketplace_city: Mapped[str | None] = mapped_column(String(64), nullable=True)

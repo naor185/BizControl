@@ -79,7 +79,7 @@ def _verify_claim_token(token: str, business_id: str) -> str:
 
 def _get_business_or_404(db: Session, business_id: str):
     row = db.execute(
-        text("SELECT id, name, category, city, address, phone, claim_status FROM businesses WHERE id = :id"),
+        text("SELECT id, name, category, city, address, phone, claim_status FROM businesses WHERE id = :id AND marketplace_admin_hidden = false"),
         {"id": business_id},
     ).fetchone()
     if not row:
@@ -113,7 +113,7 @@ def list_businesses(
 ):
     """Public — unclaimed businesses only. Claimed ones already appear via the
     normal /api/marketplace search (sourced from the real studios table)."""
-    conditions = ["claim_status = 'unclaimed'"]
+    conditions = ["claim_status = 'unclaimed' AND marketplace_admin_hidden = false"]
     params: dict = {"limit": min(limit, 50), "offset": offset}
     if q:
         conditions.append("name ILIKE :q")
@@ -154,7 +154,7 @@ def _get_or_lookup_google_place_id(db: Session, business_id: str, name: str, add
     app/services/google_places.py for why the place_id (only) is safe to
     cache indefinitely while photos/hours are not."""
     existing = db.execute(
-        text("SELECT external_id FROM business_sources WHERE business_id=:bid AND source='google'"),
+        text("SELECT external_id FROM business_sources WHERE business_id=:bid AND source='google' AND EXISTS (SELECT 1 FROM businesses WHERE id=:bid AND marketplace_admin_hidden=false)"),
         {"bid": business_id},
     ).fetchone()
     if existing:
@@ -182,7 +182,7 @@ def get_business(slug: str, db: Session = Depends(get_db)):
         text("""
             SELECT id, slug, name, category, city, address, phone, latitude, longitude,
                    description, opening_hours, claim_status
-            FROM businesses WHERE slug = :slug
+            FROM businesses WHERE slug = :slug AND marketplace_admin_hidden = false AND NOT EXISTS (SELECT 1 FROM studio_settings ss WHERE ss.studio_id = businesses.claimed_studio_id AND ss.marketplace_admin_hidden)
         """),
         {"slug": slug},
     ).fetchone()
@@ -222,7 +222,7 @@ def get_business_photo(business_id: str, index: int, db: Session = Depends(get_d
     from app.services.google_places import get_place_details, get_place_photo
 
     src = db.execute(
-        text("SELECT external_id FROM business_sources WHERE business_id=:bid AND source='google'"),
+        text("SELECT external_id FROM business_sources WHERE business_id=:bid AND source='google' AND EXISTS (SELECT 1 FROM businesses WHERE id=:bid AND marketplace_admin_hidden=false)"),
         {"bid": business_id},
     ).fetchone()
     if not src:

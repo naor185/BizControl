@@ -10,7 +10,7 @@ import { SITE, areaPath, findArea, jsonForScript } from "@/lib/seo";
 // app/services/bizfind_areas.py). Drawn on the server, so Google reads all of it: the businesses, how many book
 // online, the rating, the services and their prices, the nearby pages. Told to Google only from two businesses up.
 
-export const revalidate = 600;
+export const dynamic = "force-dynamic";
 
 type Business = { slug: string; name: string; is_claimed: boolean; logo_url: string | null; cover_url: string | null;
     address: string | null; description: string | null; self_booking_enabled: boolean; avg_rating: number | null; review_count: number };
@@ -24,7 +24,7 @@ async function load({ params }: Params): Promise<Page | null> {
     const area = await findArea(params.type, params.city);
     if (!area) return null;
     try {
-        const res = await fetch(`${API}/api/marketplace/areas/${encodeURIComponent(area.type)}/${encodeURIComponent(area.city)}`, { next: { revalidate: 600 } });
+        const res = await fetch(`${API}/api/marketplace/areas/${encodeURIComponent(area.type)}/${encodeURIComponent(area.city)}`, { cache: "no-store" });
         return res.ok ? await res.json() : null;
     } catch {
         return null;

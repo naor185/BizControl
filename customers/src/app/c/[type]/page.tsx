@@ -8,7 +8,7 @@ import { SITE, areaPath, jsonForScript, loadAreas } from "@/lib/seo";
 // A business field across the country — every city BizFind has it in, each leading to its "field + city" page
 // (app/c/[type]/[city]/page.tsx). Drawn on the server; told to Google from two businesses up.
 
-export const revalidate = 600;
+export const dynamic = "force-dynamic";
 
 type Params = { params: { type: string } };
 

@@ -830,7 +830,7 @@ def search_marketplace(
         .where(
             Studio.is_active == True,  # noqa
             Studio.is_platform == False,  # noqa
-            StudioSettings.marketplace_visible == True,  # noqa
+            StudioSettings.marketplace_visible == True, StudioSettings.marketplace_admin_hidden == False,  # noqa
             studio_site_live(),  # an archived studio (subscription ended) drops out of BizFind
         )
     )
@@ -887,7 +887,7 @@ def search_marketplace(
     # in the browser.
     remaining = max(limit - len(result), 0)
     if remaining:
-        conditions = ["b.claim_status = 'unclaimed'"]
+        conditions = ["b.claim_status = 'unclaimed' AND marketplace_admin_hidden = false"]
         params: dict = {"limit": remaining}
         if q:
             conditions.append("b.name ILIKE :q")
@@ -938,7 +938,7 @@ def sitemap_entries(db: Session = Depends(get_db)):
         select(Studio.slug, Studio.business_type, StudioSettings.marketplace_city)
         .join(StudioSettings, StudioSettings.studio_id == Studio.id)
         .where(Studio.is_active == True, Studio.is_platform == False,  # noqa: E712
-               StudioSettings.marketplace_visible == True, studio_site_live())  # noqa: E712
+               StudioSettings.marketplace_visible == True, StudioSettings.marketplace_admin_hidden == False, studio_site_live())  # noqa: E712
         .order_by(Studio.slug)
     ).all()
     return [{"slug": slug, "business_type": bt or "other", "city": (city or "").strip() or None} for slug, bt, city in rows if slug]
@@ -983,14 +983,14 @@ def get_categories(db: Session = Depends(get_db)):
     studio_counts = db.execute(
         select(Studio.business_type, func.count(Studio.id))
         .join(StudioSettings, StudioSettings.studio_id == Studio.id)
-        .where(Studio.is_active == True, StudioSettings.marketplace_visible == True, studio_site_live())  # noqa
+        .where(Studio.is_active == True, StudioSettings.marketplace_visible == True, StudioSettings.marketplace_admin_hidden == False, studio_site_live())  # noqa
         .group_by(Studio.business_type)
     ).all()
     for bt, count in studio_counts:
         counts[bt or "other"] = counts.get(bt or "other", 0) + count
 
     business_counts = db.execute(
-        text("SELECT category, COUNT(*) FROM businesses WHERE claim_status='unclaimed' GROUP BY category")
+        text("SELECT category, COUNT(*) FROM businesses WHERE claim_status='unclaimed' AND marketplace_admin_hidden=false GROUP BY category")
     ).all()
     for category, count in business_counts:
         counts[category or "other"] = counts.get(category or "other", 0) + count
@@ -1070,6 +1070,8 @@ def get_studio_profile(slug: str, db: Session = Depends(get_db), authorization: 
     raise_if_archived(db, studio)
 
     settings = db.get(StudioSettings, studio.id)
+    if settings and settings.marketplace_admin_hidden:
+        raise HTTPException(404, "Studio not found")
     if not settings or not settings.marketplace_visible:
         raise HTTPException(403, "Profile not public")
 
@@ -1166,7 +1168,7 @@ def _get_unclaimed_business_profile(db: Session, slug: str) -> Optional[dict]:
         text("""
             SELECT id, slug, name, category, city, address, phone, latitude, longitude,
                    description, opening_hours, claim_status
-            FROM businesses WHERE slug = :slug
+            FROM businesses WHERE slug = :slug AND marketplace_admin_hidden = false
         """),
         {"slug": slug},
     ).fetchone()

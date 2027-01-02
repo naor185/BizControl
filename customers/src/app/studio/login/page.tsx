@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { API } from "@/lib/api";
 import { BIZCONTROL_URL } from "@/lib/sites";
 import { getStudioToken, setStudioToken } from "@/lib/handoff";
+import { setPortalAdminToken } from "@/components/PortalAdmin";
 
 // Keep old business sign-in links working, without presenting a second form.
 // A code is passed only as a fragment, removed before exchange, and is
@@ -15,7 +16,9 @@ export default function StudioLoginPage() {
     useEffect(() => {
         if (attempted.current) return;
         attempted.current = true;
-        const code = new URLSearchParams(window.location.hash.slice(1)).get("handoff");
+        const params = new URLSearchParams(window.location.hash.slice(1));
+        const code = params.get("handoff");
+        const portalAdmin = params.get("portal_admin") === "1";
         if (!code) {
             window.location.replace(getStudioToken() ? "/studio/dashboard" : centralLogin);
             return;
@@ -29,6 +32,13 @@ export default function StudioLoginPage() {
             if (!response.ok) throw new Error("handoff");
             const data = await response.json();
             if (typeof data.access_token !== "string" || !data.access_token) throw new Error("handoff");
+            if (portalAdmin) {
+                const check = await fetch(API + "/api/admin/portal-listings/access", { headers: { Authorization: "Bearer " + data.access_token }, cache: "no-store" });
+                if (!check.ok || !(await check.json()).allowed) throw new Error("admin");
+                setPortalAdminToken(data.access_token);
+                window.location.replace("/");
+                return;
+            }
             setStudioToken(data.access_token);
             window.location.replace("/studio/dashboard");
         }).catch(() => setFailed(true));

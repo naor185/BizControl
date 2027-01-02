@@ -3604,3 +3604,56 @@ def delete_business(business_id: str, admin: User = Depends(require_superadmin),
     db.execute(text("DELETE FROM businesses WHERE id=:id"), {"id": business_id})
     db.commit()
     return {"ok": True}
+
+
+# Reversible portal moderation, independent of owner's listing visibility.
+class PortalVisibilityIn(BaseModel):
+    hidden: bool
+
+@router.get("/portal-listings/access")
+def portal_moderation_access(admin: User = Depends(require_superadmin)):
+    return {"allowed": True}
+
+@router.get("/portal-listings")
+def portal_listings(q: str = "", hidden_only: bool = False, offset: int = 0,
+                    admin: User = Depends(require_superadmin), db: Session = Depends(get_db)):
+    rows = db.execute(text("""
+        SELECT * FROM (
+          SELECT s.id, s.name, s.slug, 'studio' AS kind, ss.marketplace_admin_hidden AS hidden,
+                 ss.marketplace_visible AS owner_visible
+          FROM studios s JOIN studio_settings ss ON ss.studio_id=s.id
+          WHERE NOT s.is_platform AND (ss.marketplace_visible OR ss.marketplace_admin_hidden)
+          UNION ALL
+          SELECT b.id, b.name, b.slug, 'import' AS kind, b.marketplace_admin_hidden AS hidden, true AS owner_visible
+          FROM businesses b WHERE b.claim_status='unclaimed'
+        ) listings
+        WHERE (NOT :hidden_only OR hidden) AND (name ILIKE :q OR slug ILIKE :q)
+        ORDER BY hidden DESC, name, kind, id LIMIT 101 OFFSET :offset
+    """), {"q": f"%{q[:120]}%", "hidden_only": hidden_only, "offset": max(offset, 0)}).mappings().all()
+    return {"listings": [dict(r) for r in rows[:100]], "has_more": len(rows)>100}
+
+@router.patch("/portal-listings/{kind}/{listing_id}")
+def portal_visibility(kind: str, listing_id: uuid.UUID, payload: PortalVisibilityIn,
+                      admin: User = Depends(require_superadmin), db: Session = Depends(get_db)):
+    studio = None
+    if kind == "studio":
+        studio = db.get(Studio, listing_id)
+        if not studio or studio.is_platform:
+            raise HTTPException(404, "Listing not found")
+        settings = db.get(StudioSettings, listing_id)
+        if not settings:
+            raise HTTPException(404, "Listing not found")
+        settings.marketplace_admin_hidden = payload.hidden
+    elif kind == "import":
+        row = db.execute(text("""
+            UPDATE businesses SET marketplace_admin_hidden=:hidden
+            WHERE id=:id AND claim_status='unclaimed' RETURNING id
+        """), {"id": listing_id, "hidden": payload.hidden}).first()
+        if not row:
+            raise HTTPException(404, "Listing not found")
+    else:
+        raise HTTPException(404, "Listing not found")
+    _audit(db, admin, "portal_listing_hide" if payload.hidden else "portal_listing_restore",
+           studio, {"kind": kind, "listing_id": str(listing_id)})
+    db.commit()
+    return {"hidden": payload.hidden}

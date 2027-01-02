@@ -176,6 +176,7 @@ def ensure_schema():
         # ── Phase 4: Marketplace ─────────────────────────────────────────────
         for stmt in [
             "ALTER TABLE studio_settings ADD COLUMN IF NOT EXISTS marketplace_visible BOOLEAN NOT NULL DEFAULT false",
+            "ALTER TABLE studio_settings ADD COLUMN IF NOT EXISTS marketplace_admin_hidden BOOLEAN NOT NULL DEFAULT false",
             "ALTER TABLE studio_settings ADD COLUMN IF NOT EXISTS marketplace_description TEXT",
             "ALTER TABLE studio_settings ADD COLUMN IF NOT EXISTS marketplace_city VARCHAR(64)",
             "ALTER TABLE studio_settings ADD COLUMN IF NOT EXISTS marketplace_cover_url TEXT",
@@ -1416,6 +1417,7 @@ def ensure_schema():
                 updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )
         """)
+        cur.execute("ALTER TABLE businesses ADD COLUMN IF NOT EXISTS marketplace_admin_hidden BOOLEAN NOT NULL DEFAULT false")
         cur.execute("CREATE INDEX IF NOT EXISTS ix_businesses_city_category ON businesses (city, category)")
         cur.execute("CREATE INDEX IF NOT EXISTS ix_businesses_claim_status ON businesses (claim_status)")
 

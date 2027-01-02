@@ -28,7 +28,7 @@ def _joined(db: Session):
     from app.models.studio_settings import StudioSettings
     return (select(Studio, StudioSettings).join(StudioSettings, StudioSettings.studio_id == Studio.id)
             .where(Studio.is_active == True, Studio.is_platform == False,  # noqa: E712
-                   StudioSettings.marketplace_visible == True, studio_site_live()))  # noqa: E712
+                   StudioSettings.marketplace_visible == True, StudioSettings.marketplace_admin_hidden == False, studio_site_live()))  # noqa: E712
 
 
 def areas(db: Session) -> list[dict]:
@@ -42,7 +42,7 @@ def areas(db: Session) -> list[dict]:
             c[0] += 1
             c[1] += 1
     for category, city, n in db.execute(text(
-            "SELECT category, city, count(*) FROM businesses WHERE claim_status = 'unclaimed' GROUP BY 1, 2")).all():
+            "SELECT category, city, count(*) FROM businesses WHERE claim_status = 'unclaimed' AND marketplace_admin_hidden = false GROUP BY 1, 2")).all():
         if _norm(city):
             counts[(category or "other", _norm(city))][0] += n
     types = type_lookup(db)
@@ -79,7 +79,7 @@ def area_page(db: Session, business_type: str, city: str) -> dict | None:
             SELECT b.id, b.slug, b.name, b.address, b.description,
                    (SELECT 1 FROM business_sources bs WHERE bs.business_id = b.id AND bs.source = 'google') AS has_google
             FROM businesses b
-            WHERE b.claim_status = 'unclaimed' AND b.category = :t AND lower(btrim(coalesce(b.city, ''))) = :c
+            WHERE b.claim_status = 'unclaimed' AND marketplace_admin_hidden = false AND b.category = :t AND lower(btrim(coalesce(b.city, ''))) = :c
             ORDER BY b.name"""), {"t": business_type, "c": city.lower()}).all():
         businesses.append({
             "slug": b.slug, "name": b.name, "is_claimed": False, "logo_url": None,

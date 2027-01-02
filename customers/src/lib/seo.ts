@@ -26,7 +26,7 @@ const SCHEMA_TYPE: Record<string, string> = {
 /** The business as BizFind shows it — null when it isn't shown (hidden, archived, not found). Cached ten minutes. */
 export async function loadBusiness(slug: string): Promise<SeoBusiness | null> {
     try {
-        const res = await fetch(`${API}/api/marketplace/${encodeURIComponent(slug)}`, { next: { revalidate: 600 } });
+        const res = await fetch(`${API}/api/marketplace/${encodeURIComponent(slug)}`, { cache: "no-store" });
         if (!res.ok) return null;
         const b = await res.json();
         // a directory business that hasn't joined comes with fewer fields
@@ -103,7 +103,7 @@ export const areaPath = (type: string, city: string) => `/c/${encodeURIComponent
 
 export async function loadAreas(): Promise<Area[]> {
     try {
-        const res = await fetch(`${API}/api/marketplace/areas`, { next: { revalidate: 600 } });
+        const res = await fetch(`${API}/api/marketplace/areas`, { cache: "no-store" });
         return res.ok ? await res.json() : [];
     } catch {
         return [];

@@ -6,6 +6,7 @@ import PushRegistrar from "@/components/PushRegistrar";
 import BackButtonHandler from "@/components/BackButtonHandler";
 import ThemeProvider from "@/components/ThemeProvider";
 import { API } from "@/lib/api";
+import { PortalAdminProvider } from "@/components/PortalAdmin";
 import { bizfindVars } from "@/lib/bizfindVars";
 import type { PlatformTheme } from "@/lib/usePlatformTheme";
 import PlatformThemeProvider from "@/components/PlatformThemeProvider";
@@ -107,7 +108,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                 <PushRegistrar />
                 <BackButtonHandler />
                 <Reveal />
-                {children}
+                <PortalAdminProvider>{children}</PortalAdminProvider>
                 <ConsumerBottomNav />
                 </PlatformThemeProvider>
             </body>
