@@ -33,8 +33,11 @@ export default function StudioLoginPage() {
             const data = await response.json();
             if (typeof data.access_token !== "string" || !data.access_token) throw new Error("handoff");
             if (portalAdmin) {
+                if (data.refresh_token != null) throw new Error("admin scope");
                 const check = await fetch(API + "/api/admin/portal-listings/access", { headers: { Authorization: "Bearer " + data.access_token }, cache: "no-store" });
-                if (!check.ok || !(await check.json()).allowed) throw new Error("admin");
+                if (!check.ok) throw new Error("admin");
+                const capability = await check.json();
+                if (!capability.allowed || !capability.scoped) throw new Error("admin scope");
                 setPortalAdminToken(data.access_token);
                 window.location.replace("/");
                 return;

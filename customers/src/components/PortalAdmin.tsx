@@ -18,12 +18,12 @@ export function PortalAdminProvider({children}:{children:ReactNode}){
     const [allowed,setAllowed]=useState(false);
     useEffect(()=>{
         let live=true;
-        const refresh=()=>{ if(!token()){setAllowed(false);return;} adminRequest("/api/admin/portal-listings/access").then(data=>{if(live)setAllowed(data.allowed===true);}).catch(()=>{if(live)setAllowed(false);}); };
+        const refresh=()=>{ if(!token()){setAllowed(false);return;} adminRequest("/api/admin/portal-listings/access").then(data=>{if(live)setAllowed(data.allowed===true && data.scoped===true);}).catch(()=>{if(live)setAllowed(false);}); };
         refresh();
         window.addEventListener("focus",refresh);
         return ()=>{live=false;window.removeEventListener("focus",refresh);};
     },[]);
-    return <Context.Provider value={allowed}>{allowed&&<div role="status" style={{display:"flex",justifyContent:"center",gap:12,padding:8,background:"#fef3c7",color:"#78350f",fontSize:13}}>מצב ניהול פורטל <button type="button" onClick={()=>{sessionStorage.removeItem(KEY);setAllowed(false);}} style={{textDecoration:"underline",cursor:"pointer"}}>סיום מצב ניהול</button></div>}{children}</Context.Provider>;
+    return <Context.Provider value={allowed}>{allowed&&<div role="status" style={{display:"flex",justifyContent:"center",gap:12,padding:8,background:"#e0f2fe",color:"#075985",fontSize:13}}>מצב ניהול פורטל <button type="button" onClick={()=>{sessionStorage.removeItem(KEY);setAllowed(false);}} style={{textDecoration:"underline",cursor:"pointer"}}>סיום מצב ניהול</button></div>}{children}</Context.Provider>;
 }
 export function PortalAdminRemoveButton({id,isClaimed,name,onRemoved}:{id:string;isClaimed:boolean;name:string;onRemoved:()=>void}){
     const allowed=useContext(Context);

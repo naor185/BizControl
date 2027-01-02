@@ -13,14 +13,15 @@ from app.utils.logger import get_logger
 
 log = get_logger(__name__)
 
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form, Request
+from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 from sqlalchemy import select, func, extract, text
 from pydantic import BaseModel
 from argon2 import PasswordHasher
 
 from app.core.database import get_db
-from app.core.auth_deps import get_current_user
+from app.core.auth_deps import get_current_user, bearer
 from app.core.security import create_access_token, create_set_password_token
 from app.core.features import PERIOD_TYPES, ON_EXCEED_ACTIONS
 from app.utils.email_utils import send_email_sync
@@ -3610,9 +3611,61 @@ def delete_business(business_id: str, admin: User = Depends(require_superadmin),
 class PortalVisibilityIn(BaseModel):
     hidden: bool
 
+def require_portal_moderator(
+    request: Request, creds: HTTPAuthorizationCredentials = Depends(bearer),
+    db: Session = Depends(get_db),
+) -> tuple[User, bool]:
+    """Only portal moderation accepts the limited token. The central auth
+    dependency rejects this token type everywhere else."""
+    from app.core.security import decode_token, issued_before
+    from app.core import superadmin_2fa
+    if not creds:
+        raise HTTPException(401, "Missing token")
+    try:
+        data = decode_token(creds.credentials)
+    except Exception:
+        raise HTTPException(401, "Invalid token")
+    if data.get("type") != "portal_moderation":
+        user = require_superadmin(get_current_user(request, creds, db))
+        if getattr(user, "impersonated_by", None):
+            raise HTTPException(403, "Real superadmin required")
+        return user, False
+    try:
+        uid, sid = uuid.UUID(data["user_id"]), uuid.UUID(data["studio_id"])
+    except (ValueError, TypeError, KeyError):
+        raise HTTPException(401, "Invalid token payload")
+    user = db.scalar(select(User).where(User.id == uid, User.studio_id == sid, User.is_active == True))
+    if not user or issued_before(data, user.password_changed_at):
+        raise HTTPException(401, "Session revoked")
+    if user.role != "superadmin" or superadmin_2fa.needs_setup(user):
+        raise HTTPException(403, "Super admin access required")
+    return user, True
+
+
+@router.post("/portal-listings/create-handoff")
+def portal_moderation_handoff(admin: User = Depends(require_superadmin), db: Session = Depends(get_db)):
+    """A one-time 2-minute exchange code with a 30-minute scoped token.
+    No regular access or refresh token crosses into the public portal."""
+    import jwt
+    from app.core.security import JWT_SECRET, JWT_ALG
+    if getattr(admin, "impersonated_by", None):
+        raise HTTPException(403, "Real superadmin required")
+    now = datetime.now(timezone.utc)
+    token = jwt.encode({
+        "user_id": str(admin.id), "studio_id": str(admin.studio_id),
+        "type": "portal_moderation", "iat": now.timestamp(),
+        "exp": now + timedelta(minutes=30),
+    }, JWT_SECRET, algorithm=JWT_ALG)
+    row = db.execute(text("INSERT INTO auth_handoff_codes (token, refresh_token) VALUES (:t, NULL) RETURNING code"),
+                     {"t": token}).one()
+    _audit(db, admin, "portal_moderation_session")
+    db.commit()
+    return {"code": str(row[0])}
+
+
 @router.get("/portal-listings/access")
-def portal_moderation_access(admin: User = Depends(require_superadmin)):
-    return {"allowed": True}
+def portal_moderation_access(moderator: tuple[User, bool] = Depends(require_portal_moderator)):
+    return {"allowed": True, "scoped": moderator[1]}
 
 @router.get("/portal-listings")
 def portal_listings(q: str = "", hidden_only: bool = False, offset: int = 0,
@@ -3622,7 +3675,7 @@ def portal_listings(q: str = "", hidden_only: bool = False, offset: int = 0,
           SELECT s.id, s.name, s.slug, 'studio' AS kind, ss.marketplace_admin_hidden AS hidden,
                  ss.marketplace_visible AS owner_visible
           FROM studios s JOIN studio_settings ss ON ss.studio_id=s.id
-          WHERE NOT s.is_platform AND (ss.marketplace_visible OR ss.marketplace_admin_hidden)
+          WHERE NOT s.is_platform
           UNION ALL
           SELECT b.id, b.name, b.slug, 'import' AS kind, b.marketplace_admin_hidden AS hidden, true AS owner_visible
           FROM businesses b WHERE b.claim_status='unclaimed'
@@ -3634,7 +3687,10 @@ def portal_listings(q: str = "", hidden_only: bool = False, offset: int = 0,
 
 @router.patch("/portal-listings/{kind}/{listing_id}")
 def portal_visibility(kind: str, listing_id: uuid.UUID, payload: PortalVisibilityIn,
-                      admin: User = Depends(require_superadmin), db: Session = Depends(get_db)):
+                      moderator: tuple[User, bool] = Depends(require_portal_moderator), db: Session = Depends(get_db)):
+    admin, scoped = moderator
+    if scoped and not payload.hidden:
+        raise HTTPException(403, "Restore requires the main superadmin session")
     studio = None
     if kind == "studio":
         studio = db.get(Studio, listing_id)
