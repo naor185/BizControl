@@ -23,7 +23,7 @@ export const LEGAL = {
     support: `${BIZFIND}/support`,
 };
 
-export type PlanFeature = { key: string; label: string; enabled: boolean; limit: number | null };
+export type PlanFeature = { key: string; label: string; enabled: boolean; limit: number | null; period?: string | null; field_bound?: boolean };
 export type Plan = { key: string; label: string; price_ils: number; days: number; is_trial: boolean; features: PlanFeature[] };
 export type BusinessType = { key: string; label: string; icon?: string | null; color?: string | null; directory_only?: boolean };
 
@@ -65,5 +65,7 @@ export const shekels = (n: number) => `₪${Math.round(n).toLocaleString("he-IL"
 
 /** A feature's line on a plan card: "עד 2 אנשי צוות" when it has a limit, else its label */
 export function featureLine(f: PlanFeature): string {
-    return f.limit ? `${f.label}: עד ${f.limit}` : f.label;
+    const periods: Record<string, string> = { monthly: "בחודש", daily: "ביום", weekly: "בשבוע", yearly: "בשנה" };
+    const suffix = f.field_bound ? " (לפי תחום העסק)" : "";
+    return (f.limit !== null ? `${f.label}: עד ${f.limit}${periods[f.period || ""] ? " " + periods[f.period || ""] : ""}` : f.label) + suffix;
 }

@@ -6,24 +6,16 @@ import { GLASS_CARD, PRIMARY_BTN } from "@/lib/look";
 
 const API = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
 
-// Hand-written marketing bullets, keyed by plan id — kept separate from
-// price, which now comes from the real plans table (GET /api/marketplace/
-// plans) below. This page used to hardcode its own price copy independent
-// of the Plan Management Center (a third disconnected source, alongside
-// the ones already unified in the backend) — an admin's price change here
-// would never have shown up on the page a prospect actually sees.
-// The plans as sold from October 2026 (owner, 2026-10-10). What each plan includes in the system itself — the
-// Plan Management Center (BizControl's billing page lists it from there).
-const BIZCONTROL_FEATURES: Record<string, string[]> = {
-    starter: ["יומן, לקוחות, קופה וקבלות", "עד 2 אנשי צוות (כולל בעל העסק)", "פרופיל ב-BizFind וקביעת תור אונליין",
-              "400 הודעות WhatsApp בחודש", "עד 10 תפוצות בחודש", "רשימת המתנה, שכר עובדים ודוחות"],
-    pro: ["כל מה שבעסק קטן", "עד 5 אנשי צוות (כולל בעל העסק)", "1,500 הודעות WhatsApp בחודש", "מועדון לקוחות, קאשבק וקופון יום הולדת",
-          "קופונים, גיפט קארד וכרטיס בארנק", "שיעורים, מנויים וכרטיסיות", "סריקת חשבוניות ב-AI"],
-    enterprise: ["כל מה שבפרו", "אנשי צוות ללא הגבלה, עד 3 סניפים", "8,000 הודעות WhatsApp בחודש", "תמיכה בעדיפות והקמה מלווה"],
-};
-const BIZCONTROL_BADGE: Record<string, string | null> = { starter: null, pro: "הכי פופולרי", enterprise: null };
-
-type ApiPlan = { key: string; label: string; price_ils: number; days: number; is_trial: boolean; scope_bizcontrol: boolean };
+// The same live Super Admin features used by the main marketing website.
+type Feature = { key: string; label: string; enabled: boolean; limit: number | null; period?: string | null; field_bound?: boolean };
+type ApiPlan = { key: string; label: string; price_ils: number; days: number; is_trial: boolean; scope_bizcontrol: boolean; features: Feature[] };
+function summarize(features: Feature[]) {
+    const priority = ["crm", "calendar", "pos", "online_booking", "staff_seats", "whatsapp", "invoice_ai_scan", "customer_club", "multi_location"];
+    const rank = (key: string) => { const i = priority.indexOf(key); return i < 0 ? priority.length : i; };
+    const periods: Record<string, string> = { monthly: "בחודש", daily: "ביום", weekly: "בשבוע", yearly: "בשנה" };
+    return features.filter(f => f.enabled).sort((a,b)=>rank(a.key)-rank(b.key)).slice(0,9).map(f =>
+        f.label + (f.limit !== null ? `: עד ${f.limit}${periods[f.period || ""] ? " " + periods[f.period || ""] : ""}` : "") + (f.field_bound ? " (לפי תחום העסק)" : ""));
+}
 
 function PlanCard({
     tier,
@@ -63,7 +55,7 @@ function PlanCard({
                 ))}
             </ul>
             <Link
-                href={`/for-business/register?plan=${tier.key}`}
+                href={tier.key === "enterprise" ? "mailto:support@biz-control.com?subject=BizControl%20Enterprise" : "/for-business/register?plan=trial"}
                 style={{
                     display: "flex",
                     alignItems: "center",
@@ -80,7 +72,7 @@ function PlanCard({
                     transition: "opacity .15s",
                 }}
             >
-                התחילו עכשיו <ChevronLeft size={16} aria-hidden />
+                {tier.key === "enterprise" ? "דברו איתנו" : "התחילו חודש חינם"} <ChevronLeft size={16} aria-hidden />
             </Link>
         </div>
     );
@@ -103,8 +95,8 @@ export default function PricingPage() {
                             key: p.key,
                             label: p.label,
                             price: p.price_ils,
-                            badge: BIZCONTROL_BADGE[p.key] ?? null,
-                            features: BIZCONTROL_FEATURES[p.key] ?? [],
+                            badge: p.key !== "enterprise" && trial ? "חודש ראשון חינם" : null,
+                            features: summarize(p.features || []),
                         }))
                 );
             })
@@ -131,7 +123,7 @@ export default function PricingPage() {
                         בחרו את התוכנית המתאימה לכם
                     </h1>
                     <p className="bfx-rise" style={{ fontSize: "1.1rem", color: "var(--bf-muted)", maxWidth: 560, margin: "0 auto 1.75rem", ["--delay" as string]: "150ms" }}>
-                        כל מסלול מתחיל בחודש ראשון חינם: {trialDays} יום עם כל המערכת פתוחה, בלי כרטיס אשראי.
+                        עסק קטן ופרו מתחילים ב־{trialDays} ימי ניסיון ללא כרטיס אשראי. חברה גדולה מצטרפת דרך נציג.
                     </p>
 
                     {/* Trial banner */}
@@ -151,7 +143,7 @@ export default function PricingPage() {
                     <div data-reveal="" style={{ ...GLASS_CARD, borderRadius: 16, padding: "1.25rem 1.5rem", marginBottom: "1.75rem", maxWidth: 640, marginInline: "auto" }}>
                         <div style={{ fontWeight: 800, fontSize: "1.1rem", color: "var(--bf-text)", marginBottom: "0.3rem", display: "flex", alignItems: "center", gap: "0.35rem" }}><Zap size={18} aria-hidden /> BizFind + BizControl</div>
                         <div style={{ fontSize: "0.88rem", color: "var(--bf-muted)" }}>
-                            כל תוכנית כוללת הופעה בחיפוש BizFind + מערכת ניהול מלאה: יומן, CRM, קופה, חשבוניות ואוטומציות.
+                            כל תוכנית כוללת מערכת ניהול בהתאם לפיצ׳רים שבמסלול. הקופה זמינה גם בתקופת הניסיון; סליקת אשראי דרך המערכת דורשת חיבור נפרד ל־PayMe.
                         </div>
                     </div>
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "1.25rem", maxWidth: 1000, marginInline: "auto" }}>
@@ -171,7 +163,7 @@ export default function PricingPage() {
                 <div data-reveal="" style={{ ...GLASS_CARD, maxWidth: 640, margin: "0 auto", padding: "2rem" }}>
                     <h2 style={{ fontWeight: 800, fontSize: "1.2rem", marginBottom: "1.5rem", color: "var(--bf-text)" }}>שאלות נפוצות</h2>
                     {[
-                        ["מה כולל החודש החינמי?", `הכול. ${trialDays} יום עם כל המערכת פתוחה, כולל BizControl, בלי כרטיס אשראי.`],
+                        ["מה כולל החודש החינמי?", `${trialDays} ימי ניסיון, כולל קופה. סליקה דרך המערכת דורשת חיבור נפרד לספק.`],
                         ["מה קורה בסוף החודש?", "תקבלו התראה 7 ו-3 ימים לפני הסיום. בוחרים מסלול לפני שהחודש נגמר, אחרת הגישה למערכת נחסמת עד שבוחרים."],
                         ["האם הנתונים משותפים בין BizFind ל-BizControl?", "כן. שתי הפלטפורמות עובדות על אותה מערכת — נרשמים פעם אחת, הנתונים זמינים בכל מקום."],
                         ["אפשר לעבור מסלול?", "כן, בכל שלב."],

@@ -3,11 +3,11 @@ import { Check, Clock, Minus } from "lucide-react";
 import PlanCards from "@/components/site/PlanCards";
 import Faq, { OWNER_QUESTIONS } from "@/components/site/Faq";
 import ClosingBand from "@/components/site/ClosingBand";
-import { JOIN_URL, LEGAL, getPlans, type Plan } from "@/lib/site";
+import { JOIN_URL, LEGAL, getPlans, featureLine, type Plan } from "@/lib/site";
 
 export const metadata: Metadata = {
     title: "מחירים",
-    description: "מתחילים בחודש ראשון חינם, עם כל המערכת פתוחה. אחר כך בוחרים מסלול — לחודש, לפני מע״מ, בלי התחייבות.",
+    description: "שלושה מסלולים לעסק. עסק קטן ופרו מתחילים בחודש ראשון חינם; לחברה גדולה פונים לנציג.",
     alternates: { canonical: "/pricing" },
 };
 
@@ -30,7 +30,7 @@ export default async function PricingPage() {
         <>
             <section className="s-pagehead s-wrap s-enter">
                 <h1>מחירים</h1>
-                <p className="s-lead">מתחילים בחודש ראשון חינם, עם כל המערכת פתוחה. אחר כך בוחרים מסלול — לחודש, לפני מע״מ, בלי התחייבות.</p>
+                <p className="s-lead">עסק קטן ופרו: חודש ראשון חינם. חברה גדולה: הצטרפות עם נציג. הקופה כלולה בכל המסלולים, וסליקה מחייבת חיבור נפרד לספק.</p>
             </section>
 
             <section className="s-wrap" style={{ paddingBottom: "clamp(3.5rem, 2rem + 4vw, 6rem)" }}>
@@ -64,7 +64,7 @@ export default async function PricingPage() {
                                                 const f = p.features.find(x => x.key === r.key);
                                                 if (!p.features.length) return <td key={p.key} className="s-note">בהתאמה</td>;
                                                 if (!f || !f.enabled) return <td key={p.key}><Minus className="s-no" aria-label="לא כלול" /></td>;
-                                                return <td key={p.key}>{f.limit ? `עד ${f.limit}` : <Check className="s-yes" aria-label="כלול" />}</td>;
+                                                return <td key={p.key}>{f.limit !== null || f.field_bound ? featureLine(f) : <Check className="s-yes" aria-label="כלול" />}</td>;
                                             })}
                                         </tr>
                                     ))}

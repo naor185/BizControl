@@ -906,6 +906,13 @@ export default function PosPage() {
                     ))}
                 </div>
 
+                {method === "credit" && payme !== null && !payme.card && (
+                    <div data-clearing-locked role="status" className="rounded-control border border-line bg-surface-muted px-3 py-2 space-y-1">
+                        <p className="text-xs font-bold text-ink">{tx("סליקת אשראי במערכת אינה מחוברת")}</p>
+                        <p className="text-xs text-ink-muted">{tx("לחיבור סליקה דרך PayMe פנו לנציג. הקופה פתוחה גם ללא סליקה, וניתן לתעד תשלום שבוצע במסוף חיצוני.")}</p>
+                    </div>
+                )}
+
                 {/* credit through PayMe: the installments here, the card or Bit on the screen once "חיוב" is tapped */}
                 {method === "credit" && payme?.card && cart.length > 0 && (linkBlocked
                     ? <p className="rounded-control bg-warning-soft border border-warning/25 px-3 py-2 text-xs font-semibold text-warning">
@@ -939,10 +946,10 @@ export default function PosPage() {
                 ) : (
                     <button type="button" data-tour="pos-checkout" onClick={() => startSale("charge")} disabled={loading || cart.length === 0}
                         className="w-full bg-brand hover:bg-brand-hover disabled:opacity-50 text-on-brand font-bold py-3 rounded-card text-sm transition-all shadow-md active:scale-95">
-                        {loading ? tx("מעבד...") : tx("גבה ₪{0}", { 0: (total/100).toFixed(2) })}
+                        {loading ? tx("מעבד...") : tx("רישום תשלום שהתקבל ₪{0}", { 0: (total/100).toFixed(2) })}
                     </button>
                 )}
-                {client?.phone && cart.length > 0 && !linkBlocked && !(method === "credit" && payme?.card) && (
+                {client?.phone && cart.length > 0 && !linkBlocked && payme?.card && method !== "credit" && (
                     <InstallmentsPicker value={installments} onChange={setInstallments} amountCents={total} />
                 )}
                 {client?.phone && cart.length > 0 && (

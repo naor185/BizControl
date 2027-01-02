@@ -363,65 +363,56 @@ def verify_email(payload: VerifyEmailIn, db: Session = Depends(get_db)):
 
 @router.get("/plans")
 def get_plans(db: Session = Depends(get_db)):
-    """Public endpoint — returns available BizFind plans with their feature flags.
-    Reads the real plans table (Super Admin's Plan Management Center) instead
-    of the old hardcoded BIZFIND_PLANS dict — an admin editing a plan's price
-    or the trial's length here now actually shows up at signup, which it
-    never did before (two disconnected sources of the same facts). Same
-    response shape as before (key/label/price_ils/days/scope_bizcontrol/
-    is_trial/features) — zero frontend change needed (for-business/pricing,
-    web/onboarding both already read this endpoint).
-
-    is_purchasable OR id='trial' reproduces exactly the old dict's
-    membership (starter/pro/studio + trial) — free/enterprise/platform stay
-    excluded (never in the old dict either; admin/manually-assigned only),
-    and bizfind_basic/bizfind_pro stay excluded too since they're seeded
-    not-purchasable (they were previously excluded via a separate retired-
-    keys check — same outcome here, just via the same is_purchasable flag
-    already used to hide them from admin/packages).
-    Feature flags still come from bizfind_plan_features, keyed by the same
-    plan id string as before — unifying that separate features system is
-    out of scope for this pass (see project_bizfind_bizcontrol_unification
-    memory: 'unifying the two parallel plan/feature systems' is still a
-    later, larger step)."""
-    from app.models.module import Plan
+    """Public plans and capabilities from the actual Super Admin module matrix.
+    Keep the internal trial row for existing signup and subscription flows."""
+    from app.models.module import Plan, Module, PlanModule
 
     rows = db.query(Plan).filter(
         Plan.is_active == True,  # noqa: E712
         Plan.is_visible == True,  # noqa: E712
         Plan.scope_bizcontrol == True,  # noqa: E712
         (Plan.is_purchasable == True) | (Plan.id == "trial"),  # noqa: E712
-        Plan.kind == "management",                 # an advertising plan is sold apart (the commercial plan, T01)
+        Plan.kind == "management",
     ).order_by(Plan.sort_order).all()
+
+    modules = db.scalars(select(Module).where(Module.is_available == True).order_by(Module.sort_order, Module.name)).all()
+    by_id = {m.id: m for m in modules}
+    grants = {(r.plan, r.module_id): r for r in db.scalars(
+        select(PlanModule).where(PlanModule.plan.in_([p.id for p in rows]))
+    ).all()} if rows else {}
+
+    def included(plan_id, module):
+        # Match the real module engine: a nested capability requires its parent.
+        seen = set()
+        while module is not None and module.id not in seen:
+            seen.add(module.id)
+            if (plan_id, module.id) not in grants:
+                return False
+            if not module.parent_module_id:
+                return True
+            module = by_id.get(module.parent_module_id)
+        return False
 
     plans = []
     for p in rows:
-        features = db.execute(
-            text("""
-                SELECT feature_key, feature_label, is_enabled, limit_value
-                FROM bizfind_plan_features
-                WHERE plan_code = :plan
-                ORDER BY feature_key
-            """),
-            {"plan": p.id},
-        ).fetchall()
         is_trial = p.id == "trial"
+        features = []
+        for m in modules:
+            on = included(p.id, m)
+            grant = grants.get((p.id, m.id))
+            features.append({
+                "key": m.id, "label": m.name, "enabled": on,
+                "limit": grant.limit_value if on and grant and grant.period_type != "unlimited" else None,
+                "period": grant.period_type if on and grant else None,
+                "field_bound": m.field_bound,
+            })
         plans.append({
-            "key": p.id,
-            "label": p.display_name,
+            "key": p.id, "label": p.display_name,
             "price_ils": p.price_cents // 100,
             "days": p.trial_days if is_trial else p.billing_period_days,
             "scope_bizcontrol": p.scope_bizcontrol,
             "is_trial": is_trial,
-            "features": [
-                {
-                    "key": r[0],
-                    "label": r[1],
-                    "enabled": r[2],
-                    "limit": r[3],
-                }
-                for r in features
-            ],
+            "features": features,
         })
     return plans
 
