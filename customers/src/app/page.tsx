@@ -57,7 +57,7 @@ function HeroSection({q,city,setQ,setCity,locating,onLocate,onSearch}: HeroProps
             <p className={styles.searchHint}>אפשר גם לבחור קטגוריה ולגלות עסקים חדשים.</p>
         </div>
         <div className={styles.heroMedia} data-has-photo={Boolean(loaded[slides[current]?.url])} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)}>
-            <div className={styles.mediaFallback} aria-hidden="true"><span><MapPin size={44}/></span><strong>לגלות את העיר מחדש</strong><small>BizFind</small></div>{slides.map((s,i) => <img key={i} src={s.url} alt="" aria-hidden="true" className={i===current?styles.slideActive:styles.slide} onLoad={()=>setLoaded(p=>({...p,[s.url]:true}))} onError={e=>{e.currentTarget.style.visibility="hidden";}}/>)}
+            <div className={styles.mediaFallback} aria-hidden="true"><span><MapPin size={44}/></span><strong>לגלות את העיר מחדש</strong><small>BizFind</small></div>{slides.map((s,i) => <img key={i} src={s.url} alt="" aria-hidden="true" data-loaded={Boolean(loaded[s.url])} ref={node=>{if(node?.complete&&node.naturalWidth>0&&!loaded[s.url])setLoaded(p=>({...p,[s.url]:true}));}} className={i===current?styles.slideActive:styles.slide} onLoad={()=>setLoaded(p=>({...p,[s.url]:true}))} onError={e=>{e.currentTarget.style.visibility="hidden";}}/>)}
             <div className={styles.mediaShade}/>
             <div className={styles.mediaFooter}>
                 <span>{slides[current]?.label}</span>

@@ -89,3 +89,4 @@
 .heroMedia[data-has-photo=false] .mediaFallback{padding-bottom:24px}
 .heroMedia img{font-size:0;color:transparent}
 @media(max-width:650px){.heroMedia[data-has-photo=false]{min-height:86px;max-height:86px}.heroMedia[data-has-photo=false] .mediaFallback{padding:0;flex-direction:row;gap:8px}.heroMedia[data-has-photo=false] .mediaFooter{display:none}}
+.heroMedia img[data-loaded=false]{visibility:hidden}
