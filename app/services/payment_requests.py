@@ -48,7 +48,7 @@ def _ils(cents: int) -> str:
 def create(db: Session, studio_id, user_id, *, client_id, appointment_id=None, items=None, discount_cents: int = 0,
            amount_cents: int | None = None, performer_id=None, installments: int = 1, channel: str = "link",
            send_receipt: bool = True, role: str | None = "owner", no_points: bool = False,
-           points_redeemed: int = 0, coupon_code: str | None = None) -> PaymentRequest:
+           points_redeemed: int = 0, coupon_code: str | None = None, delivery: str = "whatsapp", request_key=None) -> PaymentRequest:
     """The request, and the WhatsApp to the client with its link. From an appointment: amount_cents (what is left);
     from the till: the items (and the discount) make the amount. installments: the card payments the business set
     (PayMe — the client doesn't choose; the owner, 2026-12-13). channel "till": the card / Bit payment is taken on the
@@ -57,6 +57,8 @@ def create(db: Session, studio_id, user_id, *, client_id, appointment_id=None, i
     points_redeemed / coupon_code (the owner, 2026-12-21): the client's club points and a coupon, checked now — the link
     asks for what is left after them. Nothing comes off yet: the points and the coupon's use are taken when it's paid
     (approve). From the till, discount_cents already holds the coupon's discount (as the till's own checkout)."""
+    if delivery not in ("whatsapp", "bizfind") or (delivery == "bizfind" and channel != "link"):
+        raise HTTPException(400, "אופן שליחה לא תקין")
     if channel not in ("link", "till"):
         raise HTTPException(400, "סוג בקשה לא מוכר")
     till = channel == "till"
@@ -67,6 +69,23 @@ def create(db: Session, studio_id, user_id, *, client_id, appointment_id=None, i
         raise HTTPException(404, "הלקוח לא נמצא")
     if not till and not client.phone:
         raise HTTPException(400, "ללקוח אין מספר טלפון")
+    recipient = None
+    existing = None
+    if delivery == "bizfind":
+        from app.services.bizfind_payments import verified_customer_for_client
+        recipient = verified_customer_for_client(db, client)
+        if recipient is None:
+            raise HTTPException(409, "לא נמצא חשבון BizFind מאומת ללקוח. אפשר לשלוח בוואטסאפ.")
+        if request_key is None:
+            raise HTTPException(400, "חסר מזהה בקשה")
+        # Serialize only retries of this request, and only in this business.
+        from sqlalchemy import text
+        db.execute(text("SELECT pg_advisory_xact_lock(hashtext(:key))"), {"key": str(studio_id) + ":" + str(request_key)})
+        existing = db.scalar(select(PaymentRequest).where(PaymentRequest.studio_id == studio_id,
+            PaymentRequest.request_key == request_key))
+        if existing is not None:
+            if existing.client_id != client.id or existing.marketplace_customer_id != recipient:
+                raise HTTPException(409, "מזהה הבקשה כבר בשימוש")
     if till and appointment_id:
         raise HTTPException(400, "סוג בקשה לא מוכר")
     appt = None
@@ -138,8 +157,16 @@ def create(db: Session, studio_id, user_id, *, client_id, appointment_id=None, i
     if till and not card:
         raise HTTPException(400, "אי אפשר לשלם באשראי בעסק הזה")
 
+    if existing is not None:
+        if (existing.amount_cents != total or existing.items != clean
+                or existing.appointment_id != (appt.id if appt else None)
+                or existing.installments != installments):
+            raise HTTPException(409, "הבקשה הקודמת כבר נוצרה בסכום אחר. יש לפתוח בקשה חדשה.")
+        return existing
+
     req = PaymentRequest(studio_id=studio_id, client_id=client.id if client else None,
                          appointment_id=appt.id if appt else None, channel=channel, send_receipt=bool(send_receipt),
+                         marketplace_customer_id=recipient, request_key=request_key if recipient else None,
                          items=clean, discount_cents=max(0, int(discount_cents or 0)) if not appt else 0,
                          amount_cents=total, installments=installments, performer_id=performer_id or None,
                          no_points=bool(no_points), created_by=user_id, status="waiting",
@@ -148,6 +175,13 @@ def create(db: Session, studio_id, user_id, *, client_id, appointment_id=None, i
     db.add(req)
     db.flush()
     if till:                                   # paid right here, on the till's screen — nothing to send
+        db.commit()
+        db.refresh(req)
+        return req
+
+    if recipient:
+        from app.services.bizfind_payments import queue_request_push
+        queue_request_push(db, req)
         db.commit()
         db.refresh(req)
         return req

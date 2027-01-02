@@ -1,63 +1,53 @@
 import { PushNotifications } from "@capacitor/push-notifications";
 import { isNativeApp } from "@/lib/platform";
-import { apiFetch, getToken } from "@/lib/api";
+import { API, apiFetch, getToken } from "@/lib/api";
 
-let _registered = false;
-
-// Ships every step of the registration flow to the server (visible in Railway
-// logs) since there's no way to see console output from the native app's
-// WebView without Xcode's device console.
+let registeredFor: string | null = null;
+let listenersInstalled = false;
+const DEVICE_KEY = "bizfind_device_token";
 function debugLog(message: string) {
     if (!getToken()) return;
     apiFetch("/api/marketplace/auth/push/client-log", { method: "POST", body: JSON.stringify({ message }) }).catch(() => {});
 }
 
-// Requests push permission, registers the device token with the backend, and
-// deep-links notification taps into the app. No-op outside the native shell
-// and safe to call more than once per session (e.g. on login and on mount).
 export function registerForPushNotifications() {
-    const native = isNativeApp();
-    if (!native || _registered) return;
-    if (!getToken()) return; // only register once the customer is actually logged in
-    _registered = true;
-    debugLog(`registerForPushNotifications called: isNativeApp=${native} ua=${typeof navigator !== "undefined" ? navigator.userAgent : "?"}`);
-
-    (async () => {
-        try {
-            let perm = await PushNotifications.checkPermissions();
-            debugLog(`checkPermissions -> ${JSON.stringify(perm)}`);
-            if (perm.receive === "prompt") {
-                perm = await PushNotifications.requestPermissions();
-                debugLog(`requestPermissions -> ${JSON.stringify(perm)}`);
-            }
-            if (perm.receive !== "granted") {
-                debugLog(`permission not granted, aborting: receive=${perm.receive}`);
-                return;
-            }
+    const auth = getToken();
+    if (!isNativeApp() || !auth || registeredFor === auth) return;
+    registeredFor = auth;
+    if (!listenersInstalled) {
+        listenersInstalled = true;
+        PushNotifications.addListener("registration", token => {
+            if (!getToken()) return;
+            localStorage.setItem(DEVICE_KEY, token.value);
+            const platform = /android/i.test(navigator.userAgent) ? "android" : "ios";
+            apiFetch("/api/marketplace/auth/push/register-token", {method:"POST",body:JSON.stringify({token:token.value,platform})})
+                .then(()=>debugLog("register-token POST succeeded"))
+                .catch(()=>{registeredFor=null;debugLog("register-token POST failed")});
+        });
+        PushNotifications.addListener("registrationError",()=>{registeredFor=null;debugLog("push registration failed")});
+        PushNotifications.addListener("pushNotificationActionPerformed",action=>{
+            const path=action.notification?.data?.deep_link;
+            if (typeof path==="string" && path.startsWith("/me") && !path.startsWith("//")) window.location.href=path;
+        });
+    }
+    (async()=>{
+        try{
+            let permission=await PushNotifications.checkPermissions();
+            if(permission.receive==="prompt")permission=await PushNotifications.requestPermissions();
+            if(permission.receive!=="granted"){registeredFor=null;return;}
+            if(getToken()!==auth){registeredFor=null;return;}
             await PushNotifications.register();
-            debugLog("PushNotifications.register() resolved");
-        } catch (e: any) {
-            debugLog(`permission/register flow threw: ${e?.message || String(e)}`);
-        }
+        }catch{registeredFor=null;debugLog("push permission/register failed")}
     })();
+}
 
-    PushNotifications.addListener("registration", (token) => {
-        const platform = /android/i.test(navigator.userAgent) ? "android" : "ios";
-        debugLog(`registration event fired: platform=${platform} tokenLen=${token.value?.length} tokenPrefix=${token.value?.slice(0, 24)}`);
-        apiFetch("/api/marketplace/auth/push/register-token", {
-            method: "POST",
-            body: JSON.stringify({ token: token.value, platform }),
-        })
-            .then(() => debugLog("register-token POST succeeded"))
-            .catch((e: any) => debugLog(`register-token POST failed: ${e?.message || String(e)}`));
-    });
-
-    PushNotifications.addListener("registrationError", (err) => {
-        debugLog(`registrationError event fired: ${JSON.stringify(err)}`);
-    });
-
-    PushNotifications.addListener("pushNotificationActionPerformed", (action) => {
-        const deepLink = action.notification?.data?.deep_link as string | undefined;
-        if (deepLink) window.location.href = deepLink;
-    });
+export function detachPushForLogout(auth:string|null) {
+    registeredFor=null;
+    if(!isNativeApp()||!auth)return;
+    const token=localStorage.getItem(DEVICE_KEY);
+    if(!token)return;
+    // The backend filters by both old customer ID and device token; a concurrent new login remains bound to the new account.
+    fetch(`${API}/api/marketplace/auth/push/register-token?token=${encodeURIComponent(token)}`,{
+        method:"DELETE",headers:{Authorization:`Bearer ${auth}`},keepalive:true
+    }).catch(()=>{});
 }

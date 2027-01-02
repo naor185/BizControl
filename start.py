@@ -2071,6 +2071,18 @@ def ensure_schema():
         # signing up with e-mail leaves the phone empty (the form says it is optional) — a required phone made every
         # such sign-up fail (500); several customers without a phone are fine under the unique index (NULLs differ)
         cur.execute("ALTER TABLE marketplace_customers ALTER COLUMN phone DROP NOT NULL")
+        cur.execute("ALTER TABLE marketplace_customers ADD COLUMN IF NOT EXISTS phone_verified_at TIMESTAMPTZ")
+        cur.execute("ALTER TABLE payment_requests ADD COLUMN IF NOT EXISTS marketplace_customer_id UUID REFERENCES marketplace_customers(id) ON DELETE SET NULL")
+        cur.execute("""DO $$ BEGIN
+            IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'payment_requests_marketplace_customer_id_fkey'
+                AND conrelid = 'payment_requests'::regclass) THEN
+                ALTER TABLE payment_requests ADD CONSTRAINT payment_requests_marketplace_customer_id_fkey
+                    FOREIGN KEY (marketplace_customer_id) REFERENCES marketplace_customers(id) ON DELETE SET NULL;
+            END IF;
+        END $$""")
+        cur.execute("ALTER TABLE payment_requests ADD COLUMN IF NOT EXISTS request_key UUID")
+        cur.execute("CREATE INDEX IF NOT EXISTS ix_payment_requests_marketplace_recipient ON payment_requests (marketplace_customer_id)")
+        cur.execute("CREATE UNIQUE INDEX IF NOT EXISTS uq_payment_requests_request_key ON payment_requests (studio_id, request_key) WHERE request_key IS NOT NULL")
 
         # ── Booking request public token (for customer-facing status link) ────
         cur.execute("""

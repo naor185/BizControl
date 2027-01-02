@@ -5,6 +5,8 @@ import { API, apiFetch, imgUrl, getToken } from "@/lib/api";
 import { getCustomer, saveCustomer, clearCustomer, type Customer } from "@/lib/auth";
 import { Bell, Building2, Camera, ChevronLeft, ClipboardList, Clock, Heart, Lock, MapPin, Star, Trash2, User, X } from "lucide-react";
 import AuthModal from "@/components/AuthModal";
+import CustomerDashboard from "@/components/CustomerDashboard";
+import { formatMoney, type CustomerPaidSummary } from "@/lib/customerPayments";
 import { GLASS_BTN, GLASS_CARD, PRIMARY_BTN } from "@/lib/look";
 
 interface Business {
@@ -30,6 +32,7 @@ export default function MePage() {
     const [businesses, setBusinesses] = useState<Business[]>([]);
     const [loadingBusinesses, setLoadingBusinesses] = useState(false);
     const [waitlist, setWaitlist] = useState<WaitlistEntry[]>([]);
+    const [paidSummary,setPaidSummary]=useState<CustomerPaidSummary[]>([]);
     const [deleting, setDeleting] = useState<"ask" | "busy" | null>(null);   // deleting the BizFind account
 
     useEffect(() => {
@@ -51,6 +54,7 @@ export default function MePage() {
             .catch(() => { if (!getToken()) setCustomer(null); })     // the login ended — sign in again
             .finally(() => setLoadingFavs(false));
 
+        apiFetch<CustomerPaidSummary[]>("/api/marketplace/auth/my-paid-summary").then(setPaidSummary).catch(()=>setPaidSummary([]));
         setLoadingBusinesses(true);
         apiFetch<Business[]>("/api/marketplace/auth/my-businesses")
             .then(setBusinesses)
@@ -75,6 +79,7 @@ export default function MePage() {
         clearCustomer();
         setCustomer(null);
         setFavorites([]);
+        setPaidSummary([]);
     };
 
     // Apple: an account opened in the app can be deleted in it — the login, favorites and notifications go; what a
@@ -140,22 +145,52 @@ export default function MePage() {
     }
 
     return (
-        <div style={{ minHeight: "100vh", paddingBottom: "3rem", background: "var(--bf-bg)", color: "var(--bf-text)" }}>
-            {/* Header */}
-            <div style={HEADER}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                    <div>
-                        <h1 style={{ fontSize: "1.5rem", fontWeight: 800 }}>{customer.full_name || customer.phone}</h1>
-                        <p dir="ltr" style={{ color: "var(--bf-muted)", fontSize: "0.85rem", marginTop: "0.25rem", textAlign: "right" }}>{customer.phone}</p>
-                        {customer.city && <p style={{ color: "var(--bf-faint)", fontSize: "0.82rem", marginTop: "0.15rem", display: "flex", alignItems: "center", gap: "0.25rem" }}><MapPin size={13} aria-hidden /> {customer.city}</p>}
-                    </div>
-                    <div style={{ width: 56, height: 56, borderRadius: "50%", background: "var(--bf-accent)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.5rem", fontWeight: 800, color: "var(--bf-on-accent)" }}>
-                        {(customer.first_name?.[0] || customer.phone[0] || "?").toUpperCase()}
-                    </div>
-                </div>
-            </div>
+        <div style={{ minHeight: "100vh", paddingBottom: "4rem", background: "#f3f8fb", color: "#163244" }}>
+            <CustomerDashboard customer={customer}/>
 
-            <div style={{ maxWidth: 600, margin: "0 auto", padding: "1.5rem 1.25rem" }}>
+            <div style={{ maxWidth: 1080, margin: "0 auto", padding: "1.5rem 1rem" }}>
+
+                {/* Businesses — receipts, visits, loyalty & photos live per-business now */}
+                <section id="my-businesses" style={{ marginBottom: "2rem" }}>
+                    <h2 style={SECTION_TITLE}>
+                        <Building2 size={17} aria-hidden /> העסקים שלי {businesses.length > 0 && `(${businesses.length})`}
+                    </h2>
+                    {loadingBusinesses ? (
+                        <div style={{ color: "var(--bf-muted)", fontSize: "0.85rem", padding: "1rem 0" }}>טוען...</div>
+                    ) : businesses.length === 0 ? (
+                        <div style={EMPTY}>
+                            <Building2 size={28} strokeWidth={1.5} aria-hidden style={{ marginBottom: "0.5rem" }} />
+                            <div style={{ fontSize: "0.85rem" }}>עוד לא ביקרת באף עסק</div>
+                            <Link href="/explore" style={EMPTY_LINK}>גלה עסקים</Link>
+                        </div>
+                    ) : (
+                        <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}>
+                            {businesses.map(b => (
+                                <div key={b.studio_slug} style={{...ROW,background:"#fff",border:"1px solid #dae9ef",borderRadius:16,padding:14}}>
+                                <Link href={`/me/business/${b.studio_slug}`} style={{display:"flex",alignItems:"center",gap:"0.8rem",textDecoration:"none",color:"#163244"}}>
+                                    <div style={{ width: 48, height: 48, borderRadius: 12, background: "var(--bf-glass-strong)", overflow: "hidden", flexShrink: 0 }}>
+                                        {(b.cover_url || b.logo_url) && <img src={imgUrl(b.cover_url || b.logo_url)} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
+                                    </div>
+                                    <div style={{ flex: 1, minWidth: 0 }}>
+                                        <div style={{ fontWeight: 700, fontSize: "0.9rem" }}>{b.studio_name}</div>
+                                        <div style={{ color: "var(--bf-muted)", fontSize: "0.78rem", marginTop: "0.15rem", display: "flex", alignItems: "center", gap: "0.3rem", flexWrap: "wrap" }}>
+                                            {b.visit_count} ביקורים
+                                            {paidSummary.some(p=>p.client_id===b.client_id) && <><span aria-hidden>·</span>שולם: {formatMoney(paidSummary.find(p=>p.client_id===b.client_id)!.net_cents)}</>}
+                                            {b.is_club_member && <><span aria-hidden>·</span><Star size={12} aria-hidden />{b.loyalty_points} נק&apos;</>}
+                                            {b.photo_count > 0 && <><span aria-hidden>·</span><Camera size={12} aria-hidden />{b.photo_count}</>}
+                                        </div>
+                                    </div>
+                                    <ChevronLeft size={18} color="#5c7481" aria-hidden />
+                                </Link>
+                                <div style={{display:"flex",gap:8,marginTop:12}}>
+                                    <Link href={`/me/business/${b.studio_slug}`} style={{flex:1,textAlign:"center",padding:10,border:"1px solid #dae9ef",borderRadius:12,color:"#163244",fontSize:13,fontWeight:700,textDecoration:"none"}}>כרטיס העסק שלי</Link>
+                                    <Link href={`/b/${b.studio_slug}`} style={{flex:1,textAlign:"center",padding:10,background:"#087ca7",borderRadius:12,color:"#fff",fontSize:13,fontWeight:700,textDecoration:"none"}}>קביעת תור</Link>
+                                </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </section>
 
                 {/* Favorites */}
                 <section style={{ marginBottom: "2rem" }}>
@@ -191,41 +226,6 @@ export default function MePage() {
                                         </button>
                                     </div>
                                 </div>
-                            ))}
-                        </div>
-                    )}
-                </section>
-
-                {/* Businesses — receipts, visits, loyalty & photos live per-business now */}
-                <section style={{ marginBottom: "2rem" }}>
-                    <h2 style={SECTION_TITLE}>
-                        <Building2 size={17} aria-hidden /> העסקים שלי {businesses.length > 0 && `(${businesses.length})`}
-                    </h2>
-                    {loadingBusinesses ? (
-                        <div style={{ color: "var(--bf-muted)", fontSize: "0.85rem", padding: "1rem 0" }}>טוען...</div>
-                    ) : businesses.length === 0 ? (
-                        <div style={EMPTY}>
-                            <Building2 size={28} strokeWidth={1.5} aria-hidden style={{ marginBottom: "0.5rem" }} />
-                            <div style={{ fontSize: "0.85rem" }}>עוד לא ביקרת באף עסק</div>
-                            <Link href="/explore" style={EMPTY_LINK}>גלה עסקים</Link>
-                        </div>
-                    ) : (
-                        <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}>
-                            {businesses.map(b => (
-                                <Link key={b.studio_slug} href={`/me/business/${b.studio_slug}`} style={{ ...ROW, display: "flex", alignItems: "center", gap: "0.8rem", textDecoration: "none", color: "var(--bf-text)" }}>
-                                    <div style={{ width: 48, height: 48, borderRadius: 12, background: "var(--bf-glass-strong)", overflow: "hidden", flexShrink: 0 }}>
-                                        {(b.cover_url || b.logo_url) && <img src={imgUrl(b.cover_url || b.logo_url)} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
-                                    </div>
-                                    <div style={{ flex: 1, minWidth: 0 }}>
-                                        <div style={{ fontWeight: 700, fontSize: "0.9rem" }}>{b.studio_name}</div>
-                                        <div style={{ color: "var(--bf-muted)", fontSize: "0.78rem", marginTop: "0.15rem", display: "flex", alignItems: "center", gap: "0.3rem", flexWrap: "wrap" }}>
-                                            {b.visit_count} ביקורים
-                                            {b.is_club_member && <><span aria-hidden>·</span><Star size={12} aria-hidden />{b.loyalty_points} נק&apos;</>}
-                                            {b.photo_count > 0 && <><span aria-hidden>·</span><Camera size={12} aria-hidden />{b.photo_count}</>}
-                                        </div>
-                                    </div>
-                                    <ChevronLeft size={18} color="var(--bf-faint)" aria-hidden />
-                                </Link>
                             ))}
                         </div>
                     )}
@@ -281,6 +281,7 @@ export default function MePage() {
                     </a>
                 </section>
 
+                <section style={{marginTop:20,marginBottom:10}}><h2 style={SECTION_TITLE}>הגדרות חשבון</h2><div style={{color:"#5c7481",fontSize:13}}>{customer.full_name} · {customer.phone}</div></section>
                 {/* Logout */}
                 <button
                     type="button"

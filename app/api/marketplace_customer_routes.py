@@ -217,7 +217,7 @@ def verify_otp(request: Request, payload: VerifyOTPIn, db: Session = Depends(get
     is_new = False
     if customer:
         cid = str(customer[0])
-        db.execute(text("UPDATE marketplace_customers SET last_login_at = NOW() WHERE id = :id"), {"id": cid})
+        db.execute(text("UPDATE marketplace_customers SET last_login_at = NOW(), phone_verified_at = NOW() WHERE id = :id"), {"id": cid})
         db.commit()
         return {
             "token": _make_token(cid),
@@ -234,7 +234,7 @@ def verify_otp(request: Request, payload: VerifyOTPIn, db: Session = Depends(get
         # New customer — create minimal record, needs name
         cid = str(uuid.uuid4())
         db.execute(
-            text("INSERT INTO marketplace_customers (id, phone, last_login_at) VALUES (:id, :phone, NOW())"),
+            text("INSERT INTO marketplace_customers (id, phone, last_login_at, phone_verified_at) VALUES (:id, :phone, NOW(), NOW())"),
             {"id": cid, "phone": phone}
         )
         db.commit()
@@ -806,6 +806,107 @@ def my_bookings(db: Session = Depends(get_db), customer_id: str = Depends(_get_c
         }
         for r in rows
     ]
+
+
+def _get_payment_customer(authorization: str = Header(None)) -> str:
+    # New personal financial/health endpoints use a bearer header only, not a token in the URL.
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(401, "לא מחובר")
+    return _verify_token(authorization[7:])
+
+
+@router.get("/my-payments")
+def my_payments(db: Session = Depends(get_db), customer_id: str = Depends(_get_payment_customer)):
+    from app.services.bizfind_payments import list_payments
+    return list_payments(db, uuid.UUID(customer_id))
+
+
+@router.get("/my-payments/{kind}/{item_id}/checkout")
+def payment_checkout(kind: str, item_id: uuid.UUID, db: Session = Depends(get_db), customer_id: str = Depends(_get_payment_customer)):
+    from app.services.bizfind_payments import checkout_link
+    return checkout_link(db, uuid.UUID(customer_id), kind, item_id)
+
+
+@router.get("/my-account-invoices")
+def my_account_invoices(db: Session = Depends(get_db), customer_id: str = Depends(_get_payment_customer)):
+    from app.services.bizfind_payments import clients_for_customer
+    ids = [c.id for c in clients_for_customer(db, uuid.UUID(customer_id))]
+    if not ids:
+        return []
+    rows = db.execute(text("""SELECT i.id, i.doc_type, i.doc_number, i.status, i.total_cents,
+        i.issued_at, i.business_name, s.slug FROM invoices i
+        JOIN clients c ON c.id = i.client_id AND c.studio_id = i.studio_id
+        JOIN studios s ON s.id = i.studio_id
+        WHERE i.client_id = ANY(:ids) AND i.doc_type != 'credit'
+        ORDER BY i.issued_at DESC LIMIT 100"""), {"ids": ids}).all()
+    labels = {"receipt":"קבלה","invoice_tax_receipt":"חשבונית מס/קבלה","invoice_tax":"חשבונית מס","transaction":"חשבונית עסקה"}
+    return [{"id":str(r[0]),"doc_type_label":labels.get(r[1],r[1]),"doc_number":r[2],"status":r[3],
+             "total_ils":round((r[4] or 0)/100,2),"issued_at":r[5].isoformat() if r[5] else None,
+             "business_name":r[6],"studio_slug":r[7]} for r in rows]
+
+
+@router.get("/my-account-photos")
+def my_account_photos(db: Session = Depends(get_db), customer_id: str = Depends(_get_payment_customer)):
+    from app.services.bizfind_payments import clients_for_customer
+    from app.models.client_treatment_photo import ClientTreatmentPhoto
+    from app.models.studio import Studio
+    from app.models.client import Client
+    ids = [c.id for c in clients_for_customer(db, uuid.UUID(customer_id))]
+    if not ids:
+        return []
+    rows = db.execute(select(ClientTreatmentPhoto, Studio).join(Client, (Client.id == ClientTreatmentPhoto.client_id) &
+        (Client.studio_id == ClientTreatmentPhoto.studio_id)).join(Studio, Studio.id == ClientTreatmentPhoto.studio_id)
+        .where(ClientTreatmentPhoto.client_id.in_(ids)).order_by(ClientTreatmentPhoto.created_at.desc()).limit(100)).all()
+    return [{"id":str(p.id),"photo_url":p.photo_url,"caption":p.caption,"studio_name":s.name,
+        "created_at":p.created_at.isoformat() if p.created_at else None} for p,s in rows]
+
+
+@router.get("/my-paid-summary")
+def my_paid_summary(db: Session = Depends(get_db), customer_id: str = Depends(_get_payment_customer)):
+    from app.services.bizfind_payments import clients_for_customer
+    from app.crud.payment import clients_paid
+    return [
+        {"client_id":str(c.id), "studio_id":str(c.studio_id),
+         "net_cents":clients_paid(db, c.studio_id, [c.id]).get(c.id, {}).get("net", 0)}
+        for c in clients_for_customer(db, uuid.UUID(customer_id))
+    ]
+
+
+@router.get("/my-health-status")
+def my_health_status(db: Session = Depends(get_db), customer_id: str = Depends(_get_payment_customer)):
+    from app.services.bizfind_payments import clients_for_customer
+    from app.models.health_form import HealthDeclaration
+    from app.models.studio import Studio
+    ids = [c.id for c in clients_for_customer(db, uuid.UUID(customer_id))]
+    if not ids:
+        return []
+    now = datetime.now(timezone.utc)
+    rows = db.execute(select(HealthDeclaration.id, Studio.name, Studio.slug, HealthDeclaration.title,
+        HealthDeclaration.status, HealthDeclaration.created_at, HealthDeclaration.token.is_not(None),
+        HealthDeclaration.token_expires_at)
+        .join(Studio, Studio.id == HealthDeclaration.studio_id)
+        .where(HealthDeclaration.client_id.in_(ids)).order_by(HealthDeclaration.created_at.desc()).limit(100)).all()
+    # Status and title only: do not read answers, signatures or links into the overview.
+    return [{"id":str(r[0]),"studio_name":r[1],"studio_slug":r[2],"title":r[3],"status":r[4],
+             "created_at":r[5].isoformat() if r[5] else None,
+             "can_fill":bool(r[4] == "waiting_client" and r[6] and r[7] and r[7] > now)}
+            for r in rows]
+
+
+@router.get("/my-health-status/{declaration_id}/open")
+def open_my_health(declaration_id: uuid.UUID, db: Session = Depends(get_db), customer_id: str = Depends(_get_payment_customer)):
+    from app.services.bizfind_payments import clients_for_customer
+    from app.models.health_form import HealthDeclaration
+    from app.services.health_forms import link
+    d = db.get(HealthDeclaration, declaration_id)
+    if not d or d.client_id not in {c.id for c in clients_for_customer(db, uuid.UUID(customer_id))}:
+        raise HTTPException(404, "ההצהרה לא נמצאה")
+    if d.status != "waiting_client" or not d.token_expires_at or d.token_expires_at <= datetime.now(timezone.utc):
+        raise HTTPException(409, "אין הצהרה פתוחה למילוי")
+    url = link(d)
+    if not url:
+        raise HTTPException(409, "אין הצהרה פתוחה למילוי")
+    return {"url":url}
 
 
 # ── Push notifications (BizFind customer's own device) ──────────────────────

@@ -26,6 +26,8 @@ export function saveCustomer(c: Customer) {
 }
 
 export function clearCustomer() {
+    const auth=localStorage.getItem("biz_customer_token");
+    import("@/lib/push").then(({detachPushForLogout})=>detachPushForLogout(auth)).catch(()=>{});
     localStorage.removeItem(CUSTOMER_KEY);
     localStorage.removeItem("biz_customer_token");
 }

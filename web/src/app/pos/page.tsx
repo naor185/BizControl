@@ -202,7 +202,7 @@ export default function PosPage() {
     // appointment is the appointment's artist's.
     const [team, setTeam] = useState<{ id: string; display_name: string | null; email: string }[]>([]);
     const [performerId, setPerformerId] = useState<string>("");
-    const [askWho, setAskWho] = useState<null | "charge" | "link" | "card">(null);
+    const [askWho, setAskWho] = useState<null | "charge" | "link" | "card" | "bizfind">(null);
     const [client, setClient] = useState<ClientResult | null>(null);
     const [clientSearch, setClientSearch] = useState("");
     const [clientResults, setClientResults] = useState<ClientResult[]>([]);
@@ -415,6 +415,22 @@ export default function PosPage() {
     // PayBox / a bank transfer and "שילמתי"; the business approves it on לוח בקרה and the sale is recorded then, with
     // its receipt and who sold the items. Not with club points, a gift card or a coupon — those are taken here.
     const [sendingLink, setSendingLink] = useState(false);
+    const [bizfindDelivery, setBizfindDelivery] = useState<{clientId:string; available:boolean} | null>(null);
+    const bizfindRequestKey = useRef<string>(crypto.randomUUID());
+    const canSendBizfind = !!client && bizfindDelivery?.clientId === client.id && bizfindDelivery.available;
+    useEffect(() => {
+        let active = true;
+        setBizfindDelivery(null);
+        if (client?.id && client.phone) {
+            const id = client.id;
+            apiFetch<{bizfind:boolean}>(`/api/payment-requests/delivery/${id}`)
+                .then(v=>{if(active)setBizfindDelivery({clientId:id,available:v.bizfind});})
+                .catch(()=>{if(active)setBizfindDelivery({clientId:id,available:false});});
+        }
+        return ()=>{active=false;};
+    }, [client?.id, client?.phone]);
+    // A different cart is a different request; a retry of the same cart keeps the key.
+    useEffect(()=>{bizfindRequestKey.current=crypto.randomUUID();},[client?.id, cart, discountCents, pointsDiscount, couponCode]);
     const [showCodes, setShowCodes] = useState(false);          // the coupon / gift card fields, open on demand
     const codesOpen = showCodes || !!couponCode || !!giftCardCode;
     const [installments, setInstallments] = useState(1);        // card payments for the link (PayMe) — the business's
@@ -425,7 +441,7 @@ export default function PosPage() {
         points_redeemed: pointsDiscount,
         coupon_code: couponDiscount > 0 && couponCode.trim() ? couponCode.trim().toUpperCase() : null,
     });
-    const sendPayLink = async (performer: string | null) => {
+    const sendPayLink = async (performer: string | null, delivery: "whatsapp" | "bizfind" = "whatsapp") => {
         if (!client?.phone || cart.length === 0) return;
         setSendingLink(true);
         try {
@@ -433,6 +449,7 @@ export default function PosPage() {
                 method: "POST",
                 body: JSON.stringify({
                     client_id: client.id,
+                    delivery, request_key: delivery === "bizfind" ? bizfindRequestKey.current : undefined,
                     items: cart.map(i => ({ product_id: i.product_id, description: i.description, quantity: i.quantity, unit_price_cents: i.unit_price_cents })),
                     discount_cents: discountCents,
                     performer_id: performer,
@@ -441,8 +458,10 @@ export default function PosPage() {
                     ...linkCodes(),
                 }),
             });
-            toast.success(tx("קישור לתשלום על {0} נשלח ל-{1} בוואטסאפ — כשישלם, יופיע לאישור בלוח הבקרה",
-                { 0: `₪${(r.amount_cents / 100).toLocaleString(intl())}`, 1: client.full_name }));
+            toast.success(delivery === "bizfind"
+                ? tx("בקשת התשלום נשלחה לאזור האישי של {0} ב־BizFind. הלקוח יוכל לשלם משם.", {0:client.full_name})
+                : tx("קישור לתשלום על {0} נשלח ל-{1} בוואטסאפ — כשישלם, יופיע לאישור בלוח הבקרה",
+                    { 0: `₪${(r.amount_cents / 100).toLocaleString(intl())}`, 1: client.full_name }));
             setCart([]); setCalcDisplay("0"); setItemDesc(""); setClient(null); setClientSearch(""); setDiscountUnlocked(false);
             setDiscountPct(0); setInstallments(1);
         } catch (e) {
@@ -502,17 +521,17 @@ export default function PosPage() {
     };
 
     // A team of one — it's theirs, nothing to ask
-    const startSale = (then: "charge" | "link" | "card") => {
+    const startSale = (then: "charge" | "link" | "card" | "bizfind") => {
         if (cart.length === 0) { toast.error(tx("העגלה ריקה")); return; }
         if (team.length > 1) { setAskWho(then); return; }
         const only = team[0]?.id || getCurrentUserId() || null;
-        if (then === "link") sendPayLink(only); else if (then === "card") openTillCharge(only); else handleCheckout(only);
+        if (then === "bizfind") sendPayLink(only,"bizfind"); else if (then === "link") sendPayLink(only); else if (then === "card") openTillCharge(only); else handleCheckout(only);
     };
     const pickWho = (id: string) => {
         const then = askWho;
         setAskWho(null);
         setPerformerId(id);                 // offered first next time
-        if (then === "link") sendPayLink(id); else if (then === "card") openTillCharge(id); else handleCheckout(id);
+        if (then === "bizfind") sendPayLink(id,"bizfind"); else if (then === "link") sendPayLink(id); else if (then === "card") openTillCharge(id); else handleCheckout(id);
     };
 
     const resetSale = () => {
@@ -951,6 +970,15 @@ export default function PosPage() {
                 )}
                 {client?.phone && cart.length > 0 && !linkBlocked && payme?.card && method !== "credit" && (
                     <InstallmentsPicker value={installments} onChange={setInstallments} amountCents={total} />
+                )}
+                {client?.phone && cart.length > 0 && canSendBizfind && (
+                    <div className="rounded-control border border-brand/30 bg-brand-soft px-3 py-2 space-y-2" data-bizfind-payment-option>
+                        <p className="text-xs font-semibold text-brand-text">{tx("ללקוח יש חשבון BizFind מאומת")}</p>
+                        <button type="button" onClick={()=>startSale("bizfind")} disabled={sendingLink || linkBlocked}
+                            className="w-full bg-brand text-on-brand disabled:opacity-50 font-bold py-2.5 rounded-control text-sm">
+                            {sendingLink ? tx("שולח...") : tx("שליחת בקשת תשלום לאזור האישי ב־BizFind")}
+                        </button>
+                    </div>
                 )}
                 {client?.phone && cart.length > 0 && (
                     <button type="button" onClick={() => startSale("link")} disabled={sendingLink || linkBlocked}

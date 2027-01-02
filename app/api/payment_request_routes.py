@@ -40,6 +40,8 @@ class RequestIn(BaseModel):
     amount_cents: Optional[int] = None
     performer_id: Optional[UUID] = None
     installments: int = 1          # card payments (PayMe) — set by the business
+    delivery: str = "whatsapp"
+    request_key: Optional[UUID] = None
     channel: str = "link"          # "till": charged on the till's own screen (PayMe) — no WhatsApp
     send_receipt: bool = True      # the till's switch — the receipt to the client on WhatsApp
     no_points: bool = False        # no club points when it's paid (the owner, 2026-12-15)
@@ -64,6 +66,18 @@ def _mine(db: Session, ctx: AuthContext, request_id: UUID):
     return req
 
 
+@router.get("/delivery/{client_id}")
+def delivery_options(client_id: UUID, ctx: AuthContext = Depends(require_studio_ctx), db: Session = Depends(get_db)):
+    from app.models.client import Client
+    from app.services.bizfind_payments import verified_customer_for_client
+    if ctx.role in WORKERS and not (worker_may(db, ctx.role, ctx.user_id, "payments") or worker_may(db, ctx.role, ctx.user_id, "pos")):
+        raise HTTPException(403, "גבייה — בעל העסק לא אפשר את זה לך")
+    client = db.get(Client, client_id)
+    if not client or client.studio_id != ctx.studio_id:
+        raise HTTPException(404, "הלקוח לא נמצא")
+    return {"bizfind": verified_customer_for_client(db, client) is not None, "whatsapp": bool(client.phone)}
+
+
 @router.post("", status_code=201)
 def send(body: RequestIn, ctx: AuthContext = Depends(require_studio_ctx), db: Session = Depends(get_db)):
     # a worker: with payments (from an appointment) or the till (2026-10-27); on an appointment in their reach
@@ -79,8 +93,8 @@ def send(body: RequestIn, ctx: AuthContext = Depends(require_studio_ctx), db: Se
                      items=[i.model_dump() for i in body.items], discount_cents=body.discount_cents,
                      amount_cents=body.amount_cents, performer_id=body.performer_id, installments=body.installments,
                      channel=body.channel, send_receipt=body.send_receipt, role=ctx.role, no_points=body.no_points,
-                     points_redeemed=body.points_redeemed, coupon_code=body.coupon_code)
-    return {"id": str(req.id), "amount_cents": req.amount_cents, "link": svc.link(req)}
+                     points_redeemed=body.points_redeemed, coupon_code=body.coupon_code, delivery=body.delivery, request_key=body.request_key)
+    return {"id": str(req.id), "amount_cents": req.amount_cents, "link": svc.link(req), "delivery": "bizfind" if req.marketplace_customer_id else "whatsapp"}
 
 
 def _till(db: Session, ctx: AuthContext, request_id: UUID):

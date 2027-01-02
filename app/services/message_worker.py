@@ -402,6 +402,14 @@ def process_due_jobs(db: Session, limit: int = 20) -> int:
                     count += 1
                     continue
 
+            if job.channel == "push" and job.reminder_type in ("bizfind_deposit", "bizfind_payment"):
+                from app.services.bizfind_payments import push_still_valid
+                if not push_still_valid(db, job):
+                    job.status = "canceled"
+                    job.last_error = "בקשת התשלום אינה ממתינה או שהחשבון כבר אינו משויך"
+                    count += 1
+                    continue
+
             # Club invite: skip if client already joined the club since enqueueing
             if getattr(job, "reminder_type", None) in ("club_invite", "club_invite_email") and job.client_id:
                 _client_check = db.get(Client, job.client_id)

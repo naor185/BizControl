@@ -253,6 +253,16 @@ def enqueue_confirmation_message(db: Session, appt: Appointment, artist_name: st
     )
 
     studio = db.get(Studio, appt.studio_id)
+    from app.services.bizfind_payments import queue_deposit_push
+    # The ordinary confirmation channels stay as they are; an outstanding deposit gets a targeted app notification.
+    if has_deposit:
+        try:
+            if queue_deposit_push(db, appt, client):
+                return
+        except Exception:
+            db.rollback()
+            import logging
+            logging.getLogger(__name__).exception("BizFind deposit push could not be enqueued")
     enqueue_push_to_customer_by_phone(
         db, appt.studio_id, client.phone,
         title="התור שלך נקבע ✅",
