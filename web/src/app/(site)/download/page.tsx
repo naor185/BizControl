@@ -32,10 +32,11 @@ export default async function DownloadPage() {
                             </a>
                         </div>
                     </div>
-                    <div className="s-phones s-stage--enter">
+                    <figure style={{margin:0,minWidth:0}}><div className="s-phones s-stage--enter">
                         <Phone src="/site/dashboard-phone.webp" alt="לוח הבקרה באפליקציה של BizControl" priority />
                         <Phone src="/site/calendar-phone.webp" alt="יומן התורים באפליקציה של BizControl" />
                     </div>
+                    <figcaption style={{marginTop:"1rem",textAlign:"center",fontSize:".8rem",color:"var(--s-muted)"}}>צילומי מסך מהמערכת · נתוני המחשה בלבד</figcaption></figure>
                 </div>
             </section>
 

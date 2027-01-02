@@ -40,10 +40,11 @@ export default function AdvertisePage() {
                         </div>
                         <p className="s-note">חינם ללא הגבלת זמן · בלי כרטיס אשראי</p>
                     </div>
-                    <div className="s-phones s-stage--enter">
+                    <figure style={{margin:0,minWidth:0}}><div className="s-phones s-stage--enter">
                         <Phone src="/site/bizfind-business-phone.webp" alt="עמוד של עסק ב־BizFind בטלפון" priority />
                         <Phone src="/site/bizfind-home-phone.webp" alt="החיפוש ב־BizFind בטלפון" />
                     </div>
+                    <figcaption style={{marginTop:"1rem",textAlign:"center",fontSize:".8rem",color:"var(--s-muted)"}}>צילומים מהמערכת · כרטיס עסקי להמחשה</figcaption></figure>
                 </div>
             </section>
 

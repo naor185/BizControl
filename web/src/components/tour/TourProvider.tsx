@@ -431,7 +431,7 @@ export default function TourProvider({ children }: { children: React.ReactNode }
                     className={`fixed z-[1100] inset-x-3 md:inset-x-auto md:end-6 md:w-[380px] bg-white rounded-3xl shadow-2xl border border-slate-200 p-4 ${
                         panelOnTop || barBelow ? "top-[calc(12px+env(safe-area-inset-top,0px))] md:top-6" : "bottom-[calc(76px+env(safe-area-inset-bottom,0px))] md:bottom-6"}`}>
                     <div className="flex items-center gap-3">
-                        <VikiAvatar size={44} className="shrink-0 rounded-full" />
+                        <VikiAvatar size={52} pose={praise ? "celebrate" : intro ? "wave" : shown ? "point" : voice && !blocked ? "talk" : "idle"} className="shrink-0 rounded-full" />
                         <div className="flex-1 min-w-0">
                             <div className="text-sm font-black text-slate-800">{tx("ויקי ")}<span className="font-semibold text-slate-400">{tx("· העוזרת האישית שלך")}</span></div>
                             <div className="text-[11px] text-slate-500">

@@ -57,6 +57,7 @@ export default async function FeaturesPage() {
                     <Laptop src="/site/dashboard-desktop.webp" alt="לוח הבקרה של BizControl במחשב" priority />
                     <Phone src="/site/calendar-phone.webp" alt="יומן התורים של BizControl בטלפון" />
                 </div>
+                    <p style={{textAlign:"center",fontSize:".8rem",color:"var(--s-muted)"}}>צילומי מסך מהמערכת · נתוני המחשה בלבד</p>
             </section>
 
             <section className="s-section s-section--paper" aria-labelledby="parts-title">
@@ -96,6 +97,7 @@ export default async function FeaturesPage() {
                     </div>
                     <div className="s-reveal">
                         <Laptop src="/site/pos-desktop.webp" alt="הקופה של BizControl עם מוצרים בעגלה" />
+                         <p style={{textAlign:"center",fontSize:".8rem",color:"var(--s-muted)"}}>צילום מהמערכת · נתוני המחשה בלבד</p>
                     </div>
                 </div>
             </section>

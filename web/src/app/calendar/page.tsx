@@ -2243,7 +2243,7 @@ function Calendar() {
                                             <div className="relative flex-[1_1_11rem]">
                                                 <Search className="pointer-events-none absolute start-3.5 top-1/2 size-[1.1rem] -translate-y-1/2 text-ink-subtle" strokeWidth={ICON_STROKE} aria-hidden />
                                                 <input
-                                                    id="appt-client"
+                                                    id="appt-client" data-tour={!clientId ? "appointment-client" : undefined}
                                                     type="text"
                                                     autoComplete="off"
                                                     placeholder={tx("חיפוש לקוח לפי שם או טלפון...")}
@@ -2372,7 +2372,7 @@ function Calendar() {
 
                                 {/* The services — the business's categories, the services under them, several in one
                                     appointment (components/calendar/ServicePicker); a title of its own for anything else */}
-                                <section className="border-t border-line pt-5">
+                                <section data-tour={clientId && !title && pickedServiceIds.length === 0 ? "appointment-service" : undefined} className="border-t border-line pt-5">
                                     <ServicePicker services={services} picked={pickedServiceIds} onChange={choosePickedServices}
                                         startAt={startAt} endAt={endAt} onFitEnd={setEndAt}
                                         businessType={terms.business_type} showIcons={terms.show_service_icons !== false} />
@@ -2584,7 +2584,7 @@ function Calendar() {
                                         className="order-2 h-12 flex-1 whitespace-nowrap rounded-control border border-line bg-white px-4 text-[15px] font-bold text-ink shadow-[0_1px_2px_rgba(15,23,42,0.05)] transition hover:bg-surface-muted @3xl/booking:order-1 @3xl/booking:min-w-[8.5rem] @3xl/booking:flex-none @3xl/booking:px-6">
                                         {tx("ביטול")}
                                     </button>
-                                    <button type="button" onClick={saveOnce} disabled={savingAppt} aria-busy={savingAppt}
+                                    <button type="button" data-tour={clientId && (title || pickedServiceIds.length > 0) && !selectedEventId ? "appointment-save" : undefined} onClick={saveOnce} disabled={savingAppt} aria-busy={savingAppt}
                                         className="order-1 inline-flex h-12 flex-[2] items-center justify-center gap-2 whitespace-nowrap rounded-control bg-brand px-4 text-[15px] font-bold text-on-brand shadow-raised transition hover:bg-brand-hover disabled:opacity-60 @3xl/booking:order-2 @3xl/booking:px-7 @3xl/booking:min-w-[15rem] @3xl/booking:flex-none">
                                         <CalendarCheck className="size-5" strokeWidth={ICON_STROKE} aria-hidden />
                                         {savingAppt ? tx("שומר…") : selectedEventId ? tx("שמור שינויים") : tx("שמור וקבע תור")}

@@ -25,7 +25,7 @@ export const VOICE: Record<string, string> = {
     "appointment:calendar-grid": "15",
     "appointment:appointment-new": "16",
     "appointment:type-appointment": "17",
-    "appointment:appointment-form": "18",
+    // Clip 18 names the previous save button; wait for updated narration.
     "appointment:done": "19",
     payment: "20",
     "payment:pay-bit": "21",
@@ -50,7 +50,7 @@ export const VOICE: Record<string, string> = {
     "pos_sale:pos-services": "40",
     "pos_sale:pos-pad": "41",
     "pos_sale:pos-add": "42",
-    "pos_sale:pos-checkout": "43",
+    // Clip 43 names the previous checkout button; wait for updated narration.
     "pos_sale:done": "44",
     deposit: "45",
     "deposit:calendar-grid": "46",

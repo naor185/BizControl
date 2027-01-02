@@ -167,3 +167,21 @@
 @media(max-width:600px){.m-stage{height:370px}.m-node{min-height:52px;gap:.27rem}.m-node-icon{width:28px;height:28px}.m-node-icon svg{width:17px;height:17px}.m-node b{font-size:.78rem}.m-node small{font-size:.64rem}.m-hub{width:35%}}
 @media(max-width:480px){.m-motion{padding:.65rem}.m-stage{height:325px}.m-node{padding:.45rem .2rem;min-height:50px;border-radius:9px;gap:.25rem;width:30.8%;flex-direction:column;justify-content:center;align-items:center;text-align:center}.m-node-icon{width:23px;height:23px;border-radius:6px}.m-node-icon svg{width:16px;height:16px}.m-node b{font-size:.72rem;line-height:1.25}.m-node small{display:none}.m-hub{width:36.5%}.m-hub-face{border-width:3px}.m-motion-bottom{flex-wrap:wrap;justify-content:center;gap:.35rem}.m-dots{max-width:100%}.m-event{min-height:87px}.m-auto-grid{gap:.7rem}.m-auto-card{border-radius:14px;padding:1rem .72rem;gap:.65rem}.m-auto-card h3{font-size:1.18rem}.m-auto-card li{font-size:.81rem;gap:.28rem}.m-auto-card li svg{width:13px;height:13px}.m-auto-index{font-size:1rem;top:.7rem;left:.7rem}.m-viki-copy{gap:1rem}.m-viki-copy p{font-size:1.05rem}.m-viki-visual{border-radius:17px}}
 @media(prefers-reduced-motion:reduce){.m-auto-card:hover{transform:none}}
+
+/* Verified captures from the current product, using illustrative test records only. */
+.m-product-tabs{max-width:none;flex-wrap:wrap;justify-content:center}
+.m-product-tabs button{flex:0 1 auto;padding-inline:.95rem}
+.m-product-panel{grid-template-columns:minmax(0,.73fr) minmax(0,1.27fr);gap:clamp(1.7rem,3vw,3.4rem)}
+.m-real-product{min-width:0;margin:0;display:grid;gap:.65rem;align-items:center}
+.m-real-product picture{display:block;border:1px solid #d7e5ec;border-radius:15px;background:#fff;overflow:hidden;box-shadow:0 18px 54px -26px #1f425e55;animation:m-event-in .5s both}
+.m-real-product img{display:block;width:100%;height:auto;object-fit:contain}
+.m-real-product figcaption,.m-mobile-shot-caption{font-size:.78rem;text-align:center;color:#526b7a}
+.m-real-phones{display:flex;gap:clamp(8px,2vw,28px);justify-content:center;align-items:center;padding:1rem;width:100%}
+.m-real-phones figure{margin:0;width:clamp(115px,18vw,195px);border:6px solid #173449;border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 20px 44px -18px #11314970}
+.m-real-phones figure:first-child{transform:translateY(12px) rotate(4deg)}
+.m-real-phones figure:last-child{transform:translateY(-12px) rotate(-4deg)}
+.m-real-phones img{display:block;width:100%;height:auto}
+.m-mobile-visual{height:auto;min-height:365px;padding-bottom:2rem}
+.m-mobile-shot-caption{position:absolute;bottom:0;inset-inline:0}
+@media(max-width:900px){.m-product-panel{grid-template-columns:1fr}.m-real-product{order:-1}.m-real-phones figure{width:clamp(125px,28vw,195px)}}
+@media(max-width:600px){.m-real-product picture{max-width:260px;margin:auto;border:5px solid #173449;border-radius:20px}.m-real-product figure{margin:auto}.m-product-tabs button{flex:1 1 28%;font-size:.82rem;white-space:normal}.m-product-panel{gap:1.4rem}.m-mobile-visual{min-height:300px}.m-phone-float{display:none}}

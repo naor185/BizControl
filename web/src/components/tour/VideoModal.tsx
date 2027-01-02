@@ -1,7 +1,7 @@
 "use client";
 
 // A guide video — a short screen recording of one step (web/public/guide, made from the real screens), in a window
-// over the page: plays at once (it has no sound), inline on a phone, closes with X, Esc or the phone's back.
+// over the page: plays with the recorded narration, inline on a phone, closes with X, Esc or the phone's back.
 import { useEffect } from "react";
 import { X } from "lucide-react";
 import { useBackButtonClose } from "@/lib/backButtonStack";
@@ -25,7 +25,7 @@ export default function VideoModal({ src, poster, title, onClose }: { src: strin
                         <X className="w-5 h-5" aria-hidden />
                     </button>
                 </div>
-                <video src={src} poster={poster} controls autoPlay muted playsInline preload="auto"
+                <video src={src} poster={poster} controls autoPlay playsInline preload="auto"
                     className="w-full max-h-[80dvh] rounded-2xl bg-black shadow-2xl" />
             </div>
         </div>

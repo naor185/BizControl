@@ -1,0 +1,13 @@
+.character { position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; overflow: hidden; background: #e6f4f7; vertical-align: middle; isolation: isolate; }
+.head { border-radius: 50%; border: 1px solid #b6e0e8; }
+.full { border-radius: 16px; background: #e6f4f7; }
+.media { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.head .media { object-fit: cover; }
+.talk { box-shadow: 0 0 0 2px #d1eef4; animation: vikiSpeaking 1.8s ease-in-out infinite; }
+.point { box-shadow: 0 0 0 2px #a8dce7; }
+.wave { animation: vikiGreeting 1.8s ease-in-out 1; }
+.celebrate { box-shadow: 0 0 0 3px #8ccfdc; animation: vikiCelebrate .65s cubic-bezier(.2,.9,.4,1.2) 1; }
+@keyframes vikiSpeaking { 50% { box-shadow: 0 0 0 5px #d0eef4; } }
+@keyframes vikiGreeting { 40% { transform: rotate(-3deg) translateY(-2px); } 70% { transform: rotate(2deg); } }
+@keyframes vikiCelebrate { 38% { transform: translateY(-6px) scale(1.06); } 72% { transform: translateY(0) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .character { animation: none !important; } }

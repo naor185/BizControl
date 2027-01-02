@@ -1039,7 +1039,7 @@ export default function PosPage() {
         {/* Modals */}
         {askWho && (
             <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/50 p-4" onClick={() => setAskWho(null)}>
-                <div role="dialog" aria-modal="true" aria-labelledby="pos-who-title" className="bg-white rounded-card shadow-overlay w-full max-w-xs p-5" onClick={e => e.stopPropagation()}>
+                <div role="dialog" aria-modal="true" aria-labelledby="pos-who-title" data-tour="pos-assign" className="bg-white rounded-card shadow-overlay w-full max-w-xs p-5" onClick={e => e.stopPropagation()}>
                     <div id="pos-who-title" className="text-base font-bold text-ink">{tx("למי לשייך את העסקה?")}</div>
                     <p className="mt-1 text-xs text-ink-muted">
                         {tx("₪{0} — נספר במכירות של מי שתבחר", { 0: (total / 100).toFixed(2) })}

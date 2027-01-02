@@ -94,6 +94,9 @@ export const OWNER_START: TourDef = {
             title: tx("תור ראשון"),
             intro: tx("עכשיו נקבע ביומן תור ללקוח ולשירות שיצרתם."),
             moves: [
+                { target: "appointment-save", enabled: true, say: tx("בדקו את התאריך, השעה ואיש הצוות, ולחצו \"שמור וקבע תור\".") },
+                { target: "appointment-service", say: tx("בחרו את השירות או הטיפול מתוך הרשימה. אפשר לבחור יותר משירות אחד.") },
+                { target: "appointment-client", say: tx("חפשו את הלקוח לפי שם או טלפון ובחרו אותו.") },
                 { target: "appointment-form", say: tx("בחרו לקוח ושירות, ולחצו \"שמור וקבע תור\".") },
                 { target: "type-appointment", say: tx("בחרו \"קביעת תור\".") },
                 { target: "appointment-new", say: tx("לחצו על + כדי לקבוע תור.") },
@@ -130,9 +133,10 @@ export const OWNER_WORKDAY: TourDef = {
             later: true,
             href: "/pos",
             title: tx("מכירה בקופה"),
-            intro: tx("בכל מכירה — שירות או מוצר — הקופה רושמת את התשלום ומפיקה קבלה ללקוח. כל מכירה היא קבלה אמיתית, אז עושים את זה במכירה האמיתית הבאה."),
+            intro: tx("בקופה מתעדים תשלום שהתקבל עבור שירות או מוצר. סליקת אשראי דורשת חיבור ספק; אין תשלום אמיתי בשלב ההדרכה. נסו זאת רק במכירה האמיתית הבאה."),
             moves: [
-                { target: "pos-checkout", enabled: true, say: tx("בחרו איך הלקוח שילם ולחצו על \"גבה\".") },
+                { target: "pos-assign", say: tx("בחרו לאיזה איש צוות לשייך את העסקה.") },
+                { target: "pos-checkout", enabled: true, say: tx("בחרו איך הלקוח שילם ולחצו על \"רישום תשלום שהתקבל\". אם מחוברת סליקה, ניתן לחייב באשראי דרך הספק.") },
                 { target: "pos-add", enabled: true, say: tx("לחצו על \"+ הוסף לעגלה\".") },
                 { target: "pos-services", say: tx("בחרו את השירות שנמכר (או הקלידו את המחיר במקלדת).") },
                 { target: "pos-pad", say: tx("הקלידו במקלדת את המחיר של מה שנמכר.") },
