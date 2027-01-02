@@ -1,5 +1,6 @@
 "use client";
 import NewClientForm from "@/components/NewClientForm";
+import ClientAvatar from "@/components/ClientAvatar";
 import PlanLock from "@/components/PlanLock";
 import { toast } from "@/lib/toast";
 import { useEffect, useState, useMemo, Suspense } from "react";
@@ -16,6 +17,7 @@ import { tx, intl } from "@/lib/i18n";
 type Client = {
     id: string;
     full_name?: string | null;
+    profile_avatar_version?: string | null;
     phone?: string | null;
     email?: string | null;
     created_at?: string;
@@ -332,9 +334,8 @@ function PageInner() {
                                                     <tr key={c.id} className="hover:bg-surface-muted/80 transition-colors group">
                                                         <td className="px-5 py-3.5">
                                                             <Link href={`/clients/${c.id}`} className="flex items-center gap-3">
-                                                                <div className="w-9 h-9 rounded-full bg-surface-muted flex items-center justify-center text-sm font-bold text-ink-muted shrink-0 group-hover:bg-ink group-hover:text-white transition-colors">
-                                                                    {(c.full_name || "?")[0].toUpperCase()}
-                                                                </div>
+                                                                <ClientAvatar clientId={c.id} version={c.profile_avatar_version} name={c.full_name}
+                                                                    className="w-9 h-9 flex text-sm group-hover:bg-ink group-hover:text-white transition-colors" />
                                                                 <div>
                                                                     <div className="font-semibold text-ink group-hover:text-ink flex items-center gap-1.5">
                                                                         <span>{c.full_name || c.id.slice(0, 8)}</span>
@@ -364,9 +365,7 @@ function PageInner() {
                                         {visible.map(c => (
                                             <Link key={c.id} href={`/clients/${c.id}`}
                                                 className="flex items-center gap-3 bg-white rounded-control border border-line px-4 py-3.5 active:scale-[0.98] transition-transform">
-                                                <div className="w-11 h-11 rounded-full bg-surface-muted flex items-center justify-center text-base font-bold text-ink-muted shrink-0">
-                                                    {(c.full_name || "?")[0].toUpperCase()}
-                                                </div>
+                                                <ClientAvatar clientId={c.id} version={c.profile_avatar_version} name={c.full_name} className="w-11 h-11 flex text-base" />
                                                 <div className="flex-1 min-w-0">
                                                     <div className="font-semibold text-ink truncate flex items-center gap-2">
                                                         {c.full_name || c.id.slice(0, 8)}

@@ -2876,6 +2876,10 @@ def ensure_schema():
         # When and how a client stopped marketing (app/services/marketing.record_unsubscribe): 'link', 'whatsapp'
         # (a "הסר" reply) or 'owner' (the client card switch). Earlier unsubscribe-link clicks are recovered from
         # the notification each one created.
+        # Private CRM avatar: additive nullable image and lightweight version fields.
+        cur.execute("ALTER TABLE clients ADD COLUMN IF NOT EXISTS profile_avatar BYTEA")
+        cur.execute("ALTER TABLE clients ADD COLUMN IF NOT EXISTS profile_avatar_present BOOLEAN NOT NULL DEFAULT FALSE")
+        cur.execute("ALTER TABLE clients ADD COLUMN IF NOT EXISTS profile_avatar_changed_at TIMESTAMPTZ")
         cur.execute("ALTER TABLE clients ADD COLUMN IF NOT EXISTS marketing_opted_out_at TIMESTAMPTZ")
         cur.execute("ALTER TABLE clients ADD COLUMN IF NOT EXISTS marketing_opted_out_via VARCHAR(16)")
         cur.execute("""

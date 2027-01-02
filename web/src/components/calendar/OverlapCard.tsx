@@ -1,5 +1,6 @@
 "use client";
 
+import ClientAvatar from "@/components/ClientAvatar";
 import type { EventInput } from "@fullcalendar/core";
 import { toLocalDateStr } from "@/lib/format";
 import { tx } from "@/lib/i18n";
@@ -72,7 +73,11 @@ export function MobileLayeredCard({eventId,timeText,p}:{eventId:string;timeText:
     return <EventShell accent={p.accent || "#3b82f6"} title={label}>
         <div data-layered-appointment={eventId} className="relative h-full min-w-0 overflow-hidden px-px pt-0.5 text-start leading-tight">
             {mark && <span className="absolute end-px top-px size-1.5 rounded-full ring-1 ring-white" style={{backgroundColor:mark}} aria-hidden />}
-            <div className="font-bold text-ink [overflow-wrap:anywhere]" style={{fontSize:p.mobileLayerNarrow?10:11}}>{firstName}</div>
+            <div className="flex items-center gap-0.5 font-bold text-ink [overflow-wrap:anywhere]" style={{fontSize:p.mobileLayerNarrow?10:11}}>
+                {p.client_avatar_version && !p.isWalkIn && !p.mobileLayerNarrow && <ClientAvatar clientId={p.client_id} version={p.client_avatar_version} name={name}
+                    className="size-3.5 flex text-[8px] [@container(max-height:1.5rem)]:hidden" />}
+                <span className="min-w-0">{firstName}</span>
+            </div>
             <div className="text-[10px] text-ink-muted [overflow-wrap:anywhere]">{service}</div>
         </div>
     </EventShell>;

@@ -3,7 +3,7 @@ from __future__ import annotations
 import uuid
 from datetime import date, datetime
 
-from sqlalchemy import String, Boolean, Date, DateTime, Integer, ForeignKey, Text, func
+from sqlalchemy import String, Boolean, Date, DateTime, Integer, ForeignKey, Text, LargeBinary, func
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -19,6 +19,16 @@ class Client(Base):
     full_name: Mapped[str] = mapped_column(String(160), nullable=False, index=True)
     phone: Mapped[str | None] = mapped_column(String(40), nullable=True, index=True)
     email: Mapped[str | None] = mapped_column(String(254), nullable=True, index=True)
+
+    # One studio-scoped, privately served profile photo, never a treatment image.
+    # Keep its bytes deferred so lists / calendars fetch only the small version metadata.
+    profile_avatar: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True, deferred=True)
+    profile_avatar_present: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="false")
+    profile_avatar_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    @property
+    def profile_avatar_version(self) -> datetime | None:
+        return self.profile_avatar_changed_at if self.profile_avatar_present else None
 
     birth_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)

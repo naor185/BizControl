@@ -69,6 +69,7 @@ def _appt_to_out_dict(db: Session, appt: Appointment, client: Client, artist: Us
         "notes": appt.notes,
         "created_at": appt.created_at,
         "client_name": client.full_name,
+        "client_avatar_version": client.profile_avatar_version if client.studio_id == appt.studio_id else None,
         "artist_email": artist.email,
         "artist_name": artist.display_name,
         "artist_color": artist.calendar_color,

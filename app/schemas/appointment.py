@@ -49,6 +49,7 @@ class AppointmentOut(BaseModel):
 
     # calendar extras (ALWAYS)
     client_name: str
+    client_avatar_version: datetime | None = None
     artist_email: str
     artist_name: str | None
     artist_color: str | None

@@ -7,6 +7,7 @@ import { toast } from "@/lib/toast";
 import { useEffect, useState, useCallback } from "react";
 import RequireAuth from "@/components/RequireAuth";
 import AppShell from "@/components/AppShell";
+import ClientAvatar from "@/components/ClientAvatar";
 import HealthDeclarations from "@/components/health/HealthDeclarations";
 import { Camera, CircleCheck, CircleX, CreditCard, Mail, MessageCircle, PartyPopper, Smartphone, Star } from "lucide-react";
 import { apiFetch } from "@/lib/api";
@@ -39,6 +40,8 @@ type Payment = {
 type ClientBasic = {
     id: string;
     full_name: string;
+    profile_avatar_version?: string | null;
+    is_walk_in?: boolean;
     phone?: string | null;
     email?: string | null;
     notes?: string | null;
@@ -138,6 +141,20 @@ export default function ClientProfilePage() {
     const [creatingInvoiceFor, setCreatingInvoiceFor] = useState<string | null>(null);
     const [photos, setPhotos] = useState<ClientPhoto[]>([]);
     const [uploadingPhoto, setUploadingPhoto] = useState(false);
+    const [changingAvatar, setChangingAvatar] = useState(false);
+    const updateAvatar = async (file?: File) => {
+        if (!id || changingAvatar) return;
+        setChangingAvatar(true);
+        try {
+            const data = new FormData();
+            if (file) data.append("file", file);
+            const result = await apiFetch<{ profile_avatar_version: string | null }>(`/api/clients/${id}/avatar`,
+                file ? { method: "POST", body: data } : { method: "DELETE" });
+            setProfile(p => p ? { ...p, client: { ...p.client, profile_avatar_version: result.profile_avatar_version } } : p);
+            toast.success(tx(file ? "תמונת הפרופיל נשמרה" : "תמונת הפרופיל הוסרה"));
+        } catch (e: any) { toast.error(e?.message || tx("שגיאה בשינוי תמונת הפרופיל")); }
+        finally { setChangingAvatar(false); }
+    };
 
     const loadInvoices = useCallback(async () => {
         if (!id) return;
@@ -441,10 +458,14 @@ export default function ClientProfilePage() {
                         <div className="lg:col-span-1 space-y-6">
                             <div className="rounded-control border bg-white p-5 shadow-raised">
                                 <div className="flex items-start justify-between gap-2">
-                                    <div>
-                                        <div className="text-xl font-bold">{profile.client.full_name || tx("לקוח ללא שם")}</div>
-                                        <div className="text-xs text-ink-subtle mt-1">
-                                            {tx("לקוח/ה מאז:")} {new Date(profile.client.created_at).toLocaleDateString(intl())}
+                                    <div className="flex items-center min-w-0 gap-3">
+                                        <ClientAvatar clientId={profile.client.id} version={profile.client.profile_avatar_version}
+                                            name={profile.client.full_name} className="size-14 flex text-lg" />
+                                        <div className="min-w-0">
+                                            <div className="text-xl font-bold break-words">{profile.client.full_name || tx("לקוח ללא שם")}</div>
+                                            <div className="text-xs text-ink-subtle mt-1">
+                                                {tx("לקוח/ה מאז:")} {new Date(profile.client.created_at).toLocaleDateString(intl())}
+                                            </div>
                                         </div>
                                     </div>
                                     {!editingInfo && (
@@ -454,6 +475,20 @@ export default function ClientProfilePage() {
                                     )}
                                 </div>
 
+                                {!profile.client.is_walk_in && (
+                                    <div className="flex items-center gap-3 mt-3 text-xs">
+                                        <label className={`inline-flex items-center gap-1.5 cursor-pointer text-brand-text rounded-control focus-within:ring-2 focus-within:ring-brand ${changingAvatar ? "opacity-50 pointer-events-none" : ""}`}>
+                                            <Camera className="size-4" aria-hidden />
+                                            {tx(profile.client.profile_avatar_version ? "החלפת תמונת פרופיל" : "העלאת תמונת פרופיל")}
+                                            <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="sr-only"
+                                                disabled={changingAvatar} onChange={e => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void updateAvatar(f); }} />
+                                        </label>
+                                        {profile.client.profile_avatar_version && (
+                                            <button type="button" disabled={changingAvatar} className="text-ink-muted underline disabled:opacity-50"
+                                                onClick={() => void updateAvatar()}>{tx("הסרת תמונה")}</button>
+                                        )}
+                                    </div>
+                                )}
                                 {editingInfo ? (
                                     <div className="mt-4 space-y-3 text-sm">
                                         <div className="flex flex-col gap-1">

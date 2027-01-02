@@ -2,6 +2,7 @@
 
 import type { LucideIcon } from "lucide-react";
 import { BellRing, CalendarX2, CircleCheck, Clock, Coffee, EllipsisVertical, Hourglass, Lock, Pin, Repeat, TriangleAlert, User, Users, Wallet } from "lucide-react";
+import ClientAvatar from "@/components/ClientAvatar";
 import { ICON_STROKE } from "@/lib/design";
 import { cn } from "@/lib/utils";
 import { intl, tx } from "@/lib/i18n";
@@ -135,8 +136,8 @@ function Appointment({ item: i, onOpen, icon }: {
             <span aria-hidden className="absolute inset-y-0 end-0 w-1" style={{ background: accent }} />
             <EllipsisVertical className="size-5 shrink-0 text-ink-subtle" strokeWidth={ICON_STROKE} aria-hidden />
             {client && (
-                <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-sm font-extrabold ring-1 ring-ink-subtle/5"
-                    style={{ color: accent }}>{initials(client)}</span>
+                <ClientAvatar clientId={p.client_id} version={p.client_avatar_version} name={client}
+                    className="flex size-11 bg-white text-sm font-extrabold ring-1 ring-ink-subtle/5" style={{ color: accent }} />
             )}
             <span className="min-w-0 flex-1">
                 <span className="block truncate text-[15px] font-bold leading-snug text-ink">{client || service}</span>

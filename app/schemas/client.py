@@ -37,6 +37,7 @@ class ClientOut(ClientBase):
     is_walk_in: bool = False
     receives_marketing: bool = True
     created_at: datetime
+    profile_avatar_version: datetime | None = None
 
     model_config = {"from_attributes": True}
 
@@ -90,6 +91,7 @@ class ClientProfileClient(BaseModel):
     is_walk_in: bool = False
     receives_marketing: bool = True
     created_at: datetime
+    profile_avatar_version: datetime | None = None
 
     model_config = {"from_attributes": True}
 

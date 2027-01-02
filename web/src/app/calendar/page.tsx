@@ -1,5 +1,6 @@
 "use client";
 
+import ClientAvatar from "@/components/ClientAvatar";
 import NewClientForm, { type NewClientFormHandle } from "@/components/NewClientForm";
 import { Switch } from "@/components/ui/switch";
 import { Suspense, useEffect, useState, useMemo, useRef, useCallback } from "react";
@@ -116,6 +117,7 @@ type Appointment = {
     status: string;
     client_id?: string | null;
     client_name?: string | null;
+    client_avatar_version?: string | null;
     artist_name?: string | null;
     artist_color?: string | null;
     notes?: string | null;
@@ -1970,6 +1972,8 @@ function Calendar() {
                                         timeText={arg.timeText}
                                         title={p.title}
                                         clientName={p.client_name || tx("ללא לקוח")}
+                                        clientId={p.client_id}
+                                        clientAvatarVersion={p.client_avatar_version}
                                         artistName={p.artist_name}
                                         status={p.status}
                                         paidCents={p.paid_cents}
@@ -2007,6 +2011,10 @@ function Calendar() {
                     const mayApprove = may("payments");
                     return (
                         <BottomSheet open={true} onClose={() => setViewSheetAppt(null)} title={app.client_name || tx("ללא לקוח")}>
+                            {app.client_avatar_version && <div className="flex items-center gap-2.5 mb-3">
+                                <ClientAvatar clientId={app.client_id} version={app.client_avatar_version} name={app.client_name} className="size-10 flex text-sm" />
+                                <span className="font-bold text-ink">{app.client_name}</span>
+                            </div>}
                             <div className="space-y-1 mb-4 text-sm text-ink-muted">
                                 <div className="flex items-center gap-2"><CalendarDays className="h-4 w-4 shrink-0 text-ink-subtle" aria-hidden />{dateStr(app.starts_at)}</div>
                                 <div className="flex items-center gap-2"><Clock className="h-4 w-4 shrink-0 text-ink-subtle" aria-hidden /><span dir="ltr">{timeStr(app.starts_at)}–{timeStr(app.ends_at)}</span></div>

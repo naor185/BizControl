@@ -1,13 +1,13 @@
 from __future__ import annotations
 import os
 from uuid import UUID, uuid4
-from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, UploadFile, status
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, UploadFile, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.deps import require_studio_ctx, AuthContext
 from app.core.database import get_db
-from app.core.permissions import no_workers, workers_with
+from app.core.permissions import no_workers, workers_with, worker_may
 from app.schemas.client import ClientCreate, ClientUpdate, ClientOut, ClientProfileOut, ClientPhotoOut
 from app.crud.client import create_client, get_client, list_clients, update_client, soft_delete_client
 from app.models.client_points_ledger import ClientPointsLedger
@@ -394,6 +394,75 @@ def profile(
         "total_appointments_cents": total_appts_cents,
         "remaining_balance_cents": remaining
     }
+
+
+# Avatars are private, same-studio CRM data; no publicly accessible uploads URL.
+_AVATAR_INPUT_LIMIT = 8 * 1024 * 1024
+_AVATAR_MAX_PIXELS = 24_000_000
+
+def _avatar_client(db: Session, ctx: AuthContext, client_id: UUID) -> Client:
+    obj = get_client(db, ctx.studio_id, client_id)
+    if not obj or obj.is_walk_in:
+        raise HTTPException(status_code=404, detail="Client not found")
+    return obj
+
+@router.get("/{client_id}/avatar")
+def get_avatar(client_id: UUID, ctx: AuthContext = Depends(require_studio_ctx), db: Session = Depends(get_db)):
+    obj = _avatar_client(db, ctx, client_id)
+    # Workers without CRM access only see the images for clients on their permitted calendar.
+    if not worker_may(db, ctx.role, ctx.user_id, "clients") and not worker_may(db, ctx.role, ctx.user_id, "all_calendars"):
+        from app.models.appointment import Appointment
+        permitted = db.scalar(select(Appointment.id).where(
+            Appointment.studio_id == ctx.studio_id, Appointment.client_id == client_id,
+            Appointment.artist_id == ctx.user_id,
+        ).limit(1))
+        if not permitted:
+            raise HTTPException(status_code=404, detail="Client not found")
+    if not obj.profile_avatar_present or not obj.profile_avatar:
+        raise HTTPException(status_code=404, detail="Avatar not found")
+    return Response(content=obj.profile_avatar, media_type="image/jpeg", headers={
+        "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
+    })
+
+@router.post("/{client_id}/avatar", dependencies=[CLIENTS])
+def set_avatar(client_id: UUID, file: UploadFile = File(...), ctx: AuthContext = Depends(require_studio_ctx),
+               db: Session = Depends(get_db)):
+    from datetime import datetime, timezone
+    from io import BytesIO
+    from PIL import Image, ImageOps
+    from app.services.image_store import open_image
+    obj = _avatar_client(db, ctx, client_id)
+    raw = file.file.read(_AVATAR_INPUT_LIMIT + 1)
+    if len(raw) > _AVATAR_INPUT_LIMIT:
+        raise HTTPException(status_code=413, detail="התמונה גדולה מדי — עד 8MB")
+    try:
+        with open_image(BytesIO(raw)) as img:
+            if img.width * img.height > _AVATAR_MAX_PIXELS:
+                raise ValueError("image dimensions too large")
+            img = ImageOps.exif_transpose(img).convert("RGB")
+            img = ImageOps.fit(img, (256, 256), method=Image.Resampling.LANCZOS)
+            # Paste pixels onto a new image so EXIF and other metadata cannot be copied.
+            clean = Image.new("RGB", (256, 256))
+            clean.paste(img)
+            out = BytesIO()
+            clean.save(out, format="JPEG", quality=82, optimize=True)
+    except (ValueError, OSError, SyntaxError, Image.DecompressionBombError):
+        raise HTTPException(status_code=400, detail="יש לבחור תמונה תקינה (JPEG, PNG או WebP)")
+    obj.profile_avatar = out.getvalue()
+    obj.profile_avatar_present = True
+    obj.profile_avatar_changed_at = datetime.now(timezone.utc)
+    db.commit()
+    return {"profile_avatar_version": obj.profile_avatar_version}
+
+@router.delete("/{client_id}/avatar", dependencies=[CLIENTS])
+def remove_avatar(client_id: UUID, ctx: AuthContext = Depends(require_studio_ctx), db: Session = Depends(get_db)):
+    from datetime import datetime, timezone
+    obj = _avatar_client(db, ctx, client_id)
+    obj.profile_avatar = None
+    obj.profile_avatar_present = False
+    obj.profile_avatar_changed_at = datetime.now(timezone.utc)
+    db.commit()
+    return {"profile_avatar_version": None}
 
 
 @router.get("/{client_id}/photos", response_model=list[ClientPhotoOut])

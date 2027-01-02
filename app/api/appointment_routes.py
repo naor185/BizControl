@@ -183,7 +183,9 @@ def appointments_version(ctx: AuthContext = Depends(require_studio_ctx), db: Ses
         .where(Appointment.studio_id == ctx.studio_id)
     ).first()
     count, max_updated = row or (0, None)
-    return {"version": f"{count}:{max_updated.isoformat() if max_updated else ''}"}
+    from app.models.client import Client
+    avatar_version = db.scalar(select(func.max(Client.profile_avatar_changed_at)).where(Client.studio_id == ctx.studio_id))
+    return {"version": f"{count}:{max_updated.isoformat() if max_updated else ''}:{avatar_version.isoformat() if avatar_version else ''}"}
 
 @router.get("/pending-deposits")
 def list_pending_deposits(ctx: AuthContext = Depends(require_studio_ctx), db: Session = Depends(get_db)):

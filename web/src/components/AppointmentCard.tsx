@@ -1,6 +1,7 @@
 import { BellRing, CalendarDays, CircleCheck, CircleX, Footprints, Hourglass, TriangleAlert, Wallet } from "lucide-react";
 import { statusMeta } from "@/lib/appointment-status";
 import { EventShell } from "@/components/calendar/look";
+import ClientAvatar from "@/components/ClientAvatar";
 
 import { tx, intl } from "@/lib/i18n";
 // Compact, info-first calendar-event card: client, time, service, staff,
@@ -16,6 +17,8 @@ interface AppointmentCardProps {
     timeText?: string | null;
     title?: string | null;
     clientName?: string | null;
+    clientId?: string | null;
+    clientAvatarVersion?: string | null;
     artistName?: string | null;
     status: string;
     paidCents?: number;
@@ -44,7 +47,7 @@ function initials(name: string): string {
 }
 
 export default function AppointmentCard({
-    timeText: rawTime, title: rawTitle, clientName: rawClient, artistName, status,
+    timeText: rawTime, title: rawTitle, clientName: rawClient, clientId, clientAvatarVersion, artistName, status,
     paidCents = 0, remainingCents = null, deposit = null, depositCents = 0, isWalkIn, isExternalGoogle,
     accent, inMonth = false, icon = null,
 }: AppointmentCardProps) {
@@ -92,6 +95,8 @@ export default function AppointmentCard({
             <EventShell accent={accent} fit="auto" title={full}>
                 <div className="flex items-center gap-1 px-1.5 py-0.5 text-[11px] leading-tight">
                     <span className="shrink-0 font-semibold tabular-nums text-ink">{startText}</span>
+                    {clientAvatarVersion && !isWalkIn && <ClientAvatar clientId={clientId} version={clientAvatarVersion} name={clientName}
+                        className="size-4 flex text-[8px] @max-[4rem]:hidden" />}
                     <span className="min-w-0 truncate font-bold">{walkIn}{clientName}</span>
                     <span className="ms-auto flex shrink-0 items-center gap-0.5">{depositMark}{paidMark}{statusMark}</span>
                 </div>
@@ -126,7 +131,9 @@ export default function AppointmentCard({
                 : isPartiallyPaid ? { c: "bg-warning", t: tx("שולם חלקית") } : null;
     const narrow = (
         <div className="relative hidden h-full w-full flex-col items-center gap-px overflow-hidden px-0.5 py-1 text-center leading-tight @max-[6rem]:flex [@container(max-height:1.6rem)]:justify-center [@container(max-height:1.6rem)]:py-0">
-            {icon && <span className="mb-px text-brand-text [@container(max-height:4.4rem)]:hidden @max-[2.25rem]:hidden">{icon}</span>}
+            {clientAvatarVersion && !isWalkIn ? <ClientAvatar clientId={clientId} version={clientAvatarVersion} name={clientName}
+                className="size-5 flex text-[9px] [@container(max-height:4.4rem)]:hidden @max-[2.25rem]:hidden" />
+                : icon && <span className="mb-px text-brand-text [@container(max-height:4.4rem)]:hidden @max-[2.25rem]:hidden">{icon}</span>}
             <span className="w-full truncate text-[11px] font-bold text-ink @max-[2.25rem]:hidden">{walkIn}{firstName}</span>
             <span className="hidden w-full truncate text-[10px] font-bold text-ink @max-[2.25rem]:block">{initials(clientName)}</span>
             <span className="w-full truncate text-[10px] text-ink-muted [@container(max-height:3.3rem)]:hidden">{shortService}</span>
@@ -152,8 +159,9 @@ export default function AppointmentCard({
                         {chip ? <span className="contents [@container(min-height:6rem)]:hidden">{depositMark}</span> : depositMark}{paidMark}{statusMark}
                     </span>
                     {clientName && !isWalkIn && (
-                        <span aria-hidden className="hidden h-6 w-6 shrink-0 items-center justify-center rounded-full border bg-white text-[10px] font-bold [@container(min-height:4.5rem)]:flex @max-[8.5rem]:hidden"
-                            style={{ color: accent, borderColor: "rgba(15,23,42,0.08)" }}>{initials(clientName)}</span>
+                        <ClientAvatar clientId={clientId} version={clientAvatarVersion} name={clientName}
+                            className="hidden size-6 border bg-white text-[10px] [@container(min-height:4.5rem)]:flex @max-[8.5rem]:hidden"
+                            style={{ color: accent, borderColor: "rgba(15,23,42,0.08)" }} />
                     )}
                 </div>
                 <div className="min-w-0 truncate text-[13px] font-bold leading-tight text-ink [@container(max-height:2.6rem)]:hidden @max-[6rem]:whitespace-normal @max-[6rem]:break-words @max-[6rem]:text-[11px] @max-[3.5rem]:text-[9px]">
