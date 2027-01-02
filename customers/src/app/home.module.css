@@ -84,4 +84,8 @@
 .mediaFallback{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;color:var(--bf-text);background:radial-gradient(ellipse at 30% 15%,color-mix(in srgb,var(--bf-accent) 25%,var(--bf-bg)),transparent 70%);padding-bottom:35px}
 .mediaFallback>span{width:82px;height:82px;display:grid;place-items:center;border-radius:26px;background:var(--bf-surface);border:1px solid var(--bf-line)}
 .mediaFallback strong{font-size:23px;font-weight:900}.mediaFallback small{font-weight:800;font-size:14px}
-@media(max-width:650px){.mediaFallback{padding-bottom:15px;gap:4px}.mediaFallback>span{width:42px;height:42px;border-radius:12px}.mediaFallback svg{width:25px;height:25px}.mediaFallback strong{font-size:16px}.mediaFallback small{display:none}}
+@media(max-width:650px){.mediaFallback{padding-bottom:15px;gap:4px}.mediaFallback>span{width:42px;height:42px;border-radius:12px}.mediaFallback svg{width:25px;height:25px}.mediaFallback strong{font-size:16px}.mediaFallback small{display:none}}.heroMedia[data-has-photo=false] .mediaShade{display:none}
+.heroMedia[data-has-photo=false] .mediaFooter>span{color:var(--bf-text);font-size:15px;text-shadow:none}
+.heroMedia[data-has-photo=false] .mediaFallback{padding-bottom:24px}
+.heroMedia img{font-size:0;color:transparent}
+@media(max-width:650px){.heroMedia[data-has-photo=false]{min-height:86px;max-height:86px}.heroMedia[data-has-photo=false] .mediaFallback{padding:0;flex-direction:row;gap:8px}.heroMedia[data-has-photo=false] .mediaFooter{display:none}}

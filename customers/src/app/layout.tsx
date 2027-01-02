@@ -29,8 +29,8 @@ export const metadata: Metadata = {
 const GLOBAL_CSS = `
                     :root {
                         /* The platform fonts — set by ThemeProvider.tsx at runtime. */
-                        --font-heading: "Heebo", sans-serif;
-                        --font-body: "Assistant", sans-serif;
+                        --font-heading: "Heebo", Arial, sans-serif;
+                        --font-body: "Assistant", Arial, sans-serif;
                         /* BizFind's look — black and white by default (BizControl's login: white text, see-through
                            glass cards on a picture). The superadmin can set its own colors apart from BizControl's
                            (app/services/bizfind_theme.py → ThemeProvider.tsx); every page reads these tokens.

@@ -18,8 +18,8 @@ const mix = (a: string, b: string, share: number) => {
 
 export function bizfindVars(t: BizFindTheme | undefined): Record<string, string> {
     const v: Record<string, string> = {                 // BizFind's own fonts — not BizControl's
-        "--font-heading": `"${t?.heading_font || "Heebo"}", sans-serif`,
-        "--font-body": `"${t?.body_font || "Assistant"}", sans-serif`,
+        "--font-heading": `"${t?.heading_font || "Heebo"}", Arial, sans-serif`,
+        "--font-body": `"${t?.body_font || "Assistant"}", Arial, sans-serif`,
     };
     if (t?.background) {
         v["--bf-bg"] = t.background;
