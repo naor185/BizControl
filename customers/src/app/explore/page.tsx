@@ -6,6 +6,7 @@ import { API, imgUrl } from "@/lib/api";
 import { ArrowRight, CalendarDays, ChevronLeft, LayoutGrid, List, LoaderCircle, LocateFixed, MapPin, Search, SlidersHorizontal, Star, X } from "lucide-react";
 import BusinessTypeIcon from "@/components/BusinessTypeIcon";
 import MarketplaceCard from "@/components/MarketplaceCard";
+import { PortalAdminRemoveButton } from "@/components/PortalAdmin";
 import homeStyles from "../home.module.css";
 import { GLASS_BTN, GLASS_CARD, OPTION_STYLE } from "@/lib/look";
 
@@ -253,11 +254,11 @@ function ExploreContent() {
                     </div>
                 ) : view === "grid" ? (
                     <div className={homeStyles.cardGrid}>
-                        {sorted.map(s => <MarketplaceCard key={s.id} s={s} />)}
+                        {sorted.map(s => <MarketplaceCard key={s.id} s={s} onRemoved={()=>setStudios(prev=>prev.filter(v=>v.id!==s.id))} />)}
                     </div>
                 ) : (
                     <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}>
-                        {sorted.map(s => <ListCard key={s.id} s={s} />)}
+                        {sorted.map(s => <article key={s.id}><ListCard s={s}/><PortalAdminRemoveButton id={s.id} isClaimed={s.is_claimed!==false} name={s.name} onRemoved={()=>setStudios(prev=>prev.filter(v=>v.id!==s.id))}/></article>)}
                     </div>
                 )}
             </div>

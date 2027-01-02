@@ -3,6 +3,7 @@ import Link from "next/link";
 import { imgUrl } from "@/lib/api";
 import { CalendarDays, ChevronLeft, MapPin, Star } from "lucide-react";
 import BusinessTypeIcon from "@/components/BusinessTypeIcon";
+import { PortalAdminRemoveButton } from "@/components/PortalAdmin";
 import styles from "../app/home.module.css";
 export interface StudioCard {
     id: string; slug: string; name: string;
@@ -11,7 +12,7 @@ export interface StudioCard {
     primary_color: string; self_booking_enabled: boolean; avg_rating?: number; review_count: number;
     is_claimed?: boolean;
 }
-export default function MarketplaceCard({s}:{s:StudioCard}) {
+export default function MarketplaceCard({s,onRemoved}:{s:StudioCard;onRemoved:()=>void}) {
     return <article className={styles.card}>
         <Link href={`/b/${s.slug}`} className={styles.cardLink}>
             <div className={styles.cover}>
@@ -27,6 +28,6 @@ export default function MarketplaceCard({s}:{s:StudioCard}) {
                 </div>
             </div>
         </Link>
-        {/* PortalAdminRemoveButton slot: outside the customer-facing business link. */}
+        <PortalAdminRemoveButton id={s.id} isClaimed={s.is_claimed!==false} name={s.name} onRemoved={onRemoved}/>
     </article>;
 }

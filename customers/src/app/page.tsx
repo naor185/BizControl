@@ -56,7 +56,7 @@ function HeroSection({q,city,setQ,setCity,locating,onLocate,onSearch}: HeroProps
             <p className={styles.searchHint}>אפשר גם לבחור קטגוריה ולגלות עסקים חדשים.</p>
         </div>
         <div className={styles.heroMedia} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)}>
-            {slides.map((s,i) => <img key={i} src={s.url} alt={i===current ? s.label : ""} aria-hidden={i!==current} className={i===current?styles.slideActive:styles.slide} onError={e=>{e.currentTarget.style.visibility="hidden";}}/>)}
+            <div className={styles.mediaFallback} aria-hidden="true"><span><MapPin size={44}/></span><strong>לגלות את העיר מחדש</strong><small>BizFind</small></div>{slides.map((s,i) => <img key={i} src={s.url} alt={i===current ? s.label : ""} aria-hidden={i!==current} className={i===current?styles.slideActive:styles.slide} onError={e=>{e.currentTarget.style.visibility="hidden";}}/>)}
             <div className={styles.mediaShade}/>
             <div className={styles.mediaFooter}>
                 <span>{slides[current]?.label}</span>
@@ -144,7 +144,7 @@ export default function HomePage() {
                     {loading&&<p role="status" className={styles.status}><LoaderCircle className={styles.spin} size={20} aria-hidden/> טוען עסקים…</p>}
                     {!loading&&error&&<div className={styles.empty}><p>לא הצלחנו לטעון את העסקים כרגע.</p><button type="button" className={styles.textButton} onClick={()=>void load(q,city,selectedType)}>נסה שוב</button></div>}
                     {!loading&&!error&&initialLoaded&&studios.length===0&&<div className={styles.empty}><Search size={30} aria-hidden/><p>לא נמצאו עסקים לפי החיפוש.</p>{isSearching&&<button className={styles.textButton} onClick={clear}>ניקוי פילטרים</button>}</div>}
-                    <div className={styles.cardGrid}>{studios.map(s=><MarketplaceCard key={s.id} s={s}/>)}</div>
+                    <div className={styles.cardGrid}>{studios.map(s=><MarketplaceCard key={s.id} s={s} onRemoved={()=>setStudios(prev=>prev.filter(v=>v.id!==s.id))}/>)}</div>
                 </div>
             </section>
         </main>
