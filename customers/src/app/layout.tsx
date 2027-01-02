@@ -34,21 +34,21 @@ const GLOBAL_CSS = `
                            glass cards on a picture). The superadmin can set its own colors apart from BizControl's
                            (app/services/bizfind_theme.py → ThemeProvider.tsx); every page reads these tokens.
                            Shades are the text color at a strength, so a light background with dark text works too. */
-                        --bf-bg: #000000;
-                        --bf-bg-rgb: 0 0 0;
-                        --bf-surface: #0c0c0c;                    /* a sheet or a window — solid */
-                        --bf-text: #ffffff;
-                        --bf-text-rgb: 255 255 255;
+                        --bf-bg: #f7fafc;
+                        --bf-bg-rgb: 247 250 252;
+                        --bf-surface: #ffffff;                    /* a sheet or a window — solid */
+                        --bf-text: #142432;
+                        --bf-text-rgb: 20 36 50;
                         --bf-glass: rgb(var(--bf-text-rgb) / .06);
                         --bf-glass-strong: rgb(var(--bf-text-rgb) / .11);
                         --bf-line: rgb(var(--bf-text-rgb) / .14);
                         --bf-muted: rgb(var(--bf-text-rgb) / .68);
                         --bf-faint: rgb(var(--bf-text-rgb) / .42);
-                        --bf-accent: #ffffff;                     /* the main button */
-                        --bf-accent-rgb: 255 255 255;
-                        --bf-on-accent: #000000;                  /* its text */
-                        --bf-scheme: dark;
-                        --bf-danger: #f87171;                     /* an error's words — a deeper red on a light background */
+                        --bf-accent: #147d92;                     /* the main button */
+                        --bf-accent-rgb: 20 125 146;
+                        --bf-on-accent: #ffffff;                  /* its text */
+                        --bf-scheme: light;
+                        --bf-danger: #b91c1c;                     /* an error's words — a deeper red on a light background */
                     }
                     html { color-scheme: var(--bf-scheme); }
                     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -90,7 +90,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                     own chrome, and it removes a real crash trigger (a resize mid-pinch
                     threw an unhandled client-side exception on BizControl's dashboard;
                     same risk applies here). */}
-                <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+                <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
                 {/* Same fixed 5-font set BizControl's ThemeProvider loads — one shared
                     platform font system across both apps. */}
                 <link

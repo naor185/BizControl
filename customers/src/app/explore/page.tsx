@@ -5,6 +5,8 @@ import { useSearchParams } from "next/navigation";
 import { API, imgUrl } from "@/lib/api";
 import { ArrowRight, CalendarDays, ChevronLeft, LayoutGrid, List, LoaderCircle, LocateFixed, MapPin, Search, SlidersHorizontal, Star, X } from "lucide-react";
 import BusinessTypeIcon from "@/components/BusinessTypeIcon";
+import MarketplaceCard from "@/components/MarketplaceCard";
+import homeStyles from "../home.module.css";
 import { GLASS_BTN, GLASS_CARD, OPTION_STYLE } from "@/lib/look";
 
 interface StudioCard {
@@ -250,8 +252,8 @@ function ExploreContent() {
                         </button>
                     </div>
                 ) : view === "grid" ? (
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(280px,1fr))", gap: "1rem" }}>
-                        {sorted.map(s => <GridCard key={s.id} s={s} />)}
+                    <div className={homeStyles.cardGrid}>
+                        {sorted.map(s => <MarketplaceCard key={s.id} s={s} />)}
                     </div>
                 ) : (
                     <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}>
@@ -260,37 +262,6 @@ function ExploreContent() {
                 )}
             </div>
         </div>
-    );
-}
-
-function GridCard({ s }: { s: StudioCard }) {
-    const [hovered, setHovered] = useState(false);
-    const [imgFailed, setImgFailed] = useState(false);
-    const showCover = s.cover_url && !imgFailed;
-    return (
-        <Link href={`/b/${s.slug}`} data-reveal="" style={{ textDecoration: "none", display: "block" }}>
-            <div onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
-                style={{ ...GLASS_CARD, borderColor: hovered ? "rgb(var(--bf-text-rgb) / .35)" : "var(--bf-line)", overflow: "hidden", transform: hovered ? "translateY(-3px)" : "none", transition: "transform .25s, border-color .25s" }}>
-                <div style={{ height: 140, position: "relative", background: showCover ? undefined : NO_COVER }}>
-                    {showCover && <img src={imgUrl(s.cover_url)} alt="" onError={() => setImgFailed(true)} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", transform: hovered ? "scale(1.04)" : "scale(1)", transition: "transform .3s" }} />}
-                    {!showCover && <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "3rem" }}>{s.logo_url ? <img src={imgUrl(s.logo_url)} alt="" style={{ width: 68, height: 68, borderRadius: 14, objectFit: "contain", background: "#fff", padding: 5 }} /> : <BusinessTypeIcon name={s.business_type_icon} size={44} color="#ffffff" strokeWidth={1.5} />}</div>}
-                    {showCover && <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to bottom,transparent 50%,rgba(0,0,0,.55))" }} />}
-                    {s.self_booking_enabled && <div style={{ position: "absolute", top: 8, left: 8, display: "inline-flex", alignItems: "center", gap: "0.25rem", background: "#fff", color: "#000", fontSize: "0.66rem", fontWeight: 800, padding: "0.2rem 0.55rem", borderRadius: 7 }}><CalendarDays size={11} aria-hidden /> אונליין</div>}
-                    {s.is_claimed === false && <div style={{ position: "absolute", top: 8, right: 8, background: "rgba(0,0,0,.75)", border: "1px solid var(--bf-line)", color: "var(--bf-muted)", fontSize: "0.62rem", fontWeight: 700, padding: "0.2rem 0.5rem", borderRadius: 7 }}>לא מאומת</div>}
-                </div>
-                <div style={{ padding: "0.9rem" }}>
-                    <div style={{ fontWeight: 800, fontSize: "0.92rem", marginBottom: "0.2rem" }}>{s.name}</div>
-                    <div style={{ fontSize: "0.76rem", color: "var(--bf-muted)", marginBottom: "0.35rem", display: "flex", alignItems: "center", gap: "0.25rem", flexWrap: "wrap" }}><BusinessTypeIcon name={s.business_type_icon} size={12} /> {s.business_type_label}{s.city && <><span aria-hidden>·</span><MapPin size={12} aria-hidden />{s.city}</>}</div>
-                    {s.avg_rating != null && s.review_count > 0 && (
-                        <div style={{ display: "flex", alignItems: "center", gap: "0.25rem", fontSize: "0.75rem" }}>
-                            <Star size={13} fill="#fbbf24" color="#fbbf24" aria-hidden />
-                            <span style={{ color: "var(--bf-text)", fontWeight: 700 }}>{s.avg_rating.toFixed(1)}</span>
-                            <span style={{ color: "var(--bf-faint)" }}>({s.review_count})</span>
-                        </div>
-                    )}
-                </div>
-            </div>
-        </Link>
     );
 }
 
